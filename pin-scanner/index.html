@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pin Scrapper Scanner</title>
+  <meta name="description" content="Snap the front of a Disney trading pin and get an instant scrapper check.">
+  <meta name="theme-color" content="#1b1640">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L12 15.4l-3.7 2.1.8-4.2L6 10.4l4.2-.5z" fill="currentColor"/></svg>
+      <span>Pin Scrapper Scanner</span>
+    </div>
+    <button id="settingsBtn" class="ghost" aria-label="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section id="capture" class="card capture">
+      <div id="stage" class="stage">
+        <video id="video" playsinline muted hidden></video>
+        <img id="preview" alt="Pin photo" hidden>
+        <canvas id="overlay" hidden></canvas>
+        <div id="scanline" class="scanline" hidden></div>
+        <div id="placeholder" class="placeholder">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="25" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M17 12l3-4h8l3 4" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+          <p><strong>Photo the front of the pin</strong><br>Fill the frame, plain background, no glare.</p>
+          <p class="hint">Drop an image here, paste one, or use the buttons below.</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="cameraBtn" class="primary">Live camera</button>
+        <button id="snapBtn" class="primary" hidden>Scan now</button>
+        <label class="button secondary" for="fileInput">Upload / take photo</label>
+        <input id="fileInput" type="file" accept="image/*" capture="environment" hidden>
+      </div>
+    </section>
+
+    <section id="results" class="results" hidden>
+      <div class="card verdict" id="verdictCard">
+        <div class="gauge">
+          <svg viewBox="0 0 120 70" aria-hidden="true">
+            <path d="M10 62a50 50 0 01100 0" fill="none" stroke="var(--track)" stroke-width="12" stroke-linecap="round"/>
+            <path id="gaugeArc" d="M10 62a50 50 0 01100 0" fill="none" stroke="var(--ok)" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+          </svg>
+          <div class="gauge-num"><span id="scoreNum">0</span><small>risk</small></div>
+        </div>
+        <div class="verdict-text">
+          <div id="verdictLabel" class="verdict-label">–</div>
+          <div id="verdictSub" class="verdict-sub"></div>
+          <div class="timing" id="timing"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>What the scan found</h2>
+        <ul id="signals" class="signals"></ul>
+        <div class="palette-row"><span>Enamel colors</span><div id="palette" class="palette"></div></div>
+      </div>
+
+      <div class="card" id="aiCard">
+        <div class="ai-head">
+          <h2>AI inspection</h2>
+          <span id="aiStatus" class="pill">off</span>
+        </div>
+        <div id="aiBody" class="ai-body">
+          <p class="muted">Add an Anthropic API key in settings to get a second opinion from Claude's vision model (about 3–8 seconds, capped at 10).</p>
+        </div>
+      </div>
+
+      <div class="card quality">
+        <h2>Photo quality</h2>
+        <dl id="quality"></dl>
+      </div>
+
+      <p class="disclaimer">This is a screening tool. A photo of the front can't catch every scrapper (backstamps, pin posts and weight matter too), and a clean result is not a guarantee. Use it to decide which pins deserve a closer look.</p>
+    </section>
+  </main>
+
+  <dialog id="settings">
+    <form method="dialog">
+      <h2>Settings</h2>
+      <label for="apiKey">Anthropic API key <span class="muted">(optional)</span></label>
+      <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…">
+      <p class="muted small">Turns on the AI inspection. The key is stored only in this browser and sent only to the Anthropic API.</p>
+      <label class="check"><input id="autoAi" type="checkbox" checked> Run AI inspection on every scan</label>
+      <div class="dialog-actions">
+        <button value="clear" class="secondary" id="clearKey">Remove key</button>
+        <button value="save" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
