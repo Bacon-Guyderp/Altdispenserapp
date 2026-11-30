@@ -224,7 +224,8 @@
 "town_km": 4.65,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -445,8 +446,7 @@
 "cat": "country",
 "cats": [
 "country",
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -957,7 +957,8 @@
 "town_km": 6.9,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -1554,7 +1555,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -2133,7 +2135,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -2650,8 +2653,7 @@
 "town_km": 1.86,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -2764,7 +2766,8 @@
 "cat": "country",
 "cats": [
 "country",
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -3056,7 +3059,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -3499,7 +3502,8 @@
 "town_km": 1.79,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -3744,8 +3748,7 @@
 "town_km": 5.88,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -4280,7 +4283,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -4347,8 +4351,7 @@
 "cat": "highway",
 "cats": [
 "highway",
-"town",
-"country"
+"town"
 ]
 },
 {
@@ -5281,7 +5284,8 @@
 "town_km": 0.23,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -5415,7 +5419,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -5504,7 +5508,7 @@
 "cat": "country",
 "cats": [
 "country",
-"town"
+"highway"
 ]
 },
 {
@@ -5639,8 +5643,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -6110,7 +6113,8 @@
 "cat": "country",
 "cats": [
 "country",
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -6508,7 +6512,8 @@
 "town_km": 1.67,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -6754,7 +6759,8 @@
 "town_km": 7.14,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -7578,7 +7584,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -7600,7 +7606,8 @@
 "town_km": 5.24,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -8424,7 +8431,8 @@
 "town_km": 3.54,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -8535,7 +8543,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -9272,7 +9280,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -9316,7 +9325,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -9338,7 +9348,8 @@
 "town_km": 0.34,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -10029,8 +10040,7 @@
 "town_km": 1.08,
 "cat": "town",
 "cats": [
-"town",
-"country"
+"town"
 ]
 },
 {
@@ -10208,7 +10218,8 @@
 "town_km": 3.95,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -10831,7 +10842,8 @@
 "town_km": 6.83,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -11010,7 +11022,8 @@
 "town_km": 7.24,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -11594,8 +11607,8 @@
 "town_km": 0.98,
 "cat": "highway",
 "cats": [
-"country",
-"highway"
+"highway",
+"country"
 ]
 },
 {
@@ -11817,8 +11830,7 @@
 "town_km": 6.75,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -12204,7 +12216,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -13103,7 +13116,8 @@
 "town_km": 3.39,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -13326,8 +13340,7 @@
 "town_km": 5.07,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -13371,7 +13384,8 @@
 "town_km": 11.01,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -13618,7 +13632,8 @@
 "town_km": 7.87,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -14088,7 +14103,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -14132,8 +14147,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -15135,7 +15149,8 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -15382,7 +15397,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -15404,7 +15420,8 @@
 "town_km": 0.02,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -15628,7 +15645,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -15650,8 +15668,7 @@
 "town_km": 2.09,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -16121,7 +16138,8 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -16478,7 +16496,8 @@
 "town_km": 7.23,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -16831,8 +16850,7 @@
 "town_km": 0.34,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -17635,7 +17653,8 @@
 "town_km": 6.52,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -18920,7 +18939,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -18988,7 +19007,7 @@
 "cat": "country",
 "cats": [
 "country",
-"town"
+"highway"
 ]
 },
 {
@@ -19501,8 +19520,7 @@
 "town_km": 9.08,
 "cat": "country",
 "cats": [
-"country",
-"remote"
+"country"
 ]
 },
 {
@@ -20192,7 +20210,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -20302,8 +20321,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -20391,7 +20409,8 @@
 "town_km": 0.01,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -20679,8 +20698,7 @@
 "town_km": 3.27,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -20946,7 +20964,8 @@
 "town_km": 0.22,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -21952,7 +21971,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -22400,7 +22420,8 @@
 "town_km": 0.26,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -22600,8 +22621,7 @@
 "town_km": 6.64,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -23291,8 +23311,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -23447,7 +23466,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -23469,7 +23489,8 @@
 "town_km": 9.25,
 "cat": "remote",
 "cats": [
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -23579,7 +23600,8 @@
 "town_km": 1.02,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -23959,7 +23981,8 @@
 "town_km": 5.57,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -24227,7 +24250,8 @@
 "town_km": 1.72,
 "cat": "remote",
 "cats": [
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -24294,8 +24318,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -24652,7 +24675,8 @@
 "town_km": 3.09,
 "cat": "remote",
 "cats": [
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -24807,7 +24831,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -25097,7 +25122,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -25277,8 +25302,7 @@
 "town_km": 0.57,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -25702,7 +25726,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -26482,8 +26507,7 @@
 "town_km": 8.63,
 "cat": "country",
 "cats": [
-"country",
-"remote"
+"country"
 ]
 },
 {
@@ -26728,7 +26752,8 @@
 "town_km": 1.22,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -27309,7 +27334,8 @@
 "town_km": 1.8,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -27441,8 +27467,7 @@
 "town_km": 1.1,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -27576,8 +27601,7 @@
 "town_km": 9.02,
 "cat": "country",
 "cats": [
-"country",
-"remote"
+"country"
 ]
 },
 {
@@ -27822,7 +27846,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -28067,8 +28092,7 @@
 "town_km": 2.76,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -28180,8 +28204,7 @@
 "town_km": 8.3,
 "cat": "country",
 "cats": [
-"country",
-"remote"
+"country"
 ]
 },
 {
@@ -29118,7 +29141,8 @@
 "town_km": 8.39,
 "cat": "remote",
 "cats": [
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -30384,7 +30408,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -31206,8 +31231,7 @@
 "town_km": 8.1,
 "cat": "highway",
 "cats": [
-"highway",
-"remote"
+"highway"
 ]
 },
 {
@@ -32057,7 +32081,8 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -32168,8 +32193,7 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country",
-"town"
+"country"
 ]
 },
 {
@@ -32192,8 +32216,7 @@
 "cat": "highway",
 "cats": [
 "highway",
-"town",
-"country"
+"town"
 ]
 },
 {
@@ -32418,7 +32441,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -32685,8 +32708,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -32845,8 +32867,7 @@
 "cat": "country",
 "cats": [
 "country",
-"highway",
-"remote"
+"highway"
 ]
 },
 {
@@ -33669,7 +33690,8 @@
 "town_km": 8.47,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -33691,8 +33713,7 @@
 "town_km": 0.79,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -33935,7 +33956,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -34606,7 +34628,7 @@
 "cat": "town",
 "cats": [
 "town",
-"country"
+"highway"
 ]
 },
 {
@@ -35588,7 +35610,7 @@
 "cat": "country",
 "cats": [
 "country",
-"town"
+"highway"
 ]
 },
 {
@@ -36881,7 +36903,7 @@
 "cat": "town",
 "cats": [
 "town",
-"country"
+"highway"
 ]
 },
 {
@@ -37016,7 +37038,8 @@
 "cat": "country",
 "cats": [
 "country",
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -37286,7 +37309,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"town"
+"highway"
 ]
 },
 {
@@ -37443,7 +37466,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -37667,8 +37691,7 @@
 "town_km": 1.11,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -38271,7 +38294,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -38986,7 +39010,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"town"
+"highway"
 ]
 },
 {
@@ -39143,7 +39167,7 @@
 "cat": "country",
 "cats": [
 "country",
-"town"
+"highway"
 ]
 },
 {
@@ -39277,8 +39301,7 @@
 "cat": "highway",
 "cats": [
 "highway",
-"remote",
-"town"
+"remote"
 ]
 },
 {
@@ -41305,7 +41328,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -42081,7 +42105,8 @@
 "town_km": 9.67,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -42305,7 +42330,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -42395,8 +42421,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -42530,8 +42555,8 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"country",
 "highway",
+"country",
 "town"
 ]
 },
@@ -42554,8 +42579,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -42600,8 +42624,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -42756,7 +42779,8 @@
 "town_km": 2.73,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -42913,7 +42937,7 @@
 "cat": "country",
 "cats": [
 "country",
-"town"
+"highway"
 ]
 },
 {
@@ -43248,7 +43272,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -43493,7 +43517,8 @@
 "town_km": 0.01,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -44562,7 +44587,8 @@
 "town_km": 1.38,
 "cat": "remote",
 "cats": [
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -44695,8 +44721,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -44718,7 +44743,8 @@
 "town_km": 4.48,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -44965,7 +44991,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -45055,7 +45081,7 @@
 "cat": "country",
 "cats": [
 "country",
-"town"
+"highway"
 ]
 },
 {
@@ -45322,7 +45348,8 @@
 "town_km": 10.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -45411,8 +45438,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -45569,7 +45595,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -45636,7 +45663,8 @@
 "town_km": 3.14,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -46772,7 +46800,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -47038,8 +47066,7 @@
 "town_km": 0.56,
 "cat": "town",
 "cats": [
-"town",
-"country"
+"town"
 ]
 },
 {
@@ -47352,7 +47379,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -47620,8 +47648,7 @@
 "town_km": 0.28,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -47932,7 +47959,8 @@
 "town_km": 0.22,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -47978,7 +48006,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -48176,7 +48204,8 @@
 "town_km": 5.42,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -48331,7 +48360,8 @@
 "town_km": 5.86,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -48444,8 +48474,7 @@
 "town_km": 0.82,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -48892,7 +48921,8 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -49117,8 +49147,7 @@
 "cat": "highway",
 "cats": [
 "highway",
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -49716,7 +49745,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -49892,8 +49922,9 @@
 "town_km": 7.18,
 "cat": "country",
 "cats": [
+"remote",
 "country",
-"remote"
+"highway"
 ]
 },
 {
@@ -50256,7 +50287,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -50389,8 +50421,7 @@
 "town_km": 5.63,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -50548,7 +50579,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -50683,7 +50715,8 @@
 "town_km": 5.98,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -51131,8 +51164,7 @@
 "town_km": 6.17,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -51154,7 +51186,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -51312,7 +51345,8 @@
 "town_km": 0.15,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -51558,7 +51592,8 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -51867,7 +51902,8 @@
 "town_km": 10.99,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -51912,7 +51948,8 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -52977,7 +53014,8 @@
 "town_km": 4.25,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -53177,7 +53215,7 @@
 "cat": "country",
 "cats": [
 "country",
-"town"
+"highway"
 ]
 },
 {
@@ -53245,8 +53283,7 @@
 "town_km": 0.77,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -53891,7 +53928,8 @@
 "town_km": 2.45,
 "cat": "remote",
 "cats": [
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -54046,8 +54084,7 @@
 "town_km": 3.22,
 "cat": "town",
 "cats": [
-"town",
-"country"
+"town"
 ]
 },
 {
@@ -54158,7 +54195,8 @@
 "town_km": 9.53,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -54270,7 +54308,8 @@
 "town_km": 3.94,
 "cat": "remote",
 "cats": [
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -54650,8 +54689,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -54920,8 +54958,7 @@
 "town_km": 2.82,
 "cat": "town",
 "cats": [
-"town",
-"country"
+"town"
 ]
 },
 {
@@ -55386,7 +55423,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -56166,7 +56203,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -56658,7 +56696,8 @@
 "town_km": 6.52,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -56814,7 +56853,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -56836,7 +56876,8 @@
 "town_km": 1.44,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -57350,7 +57391,8 @@
 "cat": "country",
 "cats": [
 "country",
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -58601,7 +58643,8 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -58847,7 +58890,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -59227,7 +59271,7 @@
 "cat": "country",
 "cats": [
 "country",
-"town"
+"highway"
 ]
 },
 {
@@ -60322,7 +60366,8 @@
 "town_km": 7.54,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -61034,7 +61079,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -61723,7 +61769,8 @@
 "town_km": 8.89,
 "cat": "remote",
 "cats": [
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -61901,7 +61948,8 @@
 "town_km": 7.7,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -61946,7 +61994,8 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -62368,7 +62417,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -62457,7 +62507,7 @@
 "cat": "town",
 "cats": [
 "town",
-"country"
+"highway"
 ]
 },
 {
@@ -62479,7 +62529,8 @@
 "town_km": 7.7,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -62700,7 +62751,8 @@
 "town_km": 0.29,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -62723,8 +62775,7 @@
 "cat": "highway",
 "cats": [
 "highway",
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -63012,7 +63063,7 @@
 "cat": "country",
 "cats": [
 "country",
-"town"
+"highway"
 ]
 },
 {
@@ -63478,8 +63529,7 @@
 "town_km": 1.93,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -63701,7 +63751,8 @@
 "town_km": 0.0,
 "cat": "remote",
 "cats": [
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -64055,7 +64106,8 @@
 "town_km": 6.57,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -65082,8 +65134,7 @@
 "town_km": 7.17,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -67317,7 +67368,8 @@
 "town_km": 4.04,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -68103,7 +68155,8 @@
 "town_km": 0.24,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -68151,7 +68204,8 @@
 "town_km": 5.16,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -68587,7 +68641,8 @@
 "town_km": 4.88,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -68731,7 +68786,8 @@
 "town_km": 4.31,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -68901,7 +68957,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -69605,8 +69662,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -69678,7 +69734,8 @@
 "town_km": 2.84,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -70286,8 +70343,7 @@
 "town_km": 0.73,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -70771,7 +70827,8 @@
 "town_km": 2.36,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -71135,7 +71192,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -71376,7 +71433,8 @@
 "town_km": 4.59,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -71401,7 +71459,7 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"highway"
 ]
 },
 {
@@ -71523,7 +71581,8 @@
 "town_km": 9.48,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -71547,7 +71606,8 @@
 "town_km": 4.21,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -71693,8 +71753,7 @@
 "town_km": 0.05,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -72059,7 +72118,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -72253,7 +72313,8 @@
 "town_km": 5.16,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -72543,7 +72604,8 @@
 "town_km": 6.41,
 "cat": "remote",
 "cats": [
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -73006,7 +73068,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -73153,7 +73216,8 @@
 "town_km": 15.28,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -74322,8 +74386,7 @@
 "town_km": 0.78,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -74371,7 +74434,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -74663,7 +74727,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -74711,8 +74776,7 @@
 "town_km": 7.49,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -74953,7 +75017,8 @@
 "town_km": 3.33,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -75317,8 +75382,7 @@
 "town_km": 5.58,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -75390,7 +75454,8 @@
 "town_km": 3.55,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -75512,8 +75577,7 @@
 "town_km": 3.96,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -75609,7 +75673,8 @@
 "town_km": 1.51,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -76411,7 +76476,8 @@
 "town_km": 0.18,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -76749,8 +76815,7 @@
 "cat": "country",
 "cats": [
 "country",
-"highway",
-"remote"
+"highway"
 ]
 },
 {
@@ -77091,7 +77156,7 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"highway"
 ]
 },
 {
@@ -77458,7 +77523,8 @@
 "town_km": 2.73,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -78015,8 +78081,7 @@
 "town_km": 7.93,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -78113,7 +78178,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -78891,7 +78957,8 @@
 "town_km": 4.6,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -79158,7 +79225,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -79667,8 +79735,7 @@
 "town_km": 1.99,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -80343,7 +80410,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -81093,8 +81161,7 @@
 "town_km": 0.84,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -81262,8 +81329,7 @@
 "town_km": 4.76,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -81287,8 +81353,7 @@
 "town_km": 11.72,
 "cat": "highway",
 "cats": [
-"highway",
-"remote"
+"highway"
 ]
 },
 {
@@ -81676,8 +81741,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -81726,7 +81790,8 @@
 "town_km": 2.32,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -81750,7 +81815,8 @@
 "town_km": 3.07,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -82314,7 +82380,8 @@
 "town_km": 0.06,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -82339,8 +82406,7 @@
 "cat": "country",
 "cats": [
 "country",
-"highway",
-"remote"
+"highway"
 ]
 },
 {
@@ -82486,7 +82552,8 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -82631,8 +82698,7 @@
 "town_km": 4.0,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -82656,8 +82722,7 @@
 "town_km": 3.53,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -83649,8 +83714,7 @@
 "town_km": 12.77,
 "cat": "highway",
 "cats": [
-"highway",
-"remote"
+"highway"
 ]
 },
 {
@@ -83746,8 +83810,7 @@
 "town_km": 2.22,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -83892,7 +83955,8 @@
 "town_km": 0.18,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -83991,7 +84055,8 @@
 "town_km": 1.19,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -84183,8 +84248,7 @@
 "town_km": 0.01,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -84376,8 +84440,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -84450,8 +84513,7 @@
 "town_km": 3.57,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -84475,7 +84537,8 @@
 "town_km": 0.8,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -84694,7 +84757,8 @@
 "town_km": 8.98,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -84790,7 +84854,8 @@
 "town_km": 2.48,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -84886,7 +84951,8 @@
 "town_km": 8.6,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -84910,8 +84976,7 @@
 "town_km": 9.05,
 "cat": "highway",
 "cats": [
-"highway",
-"remote"
+"highway"
 ]
 },
 {
@@ -85083,7 +85148,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -85107,8 +85173,7 @@
 "town_km": 4.12,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -85422,7 +85487,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -85737,8 +85803,7 @@
 "town_km": 0.05,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -86126,7 +86191,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -86415,8 +86480,7 @@
 "town_km": 5.02,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -86587,7 +86651,8 @@
 "town_km": 1.01,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -87121,8 +87186,7 @@
 "town_km": 6.6,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -87196,8 +87260,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -87341,7 +87404,8 @@
 "town_km": 4.41,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -87784,7 +87848,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -87832,8 +87896,7 @@
 "town_km": 2.38,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -88003,8 +88066,7 @@
 "cat": "highway",
 "cats": [
 "highway",
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -88077,7 +88139,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -88441,8 +88504,7 @@
 "cat": "highway",
 "cats": [
 "highway",
-"remote",
-"town"
+"remote"
 ]
 },
 {
@@ -88760,7 +88822,8 @@
 "town_km": 3.88,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -89730,8 +89793,7 @@
 "town_km": 3.24,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -89852,7 +89914,8 @@
 "town_km": 2.78,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -90072,8 +90135,7 @@
 "town_km": 0.19,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -90193,8 +90255,7 @@
 "town_km": 3.09,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -90683,8 +90744,7 @@
 "town_km": 14.01,
 "cat": "country",
 "cats": [
-"country",
-"remote"
+"country"
 ]
 },
 {
@@ -90708,7 +90768,8 @@
 "town_km": 7.27,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -90973,7 +91034,8 @@
 "town_km": 2.19,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -91046,8 +91108,7 @@
 "town_km": 1.03,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -91459,7 +91520,8 @@
 "town_km": 4.5,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -91580,7 +91642,8 @@
 "town_km": 0.9,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -91851,7 +91914,8 @@
 "town_km": 3.24,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -92068,7 +92132,8 @@
 "town_km": 11.34,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -92772,8 +92837,7 @@
 "town_km": 0.66,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -93089,7 +93153,8 @@
 "town_km": 2.43,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -93452,8 +93517,7 @@
 "town_km": 1.57,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -93501,8 +93565,7 @@
 "town_km": 3.37,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -94496,8 +94559,7 @@
 "cat": "country",
 "cats": [
 "country",
-"highway",
-"remote"
+"highway"
 ]
 },
 {
@@ -94546,8 +94608,7 @@
 "town_km": 1.59,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -95543,7 +95604,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -95835,7 +95897,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -96003,7 +96065,8 @@
 "town_km": 1.72,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -96125,7 +96188,8 @@
 "town_km": 1.78,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -96223,7 +96287,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -96247,7 +96312,8 @@
 "town_km": 0.22,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -96684,8 +96750,7 @@
 "cat": "country",
 "cats": [
 "country",
-"highway",
-"remote"
+"highway"
 ]
 },
 {
@@ -96781,7 +96846,8 @@
 "town_km": 3.53,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -96805,7 +96871,8 @@
 "town_km": 7.48,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -97099,7 +97166,8 @@
 "town_km": 3.62,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -98170,8 +98238,7 @@
 "cat": "country",
 "cats": [
 "country",
-"highway",
-"remote"
+"highway"
 ]
 },
 {
@@ -98413,7 +98480,8 @@
 "town_km": 3.09,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -98461,7 +98529,8 @@
 "town_km": 1.69,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -98606,7 +98675,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -98776,7 +98846,8 @@
 "town_km": 3.96,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -98874,7 +98945,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -99191,8 +99263,7 @@
 "cat": "highway",
 "cats": [
 "highway",
-"country",
-"remote"
+"country"
 ]
 },
 {
@@ -99289,8 +99360,7 @@
 "town_km": 2.2,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -99507,7 +99577,8 @@
 "town_km": 1.24,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -99627,8 +99698,7 @@
 "town_km": 0.97,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -99652,7 +99722,8 @@
 "town_km": 1.81,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -100795,7 +100866,8 @@
 "town_km": 3.99,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -101763,7 +101835,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -102176,8 +102249,7 @@
 "town_km": 0.34,
 "cat": "town",
 "cats": [
-"town",
-"country"
+"town"
 ]
 },
 {
@@ -102201,8 +102273,7 @@
 "town_km": 0.63,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -102593,8 +102664,7 @@
 "town_km": 0.04,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -102908,8 +102978,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -103368,7 +103437,8 @@
 "town_km": 4.92,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -103441,7 +103511,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -103854,7 +103924,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -104340,7 +104411,8 @@
 "town_km": 2.95,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -104364,8 +104436,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -104854,8 +104925,7 @@
 "cat": "country",
 "cats": [
 "country",
-"highway",
-"remote"
+"highway"
 ]
 },
 {
@@ -105487,7 +105557,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -106044,8 +106115,7 @@
 "town_km": 6.51,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -106190,7 +106260,8 @@
 "town_km": 0.83,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -106482,7 +106553,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -106751,7 +106822,8 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -106897,8 +106969,7 @@
 "cat": "highway",
 "cats": [
 "highway",
-"country",
-"remote"
+"country"
 ]
 },
 {
@@ -107068,8 +107139,7 @@
 "town_km": 3.88,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -107408,8 +107478,7 @@
 "town_km": 2.99,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -107772,8 +107841,7 @@
 "town_km": 5.42,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -107797,8 +107865,7 @@
 "town_km": 5.48,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -107993,8 +108060,7 @@
 "town_km": 6.35,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -108018,7 +108084,8 @@
 "town_km": 6.53,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -108359,7 +108426,8 @@
 "town_km": 1.58,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -108892,7 +108960,8 @@
 "town_km": 4.54,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -110133,8 +110202,7 @@
 "town_km": 6.65,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -110667,8 +110735,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -111689,8 +111756,7 @@
 "town_km": 0.58,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -111787,8 +111853,7 @@
 "town_km": 10.61,
 "cat": "country",
 "cats": [
-"country",
-"remote"
+"country"
 ]
 },
 {
@@ -112296,7 +112361,8 @@
 "town_km": 3.71,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -112753,8 +112819,7 @@
 "town_km": 0.45,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -113579,7 +113644,8 @@
 "town_km": 2.52,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -114359,7 +114425,8 @@
 "town_km": 2.37,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -115158,7 +115225,8 @@
 "town_km": 1.86,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -115544,8 +115612,7 @@
 "town_km": 6.96,
 "cat": "town",
 "cats": [
-"town",
-"country"
+"town"
 ]
 },
 {
@@ -115739,7 +115806,8 @@
 "town_km": 3.18,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -115859,8 +115927,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -116806,7 +116873,8 @@
 "town_km": 6.76,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -117074,7 +117142,8 @@
 "town_km": 3.28,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -117537,7 +117606,8 @@
 "town_km": 7.99,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -117709,8 +117779,7 @@
 "town_km": 6.04,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -117734,8 +117803,7 @@
 "town_km": 9.26,
 "cat": "country",
 "cats": [
-"country",
-"remote"
+"country"
 ]
 },
 {
@@ -118147,7 +118215,8 @@
 "town_km": 4.48,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -118460,7 +118529,8 @@
 "town_km": 4.63,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -118583,7 +118653,8 @@
 "town_km": 9.69,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -118971,8 +119042,7 @@
 "town_km": 5.36,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -119166,7 +119236,8 @@
 "town_km": 2.61,
 "cat": "remote",
 "cats": [
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -119311,7 +119382,8 @@
 "town_km": 4.31,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -119729,7 +119801,8 @@
 "town_km": 2.86,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -120093,7 +120166,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -120166,8 +120240,7 @@
 "town_km": 0.57,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -120410,8 +120483,7 @@
 "cat": "country",
 "cats": [
 "country",
-"highway",
-"remote"
+"highway"
 ]
 },
 {
@@ -120509,7 +120581,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -120605,8 +120678,7 @@
 "town_km": 2.81,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -120896,7 +120968,8 @@
 "town_km": 0.01,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -120993,7 +121066,8 @@
 "town_km": 4.62,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -121282,8 +121356,7 @@
 "town_km": 6.18,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -121307,8 +121380,7 @@
 "town_km": 7.77,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -121404,7 +121476,8 @@
 "town_km": 20.04,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -121597,8 +121670,7 @@
 "town_km": 3.74,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -121746,7 +121818,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -121842,7 +121915,8 @@
 "town_km": 0.76,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -121939,8 +122013,7 @@
 "town_km": 4.53,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -122013,7 +122086,8 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -122354,8 +122428,7 @@
 "town_km": 4.27,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -122427,8 +122500,7 @@
 "town_km": 11.76,
 "cat": "country",
 "cats": [
-"country",
-"remote"
+"country"
 ]
 },
 {
@@ -122596,8 +122668,7 @@
 "town_km": 0.1,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -122672,8 +122743,7 @@
 "town_km": 4.13,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -122941,7 +123011,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -123014,7 +123085,7 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"highway"
 ]
 },
 {
@@ -124035,8 +124106,7 @@
 "town_km": 8.87,
 "cat": "highway",
 "cats": [
-"highway",
-"remote"
+"highway"
 ]
 },
 {
@@ -124061,8 +124131,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -124158,7 +124227,8 @@
 "town_km": 0.99,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -124282,7 +124352,8 @@
 "town_km": 6.15,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -124475,7 +124546,8 @@
 "town_km": 9.26,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -124595,8 +124667,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -124644,8 +124715,7 @@
 "town_km": 1.91,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -125179,7 +125249,8 @@
 "town_km": 6.11,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -125323,7 +125394,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -125736,8 +125808,7 @@
 "cat": "highway",
 "cats": [
 "highway",
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -125761,7 +125832,8 @@
 "town_km": 10.8,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -126803,7 +126875,8 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -127093,7 +127166,8 @@
 "town_km": 3.37,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -127190,7 +127264,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -128061,7 +128136,8 @@
 "town_km": 1.65,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -128230,8 +128306,7 @@
 "town_km": 4.92,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -128547,7 +128622,8 @@
 "town_km": 2.46,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -128960,7 +129036,8 @@
 "town_km": 7.88,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -129033,8 +129110,7 @@
 "town_km": 5.7,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -129082,8 +129158,7 @@
 "town_km": 3.12,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -129228,7 +129303,8 @@
 "town_km": 12.2,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -129350,8 +129426,7 @@
 "town_km": 3.83,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -129959,8 +130034,7 @@
 "town_km": 0.44,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -130178,7 +130252,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -130348,7 +130423,8 @@
 "town_km": 1.56,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -131687,7 +131763,7 @@
 "cat": "country",
 "cats": [
 "country",
-"town"
+"highway"
 ]
 },
 {
@@ -131808,8 +131884,7 @@
 "town_km": 0.34,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -132053,7 +132128,8 @@
 "town_km": 6.09,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -132421,7 +132497,8 @@
 "town_km": 9.09,
 "cat": "remote",
 "cats": [
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -132784,7 +132861,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -133125,7 +133202,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -133657,8 +133735,7 @@
 "town_km": 0.85,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -134024,7 +134101,8 @@
 "cat": "town",
 "cats": [
 "town",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -134752,7 +134830,8 @@
 "town_km": 0.3,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -135018,7 +135097,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -135311,7 +135391,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -135531,8 +135612,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -135581,7 +135661,8 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -136852,7 +136933,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -137022,7 +137104,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -137070,8 +137152,7 @@
 "town_km": 0.06,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -137363,7 +137444,8 @@
 "town_km": 1.27,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -137604,8 +137686,7 @@
 "town_km": 3.51,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -137851,8 +137932,7 @@
 "town_km": 6.52,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -137901,8 +137981,7 @@
 "cat": "highway",
 "cats": [
 "highway",
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -138120,7 +138199,8 @@
 "town_km": 0.32,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -138704,7 +138784,8 @@
 "town_km": 0.2,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -138850,7 +138931,8 @@
 "cat": "town",
 "cats": [
 "town",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -139529,7 +139611,8 @@
 "town_km": 1.74,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -139916,7 +139999,8 @@
 "town_km": 9.24,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -140569,7 +140653,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -140594,8 +140679,7 @@
 "cat": "country",
 "cats": [
 "country",
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -140715,7 +140799,8 @@
 "town_km": 5.05,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -140739,8 +140824,7 @@
 "town_km": 5.69,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -141181,8 +141265,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -141447,8 +141530,7 @@
 "town_km": 0.54,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -141496,7 +141578,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -142006,8 +142089,7 @@
 "town_km": 7.15,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -142177,7 +142259,8 @@
 "town_km": 7.71,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -142398,7 +142481,8 @@
 "town_km": 5.63,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -142594,7 +142678,8 @@
 "town_km": 6.14,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -142618,8 +142703,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -143132,7 +143216,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -143715,7 +143800,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -144077,8 +144163,7 @@
 "town_km": 7.08,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -144515,7 +144600,8 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -144539,8 +144625,7 @@
 "town_km": 4.69,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -144808,8 +144893,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -145245,7 +145329,8 @@
 "town_km": 5.45,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -145561,7 +145646,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -145682,7 +145767,8 @@
 "town_km": 4.44,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -146188,8 +146274,7 @@
 "town_km": 0.08,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -146237,8 +146322,7 @@
 "town_km": 3.24,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -146629,7 +146713,8 @@
 "town_km": 7.71,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -146702,7 +146787,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -146921,7 +147007,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -147406,7 +147493,8 @@
 "town_km": 7.45,
 "cat": "remote",
 "cats": [
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -147770,8 +147858,7 @@
 "town_km": 1.5,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -148232,7 +148319,8 @@
 "town_km": 3.37,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -148449,8 +148537,7 @@
 "town_km": 0.49,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -148474,7 +148561,8 @@
 "town_km": 0.75,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -149270,7 +149358,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -149537,7 +149626,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -149875,7 +149965,8 @@
 "town_km": 2.84,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -150167,7 +150258,8 @@
 "town_km": 3.29,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -150410,7 +150502,8 @@
 "town_km": 1.35,
 "cat": "remote",
 "cats": [
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -150894,7 +150987,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -151184,8 +151278,7 @@
 "town_km": 10.62,
 "cat": "highway",
 "cats": [
-"highway",
-"remote"
+"highway"
 ]
 },
 {
@@ -151355,7 +151448,7 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"highway"
 ]
 },
 {
@@ -151622,7 +151715,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -151938,8 +152031,7 @@
 "cat": "highway",
 "cats": [
 "highway",
-"country",
-"remote"
+"country"
 ]
 },
 {
@@ -151963,8 +152055,7 @@
 "town_km": 3.25,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -152136,7 +152227,8 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -152259,8 +152351,7 @@
 "town_km": 6.94,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -152480,7 +152571,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -152915,7 +153007,8 @@
 "town_km": 5.95,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -153035,7 +153128,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -153132,8 +153226,7 @@
 "town_km": 3.0,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -153207,8 +153300,7 @@
 "town_km": 0.08,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -153232,7 +153324,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -153743,7 +153836,8 @@
 "town_km": 1.48,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -153914,8 +154008,7 @@
 "town_km": 1.33,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -154936,7 +155029,8 @@
 "town_km": 0.0,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -155303,8 +155397,7 @@
 "town_km": 10.84,
 "cat": "country",
 "cats": [
-"country",
-"remote"
+"country"
 ]
 },
 {
@@ -155598,8 +155691,7 @@
 "town_km": 11.78,
 "cat": "highway",
 "cats": [
-"highway",
-"remote"
+"highway"
 ]
 },
 {
@@ -155647,7 +155739,8 @@
 "town_km": 0.61,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -155721,8 +155814,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -155794,7 +155886,8 @@
 "town_km": 0.15,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -155890,7 +155983,8 @@
 "town_km": 3.21,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -155915,8 +156009,7 @@
 "cat": "highway",
 "cats": [
 "highway",
-"country",
-"remote"
+"country"
 ]
 },
 {
@@ -156063,8 +156156,7 @@
 "town_km": 2.66,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -156500,8 +156592,7 @@
 "town_km": 2.3,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -157787,8 +157878,7 @@
 "town_km": 14.09,
 "cat": "country",
 "cats": [
-"country",
-"remote"
+"country"
 ]
 },
 {
@@ -157956,8 +158046,7 @@
 "town_km": 12.65,
 "cat": "highway",
 "cats": [
-"highway",
-"remote"
+"highway"
 ]
 },
 {
@@ -157981,8 +158070,7 @@
 "town_km": 0.22,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -158830,8 +158918,7 @@
 "town_km": 3.86,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -158855,8 +158942,7 @@
 "town_km": 2.52,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -159072,8 +159158,7 @@
 "town_km": 0.05,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -159145,7 +159230,8 @@
 "town_km": 1.51,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -159612,7 +159698,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -160148,8 +160235,7 @@
 "town_km": 6.16,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -160222,7 +160308,8 @@
 "town_km": 3.31,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -160415,7 +160502,8 @@
 "town_km": 4.82,
 "cat": "remote",
 "cats": [
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -160635,7 +160723,8 @@
 "town_km": 3.23,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -160708,8 +160797,7 @@
 "town_km": 5.11,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -160733,7 +160821,8 @@
 "town_km": 17.43,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -161192,8 +161281,7 @@
 "town_km": 6.1,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -161362,8 +161450,7 @@
 "town_km": 5.74,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -161656,7 +161743,8 @@
 "town_km": 1.64,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -162068,7 +162156,8 @@
 "town_km": 0.0,
 "cat": "town",
 "cats": [
-"town"
+"town",
+"highway"
 ]
 },
 {
@@ -162117,8 +162206,7 @@
 "cat": "country",
 "cats": [
 "country",
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -162435,7 +162523,8 @@
 "town_km": 2.46,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -162483,8 +162572,7 @@
 "town_km": 4.53,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -162581,8 +162669,7 @@
 "town_km": 3.96,
 "cat": "remote",
 "cats": [
-"remote",
-"country"
+"remote"
 ]
 },
 {
@@ -163288,7 +163375,8 @@
 "town_km": 4.88,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -164114,7 +164202,8 @@
 "town_km": 3.96,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -164211,7 +164300,7 @@
 "cat": "remote",
 "cats": [
 "remote",
-"country"
+"highway"
 ]
 },
 {
@@ -164283,8 +164372,7 @@
 "town_km": 3.46,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -164502,7 +164590,8 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"remote",
+"highway"
 ]
 },
 {
@@ -164600,8 +164689,7 @@
 "town_km": 0.0,
 "cat": "highway",
 "cats": [
-"highway",
-"town"
+"highway"
 ]
 },
 {
@@ -164819,7 +164907,8 @@
 "town_km": 9.14,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -165328,8 +165417,7 @@
 "town_km": 4.36,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -165500,8 +165588,7 @@
 "town_km": 2.72,
 "cat": "highway",
 "cats": [
-"highway",
-"country"
+"highway"
 ]
 },
 {
@@ -165839,7 +165926,8 @@
 "town_km": 1.58,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -166033,7 +166121,7 @@
 "cat": "country",
 "cats": [
 "country",
-"remote"
+"highway"
 ]
 },
 {
@@ -166978,7 +167066,8 @@
 "town_km": 6.64,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {
@@ -167027,7 +167116,8 @@
 "town_km": 5.09,
 "cat": "country",
 "cats": [
-"country"
+"country",
+"highway"
 ]
 },
 {

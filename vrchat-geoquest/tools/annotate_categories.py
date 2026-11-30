@@ -7,7 +7,7 @@ data below then adds a category the photo also leans towards (--map-min), e.g. a
 road the census calls a US highway that looks highway-ish. Places without a
 photo score use the map data alone:
 
-  highway   on an interstate or US highway (add NC routes with --road-types IUS) (US Census TIGER/Line
+  highway   on an interstate, US highway or NC route (--road-types IU leaves NC routes out) (US Census TIGER/Line
             primary + secondary roads, art/nc_highways.json.gz, public domain)
   town      inside a city / town / village / CDP's limits (town_km == 0, from annotate_towns.py)
   remote    "middle of nowhere": outside towns and at least --remote-km from the nearest one
@@ -75,7 +75,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", default=DEFAULT_LOCATIONS)
     ap.add_argument("--highway-m", type=float, default=40, help="max distance from a highway's centre line")
-    ap.add_argument("--road-types", default="IU",
+    ap.add_argument("--road-types", default="IUS",
                     help="which roads count as highways: I = interstates, U = US highways, S = NC highways")
     ap.add_argument("--remote-km", type=float, default=8, help="min distance from any town for 'middle of nowhere'")
     ap.add_argument("--photo-min", type=float, default=0.30, help="photo score that puts a place in a category")
