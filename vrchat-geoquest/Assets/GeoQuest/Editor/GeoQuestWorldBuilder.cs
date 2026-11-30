@@ -24,7 +24,7 @@ public class GeoQuestWorldBuilder : EditorWindow
     const string Root = "Assets/GeoQuest";
     const string Gen = Root + "/Generated";
 
-    [Serializable] class Loc { public int id; public float lat, lon; public string title, country, iso, author, license, page, src, file, source, kind, town, cat; public float town_km = -1f; }
+    [Serializable] class Loc { public int id; public float lat, lon; public string title, country, iso, author, license, page, src, file, source, kind, town, cat; public string[] cats; public float town_km = -1f; }
     [Serializable] class Bounds { public float min_lon = -84.7f, max_lon = -75.1f, min_lat = 33.25f, max_lat = 37.15f; }
     [Serializable] class LocFile { public string region; public Bounds bounds; public float score_km; public Loc[] locations; }
 
@@ -534,7 +534,7 @@ public class GeoQuestWorldBuilder : EditorWindow
         mgr.credits = new string[locs.Length];
         mgr.kinds = new int[locs.Length];
         mgr.townKm = new float[locs.Length];
-        mgr.locCat = new int[locs.Length];
+        mgr.locCatBits = new int[locs.Length];
         string baseUrl = imageBaseUrl.Trim();
         if (!baseUrl.EndsWith("/")) baseUrl += "/";
         for (int i = 0; i < locs.Length; i++)
@@ -546,7 +546,7 @@ public class GeoQuestWorldBuilder : EditorWindow
             bool hasTown = !string.IsNullOrEmpty(l.town) && l.town_km >= 0f;
             mgr.titles[i] = hasTown ? l.town : (l.title ?? "");
             mgr.townKm[i] = hasTown ? l.town_km : -1f;
-            mgr.locCat[i] = l.cat == "highway" ? 0 : l.cat == "town" ? 1 : l.cat == "country" ? 2 : l.cat == "remote" ? 3 : -1;
+            mgr.locCatBits[i] = CategoryBits(l.cats != null && l.cats.Length > 0 ? l.cats : new[] { l.cat });
             mgr.countries[i] = l.country ?? "";
             mgr.kinds[i] = l.kind == "flat" ? 1 : 0;
             mgr.credits[i] = (l.author ?? "Unknown") + " (" + l.license + "), " + (string.IsNullOrEmpty(l.source) ? "Wikimedia Commons" : l.source);
@@ -577,6 +577,20 @@ public class GeoQuestWorldBuilder : EditorWindow
     }
 
     // ------------------------------------------------------------------ helpers
+
+    static readonly string[] CategoryKeys = { "highway", "town", "country", "remote" };
+
+    /// <summary>["country", "remote"] -> bits for GeoGameManager.locCatBits.</summary>
+    static int CategoryBits(string[] cats)
+    {
+        int bits = 0;
+        foreach (var c in cats)
+        {
+            int k = Array.IndexOf(CategoryKeys, c);
+            if (k >= 0) bits |= 1 << k;
+        }
+        return bits;
+    }
 
     static Type FindType(string name) => AppDomain.CurrentDomain.GetAssemblies()
         .SelectMany(a => { try { return a.GetTypes(); } catch { return new Type[0]; } })
