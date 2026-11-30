@@ -23,7 +23,7 @@ from geo_common import DEFAULT_LOCATIONS
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "art", "photo_categories.json.gz")
 CATS = ["highway", "town", "country", "remote"]
-BIAS = {"highway": 0.0, "town": 0.0, "country": 0.0, "remote": 0.0}   # calibration, in cosine units
+BIAS = {"highway": 0.0, "town": 0.0, "country": 0.01, "remote": 0.0}   # calibration, in cosine units
 PROMPTS = {
     "highway": ["a photo of an interstate highway",
                 "a photo of a divided highway with two or more lanes each way and a grass median",
