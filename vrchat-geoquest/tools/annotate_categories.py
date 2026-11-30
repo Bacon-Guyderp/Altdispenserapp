@@ -1,4 +1,11 @@
-"""Sort every place into a category for the in-game Categories filter.
+"""Sort every place into the in-game Categories (a place can be in several).
+
+What the photo shows comes first: classify_photos.py looked at every photo and
+scored it for each category (art/photo_categories.json.gz). A place gets every
+category it scores at least --photo-min for, and always its best one. The map
+data below then adds a category the photo also leans towards (--map-min), e.g. a
+road the census calls a US highway that looks highway-ish. Places without a
+photo score use the map data alone:
 
   highway   on an interstate or US highway (add NC routes with --road-types IUS) (US Census TIGER/Line
             primary + secondary roads, art/nc_highways.json.gz, public domain)
@@ -6,7 +13,7 @@
   remote    "middle of nowhere": outside towns and at least --remote-km from the nearest one
   country   everything else: country roads outside towns
 
-Highway wins over town (an interstate through Raleigh counts as highway).
+Writes "cats" (all of a place's categories) and "cat" (its best one).
 Run after annotate_towns.py.   python annotate_categories.py [--file locations.json]
 """
 import argparse, collections, gzip, json, math, os
@@ -17,6 +24,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KX = 111.32 * math.cos(math.radians(35.5))
 KY = 110.57
 CELL = 0.5   # km grid for the road index
+CATS = ["highway", "town", "country", "remote"]
+PHOTO_SCORES = os.path.join(HERE, "art", "photo_categories.json.gz")
+
+
+def load_photo_scores():
+    if not os.path.exists(PHOTO_SCORES):
+        return {}
+    with gzip.open(PHOTO_SCORES, "rt", encoding="utf-8") as f:
+        d = json.load(f)
+    order = [d["cats"].index(c) for c in CATS]
+    return {k: [v[i] for i in order] for k, v in d["probs"].items()}
 
 
 def load_roads(types):
@@ -60,11 +78,15 @@ def main():
     ap.add_argument("--road-types", default="IU",
                     help="which roads count as highways: I = interstates, U = US highways, S = NC highways")
     ap.add_argument("--remote-km", type=float, default=8, help="min distance from any town for 'middle of nowhere'")
+    ap.add_argument("--photo-min", type=float, default=0.30, help="photo score that puts a place in a category")
+    ap.add_argument("--map-min", type=float, default=0.15, help="photo score a map-data category also needs")
     a = ap.parse_args()
+    scores = load_photo_scores()
     ra, rb, grid = load_roads(set(a.road_types))
     with open(a.file, encoding="utf-8") as f:
         meta = json.load(f)
     counts = collections.Counter()
+    multi = 0
     for p in meta["locations"]:
         d = road_km(p["lon"] * KX, p["lat"] * KY, ra, rb, grid)
         tk = p.get("town_km", -1)
@@ -76,11 +98,24 @@ def main():
             cat = "remote"
         else:
             cat = "country"
-        p["cat"] = cat
-        counts[(cat, p.get("kind", "pano"))] += 1
+        pr = scores.get(p["key"])
+        if pr is None:
+            cats = [cat]
+        else:
+            best = max(range(4), key=lambda k: pr[k])
+            cats = {CATS[best]} | {CATS[k] for k in range(4) if pr[k] >= a.photo_min}
+            if pr[CATS.index(cat)] >= a.map_min:
+                cats.add(cat)                     # the map agrees, and the photo doesn't rule it out
+            cats = sorted(cats, key=lambda c: -pr[CATS.index(c)])
+            cat = CATS[best]
+        p["cat"], p["cats"] = cat, cats
+        multi += len(cats) > 1
+        for c in cats:
+            counts[(c, p.get("kind", "pano"))] += 1
     with open(a.file, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=0)
-    for c in ("highway", "town", "country", "remote"):
+    print(f"{len(scores)} photo scores used; {multi} places are in more than one category")
+    for c in CATS:
         print(f"{c:8s} {counts[(c, 'pano')]:5d} 360°  {counts[(c, 'flat')]:5d} flat")
 
 

@@ -104,13 +104,17 @@ remembered between visits.
 ## Categories
 In the lobby, **Categories** opens a menu of four kinds of place. Switch any of them on or off,
 and the choice combines with counties and Photo type:
-* **Interstates & highways**: on an interstate or US highway (US Census TIGER/Line roads).
-* **Towns & cities**: inside a city, town, village or named community's limits.
-* **Country roads**: outside any town and off the main highways.
-* **Middle of nowhere**: like country roads, but at least 8 km (5 mi) from the nearest town.
+* **Interstates & highways**: interstates, freeways and big multi-lane highways.
+* **Towns & cities**: town and city streets, neighbourhoods, shops and parking lots.
+* **Country roads**: two-lane rural roads past fields, farms and a few houses.
+* **Middle of nowhere**: deep woods, swamps and mountains with nothing around.
 
-`tools/annotate_categories.py` assigns these. Use `--road-types IUS` to also count numbered NC
-routes as highways.
+Every photo was looked at and sorted by what it shows (`tools/classify_photos.py`, using the
+CLIP image model). A photo can be in more than one category, for example a country road that's
+also in the middle of nowhere. `tools/annotate_categories.py` turns those photo scores into each
+place's categories, and adds a category the map data (US Census roads and town limits) agrees
+with. Places harvested later without a photo score fall back to the map data alone; run
+`classify_photos.py` on them to sort them by sight too.
 
 ## Hiding the boards
 The **Boards** button under the map hides or shows the status, score and info boards so they

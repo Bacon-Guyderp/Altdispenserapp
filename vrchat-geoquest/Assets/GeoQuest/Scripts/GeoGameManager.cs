@@ -32,7 +32,7 @@ public class GeoGameManager : UdonSharpBehaviour
     public int[] kinds;                 // 0 = 360° panorama, 1 = flat photo
     public int[] locCounty;             // county index of each place (-1 = none)
     public float[] townKm;
-    public int[] locCat;                // 0 highway, 1 town, 2 country road, 3 middle of nowhere, -1 unknown              // 0 = inside the town named in titles[], >0 = km to it, <0 = titles[] is a full label
+    public int[] locCatBits;            // categories of each place, bit 0 highway, 1 town, 2 country road, 3 middle of nowhere (0 = unknown)              // 0 = inside the town named in titles[], >0 = km to it, <0 = titles[] is a full label
 
     [Header("County picker (written by Build World)")]
     public string[] countyNames;
@@ -292,15 +292,20 @@ public class GeoGameManager : UdonSharpBehaviour
             if (photoMode == 2 && !IsFlat(i)) continue;
             int c = CountyOf(i);
             bool countyOk = c < 0 ? allCounties : CountyOn(c);
-            int k = CategoryOf(i);
-            bool catOk = CategoryOn(k);
+            int bits = CategoryBits(i);
+            bool catOk = CategoriesOn(bits);
             if (catOk) _countyCount[c < 0 ? _nCounties : c]++;
-            if (countyOk && k >= 0) _catCount[k]++;
+            if (countyOk)
+                for (int k = 0; k < CATEGORIES; k++) if ((bits & (1 << k)) != 0) _catCount[k]++;
             if (countyOk && catOk) _inPlay++;
         }
     }
 
-    private int CategoryOf(int loc) { return (locCat != null && loc < locCat.Length) ? locCat[loc] : -1; }
+    /// <summary>A place's categories as bits. A photo can be in more than one (a country road in the middle of nowhere).</summary>
+    private int CategoryBits(int loc) { return (locCatBits != null && loc < locCatBits.Length) ? locCatBits[loc] : 0; }
+
+    /// <summary>Is a place with these categories in play? Places with no category always are.</summary>
+    private bool CategoriesOn(int bits) { return bits == 0 || (bits & categoryMask) != 0; }
 
     public bool CategoryOn(int k) { return k < 0 || (categoryMask & (1 << k)) != 0; }
 
@@ -352,7 +357,7 @@ public class GeoGameManager : UdonSharpBehaviour
     {
         if (photoMode == 1 && IsFlat(loc)) return false;
         if (photoMode == 2 && !IsFlat(loc)) return false;
-        if (!CategoryOn(CategoryOf(loc))) return false;
+        if (!CategoriesOn(CategoryBits(loc))) return false;
         int c = CountyOf(loc);
         return c < 0 ? AllCountiesOn() : CountyOn(c);
     }
@@ -989,8 +994,14 @@ public class GeoGameManager : UdonSharpBehaviour
         {
             string s = "<b>" + PlaceName(loc) + "</b>";
             if (countries[loc] != "") s += "\n" + countries[loc];
-            int cat = CategoryOf(loc);
-            if (cat >= 0) s += "  <size=75%>(" + categoryNames[cat] + ")</size>";
+            int bits = CategoryBits(loc);
+            if (bits != 0)
+            {
+                string names = "";
+                for (int k = 0; k < CATEGORIES; k++)
+                    if ((bits & (1 << k)) != 0) names += (names == "" ? "" : ", ") + categoryNames[k];
+                s += "  <size=75%>(" + names + ")</size>";
+            }
             if (g != null && g.HasGuess(gameId, round, loc))
                 s += "\nYou were " + FormatKm(g.distanceKm) + " away: <b>+" + g.roundScore.ToString("N0") + "</b>";
             else s += "\nYou didn't guess: +0";
