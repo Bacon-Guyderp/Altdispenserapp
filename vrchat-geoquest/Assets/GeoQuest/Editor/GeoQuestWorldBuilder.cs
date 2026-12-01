@@ -24,7 +24,7 @@ public class GeoQuestWorldBuilder : EditorWindow
     const string Root = "Assets/GeoQuest";
     const string Gen = Root + "/Generated";
 
-    [Serializable] class Loc { public int id; public float lat, lon; public string title, country, iso, author, license, page, src, file, source, kind; }
+    [Serializable] class Loc { public int id; public float lat, lon; public string title, country, iso, author, license, page, src, file, source, kind, town, cat; public string[] cats; public float town_km = -1f; }
     [Serializable] class Bounds { public float min_lon = -84.7f, max_lon = -75.1f, min_lat = 33.25f, max_lat = 37.15f; }
     [Serializable] class LocFile { public string region; public Bounds bounds; public float score_km; public Loc[] locations; }
 
@@ -113,11 +113,15 @@ public class GeoQuestWorldBuilder : EditorWindow
         EditorUtility.DisplayDialog("GeoQuest", "Got " + LoadLocs().Length + " places.", "OK");
     }
 
-    LocFile LoadFile() => locationsJson == null ? null : JsonUtility.FromJson<LocFile>(locationsJson.text);
+    LocFile LoadFile()
+    {
+        string text = locationsJson != null ? locationsJson.text : ReadData("locations.json");
+        return string.IsNullOrEmpty(text) ? null : JsonUtility.FromJson<LocFile>(text);
+    }
 
     Loc[] LoadLocs()
     {
-        if (locationsJson == null) return new Loc[0];
+        if (locationsJson == null && ReadData("locations.json") == null) return new Loc[0];
         var f = LoadFile();
         return (f?.locations ?? new Loc[0]).Where(l => l != null && !string.IsNullOrEmpty(l.src)).Take(maxPlaces).ToArray();
     }
@@ -137,13 +141,21 @@ public class GeoQuestWorldBuilder : EditorWindow
             EditorUtility.DisplayDialog("GeoQuest", "This world needs VRChat Worlds SDK 3.7.0 or newer (Player Objects). Update it in the VRChat Creator Companion.", "OK");
             return false;
         }
-        if (!EnsureProgramAssets()) return false;
+        if (!EnsureProgramAssets(out _)) return false;
+        string missing = ImportMissingAssets();
+        if (missing != null)
+        {
+            EditorUtility.DisplayDialog("GeoQuest", "These GeoQuest files haven't finished importing yet:\n\n" + missing +
+                "\n\nWait for Unity to finish importing (the spinner in the bottom-right corner), then try again.", "OK");
+            return false;
+        }
 
         var locs = LoadLocs();
         if (locs.Length == 0 && !EditorUtility.DisplayDialog("GeoQuest",
                 "No places found in locations.json. Build an empty world anyway?", "Build", "Cancel")) return false;
 
         Directory.CreateDirectory(Gen);
+        // The textures' import settings ship in their .meta files; this only reimports one whose settings were changed.
         // Re-load after configuring: a reimport can leave the old in-memory texture invalid.
         worldMap = ConfigureTexture(worldMap ? worldMap : AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Textures/NCMap.png"), 4096, true);
         lobbyPanorama = ConfigureTexture(lobbyPanorama ? lobbyPanorama : AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Textures/LobbyPanorama.png"), 2048, false);
@@ -155,8 +167,13 @@ public class GeoQuestWorldBuilder : EditorWindow
         Undo.RegisterCreatedObjectUndo(root, "Build GeoQuest");
 
         // ---- materials
-        var panoMat = Mat("Panorama", Shader.Find("GeoQuest/Panorama"), Color.white, lobbyPanorama);
-        var mapMat = Mat("Map", Shader.Find("Unlit/Texture"), Color.white, worldMap);
+        // The map and panorama materials ship ready-made in Materials/ with their textures assigned.
+        // County picker data: an id per pixel, and a 128x1 texture the game repaints as counties are switched.
+        var idTex = ConfigureDataTexture(Root + "/Textures/CountyIds.png");
+        var selTex = ConfigureDataTexture(Root + "/Textures/CountySelection.png");
+        var panoMat = BakedMat("Panorama", Shader.Find("GeoQuest/Panorama"), ("_MainTex", lobbyPanorama));
+        var mapMat = BakedMat("Map", Shader.Find("GeoQuest/Map") ?? Shader.Find("Unlit/Texture"),
+                              ("_MainTex", worldMap), ("_IdTex", idTex), ("_SelTex", selTex));
         var screenMat = Mat("PhotoScreen", Shader.Find("Unlit/Texture"), Color.white);
         var cMine = Mat("PinMine", ColorShader(), new Color(0.2f, 0.9f, 0.3f));
         var cAnswer = Mat("PinAnswer", ColorShader(), new Color(1f, 0.2f, 0.2f));
@@ -176,7 +193,7 @@ public class GeoQuestWorldBuilder : EditorWindow
         var sphere = Prim(PrimitiveType.Sphere, "PanoramaSphere", root.transform, Vector3.zero, Vector3.one * 200f, panoMat, false);
 
         // ---- big screen for flat (non-360) photos, straight ahead above the map
-        var screen = Prim(PrimitiveType.Quad, "PhotoScreen", root.transform, new Vector3(0, 3.6f, 5f), new Vector3(6.1f, 4.6f, 1f), screenMat, false);
+        var screen = Prim(PrimitiveType.Quad, "PhotoScreen", root.transform, new Vector3(0, 4.1f, 6.2f), new Vector3(7.2f, 5.4f, 1f), screenMat, false);
         screen.SetActive(false);
 
         // ---- floor: invisible walkable area plus a small visible disc
@@ -185,7 +202,7 @@ public class GeoQuestWorldBuilder : EditorWindow
         // Play area: z from about -5.6 (behind the floor map) to +2 (the map table).
         floor.transform.localPosition = new Vector3(0, -0.05f, -1.8f);
         floor.AddComponent<BoxCollider>().size = new Vector3(9f, 0.1f, 8f);
-        Prim(PrimitiveType.Cylinder, "FloorDisc", root.transform, new Vector3(0, -0.005f, 0.1f), new Vector3(3.6f, 0.005f, 3.6f), cFloor, false);
+        Prim(PrimitiveType.Cylinder, "FloorDisc", root.transform, new Vector3(0, -0.005f, 0f), new Vector3(2.4f, 0.005f, 2.4f), cFloor, false);
         // invisible walls so nobody walks off into the photo
         for (int i = 0; i < 4; i++)
         {
@@ -210,7 +227,7 @@ public class GeoQuestWorldBuilder : EditorWindow
         var quad = Prim(PrimitiveType.Quad, "Map", mapRoot, Vector3.zero, new Vector3(W, H, 1), mapMat, false);
         var mapCol = quad.AddComponent<BoxCollider>();
         mapCol.size = new Vector3(1, 1, 0.02f);
-        Prim(PrimitiveType.Cube, "Frame", mapRoot, new Vector3(0, -0.06f, 0.025f), new Vector3(W + 0.08f, H + 0.32f, 0.03f), cFrame, false);
+        Prim(PrimitiveType.Cube, "Frame", mapRoot, new Vector3(0, -0.28f, 0.025f), new Vector3(W + 0.08f, H + 0.76f, 0.03f), cFrame, false);
         Prim(PrimitiveType.Cylinder, "Leg", root.transform, new Vector3(0, 0.45f, 0.95f), new Vector3(0.08f, 0.45f, 0.08f), cFrame, false);
         var pinRoot = new GameObject("Pins").transform;
         pinRoot.SetParent(mapRoot, false);
@@ -265,6 +282,19 @@ public class GeoQuestWorldBuilder : EditorWindow
         Button(">", mapRoot, Bp(-0.34f), bs, cBtn, fontMat, map, nameof(MapBoard.PanRight));
         Button("^", mapRoot, Bp(-0.16f), bs, cBtn, fontMat, map, nameof(MapBoard.PanUp));
         Button("v", mapRoot, Bp(0.02f), bs, cBtn, fontMat, map, nameof(MapBoard.PanDown));
+        Button("Boards", mapRoot, Bp(-0.75f, -0.26f), new Vector3(0.4f, 0.1f, 0.05f), cBtn, fontMat, mgr, nameof(GeoGameManager.ToggleBoards));
+        mgr.boardObjects = new[] { status.transform.parent.gameObject, score.transform.parent.gameObject, info.transform.parent.gameObject };
+        Button("Music on/off", mapRoot, Bp(-0.75f, -0.39f), new Vector3(0.4f, 0.1f, 0.05f), cBtn, fontMat, mgr, nameof(GeoGameManager.ToggleMusic));
+        Button("Units: km / miles", mapRoot, Bp(-0.25f, -0.26f), new Vector3(0.5f, 0.1f, 0.05f), cBtn, fontMat, mgr, nameof(GeoGameManager.ToggleUnits));
+        Button("Fix laser aim", mapRoot, Bp(-0.25f, -0.13f), new Vector3(0.5f, 0.1f, 0.05f), cBtn, fontMat, map, nameof(MapBoard.StartCalibration));
+        var calib = new GameObject("AimTarget");
+        calib.transform.SetParent(pinRoot, false);
+        calib.transform.localPosition = new Vector3(0, 0, -0.03f);
+        Prim(PrimitiveType.Sphere, "Dot", calib.transform, Vector3.zero, Vector3.one * 0.07f, cAnswer, false);
+        Text("Hint", calib.transform, new Vector3(0, 0.13f, -0.01f), new Vector2(1.6f, 0.14f), 0.7f, fontMat,
+            "<b>Point your controller at the red dot and pull the trigger</b>").color = new Color(0.75f, 0.1f, 0.1f);
+        map.calibrationTarget = calib;
+        map.aimReadout = Text("AimReadout", mapRoot, Bp(-0.25f, -0.2f), new Vector2(0.5f, 0.035f), 0.22f, fontMat, "aim 0, 0, 0");
         var zoomText = Text("ZoomText", mapRoot, Bp(-0.81f, -0.1f), new Vector2(0.4f, 0.08f), 0.5f, fontMat, "x1");
 
         var big = new Vector3(0.3f, 0.1f, 0.05f);
@@ -275,6 +305,87 @@ public class GeoQuestWorldBuilder : EditorWindow
         var roundsBtn = Button("Rounds", mapRoot, Bp(0.75f), big, cBtn, fontMat, mgr, nameof(GeoGameManager.CycleRounds));
         var timerBtn = Button("Timer", mapRoot, Bp(0.75f, -0.13f), big, cBtn, fontMat, mgr, nameof(GeoGameManager.CycleTimer));
         var modeBtn = Button("Photo type", mapRoot, Bp(0.42f, -0.13f), big, cBtn, fontMat, mgr, nameof(GeoGameManager.CycleMode));
+        // ---- county sub-menu: A-Z pages of 20, opened by the Counties button
+        var menuRoot = new GameObject("CountyMenu").transform;
+        menuRoot.SetParent(root.transform, false);
+        // Straight ahead, above the map table (the flat-photo screen is hidden in the lobby).
+        menuRoot.localPosition = new Vector3(0, 2.55f, 1.6f);
+        menuRoot.localRotation = Quaternion.LookRotation(new Vector3(0, 0, 1f));
+        var menu = menuRoot.gameObject.AddComponent<GeoCountyMenu>();
+        Setup(menu);
+        var panel = new GameObject("Panel").transform;
+        panel.SetParent(menuRoot, false);
+        Prim(PrimitiveType.Quad, "Background", panel, new Vector3(0, 0, 0.02f), new Vector3(1.6f, 1.85f, 1), cBoard, false);
+        var menuTitle = Text("Title", panel, new Vector3(0, 0.8f, 0), new Vector2(1.5f, 0.14f), 0.7f, fontMat, "COUNTIES");
+        var cRowOn = Mat("CountyOn", ColorShader(), new Color(0.15f, 0.6f, 0.25f));
+        var cRowOff = Mat("CountyOff", ColorShader(), new Color(0.16f, 0.18f, 0.22f));
+        var rowSize = new Vector3(0.72f, 0.105f, 0.04f);
+        var rowLabels = new TextMeshPro[20];
+        var rowVisuals = new Renderer[20];
+        var rowObjects = new GameObject[20];
+        for (int i = 0; i < 20; i++)
+        {
+            // two columns of ten, reading down the left column first
+            var rp = new Vector3(i < 10 ? -0.38f : 0.38f, 0.62f - (i % 10) * 0.125f, -0.03f);
+            var row = Button("County " + i, panel, rp, rowSize, cRowOn, fontMat, menu, "Row" + i);
+            var rowUdon = Backing(row.GetComponent<GeoButton>());
+            if (rowUdon != null) rowUdon.interactText = "On / off";
+            rowObjects[i] = row;
+            rowVisuals[i] = row.transform.Find("Visual").GetComponent<Renderer>();
+            rowLabels[i] = row.GetComponentInChildren<TextMeshPro>();
+        }
+        var fs = new Vector3(0.27f, 0.11f, 0.04f);
+        Button("< Prev", panel, new Vector3(-0.6f, -0.75f, -0.03f), fs, cBtn, fontMat, menu, nameof(GeoCountyMenu.PrevPage));
+        Button("Next >", panel, new Vector3(-0.3f, -0.75f, -0.03f), fs, cBtn, fontMat, menu, nameof(GeoCountyMenu.NextPage));
+        Button("All", panel, new Vector3(0f, -0.75f, -0.03f), fs, cGo, fontMat, menu, nameof(GeoCountyMenu.All));
+        Button("Clear", panel, new Vector3(0.3f, -0.75f, -0.03f), fs, cWarn, fontMat, menu, nameof(GeoCountyMenu.Clear));
+        Button("Close", panel, new Vector3(0.6f, -0.75f, -0.03f), fs, cBtn, fontMat, menu, nameof(GeoCountyMenu.Close));
+        menu.game = mgr;
+        menu.panel = panel.gameObject;
+        menu.titleText = menuTitle;
+        menu.rowLabels = rowLabels;
+        menu.rowVisuals = rowVisuals;
+        menu.rowObjects = rowObjects;
+        menu.onMaterial = cRowOn;
+        menu.offMaterial = cRowOff;
+        mgr.countyMenu = menu;
+        var countiesBtn = Button("Counties", mapRoot, Bp(0.585f, -0.26f), new Vector3(0.63f, 0.1f, 0.05f), cGo, fontMat, menu, nameof(GeoCountyMenu.ToggleOpen));
+
+        // ---- categories menu (same spot as the county menu; opening one closes the other)
+        var catRoot = new GameObject("CategoryMenu").transform;
+        catRoot.SetParent(root.transform, false);
+        catRoot.localPosition = menuRoot.localPosition;
+        catRoot.localRotation = menuRoot.localRotation;
+        var catMenu = catRoot.gameObject.AddComponent<GeoCategoryMenu>();
+        Setup(catMenu);
+        var catPanel = new GameObject("Panel").transform;
+        catPanel.SetParent(catRoot, false);
+        Prim(PrimitiveType.Quad, "Background", catPanel, new Vector3(0, 0, 0.02f), new Vector3(1.2f, 1.0f, 1), cBoard, false);
+        var catTitle = Text("Title", catPanel, new Vector3(0, 0.38f, 0), new Vector2(1.1f, 0.13f), 0.65f, fontMat, "CATEGORIES");
+        var catLabels = new TextMeshPro[4];
+        var catVisuals = new Renderer[4];
+        for (int k = 0; k < 4; k++)
+        {
+            var row = Button("Category " + k, catPanel, new Vector3(0, 0.2f - k * 0.13f, -0.03f), new Vector3(1.05f, 0.11f, 0.04f), cRowOn, fontMat, catMenu, "Row" + k);
+            var rowUdon = Backing(row.GetComponent<GeoButton>());
+            if (rowUdon != null) rowUdon.interactText = "On / off";
+            catVisuals[k] = row.transform.Find("Visual").GetComponent<Renderer>();
+            catLabels[k] = row.GetComponentInChildren<TextMeshPro>();
+        }
+        Button("All", catPanel, new Vector3(-0.27f, -0.38f, -0.03f), new Vector3(0.4f, 0.11f, 0.04f), cGo, fontMat, catMenu, nameof(GeoCategoryMenu.All));
+        Button("Close", catPanel, new Vector3(0.27f, -0.38f, -0.03f), new Vector3(0.4f, 0.11f, 0.04f), cBtn, fontMat, catMenu, nameof(GeoCategoryMenu.Close));
+        catMenu.game = mgr;
+        catMenu.panel = catPanel.gameObject;
+        catMenu.countyMenu = menu;
+        catMenu.titleText = catTitle;
+        catMenu.rowLabels = catLabels;
+        catMenu.rowVisuals = catVisuals;
+        catMenu.onMaterial = cRowOn;
+        catMenu.offMaterial = cRowOff;
+        menu.categoryMenu = catMenu;
+        mgr.categoryMenu = catMenu;
+        mgr.categoryNames = new[] { "Interstates & highways", "Towns & cities", "Country roads", "Middle of nowhere" };
+        var categoriesBtn = Button("Categories", mapRoot, Bp(0.585f, -0.39f), new Vector3(0.63f, 0.1f, 0.05f), cGo, fontMat, catMenu, nameof(GeoCategoryMenu.ToggleOpen));
         var nextBtn = Button("Next round", mapRoot, Bp(0.42f), big, cGo, fontMat, mgr, nameof(GeoGameManager.NextRound));
         var lobbyBtn = Button("Quit to lobby", mapRoot, Bp(0.75f), big, cWarn, fontMat, mgr, nameof(GeoGameManager.BackToLobby));
 
@@ -300,6 +411,24 @@ public class GeoQuestWorldBuilder : EditorWindow
         mgr.floorMapHeight = FH;
         mgr.floorAnswerBeam = beam;
         mgr.gameArea = spawn;
+
+        // ---- round music (2D, quiet for players away from the game area; the game handles that)
+        var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/RoundMusic.ogg");
+        if (clip != null)
+        {
+            var musicGo = new GameObject("RoundMusic");
+            musicGo.transform.SetParent(root.transform, false);
+            musicGo.transform.position = spawn.position;
+            var music = musicGo.AddComponent<AudioSource>();
+            music.clip = clip;
+            music.playOnAwake = false;
+            music.loop = true;
+            music.volume = 0.35f;
+            music.spatialBlend = 0f;
+            music.dopplerLevel = 0f;
+            mgr.roundMusic = music;
+        }
+        else Debug.LogWarning("GeoQuest: no round music at " + Root + "/Audio/RoundMusic.ogg");
 
         var rackRoot = new GameObject("PinRack").transform;
         rackRoot.SetParent(root.transform, false);
@@ -389,11 +518,11 @@ public class GeoQuestWorldBuilder : EditorWindow
         mgr.statusText = status;
         mgr.scoreboardText = score;
         mgr.infoText = info;
-        mgr.lobbyObjects = new[] { startBtn, roundsBtn, timerBtn, modeBtn };
+        mgr.lobbyObjects = new[] { startBtn, roundsBtn, timerBtn, modeBtn, countiesBtn, categoriesBtn };
         mgr.photoScreen = screen.transform;
         mgr.screenMaterial = screenMat;
-        mgr.screenHeight = 4.6f;
-        mgr.screenMaxWidth = 9.2f;
+        mgr.screenHeight = 5.4f;
+        mgr.screenMaxWidth = 10.8f;
         mgr.guessObjects = new[] { guessBtn, skipBtn, endBtn };
         mgr.revealObjects = new[] { nextBtn, lobbyBtn };
 
@@ -404,6 +533,8 @@ public class GeoQuestWorldBuilder : EditorWindow
         mgr.countries = new string[locs.Length];
         mgr.credits = new string[locs.Length];
         mgr.kinds = new int[locs.Length];
+        mgr.townKm = new float[locs.Length];
+        mgr.locCatBits = new int[locs.Length];
         string baseUrl = imageBaseUrl.Trim();
         if (!baseUrl.EndsWith("/")) baseUrl += "/";
         for (int i = 0; i < locs.Length; i++)
@@ -412,11 +543,16 @@ public class GeoQuestWorldBuilder : EditorWindow
             mgr.urls[i] = new VRCUrl(useCommonsUrls ? l.src : baseUrl + (string.IsNullOrEmpty(l.file) ? l.id.ToString("D5") + ".jpg" : l.file));
             mgr.lats[i] = l.lat;
             mgr.lons[i] = l.lon;
-            mgr.titles[i] = l.title ?? "";
+            bool hasTown = !string.IsNullOrEmpty(l.town) && l.town_km >= 0f;
+            mgr.titles[i] = hasTown ? l.town : (l.title ?? "");
+            mgr.townKm[i] = hasTown ? l.town_km : -1f;
+            mgr.locCatBits[i] = CategoryBits(l.cats != null && l.cats.Length > 0 ? l.cats : new[] { l.cat });
             mgr.countries[i] = l.country ?? "";
             mgr.kinds[i] = l.kind == "flat" ? 1 : 0;
             mgr.credits[i] = (l.author ?? "Unknown") + " (" + l.license + "), " + (string.IsNullOrEmpty(l.source) ? "Wikimedia Commons" : l.source);
         }
+        if (world) { mgr.countyNames = new string[0]; mgr.locCounty = new int[locs.Length]; }
+        else FillCounties(mgr, locs, idTex, selTex, bounds);
 
         foreach (var b in new UdonSharpBehaviour[] { mgr, map, tmpl }) Sync(b);
         foreach (var b in root.GetComponentsInChildren<UdonSharpBehaviour>(true)) Sync(b);
@@ -442,6 +578,20 @@ public class GeoQuestWorldBuilder : EditorWindow
 
     // ------------------------------------------------------------------ helpers
 
+    static readonly string[] CategoryKeys = { "highway", "town", "country", "remote" };
+
+    /// <summary>["country", "remote"] -> bits for GeoGameManager.locCatBits.</summary>
+    static int CategoryBits(string[] cats)
+    {
+        int bits = 0;
+        foreach (var c in cats)
+        {
+            int k = Array.IndexOf(CategoryKeys, c);
+            if (k >= 0) bits |= 1 << k;
+        }
+        return bits;
+    }
+
     static Type FindType(string name) => AppDomain.CurrentDomain.GetAssemblies()
         .SelectMany(a => { try { return a.GetTypes(); } catch { return new Type[0]; } })
         .FirstOrDefault(t => t.Name == name && typeof(Component).IsAssignableFrom(t));
@@ -460,6 +610,19 @@ public class GeoQuestWorldBuilder : EditorWindow
         m.enableInstancing = true;
         if (isNew) AssetDatabase.CreateAsset(m, path);  // created with its colour + texture already set
         EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    /// <summary>A material shipped in Materials/ (made by tools/make_materials.py), checked so every texture
+    /// slot holds the right texture; made under Generated/ if it isn't there.</summary>
+    static Material BakedMat(string name, Shader shader, params (string prop, Texture tex)[] texs)
+    {
+        var m = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/" + name + ".mat") ?? Mat(name, shader, Color.white);
+        if (shader != null && m.shader != shader) m.shader = shader;
+        bool changed = false;
+        foreach (var (prop, tex) in texs)
+            if (tex != null && m.HasProperty(prop) && m.GetTexture(prop) != tex) { m.SetTexture(prop, tex); changed = true; }
+        if (changed) { EditorUtility.SetDirty(m); AssetDatabase.SaveAssets(); }
         return m;
     }
 
@@ -482,6 +645,11 @@ public class GeoQuestWorldBuilder : EditorWindow
         string path = AssetDatabase.GetAssetPath(t);
         var imp = AssetImporter.GetAtPath(path) as TextureImporter;
         if (imp == null) return t;
+        var android = imp.GetPlatformTextureSettings("Android");
+        if (imp.textureType == TextureImporterType.Default && imp.mipmapEnabled == mips && imp.wrapMode == TextureWrapMode.Clamp &&
+            imp.maxTextureSize == max && imp.npotScale == TextureImporterNPOTScale.None && android.overridden &&
+            android.maxTextureSize == max && android.format == TextureImporterFormat.ASTC_6x6)
+            return t;  // already set up (the shipped .meta has these settings)
         imp.textureType = TextureImporterType.Default;
         imp.mipmapEnabled = mips;
         imp.wrapMode = TextureWrapMode.Clamp;
@@ -491,6 +659,107 @@ public class GeoQuestWorldBuilder : EditorWindow
         { name = "Android", overridden = true, maxTextureSize = max, format = TextureImporterFormat.ASTC_6x6 });
         imp.SaveAndReimport();
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+    }
+
+    /// <summary>Exact-value lookup texture: readable, uncompressed, linear, point sampled, no mipmaps.</summary>
+    static Texture2D ConfigureDataTexture(string path)
+    {
+        var imp = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (imp == null) { Debug.LogError("GeoQuest: missing " + path); return null; }
+        if (imp.textureType == TextureImporterType.Default && !imp.sRGBTexture && imp.isReadable && !imp.mipmapEnabled &&
+            imp.filterMode == FilterMode.Point && imp.textureCompression == TextureImporterCompression.Uncompressed)
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);  // already set up
+        imp.textureType = TextureImporterType.Default;
+        imp.sRGBTexture = false;
+        imp.isReadable = true;
+        imp.mipmapEnabled = false;
+        imp.filterMode = FilterMode.Point;
+        imp.wrapMode = TextureWrapMode.Clamp;
+        imp.npotScale = TextureImporterNPOTScale.None;
+        imp.maxTextureSize = 2048;
+        imp.textureCompression = TextureImporterCompression.Uncompressed;
+        foreach (var platform in new[] { "Standalone", "Android" })
+            imp.SetPlatformTextureSettings(new TextureImporterPlatformSettings
+            { name = platform, overridden = true, maxTextureSize = 2048, format = TextureImporterFormat.RGBA32 });
+        imp.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+    }
+
+    [Serializable] class CountyFile { public string[] names; public int gridW, gridH; public string grid; }
+
+    /// <summary>A data file's text, straight from disk if Unity hasn't imported it as a TextAsset yet.</summary>
+    static string ReadData(string file)
+    {
+        string path = Root + "/Data/" + file;
+        var asset = AssetDatabase.LoadAssetAtPath<TextAsset>(path);
+        if (asset != null) return asset.text;
+        return File.Exists(path) ? File.ReadAllText(path) : null;
+    }
+
+    /// <summary>County names, the click lookup grid and each place's county, for the in-game county picker.</summary>
+    static void FillCounties(GeoGameManager mgr, Loc[] locs, Texture2D idTex, Texture2D selTex, Bounds bounds)
+    {
+        string text = ReadData("counties.json");
+        var file = text != null ? JsonUtility.FromJson<CountyFile>(text) : null;
+        var names = file?.names;
+        mgr.locCounty = new int[locs.Length];
+        for (int i = 0; i < locs.Length; i++) mgr.locCounty[i] = -1;
+
+        // The lookup grid is baked into counties.json (tools/make_county_data.py); older files need the id texture.
+        int GW = 512, GH = 256;
+        byte[] grid = null;
+        if (names != null && !string.IsNullOrEmpty(file.grid) && file.gridW > 0 && file.gridH > 0)
+        {
+            try { grid = Convert.FromBase64String(file.grid); GW = file.gridW; GH = file.gridH; }
+            catch (FormatException) { grid = null; }
+            if (grid != null && grid.Length != GW * GH) grid = null;
+        }
+        if (grid == null && names != null && idTex != null && idTex.isReadable)
+        {
+            GW = 512; GH = 256;
+            var px = idTex.GetPixels32();
+            grid = new byte[GW * GH];
+            for (int y = 0; y < GH; y++)
+                for (int x = 0; x < GW; x++)
+                    grid[y * GW + x] = px[(y * idTex.height / GH) * idTex.width + (x * idTex.width / GW)].r;
+        }
+        mgr.selectionTexture = selTex;
+        if (names == null || grid == null)
+        {
+            // No counties.json or grid: use the game's built-in county list and match places by their label.
+            mgr.countyNames = mgr.BuiltInCounties();
+            mgr.countyGrid = new byte[0];
+            mgr.gridW = 0;
+            mgr.gridH = 0;
+            for (int i = 0; i < locs.Length; i++) mgr.locCounty[i] = mgr.CountyIndex(locs[i].country);
+            Debug.Log("GeoQuest: county lookup grid not found, so places are matched to counties by name.");
+            return;
+        }
+        mgr.countyNames = names;
+        mgr.countyGrid = grid;
+        mgr.gridW = GW;
+        mgr.gridH = GH;
+        mgr.selectionTexture = selTex;
+
+        var byName = new System.Collections.Generic.Dictionary<string, int>();
+        for (int i = 0; i < names.Length; i++) byName[names[i] + " County, NC"] = i;
+        for (int i = 0; i < locs.Length; i++)
+        {
+            if (byName.TryGetValue(locs[i].country ?? "", out int c)) { mgr.locCounty[i] = c; continue; }
+            // Coastal spots the county outlines miss: use the nearest county on the grid.
+            int gx = Mathf.Clamp((int)((locs[i].lon - bounds.min_lon) / (bounds.max_lon - bounds.min_lon) * GW), 0, GW - 1);
+            int gy = Mathf.Clamp((int)((locs[i].lat - bounds.min_lat) / (bounds.max_lat - bounds.min_lat) * GH), 0, GH - 1);
+            int best = -1;
+            for (int r = 0; r <= 12 && best < 0; r++)
+                for (int dy = -r; dy <= r && best < 0; dy++)
+                    for (int dx = -r; dx <= r && best < 0; dx++)
+                    {
+                        int x = gx + dx, y = gy + dy;
+                        if (x < 0 || y < 0 || x >= GW || y >= GH) continue;
+                        if (grid[y * GW + x] < names.Length) best = grid[y * GW + x];
+                    }
+            mgr.locCounty[i] = best;
+        }
     }
 
     static GameObject Prim(PrimitiveType type, string name, Transform parent, Vector3 pos, Vector3 scale, Material mat, bool keepCollider)
@@ -789,11 +1058,35 @@ public class GeoQuestWorldBuilder : EditorWindow
     // ------------------------------------------------------------------ UdonSharp glue (reflection keeps this working across U# versions)
 
     static readonly string[] Scripts = { "GeoGameManager", "MapBoard", "PlayerGuess", "GeoButton",
-                                         "GeoTeleporter", "GeoFloorPin", "GeoPinRack", "GeoTV" };
+                                         "GeoTeleporter", "GeoFloorPin", "GeoPinRack", "GeoTV", "GeoCountyMenu", "GeoCategoryMenu" };
 
-    static bool EnsureProgramAssets()
+    /// <summary>The files the world is built from. On a first import Unity can still be importing them when
+    /// setup starts, so import any that are on disk but not in the asset database yet.
+    /// Returns null when all are ready, else a list of the missing ones.</summary>
+    internal static string ImportMissingAssets()
     {
-        bool created = false;
+        var need = new[] { "/Textures/NCMap.png", "/Textures/LobbyPanorama.png", "/Textures/CountyIds.png",
+                           "/Textures/CountySelection.png", "/Data/locations.json", "/Data/counties.json" };
+        string missing = null;
+        foreach (var n in need)
+        {
+            string path = Root + n;
+            if (AssetDatabase.LoadAssetAtPath<Object>(path) != null) continue;
+            if (File.Exists(path)) AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            if (AssetDatabase.LoadAssetAtPath<Object>(path) == null) missing = (missing == null ? "" : missing + "\n") + path;
+        }
+        // The ready-made materials (optional: the builder makes its own if they're absent).
+        foreach (var mat in new[] { "/Materials/Map.mat", "/Materials/Panorama.mat", "/Audio/RoundMusic.ogg" })
+            if (File.Exists(Root + mat) && AssetDatabase.LoadAssetAtPath<Object>(Root + mat) == null)
+                AssetDatabase.ImportAsset(Root + mat, ImportAssetOptions.ForceSynchronousImport);
+        return missing;
+    }
+
+    /// <summary>Makes the U# program asset for each script. <paramref name="created"/> is true when any were new:
+    /// they then need compiling before behaviours that use them can be set up.</summary>
+    internal static bool EnsureProgramAssets(out bool created)
+    {
+        created = false;
         foreach (var s in Scripts)
         {
             string asset = Root + "/Scripts/" + s + ".asset";

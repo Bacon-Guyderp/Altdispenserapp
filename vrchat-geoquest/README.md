@@ -20,7 +20,7 @@ with `--outside-fraction 0.25` and rebuild the map with `python make_nc_map.py -
 
 **The map** is bare: North Carolina's 100 county outlines on a white background, with no names, towns or labels. The artwork is `tools/art/nc_county_outlines.png`, and `python tools/warp_outline_map.py` lines it up with real county borders and writes `NCMap.png`, so you have to know your state (`python make_nc_map.py --labels` brings the towns and labels back), and it zooms to 32×. Scoring is scaled to the state: `5000 × e^(−km / 90)`. That's
 roughly 4,500 points at 10 km, 2,900 at 50 km and 500 at 200 km. The reveal tells you the
-county and the nearest town, for example "14 km from Raleigh, Wake County, NC". Photos are
+real town and the county, for example "Clayton, Johnston County, NC". Photos are
 **streamed one at a time** with VRChat's Image Loading. The upload stays a few MB and
 Quest memory stays flat however many places you add.
 
@@ -92,6 +92,54 @@ You can re-run **Build World** whenever you harvest more places. It replaces the
   pins. On the reveal, a red beam marks the real spot on the floor map. **Reset pins** puts them
   back on the rack, and the **Hangout** button takes you back.
 * Only people in the game area count as players, so friends chilling in the hangout don't hold up rounds.
+
+## Towns and units
+The reveal names the real town. `tools/annotate_towns.py` checks every place against official
+US Census Bureau town boundaries (cities, towns, villages and census-designated places). A place
+inside a town's limits shows that town, for example "Clayton". Anywhere else shows the nearest
+town and the distance to its boundary, for example "2.1 mi from Kenly". The **Units** button
+under the map switches every distance between km and miles. It's each player's own choice and is
+remembered between visits.
+
+## Categories
+In the lobby, **Categories** opens a menu of four kinds of place. Switch any of them on or off,
+and the choice combines with counties and Photo type:
+* **Interstates & highways**: interstates, freeways, US highways and numbered NC routes.
+* **Towns & cities**: town and city streets, neighbourhoods, shops and parking lots.
+* **Country roads**: two-lane rural roads past fields, farms and a few houses.
+* **Middle of nowhere**: deep woods, swamps and mountains with nothing around.
+
+Every photo was looked at and sorted by what it shows (`tools/classify_photos.py`, using the
+CLIP image model). A photo can be in more than one category, for example a country road that's
+also in the middle of nowhere. `tools/annotate_categories.py` turns those photo scores into each
+place's categories, and adds a category the map data (US Census roads and town limits) agrees
+with (interstates, US highways and NC routes count as highways). Places harvested later without a photo score fall back to the map data alone; run
+`classify_photos.py` on them to sort them by sight too.
+
+## Hiding the boards
+The **Boards** button under the map hides or shows the status, score and info boards so they
+don't block the photo. It's each player's own setting and is remembered between visits.
+
+## Round music
+A song (`Assets/GeoQuest/Audio/RoundMusic.ogg`) plays in the game area while a round is on.
+It pauses for each reveal and stops between games. It's silent in the hangout. The
+**Music on/off** button under the map switches it off or on for you only, and VRChat
+remembers your choice. To use another song, replace that file (keep the name) and run
+GeoQuest > One-Click Setup again.
+
+## If the VR laser is off
+Controllers differ in which way they report "forward". Press **Fix laser aim** under the map,
+point your controller at the red dot the way that feels natural, and pull the trigger. The laser
+then follows your aim with both hands, and the setting is saved for your next visits.
+
+## Picking counties
+In the lobby, press **Counties** under the map to open the county menu. It lists all 100
+counties in alphabetical order, 20 per page, with **Prev** and **Next** to turn pages. Press a
+county to switch it on (green) or off (dark). The number beside each name is how many places
+it has for the current Photo type. **All** and **Clear** set everything at once, so for a
+single county press **Clear** and then that county. The choice is shared by everyone, and
+counties that are off are greyed on the maps. The status board shows how many places your
+choice leaves, and a game won't start with zero.
 
 ## How to play
 * Press **START**. **Rounds** cycles 3/5/10, **Timer** cycles off, 30s, 60s, 120s, 180s and 300s, and

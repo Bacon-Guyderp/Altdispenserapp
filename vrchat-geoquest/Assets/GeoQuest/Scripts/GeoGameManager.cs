@@ -18,6 +18,9 @@ public class GeoGameManager : UdonSharpBehaviour
     public const int PHASE_LOBBY = 0, PHASE_GUESS = 1, PHASE_REVEAL = 2, PHASE_OVER = 3;
     private const int MAX_ROUNDS = 10;
     private const string BEST_KEY = "geoquest.best";
+    private const string UNITS_KEY = "geoquest.miles";
+    private const string MUSIC_KEY = "geoquest.musicOff";
+    private const string BOARDS_KEY = "geoquest.boardsHidden";
 
     [Header("Location table (written by GeoQuest > Build World)")]
     public VRCUrl[] urls;
@@ -27,6 +30,25 @@ public class GeoGameManager : UdonSharpBehaviour
     public string[] countries;
     public string[] credits;
     public int[] kinds;                 // 0 = 360° panorama, 1 = flat photo
+    public int[] locCounty;             // county index of each place (-1 = none)
+    public float[] townKm;
+    public int[] locCatBits;            // categories of each place, bit 0 highway, 1 town, 2 country road, 3 middle of nowhere (0 = unknown)              // 0 = inside the town named in titles[], >0 = km to it, <0 = titles[] is a full label
+
+    [Header("County picker (written by Build World)")]
+    public string[] countyNames;
+    public byte[] countyGrid;           // gridW x gridH county indices over the map area, row 0 = south, 255 = not NC
+    public int gridW, gridH;
+    [Tooltip("128x1 readable texture: pixel i is white when county i is in play. The map shader greys out the rest.")]
+    public Texture2D selectionTexture;
+    public GeoCountyMenu countyMenu;
+    public GeoCategoryMenu categoryMenu;
+    public const int CATEGORIES = 4;
+    [HideInInspector] public string[] categoryNames = { "Interstates & highways", "Towns & cities", "Country roads", "Middle of nowhere" };
+    [Tooltip("Status, score and info boards: the Boards button hides/shows them for the local player.")]
+    public GameObject[] boardObjects;
+    public AudioSource roundMusic;      // background song: plays while a round is on, paused for the reveal
+    [HideInInspector] public bool ready;   // counts are built; other scripts wait for this
+    [HideInInspector] public string notice = "";
 
     [Header("Scene")]
     public Material panoramaMaterial;
@@ -34,8 +56,8 @@ public class GeoGameManager : UdonSharpBehaviour
     [Tooltip("Big screen that shows flat (non-360) photos.")]
     public Transform photoScreen;
     public Material screenMaterial;
-    public float screenHeight = 4.6f;
-    public float screenMaxWidth = 9.2f;
+    public float screenHeight = 5.4f;
+    public float screenMaxWidth = 10.8f;
     [Tooltip("Big floor map (unscaled root, local x = east, z = north) and the beam that marks the answer on it.")]
     public Transform floorMap;
     public float floorMapWidth = 6f, floorMapHeight = 3f;
@@ -63,6 +85,8 @@ public class GeoGameManager : UdonSharpBehaviour
     [UdonSynced] public int roundSeconds = 120;
     [UdonSynced] public int deadline;
     [UdonSynced] public int photoMode;   // 0 = mixed, 1 = 360° only, 2 = flat only
+    [UdonSynced] public int[] countyMask = { -1, -1, -1, -1 };   // bit i = county i is in play
+    [UdonSynced] public int categoryMask = 15;                    // bit k = category k is in play
     [UdonSynced] public int[] roundLocations = new int[MAX_ROUNDS];
 
     private int[] _roundOptions = { 3, 5, 10 };
@@ -82,6 +106,15 @@ public class GeoGameManager : UdonSharpBehaviour
     private int _panoCount, _flatCount;
     private string _lastError = "";
     private int _recentHead;
+    private int[] _countyCount;            // places per county for the current photo type + categories
+    private int[] _catCount = new int[4];  // places per category for the current photo type + counties
+    private int _inPlay, _sigMode = -1, _sigCat = -1, _sigC0, _sigC1, _sigC2, _sigC3;
+    private int _nCounties;
+    private bool _miles, _boardsHidden, _musicOff, _musicPaused;
+    private int _m0 = 1, _m1 = 1, _m2 = 1, _m3 = 1;   // selection last painted (forces first paint)
+    private int[] _pool;
+    private int _poolSize, _poolGame = -1;
+    private Color[] _selPixels;
 
     void Start()
     {
@@ -92,8 +125,251 @@ public class GeoGameManager : UdonSharpBehaviour
             if (IsFlat(i)) _flatCount++;
             else _panoCount++;
         }
+        EnsureCountyData();
+        _nCounties = countyNames == null ? 0 : countyNames.Length;
+        _countyCount = new int[_nCounties + 1];
         if (photoScreen != null) photoScreen.gameObject.SetActive(false);
+        ready = true;
+        if (_nCounties == 0) Debug.LogWarning("[GeoQuest] No county data in this build: run GeoQuest > One-Click Setup again.");
         ApplyState();
+    }
+
+    // ================================================================ counties
+
+    /// <summary>North Carolina's 100 counties, A to Z, built into the game so the county menu
+    /// always has them, even if the scene was built before Unity had imported counties.json.</summary>
+    public string[] BuiltInCounties()
+    {
+        return new string[]
+        {
+            "Alamance", "Alexander", "Alleghany", "Anson", "Ashe", "Avery", "Beaufort", "Bertie",
+            "Bladen", "Brunswick", "Buncombe", "Burke", "Cabarrus", "Caldwell", "Camden", "Carteret",
+            "Caswell", "Catawba", "Chatham", "Cherokee", "Chowan", "Clay", "Cleveland", "Columbus",
+            "Craven", "Cumberland", "Currituck", "Dare", "Davidson", "Davie", "Duplin", "Durham",
+            "Edgecombe", "Forsyth", "Franklin", "Gaston", "Gates", "Graham", "Granville", "Greene",
+            "Guilford", "Halifax", "Harnett", "Haywood", "Henderson", "Hertford", "Hoke", "Hyde",
+            "Iredell", "Jackson", "Johnston", "Jones", "Lee", "Lenoir", "Lincoln", "Macon",
+            "Madison", "Martin", "McDowell", "Mecklenburg", "Mitchell", "Montgomery", "Moore", "Nash",
+            "New Hanover", "Northampton", "Onslow", "Orange", "Pamlico", "Pasquotank", "Pender", "Perquimans",
+            "Person", "Pitt", "Polk", "Randolph", "Richmond", "Robeson", "Rockingham", "Rowan",
+            "Rutherford", "Sampson", "Scotland", "Stanly", "Stokes", "Surry", "Swain", "Transylvania",
+            "Tyrrell", "Union", "Vance", "Wake", "Warren", "Washington", "Watauga", "Wayne",
+            "Wilkes", "Wilson", "Yadkin", "Yancey",
+        };
+    }
+
+    /// <summary>Fills in the county list, and each place's county from its label ("Wake County, NC"),
+    /// when the scene was built without them.</summary>
+    private void EnsureCountyData()
+    {
+        if (countyNames == null || countyNames.Length == 0) countyNames = BuiltInCounties();
+        int n = urls == null ? 0 : urls.Length;
+        if (locCounty != null && locCounty.Length == n)
+        {
+            for (int i = 0; i < n; i++) if (locCounty[i] >= 0) return;   // already filled in by the builder
+        }
+        if (countries == null) return;
+        locCounty = new int[n];
+        for (int i = 0; i < n; i++) locCounty[i] = i < countries.Length ? CountyIndex(countries[i]) : -1;
+    }
+
+    /// <summary>"Wake County, NC" -> index of "Wake" (binary search; the names are in A-Z order).</summary>
+    public int CountyIndex(string label)
+    {
+        const string suffix = " County, NC";
+        if (label == null || countyNames == null || !label.EndsWith(suffix)) return -1;
+        string name = label.Substring(0, label.Length - suffix.Length);
+        int lo = 0, hi = countyNames.Length - 1;
+        while (lo <= hi)
+        {
+            int mid = (lo + hi) / 2;
+            int c = string.CompareOrdinal(countyNames[mid], name);
+            if (c == 0) return mid;
+            if (c < 0) lo = mid + 1; else hi = mid - 1;
+        }
+        return -1;
+    }
+
+    private int CountyOf(int loc)
+    {
+        return (locCounty != null && loc < locCounty.Length) ? locCounty[loc] : -1;
+    }
+
+    public bool CountyOn(int c)
+    {
+        return c >= 0 && c < _nCounties && (countyMask[c >> 5] & (1 << (c & 31))) != 0;
+    }
+
+    public int SelectedCount()
+    {
+        int k = 0;
+        for (int c = 0; c < _nCounties; c++) if (CountyOn(c)) k++;
+        return k;
+    }
+
+    private bool AllCountiesOn() { return _nCounties == 0 || SelectedCount() == _nCounties; }
+
+    /// <summary>County index under a map position, or -1.</summary>
+    public int CountyAt(float lat, float lon)
+    {
+        if (countyGrid == null || gridW <= 0 || map == null) return -1;
+        int gx = Mathf.FloorToInt((lon - map.minLon) / (map.maxLon - map.minLon) * gridW);
+        int gy = Mathf.FloorToInt((lat - map.minLat) / (map.maxLat - map.minLat) * gridH);
+        if (gx < 0 || gy < 0 || gx >= gridW || gy >= gridH) return -1;
+        int v = countyGrid[gy * gridW + gx];
+        return v < _nCounties ? v : -1;
+    }
+
+    public bool CanPickCounty() { return ready && (phase == PHASE_LOBBY || phase == PHASE_OVER) && _nCounties > 0; }
+
+    /// <summary>Why the county menu can't open right now ("" if it can).</summary>
+    public string CountyMenuBlocker()
+    {
+        if (!ready) return "Still loading, try again in a second.";
+        if (_nCounties == 0) return "<color=#ff8080>No county data in this build.</color> Run GeoQuest > One-Click Setup in Unity and rebuild.";
+        if (phase != PHASE_LOBBY && phase != PHASE_OVER) return "Counties can be changed between games.";
+        return "";
+    }
+
+    public void ShowNotice(string s) { notice = s; UpdateTexts(); }
+
+    /// <summary>Lobby: switch one county on or off (from the county menu).</summary>
+    public void ToggleCounty(int c)
+    {
+        if (!CanPickCounty() || c < 0 || c >= _nCounties) return;
+        TakeOwner();
+        int[] m = { countyMask[0], countyMask[1], countyMask[2], countyMask[3] };
+        m[c >> 5] = m[c >> 5] ^ (1 << (c & 31));
+        countyMask = m;
+        Commit();
+    }
+
+    public void AllCounties()
+    {
+        if (!CanPickCounty()) return;
+        TakeOwner();
+        countyMask = new int[] { -1, -1, -1, -1 };
+        Commit();
+    }
+
+    public void ClearCounties()
+    {
+        if (!CanPickCounty()) return;
+        TakeOwner();
+        countyMask = new int[] { 0, 0, 0, 0 };
+        Commit();
+    }
+
+    public int PlacesIn(int c)
+    {
+        if (!ready || c < 0 || c > _nCounties) return 0;
+        Recount();
+        return _countyCount[c];
+    }
+
+    public int PlacesInCategory(int k)
+    {
+        if (!ready || k < 0 || k >= CATEGORIES) return 0;
+        Recount();
+        return _catCount[k];
+    }
+
+    /// <summary>Re-tally places only when the photo type, counties or categories changed.</summary>
+    private void Recount()
+    {
+        if (photoMode == _sigMode && categoryMask == _sigCat && countyMask[0] == _sigC0 && countyMask[1] == _sigC1 &&
+            countyMask[2] == _sigC2 && countyMask[3] == _sigC3) return;
+        _sigMode = photoMode; _sigCat = categoryMask;
+        _sigC0 = countyMask[0]; _sigC1 = countyMask[1]; _sigC2 = countyMask[2]; _sigC3 = countyMask[3];
+        for (int c = 0; c <= _nCounties; c++) _countyCount[c] = 0;
+        for (int k = 0; k < CATEGORIES; k++) _catCount[k] = 0;
+        _inPlay = 0;
+        bool allCounties = AllCountiesOn();
+        int n = urls == null ? 0 : urls.Length;
+        for (int i = 0; i < n; i++)
+        {
+            if (photoMode == 1 && IsFlat(i)) continue;
+            if (photoMode == 2 && !IsFlat(i)) continue;
+            int c = CountyOf(i);
+            bool countyOk = c < 0 ? allCounties : CountyOn(c);
+            int bits = CategoryBits(i);
+            bool catOk = CategoriesOn(bits);
+            if (catOk) _countyCount[c < 0 ? _nCounties : c]++;
+            if (countyOk)
+                for (int k = 0; k < CATEGORIES; k++) if ((bits & (1 << k)) != 0) _catCount[k]++;
+            if (countyOk && catOk) _inPlay++;
+        }
+    }
+
+    /// <summary>A place's categories as bits. A photo can be in more than one (a country road in the middle of nowhere).</summary>
+    private int CategoryBits(int loc) { return (locCatBits != null && loc < locCatBits.Length) ? locCatBits[loc] : 0; }
+
+    /// <summary>Is a place with these categories in play? Places with no category always are.</summary>
+    private bool CategoriesOn(int bits) { return bits == 0 || (bits & categoryMask) != 0; }
+
+    public bool CategoryOn(int k) { return k < 0 || (categoryMask & (1 << k)) != 0; }
+
+    public void ToggleCategory(int k)
+    {
+        if (!CanPickCounty() || k < 0 || k >= CATEGORIES) return;
+        TakeOwner();
+        categoryMask ^= 1 << k;
+        Commit();
+    }
+
+    public void AllCategories()
+    {
+        if (!CanPickCounty()) return;
+        TakeOwner();
+        categoryMask = 15;
+        Commit();
+    }
+
+    private string CategoryChoice()
+    {
+        if ((categoryMask & 15) == 15) return "All";
+        if ((categoryMask & 15) == 0) return "<color=#ff8080>none</color>";
+        string s = "";
+        for (int k = 0; k < CATEGORIES; k++) if (CategoryOn(k)) s += (s == "" ? "" : ", ") + categoryNames[k];
+        return s;
+    }
+
+    /// <summary>How many places the current county + photo-type choice leaves.</summary>
+    private int PlacesInPlay()
+    {
+        if (!ready) return 0;
+        Recount();
+        return _inPlay;
+    }
+
+    private void PaintSelection()
+    {
+        if (countyMask[0] == _m0 && countyMask[1] == _m1 && countyMask[2] == _m2 && countyMask[3] == _m3 && _selPixels != null) return;
+        _m0 = countyMask[0]; _m1 = countyMask[1]; _m2 = countyMask[2]; _m3 = countyMask[3];
+        if (selectionTexture == null) return;
+        if (_selPixels == null) _selPixels = new Color[selectionTexture.width];
+        for (int i = 0; i < _selPixels.Length; i++) _selPixels[i] = CountyOn(i) ? Color.white : Color.black;
+        selectionTexture.SetPixels(_selPixels);
+        selectionTexture.Apply();
+    }
+
+    private bool Allowed(int loc)
+    {
+        if (photoMode == 1 && IsFlat(loc)) return false;
+        if (photoMode == 2 && !IsFlat(loc)) return false;
+        if (!CategoriesOn(CategoryBits(loc))) return false;
+        int c = CountyOf(loc);
+        return c < 0 ? AllCountiesOn() : CountyOn(c);
+    }
+
+    /// <summary>List every place the current settings allow (done once per game by whoever runs it).</summary>
+    private void BuildPool()
+    {
+        int n = urls.Length;
+        if (_pool == null) _pool = new int[n];
+        _poolSize = 0;
+        for (int i = 0; i < n; i++) if (Allowed(i)) _pool[_poolSize++] = i;
+        _poolGame = gameId;
     }
 
     // ================================================================ helpers
@@ -149,25 +425,18 @@ public class GeoGameManager : UdonSharpBehaviour
         return kinds != null && loc >= 0 && loc < kinds.Length && kinds[loc] == 1;
     }
 
-    private bool ModeAllows(int loc)
-    {
-        if (photoMode == 1 && _panoCount > 0) return !IsFlat(loc);
-        if (photoMode == 2 && _flatCount > 0) return IsFlat(loc);
-        return true;
-    }
-
     private int PickLocation()
     {
-        int n = urls.Length;
-        int c = 0;
-        for (int attempt = 0; attempt < 80; attempt++)
+        if (_poolGame != gameId || _pool == null) BuildPool();   // e.g. the host changed mid-game
+        if (_poolSize == 0) return Random.Range(0, urls.Length);
+        int c = _pool[0];
+        for (int attempt = 0; attempt < 60; attempt++)
         {
-            c = Random.Range(0, n);
-            if (!ModeAllows(c)) continue;
+            c = _pool[Random.Range(0, _poolSize)];
             bool used = false;
             for (int r = 0; r < round - 1 && !used; r++) used = roundLocations[r] == c;
             // Avoid places seen in recent games too, as long as there are plenty to choose from.
-            if (attempt < 60) for (int i = 0; i < _recent.Length && !used; i++) used = _recent[i] == c;
+            if (attempt < 30 && _poolSize > 250) for (int i = 0; i < _recent.Length && !used; i++) used = _recent[i] == c;
             if (!used) break;
         }
         Remember(c);
@@ -195,11 +464,96 @@ public class GeoGameManager : UdonSharpBehaviour
         return Mathf.RoundToInt(5000f * Mathf.Exp(-km / scoreScaleKm));
     }
 
+    /// <summary>A distance in the local player's units (km or miles).</summary>
     private string FormatKm(float km)
     {
+        if (_miles)
+        {
+            float mi = km * 0.621371f;
+            if (mi < 0.2f) return Mathf.RoundToInt(km * 3280.84f).ToString("N0") + " ft";
+            if (mi < 100f) return mi.ToString("0.0") + " mi";
+            return Mathf.RoundToInt(mi).ToString("N0") + " mi";
+        }
         if (km < 1f) return Mathf.RoundToInt(km * 1000f) + " m";
         if (km < 100f) return km.ToString("0.0") + " km";
         return Mathf.RoundToInt(km).ToString("N0") + " km";
+    }
+
+    /// <summary>Boards button: hide or show the text boards for you only. Remembered between visits.</summary>
+    public void ToggleBoards()
+    {
+        _boardsHidden = !_boardsHidden;
+        PlayerData.SetBool(BOARDS_KEY, _boardsHidden);
+        ApplyBoards();
+    }
+
+    private void ApplyBoards()
+    {
+        if (boardObjects == null) return;
+        for (int i = 0; i < boardObjects.Length; i++)
+            if (boardObjects[i] != null) boardObjects[i].SetActive(!_boardsHidden);
+    }
+
+    /// <summary>Music button: switch the round music off or on for you only. Remembered between visits.</summary>
+    public void ToggleMusic()
+    {
+        _musicOff = !_musicOff;
+        PlayerData.SetBool(MUSIC_KEY, _musicOff);
+        ApplyMusic();
+        UpdateTexts();
+    }
+
+    /// <summary>Plays the song during a round (looping), pauses it for the reveal and stops it
+    /// between games. Silent for you while you're away from the game area (e.g. in the hangout).</summary>
+    private void ApplyMusic()
+    {
+        if (roundMusic == null) return;
+        if (_musicOff || (phase != PHASE_GUESS && phase != PHASE_REVEAL))
+        {
+            if (roundMusic.isPlaying || _musicPaused) roundMusic.Stop();
+            _musicPaused = false;
+            return;
+        }
+        if (phase == PHASE_GUESS)
+        {
+            if (_musicPaused) roundMusic.UnPause();
+            else if (!roundMusic.isPlaying) roundMusic.Play();
+            _musicPaused = false;
+        }
+        else if (roundMusic.isPlaying)
+        {
+            roundMusic.Pause();
+            _musicPaused = true;
+        }
+        VRCPlayerApi me = Networking.LocalPlayer;
+        if (me != null) roundMusic.mute = !InGame(me);
+    }
+
+    /// <summary>Units button: km or miles. Your own choice, remembered between visits.</summary>
+    public void ToggleUnits()
+    {
+        _miles = !_miles;
+        PlayerData.SetBool(UNITS_KEY, _miles);
+        UpdateTexts();
+    }
+
+    public override void OnPlayerRestored(VRCPlayerApi player)
+    {
+        if (player == null || !player.isLocal) return;
+        bool mi, hidden, musicOff;
+        if (PlayerData.TryGetBool(player, MUSIC_KEY, out musicOff)) { _musicOff = musicOff; ApplyMusic(); }
+        if (PlayerData.TryGetBool(player, UNITS_KEY, out mi)) _miles = mi;
+        if (PlayerData.TryGetBool(player, BOARDS_KEY, out hidden)) { _boardsHidden = hidden; ApplyBoards(); }
+        UpdateTexts();
+    }
+
+    /// <summary>"Clayton" when inside the town limits, otherwise "2.1 mi from Kenly".</summary>
+    private string PlaceName(int loc)
+    {
+        float d = (townKm != null && loc < townKm.Length) ? townKm[loc] : -1f;
+        if (d < 0f || titles[loc] == "") return titles[loc];   // older place lists carry a ready-made title
+        if (d < 0.05f) return titles[loc];
+        return FormatKm(d) + " from " + titles[loc];
     }
 
     // ================================================================ buttons (anyone)
@@ -208,8 +562,10 @@ public class GeoGameManager : UdonSharpBehaviour
     {
         if (phase == PHASE_GUESS || phase == PHASE_REVEAL) return;
         if (urls == null || urls.Length == 0) return;
+        if (PlacesInPlay() == 0) return;   // the status board says why
         TakeOwner();
         gameId++;
+        BuildPool();
         round = 1;
         roundLocations = new int[MAX_ROUNDS];
         for (int i = 0; i < MAX_ROUNDS; i++) roundLocations[i] = -1;
@@ -286,14 +642,26 @@ public class GeoGameManager : UdonSharpBehaviour
         if (phase == PHASE_GUESS || phase == PHASE_REVEAL) return;
         TakeOwner();
         photoMode = (photoMode + 1) % 3;
-        Commit();
+        Commit();   // also refreshes the county menu's place counts
     }
 
     private string ModeName()
     {
-        if (photoMode == 1) return "360° only (" + _panoCount.ToString("N0") + ")";
-        if (photoMode == 2) return "Flat only (" + _flatCount.ToString("N0") + ")";
-        return "Mixed (" + _panoCount.ToString("N0") + " 360° + " + _flatCount.ToString("N0") + " flat)";
+        if (photoMode == 1) return "360° only";
+        if (photoMode == 2) return "Flat only";
+        return "Mixed";
+    }
+
+    private string CountyChoice()
+    {
+        int k = SelectedCount();
+        if (_nCounties == 0 || k == _nCounties) return "All " + _nCounties;
+        if (k == 0) return "<color=#ff8080>none picked</color>";
+        if (k > 4) return k + " picked";
+        string s = "";
+        for (int c = 0; c < _nCounties; c++)
+            if (CountyOn(c)) s += (s == "" ? "" : ", ") + countyNames[c];
+        return s;
     }
 
     public void CycleTimer()
@@ -339,6 +707,11 @@ public class GeoGameManager : UdonSharpBehaviour
         if (g != null && gameId != _seenGame && g.gameId != gameId) g.ResetForGame(gameId);
         if (g != null) _seenGame = gameId;
 
+        ApplyMusic();
+        PaintSelection();
+        if (phase == PHASE_GUESS || phase == PHASE_REVEAL) notice = "";
+        if (countyMenu != null) countyMenu.Refresh();
+        if (categoryMenu != null) categoryMenu.Refresh();
         bool newStage = phase != _seenPhase || round != _seenRound;
         int loc = CurrentLocation();
 
@@ -389,6 +762,8 @@ public class GeoGameManager : UdonSharpBehaviour
         // Player objects can appear a moment after joining.
         PlayerGuess g = LocalGuess();
         if (g != null && _seenGame != gameId) ApplyState();
+        if (roundMusic != null && roundMusic.isPlaying && Networking.LocalPlayer != null)
+            roundMusic.mute = !InGame(Networking.LocalPlayer);   // quiet while you're in the hangout
 
         if (Networking.IsOwner(gameObject))
         {
@@ -549,8 +924,13 @@ public class GeoGameManager : UdonSharpBehaviour
         if (phase == PHASE_LOBBY || phase == PHASE_OVER)
         {
             string head = phase == PHASE_OVER ? "<b>Game over!</b>" : "<b>" + gameTitle + "</b>";
-            return head + "\n" + count.ToString("N0") + " places  |  Photos: " + ModeName() + "\nRounds: " + totalRounds + "  |  Timer: " +
-                   (roundSeconds == 0 ? "off" : roundSeconds + "s") + "\nYour best: " + GetBest().ToString("N0");
+            int inPlay = PlacesInPlay();
+            string places = inPlay > 0 ? inPlay.ToString("N0") + " places"
+                : "<color=#ff8080>0 places: pick more counties or categories, or change Photo type</color>";
+            return head + "\nCounties: " + CountyChoice() + "  |  Photos: " + ModeName() +
+                   "\nCategories: " + CategoryChoice() + "\n" + places +
+                   "\nRounds: " + totalRounds + "  |  Timer: " + (roundSeconds == 0 ? "off" : roundSeconds + "s") +
+                   "  |  Units: " + (_miles ? "miles" : "km") + "  |  Music: " + (_musicOff ? "off" : "on") + "  |  Best: " + GetBest().ToString("N0");
         }
         string s = "Round " + round + " / " + totalRounds;
         if (phase == PHASE_GUESS)
@@ -608,10 +988,20 @@ public class GeoGameManager : UdonSharpBehaviour
             if (map != null && map.hasPin) return "Pin placed. Press <b>GUESS</b> to lock it in.";
             return "";
         }
+        if (notice != "") return notice;
+        if (CanPickCounty()) return "Press <b>Counties</b> under the map to choose which counties are in play.";
         if (phase == PHASE_REVEAL && loc >= 0)
         {
-            string s = "<b>" + titles[loc] + "</b>";
+            string s = "<b>" + PlaceName(loc) + "</b>";
             if (countries[loc] != "") s += "\n" + countries[loc];
+            int bits = CategoryBits(loc);
+            if (bits != 0)
+            {
+                string names = "";
+                for (int k = 0; k < CATEGORIES; k++)
+                    if ((bits & (1 << k)) != 0) names += (names == "" ? "" : ", ") + categoryNames[k];
+                s += "  <size=75%>(" + names + ")</size>";
+            }
             if (g != null && g.HasGuess(gameId, round, loc))
                 s += "\nYou were " + FormatKm(g.distanceKm) + " away: <b>+" + g.roundScore.ToString("N0") + "</b>";
             else s += "\nYou didn't guess: +0";
