@@ -410,6 +410,201 @@ mk_plaque|A fan room, inspired by Markiplier's videos: let's plays, horror game 
 mk_scare|Jump scare! The streamer screamed so hard his jaw came off. It's fine. It clicks back on.
 mk_streamer|Okay. Okay. Nothing is going to jump out. Nothing is going to... AAAAH! I'm fine. I'm fine. My bones left my body for a second.
 mk_vault|The heist was a success! We stole: nothing. The vault was empty. Great teamwork, everyone.
+mn_000g0|Every bottle in the rack clinks at once, like a tiny round of applause for nobody.
+mn_000g1|Pop! The cork flies across the cellar and bonks the sommelier on the skull. He pretends that was the plan.
+mn_000h|This one is a fruity red, with notes of oak, cherry, and a little bit of the cork I dropped in it. Sniff. Swirl. Spill through your ribs.
+mn_001g0|The valve shudders, whistles a whole sea shanty, and then goes quiet, very pleased with itself.
+mn_001g1|A great white puff of steam rolls out of a pipe and politely fogs up everybody's skull.
+mn_001h|The needle's in the red. It's been in the red since nineteen seventy. I think red is just its favourite colour now.
+mn_002g0|The washing machine starts its spin cycle and slowly, slowly, walks itself across the floor.
+mn_002g1|I'm free! I'm free! I've been in there since nineteen eighty six! Where's my partner? Has anyone seen my partner?
+mn_002h|I wash the bedsheets, the tablecloths, and the ghost upstairs. He says it tickles. He also says it shrinks him.
+mn_003g0|Hmmmmmmm. The jar hums one long, low note. Then it stops, as if it noticed you listening.
+mn_003g1|A bag of flour falls off the top shelf, bursts, and turns the whole pantry into a snow globe. A very dusty snow globe.
+mn_003h|Beans, beans, beans, more beans, and a jar with no label that hums at night. I don't open that one. Nobody opens that one.
+mn_004g0|The vice tightens on a bone, gives it a good squeeze, and the whole workbench says ow.
+mn_004g1|Safety goggles! Safety goggles! Oh, I don't have eyes. Never mind. Carry on.
+mn_004h|Need a hand? I've got a spare. Here. No, keep it. I've got a whole box of them under the bench.
+mn_005g0|The ball rolls down the lane, knocks over every skull, and the skulls all giggle on the way down.
+mn_005g1|Pins are set! Wait, that's my head. Give me my head back. Okay, now the pins are set.
+mn_005h|Strike! Well, the skulls all fell over. They do that when they laugh. I'm counting it.
+mn_006g0|The ice block cracks, and a frozen fish inside winks. That fish was not winking a moment ago.
+mn_006g1|Hhhaaaaaah. A cloud of frost blows out of nowhere. Somebody in here has been holding that in for a long time.
+mn_006h|Close the door! Close the door! You're letting the cold out. I've spent forty years getting it this cold.
+mn_007g0|A crate of contraband crisps rises out of the floor, glowing faintly, like treasure.
+mn_007g1|The pickle spins slowly in mid-air. It knows things. Nobody knows what it knows.
+mn_007h|Psst. You found the tunnel. Snacks? I've got crisps, chocolate, and one very suspicious pickle. Don't tell the cook.
+mn_008g0|The furnace door swings open, belches out one smoke ring shaped like a skull, and slams shut again.
+mn_008g1|Oops. Butterfingers. Well, butter bones. Has anyone seen where the shovel went? It went up. Way up.
+mn_008h|More coal! More coal! The upstairs bath needs to be piping hot. Upstairs is the ghost's bath. He likes it boiling.
+mn_009g0|A box of spare ribs pops open. They're labelled. Every single one is labelled, alphabetically, by name.
+mn_009g1|The knee drawer slides out. It's empty. It's always empty. I'm starting to take this personally.
+mn_009h|Thighs on the left, ribs on the right, knees in the little drawer. Somebody keeps taking the knees. Knee thief. I'll find you.
+mn_010g0|The punching bag swings back, swings forward, and very gently taps the coach on the chin. Rematch.
+mn_010g1|I lifted it! I lifted it! It's lighter than I thought. Oh. It's made of cardboard. Still counts.
+mn_010h|Give me fifty jumping jacks! Twenty five! Ten! Okay, one! You did one! I'm so proud of you!
+mn_011g0|The bellows fill up like a giant leather lung, wheeze out a single deep note, and sag back down.
+mn_011g1|Toooooot! A pipe shoots out of the ceiling, plays the lowest note in the world, and falls back in.
+mn_011h|Pump, pump, pump! Every time somebody plays the organ upstairs I have to pump. Pump, pump! My arms are tired! I don't have arms! Pump!
+mn_012g0|A mountain of left gloves rises out of the bin. Not one right glove. Not a single one. Where do the right gloves go?
+mn_012g1|Is it my turn yet? No? That's all right. I'll wait. I'm very good at waiting. I've had practice.
+mn_012h|One umbrella, four hundred left gloves, a pair of teeth, and a gentleman who has been waiting here since nineteen twelve. He's fine. He likes it.
+mn_013g0|Knock knock. Knock knock. Knock knock. Who's there. There. There. Nobody. Body. Body.
+mn_013g1|Shhh! Shhh! Shhh! It took me three weeks to get the echo this quiet. Quiet. Quiet. Oh no.
+mn_013h|Hello. Hello. Hello. Is anybody there. There. There. Oh. It's just me. Me. Me. Me.
+mn_014g0|The iron maiden swings open. Inside is a neatly folded pile of tea towels, and a note that says: tea towels.
+mn_014g1|Rattle rattle rattle. The chains shake all by themselves, because the ghost upstairs is doing his laundry.
+mn_014h|Boo! Ha! Did I scare you? No? I've been practising. It's a decorative dungeon. I'm a decorative jailer. I mostly hang up coats.
+mn_015g0|The golden femur turns on its velvet cushion, gleaming. It is not actually gold. It is a regular femur, painted with great love.
+mn_015g1|Wee-oo. Wee-oo. Intruder. Intruder. Oh, it's you. Carry on. Wee-oo.
+mn_015h|You cracked the code! Eighteen forty seven. The year the founder lost his skin in a bet. Behold, the finest femurs in the land.
+mn_016g0|A book flies off the shelf, flaps across the room like a bird, and lands back exactly where it was, slightly out of breath.
+mn_016g1|Ah... ah... ah-CHOO! Sorry. Two hundred years of dust. I'm allergic. I don't even have a nose.
+mn_016h|Shhhh. This is a library. Please keep your rattling to a minimum. And if you see the red book, leave it alone. It's very shy.
+mn_017g0|The piano plays a dramatic run of notes, hits one very wrong one, and stops, embarrassed.
+mn_017g1|Bwaaaaamp. The tuba plays one enormous low note all by itself, and the chandelier shakes.
+mn_017h|Ah! An audience! I will play you my greatest work: Chopsticks. Then Chopsticks, again, but sadder.
+mn_018g0|The cue ball rolls across the table, bounces off every cushion, and drops into the one pocket nobody was aiming for.
+mn_018g1|Chalk! Always chalk your cue. And your skull. I chalk everything. It's a lifestyle.
+mn_018h|Wanna play? A friendly game. No money. Just a few bones on the side. You'll get them back. Probably.
+mn_019g0|The typewriter clatters away on its own and types, in big capital letters: HELP, I AM A TYPEWRITER.
+mn_019g1|Spin the globe, pick a place to visit. Ooh! The ocean. Again. It's always the ocean. Two thirds ocean, this globe.
+mn_019h|The founder's memoirs. Chapter one: I was born. Chapter two: I got bones. He never finished chapter three. Bit of a cliffhanger.
+mn_020g0|The portrait of Great Uncle Rattlebone winks at you. Then the frame winks. Then the nail winks.
+mn_020g1|A picture frame slides along the wall to get a better look at you. It decides you're fine.
+mn_020h|Every Rattlebone who ever lived, framed. Great Grandma Rattlebone, Uncle Rattlebone, and that one is a mirror. Hello.
+mn_021g0|The biggest trophy spins on its shelf. It says: World's Okayest Skeleton.
+mn_021g1|Hey! Hey! Put me back in the water! Oh. I'm stuffed. And mounted. I'm having a very strange day.
+mn_021h|Best skeleton, eighteen ninety. Best skeleton, eighteen ninety one. Best skeleton, every year since. I'm the only entrant. I'm still proud.
+mn_022g0|The teapot rattles its lid, whistles, and pours itself a cup of tea. It drinks alone. It's fine.
+mn_022g1|Cake! Cake! Cake on cake on cake! I can't eat it. I just like to look at it. Look at it.
+mn_022h|Tea? Milk? Sugar? Do mind the cup, it goes right through you. Lovely. Now you've got a tea stain on your pelvis.
+mn_023g0|The armchair floats up off the floor and turns slowly, the perfect reading position, at last.
+mn_023g1|The book opens. It looks at you. You're a quick read. It closes again, satisfied.
+mn_023h|Oh! A visitor! Nobody's found this room in forty years. I've read every book in here twice. Do you want to hear the ending of every book? No? Fair.
+mn_024g0|The coat rack shakes like it's freezing. It's wearing six coats. It is still cold.
+mn_024g1|Put me on. Put me on. I'll tell you which house you belong in. It's this one. You're already in it.
+mn_024h|Coat? Hat? Scarf? Head? We take everything. I'll give you a ticket. Don't lose the ticket. Last week a man lost his ticket, and his head.
+mn_025g0|The couch cushions ripple, and somebody's bony hand waves from between them. Reginald says hello.
+mn_025g1|Creak. Creak. Creak. The rocking chair rocks all by itself. Nobody is in it. Probably.
+mn_025h|Do sit down. Not there, that's Reginald. He's been on the couch so long he's part of it now.
+mn_026g0|The silver cover lifts off the platter. Underneath: a roast chicken skeleton, wearing a tiny bow tie.
+mn_026g1|The chandelier is spinning again! Everyone duck! No, it's fine. It's just showing off.
+mn_026h|Dinner is served. Soup, followed by soup, followed by a delicate soup. We serve soup because it just goes straight through, sir.
+mn_027g0|The welcome mat flips over. On the back it says: go away. Then it flips back. It says welcome again. It's conflicted.
+mn_027g1|Ding dong. Ding dong. Ding dong. The doorbell rings itself. Nobody is ever at the door. It just likes ringing.
+mn_027h|Welcome, welcome, to Rattlebone Manor! A room full of gags behind every door, and a few secret ones behind no door at all. Look closely. Press everything.
+mn_028g0|The soup pot boils over, and a single skeleton hand rises out of the soup, holding a ladle. It's the chef's other hand.
+mn_028g1|Pancake flip! Up it goes! Up, up, up... oh no, it's stuck on the ceiling. That's the forty first one.
+mn_028h|Taste this! Is it good? I don't know. I've never tasted anything. I have no tongue. I cook by vibes.
+mn_029g0|The disco ball spins and throws a hundred little lights round the ballroom. Somebody's femur starts to tap.
+mn_029g1|The gramophone plays a waltz, very slowly, then very quickly, then backwards. Everybody keeps dancing anyway.
+mn_029h|And kick, and kick, and kick! The can-can! Mind your knees, darling, they come off. Lovely. Pick that up.
+mn_030g0|Snap! Snap snap! The plant lunges out of its pot, misses you by a mile, and sulks.
+mn_030g1|The watering can tips over and waters the gardener. He doesn't grow. He's disappointed, but not surprised.
+mn_030h|Mind the plant on the end. He's a snapper. He snapped up two gardeners. I'm the third. I'm very, very careful.
+mn_031g0|Every bell on the servants' board rings at once. Every room wants something. The butler pretends not to hear.
+mn_031g1|My secret sandwich! Nobody was supposed to know about the secret sandwich. Fine. Have half. It's just bread.
+mn_031h|You found it. My secret office. This is where I practise my bow, my sigh, and my best line: dinner is served. Dinner. Is. Served.
+mn_032g0|The bed curtains flap, and an enormous snore rattles out from behind them. The bed is empty.
+mn_032g1|Night cap! Night cap! It flew off in the night! Come back! My skull gets cold!
+mn_032h|Ahh. Eight hundred years of sleep, and I still wake up stiff. Everything creaks. Even the creaks creak.
+mn_033g0|The rocking horse rocks faster, and faster, and faster, and the baby skeleton on it squeals with joy.
+mn_033g1|Pop goes the skeleton! Again! Again! Wind me up again!
+mn_033h|Peekaboo! Ha! They love it. They have no eyelids. They can't stop seeing me. It's very effective.
+mn_034g0|The rubber duck sails across the bathroom on its own, very slowly, looking extremely determined.
+mn_034g1|The toilet seat flips up, and a little voice from inside the toilet says: occupied.
+mn_034h|Ah, a nice hot bath. Very relaxing. A little drafty. Everything floats away. Has anyone seen my pelvis? It's floating.
+mn_035g0|The wardrobe doors fly open, and an avalanche of hats pours out, followed by a confused moth.
+mn_035g1|The mirror shows a reflection. Not yours. A reflection of a skeleton putting on lipstick. It waves.
+mn_035h|What do you think? Top hat? Bowler? Tiara? I've only got one head and three hundred hats. It's a terrible ratio.
+mn_036g0|The tower of towels topples over and buries the folder. A muffled voice says: still folding.
+mn_036g1|Oooooh. Oh, sorry, I'm just a sheet. A sheet with ambitions. Ooooh.
+mn_036h|Fold, fold, fold. Fitted sheets? No. Nobody can fold a fitted sheet. Not even a skeleton. Especially not a skeleton.
+mn_037g0|The pincushion puffs up like an angry hedgehog. It does not want any more pins today.
+mn_037g1|Wheee! The ball of wool rolls away and unwinds all the way across the room! Catch it! Catch it!
+mn_037h|I'm knitting a jumper for Uncle Rattlebone. Arms, body, collar. He'll wear it once, and it'll fall right off him.
+mn_038g0|The pillow fort wobbles, and a tiny skeleton's head pops out of the top window, looks around, and pops back in.
+mn_038g1|Pillow fight! Pillow fight! Duck! Too late. You got pillowed.
+mn_038h|Ghost story! Okay. There was a skeleton. And it went BOO. The end. Did you get scared? I got scared. I scared myself.
+mn_039g0|Oooooooh. Ooooooh. Oh, sorry, I thought you were the landlord. Ooooh. Rent's on the dresser.
+mn_039g1|The ghost's chains rattle in their basket. They're just for show. He doesn't like to drag them. Bad for the floors.
+mn_039h|Shhh. Gilbert's resting. He's the house ghost. He's actually a skeleton in a sheet. Nobody's told him. Don't tell him.
+mn_040g0|The suitcase rattles. It's still packed. It's been packed for a hundred and twenty years, just in case.
+mn_040g1|Brrrrring! Brrrring! Time to get up! It's been ringing since nineteen oh three. He hasn't got up yet.
+mn_040h|I came for one weekend. A hundred and twenty years ago. The breakfasts are very good. I keep meaning to leave.
+mn_041g0|No, I'm Tarsal! He's Metatarsal! Mum! He's doing it again!
+mn_041g1|The bunk bed creaks, and two identical skeletons fall out of the top bunk. Then out of the bottom bunk. Somehow.
+mn_041h|I'm Tarsal. He's Metatarsal. Or I'm Metatarsal. Honestly we swapped heads so many times we lost track.
+mn_042g0|The funhouse mirror stretches your reflection to nine feet tall. You look, honestly, quite majestic.
+mn_042g1|One of the reflections turns away. It doesn't want to be looked at today. Respect its boundaries.
+mn_042h|Look at me. Look at me. Look at all of me. Seventeen of me. Every one of us is gorgeous.
+mn_043g0|Cuckoo! Cuckoo! Cuckoo! Cuckoo! I don't know what time it is. I just like saying cuckoo.
+mn_043g1|The great pendulum swings, and on the backswing a tiny skeleton is riding it, waving.
+mn_043h|Tick. Tock. Tick. Tock. Every clock in this room tells a different time. That one says Tuesday. It isn't Tuesday. It's never Tuesday.
+mn_044g0|Hhhhhhhhnnnnnk. Shooooo. A snore so loud a picture falls off the wall in the room next door.
+mn_044g1|A fluffy little sheep jumps over the bed, and another, and another. Then a skeleton sheep. That one's new.
+mn_044h|Zzzzz. Hnn? Five more minutes. Zzzz. Five more centuries. Zzzzzz.
+mn_045g0|The bookmark escapes! It flies away! Now I've lost my place! Again!
+mn_045g1|The blanket puffs up, cosy and warm, and swallows the reader whole. A happy little hum comes out.
+mn_045h|This book is about a cat who becomes a skeleton. Spoilers! It's a really good book. I'm on my ninth read.
+mn_046g0|Ring ring. Ring ring. Hello? Is this the person who's looking at the phone? It is? Great. Just checking.
+mn_046g1|The phone cord stretches all the way across the room and ties itself in a bow. Neat.
+mn_046h|Rattlebone Manor, how may I direct your call? The kitchen? Connecting you. Oh, it's busy. The kitchen's always busy.
+mn_047g0|Don't press the big red button. You pressed it. It plays a recording of a skeleton saying: please don't press the button.
+mn_047g1|Twelve hundred tins of beans rattle on the shelves. The panic room is ready for anything. Anything with beans.
+mn_047h|Is it safe? Is it over? Did something happen? Nothing happened? Oh no. Nothing happening is the most suspicious thing of all.
+mn_048g0|The trunk lid flies open, and another trunk pops out, and another, and another, like a very slow magic trick.
+mn_048g1|A cloud of moths rises out of an old coat and flutters around in a perfect skull shape. Then they get bored.
+mn_048h|This trunk has a trunk in it. That trunk has a smaller trunk. Somewhere at the bottom is a very, very small trunk. I'm still looking.
+mn_049g0|Hi! I'm a tiny skeleton in a tiny house! I'm looking at a tiny you! Wave!
+mn_049g1|The dollhouse roof flips open, and inside there's a tiny party going on. They all stop and stare.
+mn_049h|Look! It's the manor! And that's the dollhouse room! And in it there's a tiny dollhouse! And in that one... I need a magnifying glass.
+mn_050g0|The mask turns round. On the back of the mask is another mask. On the back of that one is your face. Hm.
+mn_050g1|A cape swoops off its hook and flies once round the room, dramatically, all on its own.
+mn_050h|Dress up! What do you want to be? A skeleton? Good news! That's the only costume we have. It fits perfectly. It's you.
+mn_051g0|The telescope swings round all by itself and points straight at the sleepover room. Rude.
+mn_051g1|A shooting star! Make a wish! I wished for skin! Nothing happened! Again!
+mn_051h|That one's the big dipper. That one's the little dipper. That one's my rib. Hang on, there's a rib on the lens.
+mn_052g0|The tiny train toots, chugs along its tiny track, and falls off the end of the table. A tiny skeleton waves goodbye.
+mn_052g1|Choo choo! Choo choo! I'm stuck in the tunnel! Help! Choo!
+mn_052h|All aboard! The two fifteen to the other side of the table is now departing. Late. Very late. Leaves on the line.
+mn_053g0|The painting on the easel flips over. The back of it is a better painting than the front.
+mn_053g1|Splat! Paint everywhere! On the floor! On the ceiling! On the painter! He's pink now! He loves it!
+mn_053h|My masterpiece! A self portrait. Skull, skull, eye sockets. Hmm. It's a bit bony. I'll add a moustache.
+mn_054g0|Whoooooosh. A gust of wind blows across the attic, steals a hat, and goes straight back into the wall.
+mn_054g1|The little attic window rattles in its frame. On the outside, a pigeon is knocking. It wants in. It's cold too.
+mn_054h|Brrrr. It's so cold in this corner. Every other corner is warm. I could move. I won't. It's my corner.
+mn_055g0|The founder's telescope turns, slowly, and points at a little star in the corner of the sky that looks a lot like a skull.
+mn_055g1|The star chart flips. The constellations rearrange themselves into a picture of a skeleton, waving. Hello.
+mn_055h|Ah. You found my hideaway. Eighteen forty seven, I built this manor. Every room a gag. Every gag a gift. And one more secret, behind the bookshelf in here. Look closer.
+mn_056g0|A whole swarm of little skeleton bats bursts off the rafters, circles once, and hangs itself back up, neatly, in a row.
+mn_056g1|Hello! I'm upside down! Or you're upside down! One of us is upside down! Squeak!
+mn_056h|They sleep upside down all day, and at night they fly round the mansion and squeak. Very well behaved. Better than the twins.
+mn_057g0|The tower of boxes leans, wobbles, and comes crashing down. Inside every box: another, smaller box.
+mn_057g1|One of the boxes opens its flaps and looks at you. It has been watching all along. It's just a box. Probably.
+mn_057h|Don't throw that box away. It might be useful. For what? For keeping other boxes in. Obviously.
+mn_058g0|A tin soldier marches across the floor, salutes, and walks straight into the wall. Again. And again.
+mn_058g1|Chatter chatter chatter! The wind-up teeth hop all over the floor! They're chasing your ankles!
+mn_058h|This teddy is a hundred years old. He's lost an eye, an arm and a leg. Like me! We get on wonderfully.
+mn_059g0|The feather duster spins like a propeller and lifts off. It does a lap of the room. It dusts the ceiling while it's up there.
+mn_059g1|Hi! I'm a dust bunny! I live under the bed! The maid hates me! I'm thriving!
+mn_059h|Dust, dust, dust. I dust the whole mansion every day. Then the skeletons rattle and it all falls back down. I'll never finish. I love it.
+mn_060g0|The portrait on the wall is blank. Then it isn't. Then it is again. You'll forget you saw it. You already have.
+mn_060g1|A note flutters down from the rafters. It says: remember to remember. Nobody remembers who wrote it.
+mn_060h|Hello. Have we met? Have I been here long? What's this room for? I don't remember. Nobody remembers. That's the point.
+mn_061g0|Crack! A bolt of lightning lights up the whole attic, and for one second, every skeleton in here is posing.
+mn_061g1|The weather vane on the window ledge spins round and round. The wind is coming from every direction. Very helpful.
+mn_061h|Thunder at two, lightning at three, light drizzle at four. Every day. Same storm. I've got very good at forecasting it.
+mn_062g0|The tip jar rattles hopefully. Inside: three buttons, a marble and a skeleton's thumb. The thumb is a tip. Kind of.
+mn_062g1|The guest book flips open to the last page. The last signature is yours. You haven't signed it yet.
+mn_062h|And that's the tour! Every room in the manor. Well. Every room we tell people about. There are others. Have you found them all?
+mn_063g0|A trap door opens in the stage, a skeleton rises up through it on a little lift, bows, and sinks back down again.
+mn_063g1|The APPLAUSE sign flashes. Somewhere, a crowd of invisible skeletons claps their hands. Clack clack clack.
+mn_063h|Quiet backstage! This is where the gags get rehearsed. You've seen the show. Now see the bloopers.
+mn_064g0|Boom! The confetti cannon fires, and the whole room fills with little paper skulls, fluttering down like snow.
+mn_064g1|You win! You win! You found the golden skull! It's not real gold! But you're a real winner!
+mn_064h|Ha ha! You found the secret secret room! There's no prize. Well. There's me. I'm the prize. Ta da! Every skeleton in the manor, take a bow!
 mo_bat_builder|Wall, ramp, floor, roof! I can build a castle in four seconds! I can't build a sandwich, though. Too many layers.
 mo_bat_drop|A supply drop floats down on a big red balloon. Inside: bandages, a boom box, and one rubber chicken.
 mo_bat_emote|I don't fight. I just dance. Every match, I dance. I've never won. I've never been happier.

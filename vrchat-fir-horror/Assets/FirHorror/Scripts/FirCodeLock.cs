@@ -1,6 +1,7 @@
 using TMPro;
 using UdonSharp;
 using UnityEngine;
+using VRC.Udon;
 
 /// <summary>
 /// A keypad that opens a secret door when you type the right code (each player's own; nothing is synced).
@@ -14,6 +15,7 @@ public class FirCodeLock : UdonSharpBehaviour
     public TextMeshPro display;
     public AudioSource sfx;
     public AudioClip keyClip, openClip, wrongClip;
+    public UdonBehaviour tally;       // optional: told when it opens (Rattlebone Manor's secret-room count)
 
     public int argAction;
     public int argValue;
@@ -31,7 +33,7 @@ public class FirCodeLock : UdonSharpBehaviour
         else if (k == 10) typed = "";
         else if (k == 11)
         {
-            if (typed == code) { open = true; if (door != null) door.SetActive(false); Play(openClip); }
+            if (typed == code) { open = true; if (door != null) door.SetActive(false); Play(openClip); if (tally != null) tally.SendCustomEvent("Found"); }
             else { typed = ""; Play(wrongClip); }
         }
         Show();

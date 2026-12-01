@@ -5,6 +5,84 @@ while nobody is looking at it. Get through six rooms, solve each one's puzzle to
 the tree to the furnace. Made for two players, about 45 minutes. Everything is fullbright or lit by your
 own "lantern" (no realtime lights), so it runs on Quest.
 
+## Rattlebone Manor: a separate world, a mansion of gags
+
+A second world built from Fir Warning's parts: the same voiced skeletons, gags, captions and buttons, with **no
+trees in it at all**. There's no hunting tree, no tree wallpaper and no tree props; the mansion has its own
+wallpapers and floors. Set it up with **Rattlebone Manor > One-Click Setup**. That creates its own scene,
+`Assets/FirHorror/Rattlebone Manor.unity`, and you upload it as its own world.
+
+* **The way in:** you start on the front lawn, outside the gate. A path between flower beds and lamp posts leads up
+  to the porch and the open front doors. The house is brick, with lit windows, a slate mansard roof, chimneys and
+  dormers, and a crenellated stair tower at the east end.
+* **Four floors:** the basement, the ground floor, upstairs and the attic. Each has a corridor (with a red runner,
+  lamps, framed skull portraits and a name plate over every door) and **seven small rooms on each side**. That's
+  **56 rooms** in all.
+* **Every room has a skeleton host** (press them) **and two gags.** That's 65 voiced, captioned hosts (with the
+  secret rooms) and 130 voiced gags. Each room has its own wallpaper or panelling, its own floor, a rug, a
+  chandelier, furniture to suit it, a window (above ground), and its title on the back wall.
+* **The stairs** are in the tower at the east end of each corridor. Each flight runs east up the north half of
+  the tower to the next floor; walk back along that floor's walkway to its corridor. To go down, go along the
+  walkway and round the far end. **The manor directory** (on every landing, and in the foyer by the door)
+  teleports you to any floor or back to the front lawn.
+* **The foyer** has the founder's portrait, and a board that counts the **secret rooms you've found**. It's your
+  own count, out of 9.
+
+| Floor | North side (west to east) | South side (west to east) |
+|---|---|---|
+| The Basement | Wine Cellar, Boiler Room, Laundry, Pantry, Workshop, Bowling Alley, Cold Storage | Furnace Room, Bone Storage, Old Gym, Pipe Organ Bellows, Lost and Found, Echo Chamber, Dungeon |
+| The Ground Floor | Library, Music Room, Billiards Room, Study, Portrait Gallery, Trophy Room, Tea Room | Cloakroom, Parlour, Dining Room, Foyer, Kitchen, Ballroom, Conservatory |
+| Upstairs | Master Bedroom, Nursery, Bathroom, Dressing Room, Linen Closet, Sewing Room, Sleepover Room | Guest Room, Twins' Room, Room of Mirrors, Clock Room, Snoring Room, Reading Nook, Phone Room |
+| The Attic | Trunk Room, Dollhouse Room, Costume Closet, Telescope Room, Model Train Room, Artist's Studio, Drafty Corner | Bat Loft, Box of Boxes, Old Toy Room, Maid's Quarters, Room Nobody Remembers, Storm Window, Attic Stairs Landing |
+
+### The secret rooms
+
+There are nine, hidden between rooms and behind walls. Each opens from something in a neighbouring room that's
+not quite right; press it and the door slides out of the way. Each player finds each secret for themselves
+(nothing is synced). Every secret room has its own skeleton host, two gags and a gold plaque. The doorman's line,
+the librarian's warning about the red book, the founder's portrait and the tour guide's last line are all hints.
+
+<details><summary>Where they are (spoilers)</summary>
+
+| Secret room | Floor | How to get in |
+|---|---|---|
+| Smugglers' Tunnel | The Basement | a candlestick that doesn't quite sit straight (candlestick), in the Wine Cellar |
+| Bone Vault | The Basement | the year it all began (keypad), in the Dungeon |
+| Hidden Reading Room | The Ground Floor | an odd red book (bookcase), in the Library |
+| Butler's Secret Office | The Ground Floor | the clock at midnight (grandfather clock), in the Dining Room |
+| Ghost's Bedroom | Upstairs | a smudge on the mirror (mirror), in the Dressing Room |
+| Panic Room | Upstairs | the portrait's eyes (painting), in the Phone Room |
+| Secret Observatory | The Attic | a loose brick in the chimney breast (fireplace), in the Telescope Room |
+| Secret Stage | The Attic | the armour's raised visor (suit of armour), in the Old Toy Room |
+| Secret Secret Room | The Attic | a book called 'not a secret' (bookcase), inside the Secret Observatory |
+
+The Bone Vault's keypad wants the year on the founder's portrait in the foyer (1847).
+</details>
+
+### How it's built
+
+* **The rooms:** all in `tools/mansion/rooms.py`. Run `python tools/mansion/gen.py` to write
+  `Assets/FirHorror/Data/mansion.txt` (it also checks that every material, style, voice and routine exists, and
+  that nothing mentions a tree). Then run `python tools/make_voices.py --mansion` to record the 195 lines into
+  `Audio/Mansion/` and add their captions.
+* **The textures:** `tools/mansion/make_textures.py` draws the manor's own (a skull damask, stripes,
+  panelling, parquet, checker tiles, stone, slate and a neutral carpet). Then run `python tools/bake_textures.py`.
+* **The builder:** `Editor/FirMansion.cs` builds the house: grounds, floors, rooms, secret doors, the stair
+  tower, the roof and the directories. Every room is built in its own frame (south rooms are turned round), so
+  one routine furnishes them all.
+* **The new scripts:**
+  * `Scripts/FirSecret.cs`: a secret door with a giveaway prop.
+  * `Scripts/FirSecretTally.cs`: the foyer's count.
+  * The keypad is Fir Warning's `FirCodeLock`, which now also tells the count.
+  * `FirCuller` can now take a height band, so each half of each floor sleeps (hosts, gags and furniture) unless
+    you're on it. That leaves about 50 per-frame scripts awake instead of 216.
+* **The test:** `bash tools/sim/run_mansion.sh` builds the manor in the simulator and runs 38 checks:
+  * it walks from the lawn through the gate and the front door, into all 56 rooms, and up every flight of stairs
+  * it presses all 65 hosts and 130 gags
+  * it opens all 9 secret rooms, and cracks the vault with the code from the portrait
+  * it uses every directory and checks the culler
+  * it checks that nothing tree-like is in the world
+
 ## The lobby (the start room)
 
 * **North wall:** the title, the story, how to play, a status board, **START** (starts a game, or joins
@@ -557,6 +635,10 @@ Late joiners get the current state quietly: no teleport, no replayed gags. They 
    the world and adds the scene to Build Settings.
 4. **VRChat SDK > Show Control Panel > Builder > Build & Test**. For Quest, switch the platform to
    **Android** and upload the same world again.
+
+**Rattlebone Manor** (the mansion of gags, a separate world): use **Rattlebone Manor > One-Click Setup** (or pick
+**Rattlebone Manor** in the first dialog). It builds `Assets/FirHorror/Rattlebone Manor.unity` and adds it to
+Build Settings; upload that scene as its own world. **Rattlebone Manor > Rebuild In This Scene** rebuilds it.
 
 **Fir Warning > Build World** rebuilds everything in the open scene, replacing the old world object.
 Re-run it after changing the builder. It works in any open scene, saved or not.

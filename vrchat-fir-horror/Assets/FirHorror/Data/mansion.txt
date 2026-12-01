@@ -1,0 +1,266 @@
+# Rattlebone Manor, written by tools/mansion/gen.py from tools/mansion/rooms.py. Do not edit by hand.
+L|THE BASEMENT|-5.0|stone:#b0aca4|concrete:#9a9890
+R|N|THE WINE CELLAR|vintage grape juice, aged until it gave up|crates|brick:#c9b8a8|stone:#a8a098|CaneRed
+H|Sommelier Sternum|#ffcc80|26|M2s|This one is a fruity red, with notes of oak, cherry, and a little bit of the cork I dropped in it. Sniff. Swirl. Spill through your ribs.
+G|The wine rack|shake|cube|0.8,0.8,0.8|DeskWood|2|1|M2n|Every bottle in the rack clinks at once, like a tiny round of applause for nobody.
+G|The cork|fly|cyl|0.6,0.5,0.6|Cardboard|2.6|0|M3s|Pop! The cork flies across the cellar and bonks the sommelier on the skull. He pretends that was the plan.
+R|N|THE BOILER ROOM|it rattles, it hisses, it is definitely fine|machines|metal:#a0a8b0|concrete:#8a8a8a|GlowOrange
+H|Gauge Watcher Gus|#90caf9|29|M3s|The needle's in the red. It's been in the red since nineteen seventy. I think red is just its favourite colour now.
+G|The pressure valve|shake|cyl|0.6,0.5,0.6|Metal|2|1|M2n|The valve shudders, whistles a whole sea shanty, and then goes quiet, very pleased with itself.
+G|The steam puff|grow|sph|0.7,0.7,0.7|Mist|2|1|M2n|A great white puff of steam rolls out of a pipe and politely fogs up everybody's skull.
+R|N|THE LAUNDRY|the washing machine has eaten eleven socks and one skeleton|shelves|stripe:#c8dcef|checker:#ffffff|GiftBlue
+H|Laundress Lumbar|#a5d6a7|13|F1s|I wash the bedsheets, the tablecloths, and the ghost upstairs. He says it tickles. He also says it shrinks him.
+G|The washing machine|shake|cube|0.8,0.8,0.8|LabWhite|2|1|M2n|The washing machine starts its spin cycle and slowly, slowly, walks itself across the floor.
+G|The lost sock|pop|cap|0.5,1,0.5|GiftRed|1.5|0|M3k|I'm free! I'm free! I've been in there since nineteen eighty six! Where's my partner? Has anyone seen my partner?
+R|N|THE PANTRY|dried goods, tinned goods, and the mysterious jar|shelves|panel:#e0c8a0|wood:#d8c0a0|Honey
+H|Cook's Assistant Coccyx|#f48fb1|5|M3s|Beans, beans, beans, more beans, and a jar with no label that hums at night. I don't open that one. Nobody opens that one.
+G|The humming jar|shake|cyl|0.6,0.5,0.6|Glass|2|1|M2g|Hmmmmmmm. The jar hums one long, low note. Then it stops, as if it noticed you listening.
+G|The bag of flour|drop|cube|0.8,0.8,0.8|Paper|2.2|0|M2n|A bag of flour falls off the top shelf, bursts, and turns the whole pantry into a snow globe. A very dusty snow globe.
+R|N|THE WORKSHOP|the mansion's handyman fixes everything except himself|machines|panel:#b89878|concrete:#9e9a94|Brass
+H|Handyman Humerus|#ce93d8|21|M2s|Need a hand? I've got a spare. Here. No, keep it. I've got a whole box of them under the bench.
+G|The vice|shake|cube|0.8,0.8,0.8|Metal|2|1|M2n|The vice tightens on a bone, gives it a good squeeze, and the whole workbench says ow.
+G|The spinning saw|spin|cyl|0.6,0.5,0.6|Metal|2|1|M3s|Safety goggles! Safety goggles! Oh, I don't have eyes. Never mind. Carry on.
+R|N|THE BOWLING ALLEY|one lane. ten pins. the pins are also skulls. it's a whole thing|arcade|stripe:#f0d090|wood:#e8c890|GlowYellow
+H|Lane Keeper Lenny|#fff59d|27|M3s|Strike! Well, the skulls all fell over. They do that when they laugh. I'm counting it.
+G|The bowling ball|slide|sph|0.7,0.7,0.7|Black|2.4|0|M2n|The ball rolls down the lane, knocks over every skull, and the skulls all giggle on the way down.
+G|The pinsetter|drop|cube|0.8,0.8,0.8|Metal|2.2|0|M3s|Pins are set! Wait, that's my head. Give me my head back. Okay, now the pins are set.
+R|N|THE COLD STORAGE|kept at a crisp minus eight. nobody minds, nobody has skin|snow|metal:#c8e0f0|concrete:#c0d0dc|Glass
+H|Ice Man Ilium|#80cbc4|29|M2o|Close the door! Close the door! You're letting the cold out. I've spent forty years getting it this cold.
+G|The ice block|shake|cube|0.8,0.8,0.8|Glass|2|1|M2n|The ice block cracks, and a frozen fish inside winks. That fish was not winking a moment ago.
+G|The frost breath|grow|sph|0.7,0.7,0.7|Mist|2|1|M2g|Hhhaaaaaah. A cloud of frost blows out of nowhere. Somebody in here has been holding that in for a long time.
+S|N|0|w|THE SMUGGLERS' TUNNEL|a secret passage nobody has used to smuggle anything except snacks|crates|stone:#9a8a78|stone:#7a6a58|GlowWarm|candlestick|a candlestick that doesn't quite sit straight
+H|Smuggler Sacrum|#bcaaa4|12|M3s|Psst. You found the tunnel. Snacks? I've got crisps, chocolate, and one very suspicious pickle. Don't tell the cook.
+G|The snack crate|pop|cube|0.8,0.8,0.8|Cardboard|1.5|0|M2n|A crate of contraband crisps rises out of the floor, glowing faintly, like treasure.
+G|The suspicious pickle|spin|cap|0.5,1,0.5|GlowGreen|2|1|M2g|The pickle spins slowly in mid-air. It knows things. Nobody knows what it knows.
+R|S|THE FURNACE ROOM|warm and cosy, in a slightly alarming way|machines|brick:#d8a890|stone:#a09088|GlowFlame
+H|Stoker Scapula|#ffab91|10|M2s|More coal! More coal! The upstairs bath needs to be piping hot. Upstairs is the ghost's bath. He likes it boiling.
+G|The furnace door|flip|cube|0.8,0.8,0.8|Metal|2|1|M2n|The furnace door swings open, belches out one smoke ring shaped like a skull, and slams shut again.
+G|The coal shovel|fly|cube|0.8,0.8,0.8|Black|2.6|0|M3s|Oops. Butterfingers. Well, butter bones. Has anyone seen where the shovel went? It went up. Way up.
+R|S|THE BONE STORAGE|spare parts for all your skeleton needs|crates|concrete:#d0c8b8|concrete:#9e9a94|BoneWhite
+H|Quartermaster Patella|#b0bec5|5|M2o|Thighs on the left, ribs on the right, knees in the little drawer. Somebody keeps taking the knees. Knee thief. I'll find you.
+G|The box of ribs|pop|cube|0.8,0.8,0.8|Cardboard|1.5|0|M2n|A box of spare ribs pops open. They're labelled. Every single one is labelled, alphabetically, by name.
+G|The knee drawer|slide|cube|0.8,0.8,0.8|DeskWood|2.4|0|M3s|The knee drawer slides out. It's empty. It's always empty. I'm starting to take this personally.
+R|S|THE OLD GYM|the weights are rusty. the skeletons are rustier|bones|brick:#b8b0b8|carpet:#5a6a8a|HeroRed
+H|Coach Clavicle|#e6ee9c|23|M2s|Give me fifty jumping jacks! Twenty five! Ten! Okay, one! You did one! I'm so proud of you!
+G|The punching bag|shake|cap|0.5,1,0.5|HeroRed|2|1|M2n|The punching bag swings back, swings forward, and very gently taps the coach on the chin. Rematch.
+G|The dumbbell|drop|cyl|0.6,0.5,0.6|Metal|2.2|0|M3s|I lifted it! I lifted it! It's lighter than I thought. Oh. It's made of cardboard. Still counts.
+R|S|THE PIPE ORGAN BELLOWS|the bottom half of the mansion's enormous organ. it breathes|machines|panel:#a88868|wood:#b89878|Brass
+H|Bellows Pumper Pip|#81d4fa|16|M3k|Pump, pump, pump! Every time somebody plays the organ upstairs I have to pump. Pump, pump! My arms are tired! I don't have arms! Pump!
+G|The bellows|grow|cube|0.8,0.8,0.8|Curtain|2|1|M2n|The bellows fill up like a giant leather lung, wheeze out a single deep note, and sag back down.
+G|The loose pipe|fly|cyl|0.6,0.5,0.6|Brass|2.6|0|M2g|Toooooot! A pipe shoots out of the ceiling, plays the lowest note in the world, and falls back in.
+R|S|THE LOST AND FOUND|everything anyone ever lost in the manor ends up here. including people|shelves|stripe:#d8d0b8|wood:#c8b498|GiftGold
+H|Clerk Calcaneus|#ef9a9a|11|F1s|One umbrella, four hundred left gloves, a pair of teeth, and a gentleman who has been waiting here since nineteen twelve. He's fine. He likes it.
+G|The left glove pile|pop|sph|0.7,0.7,0.7|GiftRed|1.5|0|M2n|A mountain of left gloves rises out of the bin. Not one right glove. Not a single one. Where do the right gloves go?
+G|The waiting gentleman|flip|cap|0.5,1,0.5|BoneSilver|2|1|M2o|Is it my turn yet? No? That's all right. I'll wait. I'm very good at waiting. I've had practice.
+R|S|THE ECHO CHAMBER|say something. say something. say something|cave|stone:#c0b8c8|stone:#9890a0|GemPurple
+H|Echo Enthusiast Ethmoid|#c5e1a5|9|M2g|Hello. Hello. Hello. Is anybody there. There. There. Oh. It's just me. Me. Me. Me.
+G|The echo stone|shake|sph|0.7,0.7,0.7|CaveRock|2|1|M2g|Knock knock. Knock knock. Knock knock. Who's there. There. There. Nobody. Body. Body.
+G|The shushing skull|pop|sph|0.7,0.7,0.7|BoneWhite|1.5|0|M3s|Shhh! Shhh! Shhh! It took me three weeks to get the echo this quiet. Quiet. Quiet. Oh no.
+R|S|THE DUNGEON|strictly decorative. the chains are plastic. the rack is a coat rack|bones|stone:#a09890|stone:#7a7470|TrimDark
+H|Jailer Jawbone|#ffcc80|19|M2s|Boo! Ha! Did I scare you? No? I've been practising. It's a decorative dungeon. I'm a decorative jailer. I mostly hang up coats.
+G|The iron maiden|flip|cap|0.5,1,0.5|Metal|2|1|M2n|The iron maiden swings open. Inside is a neatly folded pile of tea towels, and a note that says: tea towels.
+G|The rattling chains|shake|cyl|0.6,0.5,0.6|Metal|2|1|M2g|Rattle rattle rattle. The chains shake all by themselves, because the ghost upstairs is doing his laundry.
+S|S|5|e|THE BONE VAULT|the family treasure: the founder's priceless collection of really good bones|pillars|metal:#d0c090|checker:#e0d0a0|GlowGold|keypad|the year it all began
+H|Vault Keeper Vertebra|#90caf9|26|M2o|You cracked the code! Eighteen forty seven. The year the founder lost his skin in a bet. Behold, the finest femurs in the land.
+G|The golden femur|spin|cap|0.5,1,0.5|GlowGold|2|1|M2n|The golden femur turns on its velvet cushion, gleaming. It is not actually gold. It is a regular femur, painted with great love.
+G|The vault alarm|shake|sph|0.7,0.7,0.7|GlowRed|2|1|M2g|Wee-oo. Wee-oo. Intruder. Intruder. Oh, it's you. Carry on. Wee-oo.
+L|THE GROUND FLOOR|0.0|damask:#f4ead8|parquet:#ffffff
+R|N|THE LIBRARY|eleven thousand books, all about bones. one about soup|library|panel:#b08860|carpet:#7a3030|Book1
+H|Librarian Lacrimal|#a5d6a7|9|F1o|Shhhh. This is a library. Please keep your rattling to a minimum. And if you see the red book, leave it alone. It's very shy.
+G|The flying book|fly|cube|0.8,0.8,0.8|Book2|2.6|0|M2n|A book flies off the shelf, flaps across the room like a bird, and lands back exactly where it was, slightly out of breath.
+G|The sneezing dust|grow|sph|0.7,0.7,0.7|Mist|2|1|M3s|Ah... ah... ah-CHOO! Sorry. Two hundred years of dust. I'm allergic. I don't even have a nose.
+R|N|THE MUSIC ROOM|the piano plays itself. it is not very good|stage|stripe:#e8d0e0|parquet:#ffffff|GemPink
+H|Maestro Malleus|#f48fb1|15|M2s|Ah! An audience! I will play you my greatest work: Chopsticks. Then Chopsticks, again, but sadder.
+G|The self-playing piano|shake|cube|0.8,0.8,0.8|Black|2|1|M2n|The piano plays a dramatic run of notes, hits one very wrong one, and stops, embarrassed.
+G|The tuba|grow|cyl|0.6,0.5,0.6|Brass|2|1|M2g|Bwaaaaamp. The tuba plays one enormous low note all by itself, and the chandelier shakes.
+R|N|THE BILLIARDS ROOM|eight ball, corner pocket. the balls are eyeballs. don't think about it|dining|panel:#7a5a3a|carpet:#2a5a3a|GlowGreen
+H|Hustler Hamate|#ce93d8|22|M3s|Wanna play? A friendly game. No money. Just a few bones on the side. You'll get them back. Probably.
+G|The cue ball|slide|sph|0.7,0.7,0.7|Porcelain|2.4|0|M2n|The cue ball rolls across the table, bounces off every cushion, and drops into the one pocket nobody was aiming for.
+G|The chalk|pop|cube|0.8,0.8,0.8|GiftBlue|1.5|0|M3s|Chalk! Always chalk your cue. And your skull. I chalk everything. It's a lifestyle.
+R|N|THE STUDY|where the founder wrote his memoirs. all four words of them|office|panel:#a07850|carpet:#5a2a2a|DeskWood
+H|Secretary Styloid|#fff59d|20|M2s|The founder's memoirs. Chapter one: I was born. Chapter two: I got bones. He never finished chapter three. Bit of a cliffhanger.
+G|The typewriter|shake|cube|0.8,0.8,0.8|Black|2|1|M2n|The typewriter clatters away on its own and types, in big capital letters: HELP, I AM A TYPEWRITER.
+G|The globe|spin|sph|0.7,0.7,0.7|PoolBlue|2|1|M3s|Spin the globe, pick a place to visit. Ooh! The ocean. Again. It's always the ocean. Two thirds ocean, this globe.
+R|N|THE PORTRAIT GALLERY|the eyes follow you. so do the frames|pillars|damask:#e0c8c8|parquet:#ffe8d0|GiftGold
+H|Curator Capitate|#80cbc4|26|F1s|Every Rattlebone who ever lived, framed. Great Grandma Rattlebone, Uncle Rattlebone, and that one is a mirror. Hello.
+G|The winking portrait|flip|cube|0.8,0.8,0.8|GiftGold|2|1|M2g|The portrait of Great Uncle Rattlebone winks at you. Then the frame winks. Then the nail winks.
+G|The sliding frame|slide|cube|0.8,0.8,0.8|TrimDark|2.4|0|M2n|A picture frame slides along the wall to get a better look at you. It decides you're fine.
+R|N|THE TROPHY ROOM|awards for things nobody else competes in|shelves|panel:#c0a070|carpet:#7a2a2a|GlowGold
+H|Champion Coracoid|#bcaaa4|10|M2s|Best skeleton, eighteen ninety. Best skeleton, eighteen ninety one. Best skeleton, every year since. I'm the only entrant. I'm still proud.
+G|The big trophy|spin|cyl|0.6,0.5,0.6|GlowGold|2|1|M2n|The biggest trophy spins on its shelf. It says: World's Okayest Skeleton.
+G|The stuffed fish|flip|cap|0.5,1,0.5|PoolBlue|2|1|M3s|Hey! Hey! Put me back in the water! Oh. I'm stuffed. And mounted. I'm having a very strange day.
+R|N|THE TEA ROOM|tea is served at four. the tea goes straight through you|dining|stripe:#d0e8d0|checker:#ffffff|Porcelain
+H|Hostess Hyoid|#ffab91|18|F1s|Tea? Milk? Sugar? Do mind the cup, it goes right through you. Lovely. Now you've got a tea stain on your pelvis.
+G|The teapot|shake|sph|0.7,0.7,0.7|Porcelain|2|1|M2n|The teapot rattles its lid, whistles, and pours itself a cup of tea. It drinks alone. It's fine.
+G|The tower of cakes|grow|cyl|0.6,0.5,0.6|GiftRed|2|1|M3s|Cake! Cake! Cake on cake on cake! I can't eat it. I just like to look at it. Look at it.
+S|N|0|w|THE HIDDEN READING ROOM|for books too good to leave out in the open|library|panel:#906848|carpet:#4a2a5a|GemPurple|bookcase|an odd red book
+H|Reader Rhomboid|#b0bec5|8|F1s|Oh! A visitor! Nobody's found this room in forty years. I've read every book in here twice. Do you want to hear the ending of every book? No? Fair.
+G|The floating armchair|grow|cube|0.8,0.8,0.8|Curtain|2|1|M2n|The armchair floats up off the floor and turns slowly, the perfect reading position, at last.
+G|The book that reads you|flip|cube|0.8,0.8,0.8|Book3|2|1|M2g|The book opens. It looks at you. You're a quick read. It closes again, satisfied.
+R|S|THE CLOAKROOM|hang up your coat. hang up your hat. hang up your arm|shelves|stripe:#d8c8b8|wood:#c0a890|Curtain
+H|Coat Check Carpal|#e6ee9c|21|F1s|Coat? Hat? Scarf? Head? We take everything. I'll give you a ticket. Don't lose the ticket. Last week a man lost his ticket, and his head.
+G|The coat rack|shake|cap|0.5,1,0.5|TrimDark|2|1|M2n|The coat rack shakes like it's freezing. It's wearing six coats. It is still cold.
+G|The talking hat|pop|cyl|0.6,0.5,0.6|Black|1.5|0|M2g|Put me on. Put me on. I'll tell you which house you belong in. It's this one. You're already in it.
+R|S|THE PARLOUR|the comfy room. the couch has swallowed three guests|dining|damask:#e8d0d8|carpet:#7a3040|Curtain
+H|Lady Lunate|#81d4fa|4|F1o|Do sit down. Not there, that's Reginald. He's been on the couch so long he's part of it now.
+G|The swallowing couch|shake|cube|0.8,0.8,0.8|Curtain|2|1|M2n|The couch cushions ripple, and somebody's bony hand waves from between them. Reginald says hello.
+G|The rocking chair|shake|cube|0.8,0.8,0.8|DeskWood|2|1|M2g|Creak. Creak. Creak. The rocking chair rocks all by itself. Nobody is in it. Probably.
+R|S|THE DINING ROOM|dinner for twelve. food for none|dining|damask:#f0d8c0|parquet:#ffffff|InnGold
+H|Butler Bartholomew|#ef9a9a|26|M2o|Dinner is served. Soup, followed by soup, followed by a delicate soup. We serve soup because it just goes straight through, sir.
+G|The roast|pop|cap|0.5,1,0.5|GlowOrange|1.5|0|M2n|The silver cover lifts off the platter. Underneath: a roast chicken skeleton, wearing a tiny bow tie.
+G|The chandelier|spin|sph|0.7,0.7,0.7|InnGold|2|1|M3s|The chandelier is spinning again! Everyone duck! No, it's fine. It's just showing off.
+R|S|THE FOYER|welcome to Rattlebone Manor. please wipe your bones|pillars|damask:#fff0d8|checker:#ffffff|InnGold
+H|Doorman Dorian|#c5e1a5|26|M2s|Welcome, welcome, to Rattlebone Manor! A room full of gags behind every door, and a few secret ones behind no door at all. Look closely. Press everything.
+G|The welcome mat|flip|cube|0.8,0.8,0.8|Rug|2|1|M2n|The welcome mat flips over. On the back it says: go away. Then it flips back. It says welcome again. It's conflicted.
+G|The doorbell|shake|sph|0.7,0.7,0.7|Brass|2|1|M2g|Ding dong. Ding dong. Ding dong. The doorbell rings itself. Nobody is ever at the door. It just likes ringing.
+R|S|THE KITCHEN|the chef has a cleaver, a soup pot, and no taste buds at all|dining|checker:#ffffff|checker:#ffffff|Metal
+H|Chef Fibula|#ffcc80|28|M3s|Taste this! Is it good? I don't know. I've never tasted anything. I have no tongue. I cook by vibes.
+G|The soup pot|shake|cyl|0.6,0.5,0.6|Metal|2|1|M2n|The soup pot boils over, and a single skeleton hand rises out of the soup, holding a ladle. It's the chef's other hand.
+G|The flying pancake|fly|cyl|0.6,0.5,0.6|Honey|2.6|0|M3s|Pancake flip! Up it goes! Up, up, up... oh no, it's stuck on the ceiling. That's the forty first one.
+R|S|THE BALLROOM|dancing tonight, every night, for ever and ever|stage|damask:#e0d0f0|parquet:#ffffff|GemPurple
+H|Dance Master Deltoid|#90caf9|31|F1s|And kick, and kick, and kick! The can-can! Mind your knees, darling, they come off. Lovely. Pick that up.
+G|The disco ball|spin|sph|0.7,0.7,0.7|GemWhite|2|1|M2n|The disco ball spins and throws a hundred little lights round the ballroom. Somebody's femur starts to tap.
+G|The gramophone|shake|cyl|0.6,0.5,0.6|Brass|2|1|M2g|The gramophone plays a waltz, very slowly, then very quickly, then backwards. Everybody keeps dancing anyway.
+R|S|THE CONSERVATORY|sunshine, potted flowers, and a plant that snaps at you|garden|stripe:#d8f0d8|checker:#d8f0d8|GemPink
+H|Gardener Glenoid|#a5d6a7|3|M2s|Mind the plant on the end. He's a snapper. He snapped up two gardeners. I'm the third. I'm very, very careful.
+G|The snapping plant|pop|sph|0.7,0.7,0.7|GlowGreen|1.5|0|M2g|Snap! Snap snap! The plant lunges out of its pot, misses you by a mile, and sulks.
+G|The watering can|flip|cyl|0.6,0.5,0.6|Metal|2|1|M2n|The watering can tips over and waters the gardener. He doesn't grow. He's disappointed, but not surprised.
+S|S|2|w|THE BUTLER'S SECRET OFFICE|where the butler goes to be dramatic in private|office|damask:#c0b0a0|parquet:#d8c8b8|InnGold|grandfather clock|the clock at midnight
+H|Butler Bartholomew Too|#f48fb1|21|M2o|You found it. My secret office. This is where I practise my bow, my sigh, and my best line: dinner is served. Dinner. Is. Served.
+G|The bell board|shake|cube|0.8,0.8,0.8|Brass|2|1|M2n|Every bell on the servants' board rings at once. Every room wants something. The butler pretends not to hear.
+G|The secret sandwich|pop|cube|0.8,0.8,0.8|Honey|1.5|0|M3s|My secret sandwich! Nobody was supposed to know about the secret sandwich. Fine. Have half. It's just bread.
+L|UPSTAIRS|5.0|stripe:#e8e0f0|carpet:#5a3a6a
+R|N|THE MASTER BEDROOM|the founder's four poster. the posts are femurs|bedroom|damask:#e0c8d8|carpet:#6a2a3a|Curtain
+H|Lord Lambdoid|#ce93d8|17|M2o|Ahh. Eight hundred years of sleep, and I still wake up stiff. Everything creaks. Even the creaks creak.
+G|The canopy|shake|cube|0.8,0.8,0.8|Curtain|2|1|M2n|The bed curtains flap, and an enormous snore rattles out from behind them. The bed is empty.
+G|The night cap|fly|cap|0.5,1,0.5|HatWhite|2.6|0|M3s|Night cap! Night cap! It flew off in the night! Come back! My skull gets cold!
+R|N|THE NURSERY|the baby skeletons are napping. tiptoe|party|stripe:#d0e8f8|carpet:#8ab0d8|GiftBlue
+H|Nanny Navicular|#fff59d|30|F1s|Peekaboo! Ha! They love it. They have no eyelids. They can't stop seeing me. It's very effective.
+G|The rocking horse|shake|cube|0.8,0.8,0.8|DeskWood|2|1|M2n|The rocking horse rocks faster, and faster, and faster, and the baby skeleton on it squeals with joy.
+G|The jack in the box|pop|cube|0.8,0.8,0.8|GiftRed|1.5|0|M3k|Pop goes the skeleton! Again! Again! Wind me up again!
+R|N|THE BATHROOM|a claw foot tub. the claws are real|water|checker:#e0f0f0|checker:#ffffff|PoolBlue
+H|Bather Basilar|#80cbc4|14|M3s|Ah, a nice hot bath. Very relaxing. A little drafty. Everything floats away. Has anyone seen my pelvis? It's floating.
+G|The rubber duck|slide|sph|0.7,0.7,0.7|GlowYellow|2.4|0|M2n|The rubber duck sails across the bathroom on its own, very slowly, looking extremely determined.
+G|The toilet|flip|cube|0.8,0.8,0.8|Porcelain|2|1|M2g|The toilet seat flips up, and a little voice from inside the toilet says: occupied.
+R|N|THE DRESSING ROOM|seventeen top hats. one head|shelves|damask:#f0d8e8|carpet:#a05070|HatWhite
+H|Fashionista Fontanelle|#bcaaa4|24|F1s|What do you think? Top hat? Bowler? Tiara? I've only got one head and three hundred hats. It's a terrible ratio.
+G|The wardrobe|flip|cube|0.8,0.8,0.8|DoorWood|2|1|M2n|The wardrobe doors fly open, and an avalanche of hats pours out, followed by a confused moth.
+G|The vanity mirror|shake|cube|0.8,0.8,0.8|Glass|2|1|M2g|The mirror shows a reflection. Not yours. A reflection of a skeleton putting on lipstick. It waves.
+R|N|THE LINEN CLOSET|it is bigger on the inside. much bigger. too big|shelves|stripe:#f0f0e0|wood:#d8c8a8|Paper
+H|Folder Phalanx|#ffab91|1|M3s|Fold, fold, fold. Fitted sheets? No. Nobody can fold a fitted sheet. Not even a skeleton. Especially not a skeleton.
+G|The towel tower|drop|cube|0.8,0.8,0.8|LabWhite|2.2|0|M2n|The tower of towels topples over and buries the folder. A muffled voice says: still folding.
+G|The ghost sheet|fly|sph|0.7,0.7,0.7|GlowGhost|2.6|0|M2g|Oooooh. Oh, sorry, I'm just a sheet. A sheet with ambitions. Ooooh.
+R|N|THE SEWING ROOM|stitching up the family, one bone at a time|office|stripe:#f0e0c8|parquet:#ffffff|GiftRed
+H|Seamstress Sesamoid|#b0bec5|13|F1o|I'm knitting a jumper for Uncle Rattlebone. Arms, body, collar. He'll wear it once, and it'll fall right off him.
+G|The pincushion|grow|sph|0.7,0.7,0.7|GiftRed|2|1|M2n|The pincushion puffs up like an angry hedgehog. It does not want any more pins today.
+G|The ball of wool|slide|sph|0.7,0.7,0.7|GemPink|2.4|0|M3k|Wheee! The ball of wool rolls away and unwinds all the way across the room! Catch it! Catch it!
+R|N|THE SLEEPOVER ROOM|pillow forts, ghost stories, and nobody ever goes to sleep|party|stripe:#f8e8c0|carpet:#d08040|GlowOrange
+H|Sleepover Kid Sinus|#e6ee9c|16|M3k|Ghost story! Okay. There was a skeleton. And it went BOO. The end. Did you get scared? I got scared. I scared myself.
+G|The pillow fort|shake|cube|0.8,0.8,0.8|LabWhite|2|1|M2n|The pillow fort wobbles, and a tiny skeleton's head pops out of the top window, looks around, and pops back in.
+G|The flying pillow|fly|cube|0.8,0.8,0.8|GiftBlue|2.6|0|M3k|Pillow fight! Pillow fight! Duck! Too late. You got pillowed.
+S|N|3|w|THE GHOST'S BEDROOM|the mansion's ghost rents this room. he pays in rattles|bedroom|stripe:#c0d0e0|carpet:#2a3a5a|GlowGhost|mirror|a smudge on the mirror
+H|Landlady Lambda|#81d4fa|14|M2g|Shhh. Gilbert's resting. He's the house ghost. He's actually a skeleton in a sheet. Nobody's told him. Don't tell him.
+G|The sheet|fly|sph|0.7,0.7,0.7|GlowGhost|2.6|0|M2g|Oooooooh. Ooooooh. Oh, sorry, I thought you were the landlord. Ooooh. Rent's on the dresser.
+G|The chains|shake|cyl|0.6,0.5,0.6|Metal|2|1|M2n|The ghost's chains rattle in their basket. They're just for show. He doesn't like to drag them. Bad for the floors.
+R|S|THE GUEST ROOM|the sheets are fresh. the guest has been here since 1903|bedroom|stripe:#d8e8d8|carpet:#4a6a4a|GiftGreen
+H|Guest Gonion|#ef9a9a|11|M2o|I came for one weekend. A hundred and twenty years ago. The breakfasts are very good. I keep meaning to leave.
+G|The suitcase|shake|cube|0.8,0.8,0.8|DoorWood|2|1|M2n|The suitcase rattles. It's still packed. It's been packed for a hundred and twenty years, just in case.
+G|The alarm clock|shake|cyl|0.6,0.5,0.6|GlowRed|2|1|M3s|Brrrrring! Brrrring! Time to get up! It's been ringing since nineteen oh three. He hasn't got up yet.
+R|S|THE TWINS' ROOM|two beds. two skeletons. nobody knows which is which|bedroom|stripe:#e0d8f8|carpet:#6a5a9a|GemPurple
+H|Twin Tarsal|#c5e1a5|20|M3s|I'm Tarsal. He's Metatarsal. Or I'm Metatarsal. Honestly we swapped heads so many times we lost track.
+G|The other twin|pop|cap|0.5,1,0.5|BoneViolet|1.5|0|M3s|No, I'm Tarsal! He's Metatarsal! Mum! He's doing it again!
+G|The bunk bed|shake|cube|0.8,0.8,0.8|DeskWood|2|1|M2n|The bunk bed creaks, and two identical skeletons fall out of the top bunk. Then out of the bottom bunk. Somehow.
+R|S|THE ROOM OF MIRRORS|you look great. you all look great|pillars|metal:#e0e8f0|checker:#ffffff|Glass
+H|Admirer Acromion|#ffcc80|15|M3s|Look at me. Look at me. Look at all of me. Seventeen of me. Every one of us is gorgeous.
+G|The funhouse mirror|grow|cube|0.8,0.8,0.8|Glass|2|1|M2n|The funhouse mirror stretches your reflection to nine feet tall. You look, honestly, quite majestic.
+G|The shy reflection|flip|cube|0.8,0.8,0.8|GemWhite|2|1|M2g|One of the reflections turns away. It doesn't want to be looked at today. Respect its boundaries.
+R|S|THE CLOCK ROOM|forty clocks, none of them agree|pillars|panel:#a08060|parquet:#f0d8b8|Brass
+H|Clockmaker Condyle|#90caf9|25|M2s|Tick. Tock. Tick. Tock. Every clock in this room tells a different time. That one says Tuesday. It isn't Tuesday. It's never Tuesday.
+G|The cuckoo clock|pop|cube|0.8,0.8,0.8|DeskWood|1.5|0|M3k|Cuckoo! Cuckoo! Cuckoo! Cuckoo! I don't know what time it is. I just like saying cuckoo.
+G|The pendulum|shake|cyl|0.6,0.5,0.6|Brass|2|1|M2n|The great pendulum swings, and on the backswing a tiny skeleton is riding it, waving.
+R|S|THE SNORING ROOM|please do not wake the skeleton. he's been asleep since the war. which war? he doesn't know|bedroom|stripe:#c8d0e0|carpet:#3a4a6a|Mist
+H|Sleeper Zygoma|#a5d6a7|4|M2o|Zzzzz. Hnn? Five more minutes. Zzzz. Five more centuries. Zzzzzz.
+G|The snore|grow|sph|0.7,0.7,0.7|Mist|2|1|M2g|Hhhhhhhhnnnnnk. Shooooo. A snore so loud a picture falls off the wall in the room next door.
+G|The counted sheep|fly|sph|0.7,0.7,0.7|LabWhite|2.6|0|M2n|A fluffy little sheep jumps over the bed, and another, and another. Then a skeleton sheep. That one's new.
+R|S|THE READING NOOK|a window seat, a blanket, and a good book about a cat|library|damask:#e8e0c8|carpet:#8a6a4a|Book2
+H|Bookworm Bregma|#f48fb1|8|F1k|This book is about a cat who becomes a skeleton. Spoilers! It's a really good book. I'm on my ninth read.
+G|The bookmark|fly|cube|0.8,0.8,0.8|GiftRed|2.6|0|M3k|The bookmark escapes! It flies away! Now I've lost my place! Again!
+G|The blanket|grow|cube|0.8,0.8,0.8|Curtain|2|1|M2n|The blanket puffs up, cosy and warm, and swallows the reader whole. A happy little hum comes out.
+R|S|THE PHONE ROOM|one telephone. it rings. you don't want to answer it. it's for you|office|stripe:#f0d0c0|carpet:#7a4a3a|GlowRed
+H|Operator Opisthion|#ce93d8|1|F1s|Rattlebone Manor, how may I direct your call? The kitchen? Connecting you. Oh, it's busy. The kitchen's always busy.
+G|The ringing phone|shake|cube|0.8,0.8,0.8|GlowRed|2|1|M2g|Ring ring. Ring ring. Hello? Is this the person who's looking at the phone? It is? Great. Just checking.
+G|The tangled cord|slide|cyl|0.6,0.5,0.6|Black|2.4|0|M2n|The phone cord stretches all the way across the room and ties itself in a bow. Neat.
+S|S|5|e|THE PANIC ROOM|in case of panic, panic in here, calmly|space|metal:#b0b8c0|concrete:#808890|GlowRed|painting|the portrait's eyes
+H|Worrier Wormian|#fff59d|29|M3s|Is it safe? Is it over? Did something happen? Nothing happened? Oh no. Nothing happening is the most suspicious thing of all.
+G|The big red button|pop|cyl|0.6,0.5,0.6|GlowRed|1.5|0|M2g|Don't press the big red button. You pressed it. It plays a recording of a skeleton saying: please don't press the button.
+G|The canned beans|shake|cyl|0.6,0.5,0.6|Metal|2|1|M2n|Twelve hundred tins of beans rattle on the shelves. The panic room is ready for anything. Anything with beans.
+L|THE ATTIC|10.0|panel:#c8b090|wood:#b09070
+R|N|THE TRUNK ROOM|old trunks full of older trunks|crates|panel:#b8a080|wood:#a08868|TrimDark
+H|Packrat Pterion|#80cbc4|5|M2o|This trunk has a trunk in it. That trunk has a smaller trunk. Somewhere at the bottom is a very, very small trunk. I'm still looking.
+G|The trunk lid|flip|cube|0.8,0.8,0.8|DoorWood|2|1|M2n|The trunk lid flies open, and another trunk pops out, and another, and another, like a very slow magic trick.
+G|The moth cloud|grow|sph|0.7,0.7,0.7|Mist|2|1|M2g|A cloud of moths rises out of an old coat and flutters around in a perfect skull shape. Then they get bored.
+R|N|THE DOLLHOUSE ROOM|a perfect tiny copy of the mansion. with tiny skeletons|party|stripe:#f0d8e8|wood:#c8a888|GemPink
+H|Collector Crista|#bcaaa4|16|F1k|Look! It's the manor! And that's the dollhouse room! And in it there's a tiny dollhouse! And in that one... I need a magnifying glass.
+G|The tiny skeleton|pop|cap|0.5,1,0.5|BoneWhite|1.5|0|M3k|Hi! I'm a tiny skeleton in a tiny house! I'm looking at a tiny you! Wave!
+G|The dollhouse roof|flip|cube|0.8,0.8,0.8|PixelRoof|2|1|M2n|The dollhouse roof flips open, and inside there's a tiny party going on. They all stop and stare.
+R|N|THE COSTUME CLOSET|dress up as anything. we only have skeleton costumes|shelves|damask:#d8c8e8|wood:#b09878|GemPurple
+H|Costumer Coronoid|#ffab91|21|M3s|Dress up! What do you want to be? A skeleton? Good news! That's the only costume we have. It fits perfectly. It's you.
+G|The mask|flip|cube|0.8,0.8,0.8|GlowGhost|2|1|M2g|The mask turns round. On the back of the mask is another mask. On the back of that one is your face. Hm.
+G|The cape|fly|cube|0.8,0.8,0.8|CaneRed|2.6|0|M2n|A cape swoops off its hook and flies once round the room, dramatically, all on its own.
+R|N|THE TELESCOPE ROOM|look at the stars. the stars look back|space|panel:#706080|wood:#706070|NightSky
+H|Stargazer Sphenoid|#b0bec5|6|M2s|That one's the big dipper. That one's the little dipper. That one's my rib. Hang on, there's a rib on the lens.
+G|The telescope|spin|cyl|0.6,0.5,0.6|Brass|2|1|M2n|The telescope swings round all by itself and points straight at the sleepover room. Rude.
+G|The shooting star|fly|sph|0.7,0.7,0.7|GlowYellow|2.6|0|M3k|A shooting star! Make a wish! I wished for skin! Nothing happened! Again!
+R|N|THE MODEL TRAIN ROOM|the tiniest railway in the world. delayed, of course|machines|panel:#a89070|carpet:#4a6a4a|GlowGreen
+H|Conductor Cuboid|#e6ee9c|20|M2s|All aboard! The two fifteen to the other side of the table is now departing. Late. Very late. Leaves on the line.
+G|The tiny train|slide|cube|0.8,0.8,0.8|HeroRed|2.4|0|M2n|The tiny train toots, chugs along its tiny track, and falls off the end of the table. A tiny skeleton waves goodbye.
+G|The tunnel|shake|cube|0.8,0.8,0.8|CaveRock|2|1|M3k|Choo choo! Choo choo! I'm stuck in the tunnel! Help! Choo!
+R|N|THE ARTIST'S STUDIO|the artist only paints self portraits. they all look the same|office|stripe:#f0f0f0|wood:#d0c0b0|GiftBlue
+H|Painter Parietal|#81d4fa|25|M3s|My masterpiece! A self portrait. Skull, skull, eye sockets. Hmm. It's a bit bony. I'll add a moustache.
+G|The easel|flip|cube|0.8,0.8,0.8|DeskWood|2|1|M2n|The painting on the easel flips over. The back of it is a better painting than the front.
+G|The paint splash|grow|sph|0.7,0.7,0.7|GemPink|2|1|M3k|Splat! Paint everywhere! On the floor! On the ceiling! On the painter! He's pink now! He loves it!
+R|N|THE DRAFTY CORNER|a cold wind blows here, and only here, for no reason|ruins|panel:#a0a0a8|wood:#909098|Mist
+H|Shiverer Sutural|#ef9a9a|29|M2o|Brrrr. It's so cold in this corner. Every other corner is warm. I could move. I won't. It's my corner.
+G|The draft|fly|sph|0.7,0.7,0.7|Mist|2.6|0|M2g|Whoooooosh. A gust of wind blows across the attic, steals a hat, and goes straight back into the wall.
+G|The rattling window|shake|cube|0.8,0.8,0.8|Glass|2|1|M2n|The little attic window rattles in its frame. On the outside, a pigeon is knocking. It wants in. It's cold too.
+S|N|2|e|THE SECRET OBSERVATORY|the founder's real telescope. the one in the other room is a decoy|space|panel:#403050|wood:#403848|NightSky|fireplace|a loose brick in the chimney breast
+H|Founder Lord Rattlebone|#c5e1a5|26|M2o|Ah. You found my hideaway. Eighteen forty seven, I built this manor. Every room a gag. Every gag a gift. And one more secret, behind the bookshelf in here. Look closer.
+G|The real telescope|spin|cyl|0.6,0.5,0.6|GlowGold|2|1|M2n|The founder's telescope turns, slowly, and points at a little star in the corner of the sky that looks a lot like a skull.
+G|The star chart|flip|cube|0.8,0.8,0.8|NightSky|2|1|M2g|The star chart flips. The constellations rearrange themselves into a picture of a skeleton, waving. Hello.
+R|S|THE BAT LOFT|the bats are friendly. the bats are skeletons. the bats are friendly skeletons|cave|panel:#605058|wood:#504048|BoneBlack
+H|Bat Keeper Basion|#ffcc80|30|F1s|They sleep upside down all day, and at night they fly round the mansion and squeak. Very well behaved. Better than the twins.
+G|The bat swarm|fly|sph|0.7,0.7,0.7|Black|2.6|0|M2n|A whole swarm of little skeleton bats bursts off the rafters, circles once, and hangs itself back up, neatly, in a row.
+G|The upside down bat|flip|cap|0.5,1,0.5|BoneBlack|2|1|M3k|Hello! I'm upside down! Or you're upside down! One of us is upside down! Squeak!
+R|S|THE BOX OF BOXES|every box the manor ever received. kept. for some reason|crates|panel:#c8a878|wood:#b89868|Cardboard
+H|Hoarder Hallux|#90caf9|12|M3s|Don't throw that box away. It might be useful. For what? For keeping other boxes in. Obviously.
+G|The box avalanche|drop|cube|0.8,0.8,0.8|Cardboard|2.2|0|M2n|The tower of boxes leans, wobbles, and comes crashing down. Inside every box: another, smaller box.
+G|The box with a face|pop|cube|0.8,0.8,0.8|Cardboard|1.5|0|M2g|One of the boxes opens its flaps and looks at you. It has been watching all along. It's just a box. Probably.
+R|S|THE OLD TOY ROOM|the toys come alive at night. they're a bit stiff in the day|party|stripe:#f8e0c0|wood:#c8a080|GiftRed
+H|Toymaker Trochlea|#a5d6a7|18|M2o|This teddy is a hundred years old. He's lost an eye, an arm and a leg. Like me! We get on wonderfully.
+G|The marching soldier|slide|cap|0.5,1,0.5|HeroRed|2.4|0|M2n|A tin soldier marches across the floor, salutes, and walks straight into the wall. Again. And again.
+G|The wind-up skull|shake|sph|0.7,0.7,0.7|BoneWhite|2|1|M3k|Chatter chatter chatter! The wind-up teeth hop all over the floor! They're chasing your ankles!
+R|S|THE MAID'S QUARTERS|small, tidy, and spotless. the maid has very high standards|bedroom|stripe:#e8e8f0|wood:#d0c0b0|LabWhite
+H|Maid Mastoid|#f48fb1|23|F1s|Dust, dust, dust. I dust the whole mansion every day. Then the skeletons rattle and it all falls back down. I'll never finish. I love it.
+G|The feather duster|spin|cap|0.5,1,0.5|GemWhite|2|1|M2n|The feather duster spins like a propeller and lifts off. It does a lap of the room. It dusts the ceiling while it's up there.
+G|The dust bunny|pop|sph|0.7,0.7,0.7|Mist|1.5|0|M3k|Hi! I'm a dust bunny! I live under the bed! The maid hates me! I'm thriving!
+R|S|THE ROOM NOBODY REMEMBERS|wait, was this room always here?|ruins|damask:#a8a0b0|wood:#908898|GlowGhost
+H|Forgetful Frontal|#ce93d8|5|M2o|Hello. Have we met? Have I been here long? What's this room for? I don't remember. Nobody remembers. That's the point.
+G|The blank portrait|flip|cube|0.8,0.8,0.8|Paper|2|1|M2g|The portrait on the wall is blank. Then it isn't. Then it is again. You'll forget you saw it. You already have.
+G|The forgotten note|fly|cube|0.8,0.8,0.8|Paper|2.6|0|M2n|A note flutters down from the rafters. It says: remember to remember. Nobody remembers who wrote it.
+R|S|THE STORM WINDOW|the best view in the manor, of a thunderstorm that never ends|space|panel:#506070|wood:#506060|BeamWhite
+H|Weather Watcher Wrist|#fff59d|22|M3s|Thunder at two, lightning at three, light drizzle at four. Every day. Same storm. I've got very good at forecasting it.
+G|The lightning|pop|cube|0.8,0.8,0.8|BeamWhite|1.5|0|M2g|Crack! A bolt of lightning lights up the whole attic, and for one second, every skeleton in here is posing.
+G|The weather vane|spin|cyl|0.6,0.5,0.6|Brass|2|1|M2n|The weather vane on the window ledge spins round and round. The wind is coming from every direction. Very helpful.
+R|S|THE ATTIC STAIRS LANDING|the top of the house. the end of the tour. or is it|bones|panel:#988068|wood:#887058|GlowGold
+H|Tour Guide Tympanic|#80cbc4|26|F1s|And that's the tour! Every room in the manor. Well. Every room we tell people about. There are others. Have you found them all?
+G|The tip jar|shake|cyl|0.6,0.5,0.6|Glass|2|1|M2n|The tip jar rattles hopefully. Inside: three buttons, a marble and a skeleton's thumb. The thumb is a tip. Kind of.
+G|The guest book|flip|cube|0.8,0.8,0.8|Book1|2|1|M2g|The guest book flips open to the last page. The last signature is yours. You haven't signed it yet.
+S|S|2|w|THE SECRET STAGE|where the manor's skeletons rehearse their best gags in private|stage|damask:#702838|parquet:#d0a080|CaneRed|suit of armour|the armour's raised visor
+H|Stage Manager Squamosal|#bcaaa4|27|M3s|Quiet backstage! This is where the gags get rehearsed. You've seen the show. Now see the bloopers.
+G|The trap door|pop|cube|0.8,0.8,0.8|Black|1.5|0|M2n|A trap door opens in the stage, a skeleton rises up through it on a little lift, bows, and sinks back down again.
+G|The applause sign|shake|cube|0.8,0.8,0.8|GlowRed|2|1|M2g|The APPLAUSE sign flashes. Somewhere, a crowd of invisible skeletons claps their hands. Clack clack clack.
+X|THE SECRET SECRET ROOM|you found every secret. or did you. yes. yes you did|party|damask:#ffd860|checker:#ffe080|GlowGold|bookcase|a book called 'not a secret'
+H|The Real Lord Rattlebone|#ffab91|15|M3s|Ha ha! You found the secret secret room! There's no prize. Well. There's me. I'm the prize. Ta da! Every skeleton in the manor, take a bow!
+G|The confetti cannon|pop|cyl|0.6,0.5,0.6|GlowGold|1.5|0|M2n|Boom! The confetti cannon fires, and the whole room fills with little paper skulls, fluttering down like snow.
+G|The golden skull|spin|sph|0.7,0.7,0.7|GlowGold|2|1|M3k|You win! You win! You found the golden skull! It's not real gold! But you're a real winner!
+C|1847

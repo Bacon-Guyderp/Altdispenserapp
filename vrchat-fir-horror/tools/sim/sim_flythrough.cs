@@ -137,6 +137,33 @@ public static class SimFly {
     Cam(new Vector3(507f, 1.8f, 30f), new Vector3(505f, 1.5f, 27.5f), 1.2f);       // 5: a cipher sign in the woods
   }
 
+  /// Rattlebone Manor: a still from each part of the house (each held 1 s; the camera cuts between them).
+  static void MansionStills() {
+    var root = All<FirTeleport>(A).First().transform; while (root.parent != null) root = root.parent;
+    var all = root.GetComponentsInChildren<Transform>(true);
+    Func<string, Transform> F = n => all.First(t => t.name == n && t.Find("Contents") != null);
+    Func<Transform, float, float, float, Vector3> In = (f, x, y, z) => f.TransformPoint(new Vector3(x, y, z));
+    Cam(new Vector3(-2f, 1.7f, -43f), new Vector3(-2f, 5f, -10f), 2.2f);                       // the gate and the house
+    Cam(new Vector3(18f, 9f, -40f), new Vector3(5f, 6f, 0f), 2.2f);                             // from the side: the whole front
+    var foyer = F("THE FOYER");
+    Cam(In(foyer, 0f, 1.7f, 3.4f), In(foyer, 0f, 1.5f, -3f), 2.2f);                             // the foyer, from the front door
+    Cam(In(foyer, 1.5f, 1.7f, -2.5f), In(foyer, -1.5f, 1.6f, 2.5f), 2.2f);                      // the foyer, from the corridor door: the host, the tally
+    Cam(new Vector3(-24f, 1.7f, 0f), new Vector3(20f, 1.5f, 0f), 2.2f);                         // the ground floor corridor
+    foreach (var n in new[] { "THE LIBRARY", "THE KITCHEN", "THE BOWLING ALLEY", "THE MASTER BEDROOM", "THE NURSERY", "THE BAT LOFT", "THE TELESCOPE ROOM" }) {
+      var f = F(n); Cam(In(f, 0f, 1.75f, -3.6f), In(f, 0f, 1.4f, 3f), 2.2f);
+    }
+    // a secret door, shut, then open; and a secret room
+    var lib = F("THE LIBRARY");
+    var fs = All<FirSecret>(A).First(x => x.door.name.Contains("HIDDEN READING"));
+    Cam(In(lib, 1.2f, 1.7f, -1.5f), fs.door.position + new Vector3(0, 1.3f, 0), 2.2f);
+    Sim.Press(A, fs);
+    Cam(In(lib, 1.2f, 1.7f, -1.5f), fs.door.position + new Vector3(0, 1.3f, 0), 2.2f);
+    var rr = F("THE HIDDEN READING ROOM");
+    Cam(In(rr, 1.4f, 1.7f, -3.4f), In(rr, -0.4f, 1.3f, 2.5f), 2.2f);
+    Cam(new Vector3(28.6f, 1.7f, -3f), new Vector3(36f, 3.2f, 3f), 2.2f);                       // the stairs
+    Cam(new Vector3(-6f, 24f, -34f), new Vector3(2f, 6f, 0f), 2.2f);                           // high over the front: the roof
+  }
+
   static void MapTour() {
     var gags = All<FirGag>(A).Where(g => !g.walkIn).ToList();
     var skels = All<FirSkeletonGag>(A).ToList();
@@ -255,15 +282,17 @@ public static class SimFly {
 
   public static int Main(string[] args) {
     Time.deltaTime = 1f / 30f;
-    Sim.SceneBuilder = c => { if (!FirCheckBuilder.Build(true)) Sim.Fail("build failed"); return null; };
-    A = Sim.Join("Alice", new Vector3(0, 0.05f, -4));
-    B = Sim.Join("Bob", new Vector3(1.2f, 0.05f, -4.4f));
+    bool mansion = args.Length > 0 && args[0] == "mansion";   // Rattlebone Manor (run_flythrough.sh with FLY_MODE=mansion)
+    Sim.SceneBuilder = c => { if (!(mansion ? FirCheckBuilder.BuildMansion(true) : FirCheckBuilder.Build(true))) Sim.Fail("build failed"); return null; };
+    A = Sim.Join("Alice", mansion ? new Vector3(-2f, 0.05f, -44f) : new Vector3(0, 0.05f, -4));
+    B = Sim.Join("Bob", mansion ? new Vector3(-1f, 0.05f, -44f) : new Vector3(1.2f, 0.05f, -4.4f));
     // what to draw: Alice's copy of the world (mesh renderers and texts)
     foreach (var g in A.objects) {
       if (g.destroyed) continue;
       var mr = g.GetComponent<MeshRenderer>(); if (mr != null) objs.Add(mr);
       var tm = g.GetComponent<TextMeshPro>(); if (tm != null) objs.Add(tm);
     }
+    if (mansion) { foreach (var cu in All<FirCuller>(A)) cu.enabled = false; Sim.OnStep = Record; MansionStills(); Sim.Run(1f); Finish(); return 0; }
     panel = All<FirCheckButton>(A).First(b => b.test == 9).testMaterial;
     Sim.OnStep = Record;
 

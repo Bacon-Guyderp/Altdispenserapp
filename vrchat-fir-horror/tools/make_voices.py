@@ -1550,6 +1550,27 @@ def wings4_lines():
         yield (name, v, speed, pitch, text, f"asetrate=16000*{rate},aresample=22050," + filt)
 
 
+# Rattlebone Manor: every room's host and gags (Data/mansion.txt, written by tools/mansion/gen.py)
+def mansion_lines():
+    path = os.path.join(os.path.dirname(OUT), "Data", "mansion.txt")
+    if not os.path.exists(path):
+        return
+    n, gi = -1, 0
+    for line in open(path, encoding="utf-8"):
+        p = line.rstrip("\n").split("|")
+        if not p or p[0] not in ("R", "S", "X", "H", "G"):
+            continue
+        if p[0] in ("R", "S", "X"):
+            n, gi = n + 1, 0
+            continue
+        voice, text = (p[4], p[5]) if p[0] == "H" else (p[8], p[9])
+        name = f"Mansion/mn_{n:03d}" + ("h" if p[0] == "H" else f"g{gi}")
+        if p[0] == "G": gi += 1
+        v, speed, pitch, rate, kind = WING4_VOICES[voice]
+        filt = AREA_FILTERS[kind].replace("{v:.3f}", f"{1.8 * SKELETON_BOOST:.3f}")
+        yield (name, v, speed, pitch, text, f"asetrate=16000*{rate},aresample=22050," + filt)
+
+
 def _render_one(args):
     tmp, (name, voice, speed, pitch, text, filt) = args
     wav = os.path.join(tmp, name.replace("/", "_") + ".wav")
@@ -1600,7 +1621,7 @@ def write_captions():
     """Data/captions.txt: clip name|what is said, for every voiced line (the builder shows them as captions)."""
     rows = {}
     for gen in (list(LINES), gag_lines(), skeleton_lines(), rainbow_lines(), town_lines(), extra_lines(), park_lines(), cop_lines(),
-                pizza_lines(), pixel_lines(), lab_lines(), north_lines(), mystery_lines(), area_lines(), apart_lines(), area2_lines(), more_lines(), room_lines(), room_wing_lines(), wings4_lines()):
+                pizza_lines(), pixel_lines(), lab_lines(), north_lines(), mystery_lines(), area_lines(), apart_lines(), area2_lines(), more_lines(), room_lines(), room_wing_lines(), wings4_lines(), mansion_lines()):
         for row in gen:
             rows[row[0].split("/")[-1]] = row[4]
     for name, _, text in COMBO:
@@ -1708,6 +1729,10 @@ def main():
             saved = COMBO[:]; COMBO[:] = only
             try: make_combo(tmp)
             finally: COMBO[:] = saved
+            write_captions()
+            return
+        if "--mansion" in sys.argv:   # only Rattlebone Manor
+            render_parallel(tmp, list(mansion_lines()), "Mansion")
             write_captions()
             return
         if "--apart" in sys.argv:   # only the Marrow Arms apartments

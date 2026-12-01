@@ -3,3 +3,4 @@ FirWarning.unitypackage
 FirWarning-folder.zip
 # rendered videos (tools/sim/run_flythrough.sh)
 *.mp4
+tools/mansion/__pycache__/
