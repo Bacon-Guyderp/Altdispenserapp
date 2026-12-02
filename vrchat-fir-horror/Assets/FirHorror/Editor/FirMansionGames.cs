@@ -57,6 +57,8 @@ public static partial class FirCheckBuilder
     {
         var gr = Group(f, "Game", Vector3.zero);
         mCulled.Add(gr);
+        // the balls and pins (object sync) stay awake: switching synced objects off locally can lose their sync
+        gPhys = Group(f, "Game physics", Vector3.zero);
         float sx = g * (hw - 1.1f);              // the strip's middle
         float z0 = -hd + 0.8f, z1 = hd - 0.3f;
         var wallN = V(-g, 0, 0);                 // the side wall faces into the room
@@ -72,10 +74,12 @@ public static partial class FirCheckBuilder
         else if (kind == "lava") Lava(gr, r, sx, z0, z1, g, hw, board, src);
     }
 
+    static Transform gPhys;
+
     static Transform PhysicsBody(Transform parent, string name, Vector3 at, float mass, bool pickup, string interact, Collider[] cols = null)
     {
         var go = new GameObject(name);
-        go.transform.SetParent(parent, false);
+        go.transform.SetParent(gPhys != null ? gPhys : parent, false);
         go.transform.localPosition = at;
         var rb = go.AddComponent<Rigidbody>(); rb.mass = mass; rb.useGravity = true; rb.isKinematic = false; rb.interpolation = RigidbodyInterpolation.Interpolate;
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;

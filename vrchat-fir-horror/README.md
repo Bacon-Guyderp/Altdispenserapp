@@ -114,6 +114,22 @@ In the wings, each secret room opens from the room just west of it, by one of th
 want the same year).
 </details>
 
+### Quest
+
+Rattlebone Manor is built to run on Quest as well as PC:
+* **Lighter skeletons:** a fifth of the original's vertices (`Models/skeleton_parts_lite.txt`, from
+  `tools/mansion/make_lite_skeleton.py`).
+* **Room-by-room sleeping:** each of the 569 rooms sleeps unless you're in it, or passing it in the corridor. That
+  means its skeletons, gags, furniture, puzzle, game and secret door are switched off, so standing in a room only
+  that room is drawn and about 25 scripts run.
+* **Smaller voices on Quest:** the voice lines import at 11 kHz there (16 kHz on PC), so the Android build stays well
+  under VRChat's 100 MB limit.
+* **No realtime lights or shadows.** Fullbright materials with GPU instancing, ASTC textures on Android, static
+  batching for everything that doesn't move, and a 220 m draw distance.
+* **Synced balls and pins never sleep,** so their sync is never lost.
+
+To upload for Quest, switch the build target to Android (File > Build Settings) and upload the same scene again.
+
 ### How it's built
 
 * **The rooms:**

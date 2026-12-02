@@ -26,6 +26,11 @@ public class FirAudioImport : AssetPostprocessor
             s.quality = 0.3f;
             s.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate;
             s.sampleRateOverride = 16000;
+            // Quest: speech at 11 kHz and a bit more compression keeps the world well under the 100 MB Android limit
+            var q = s;
+            q.quality = 0.2f;
+            q.sampleRateOverride = 11025;
+            imp.SetOverrideSampleSettings("Android", q);
         }
         imp.defaultSampleSettings = s;
     }

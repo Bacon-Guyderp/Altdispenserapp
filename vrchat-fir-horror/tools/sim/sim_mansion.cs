@@ -322,11 +322,20 @@ public static class SimMansion {
       Check(Vector3.Distance(A.player.pos, t.destination.position) < 0.3f, "the directory sends Alice to " + name);
     }
     if (cuA != null) {
-      var dAttic = dirs.First(d => d.name == "THE ATTIC"); Sim.Press(A, dAttic); Sim.Run(0.8f);
-      int awake = 0; for (int a = 0; a < 8; a++) if (cuA.IsAwake(a)) awake++;
-      Check(cuA.IsAwake(7) && !cuA.IsAwake(0) && !cuA.IsAwake(2) && awake <= 2, "on the attic landing only the attic's east half is awake (" + awake + " of 8 half-floors)");
-      A.player.pos = new Vector3(-20f, 10.05f, 0); Sim.Run(1.5f);
-      Check(cuA.IsAwake(6) && !cuA.IsAwake(7), "walking west along the attic corridor wakes the west half, and the east half sleeps");
+      int areas = cuA.ax0.Length;
+      Func<int> Awake = () => { int n = 0; for (int a = 0; a < areas; a++) if (cuA.IsAwake(a)) n++; return n; };
+      Func<Vector3, int> AreaOf = p => { for (int a = 0; a < areas; a++) if (p.x > cuA.ax0[a] + 3f && p.x < cuA.ax1[a] - 3f && p.y > cuA.ay0[a] && p.y < cuA.ay1[a] && p.z > cuA.az0[a] + 2.5f && p.z < cuA.az1[a] - 0.6f) return a; return -1; };
+      var dAttic = dirs.First(d => d.name == "THE ATTIC"); Sim.Press(A, dAttic); Sim.Run(2f);
+      int onLanding = Awake();
+      Check(areas == 569 && onLanding <= 4, "each of the " + areas + " rooms sleeps on its own: on the attic landing only " + onLanding + " are awake");
+      var lib = frames.First(f => f.name == "THE LIBRARY");
+      A.player.pos = lib.position + new Vector3(0, 0.05f, 0); Sim.Run(1f);
+      int inLib = Awake(), libArea = AreaOf(lib.position + new Vector3(0, 0.5f, 0));
+      Check(libArea >= 0 && cuA.IsAwake(libArea) && inLib <= 3, "standing in the library, it's awake, and only " + inLib + " rooms are");
+      var corridorSpot = lib.TransformPoint(new Vector3(0, 0, -7f)); corridorSpot.y = lib.position.y + 0.05f;
+      A.player.pos = corridorSpot; Sim.Run(1f);
+      int across = AreaOf(lib.TransformPoint(new Vector3(0, 0.5f, -14f)));
+      Check(cuA.IsAwake(libArea) && (across < 0 || cuA.IsAwake(across)) && Awake() <= 6, "in the corridor outside, the rooms either side are awake (" + Awake() + " in all)");
       var awakeScripts = All<UdonSharpBehaviour>(A).Count(b => b.gameObject.activeInHierarchy && b.enabled && b.GetType().GetMethod("Update", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly) != null);
       Console.WriteLine("  per-frame scripts awake there: " + awakeScripts);
     }

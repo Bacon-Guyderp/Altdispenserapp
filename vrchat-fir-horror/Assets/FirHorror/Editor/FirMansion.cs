@@ -108,6 +108,13 @@ public static partial class FirCheckBuilder
         }
         Directory.CreateDirectory(Gen);
         mats.Clear(); report.Clear(); captions = null; meshCache.Clear(); rigs.Clear(); skelParts = null; stewieParts = null; huntButtons.Clear();
+        skelLite = true;   // 1,707 skeletons: the lighter one (a fifth of the vertices)
+        try { return BuildMansionInner(quiet); }
+        finally { skelLite = false; skelParts = null; }
+    }
+
+    static bool BuildMansionInner(bool quiet)
+    {
         mLanding.Clear(); mCulled.Clear(); mCulledSplit.Clear(); mSecretsBuilt.Clear(); mTally = null; pendingSecrets.Clear(); pendingTally.Clear();
         BakeTextures();
         var old = GameObject.Find("RattleboneManor");
@@ -139,7 +146,7 @@ public static partial class FirCheckBuilder
         if (desc != null && desc.ReferenceCamera != null)
         {
             var cam = desc.ReferenceCamera.GetComponent<Camera>();
-            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.05f, 0.06f, 0.14f); }
+            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.05f, 0.06f, 0.14f); cam.farClipPlane = 220f; }
         }
         RenderSettings.skybox = null;
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
@@ -1108,49 +1115,58 @@ public static partial class FirCheckBuilder
             else { GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic); made++; }
         }
 
-        // the culler: each half of each floor sleeps (its hosts, gags and furniture) unless you're on that floor, near it
-        int areas = mLevels.Count * 2;
+        // the culler: every room sleeps (its skeletons, gags, furniture, puzzle, game and secret door) unless you're in it,
+        // or within a few metres of it on the same floor (so the rooms either side of the corridor wake as you pass)
+        var allRooms = mLevels.SelectMany(lv => lv.north.Concat(lv.south)).Concat(mSuper != null ? new[] { mSuper } : new MRoom[0]).Where(r => r.frame != null).ToList();
+        int areas = allRooms.Count;
         var ax0 = new float[areas]; var ax1 = new float[areas]; var az0 = new float[areas]; var az1 = new float[areas]; var ay0 = new float[areas]; var ay1 = new float[areas];
         for (int a = 0; a < areas; a++)
         {
-            var lv = mLevels[a / 2]; var b = lv.b;
-            bool west = a % 2 == 0;
-            ax0[a] = b.ox + (west ? b.west - 2f : b.Mid - 8f); ax1[a] = b.ox + (west ? b.Mid + 8f : 45f);
-            az0[a] = b.oz - BZ - 3f; az1[a] = b.oz + BZ + 3f;
-            if (b == mBuildings[0] && lv == b.levels[b.levels.Count - 1] && mSuper != null && mSuper.frame != null) az1[a] = Mathf.Max(az1[a], mSuper.cz + RoomD / 2f + 3f);
-            ay0[a] = lv.y - 0.8f; ay1[a] = lv.y + RoomH + 0.6f;
+            var r = allRooms[a]; r.area = a;
+            var c = r.frame.position;
+            float hw = r.w / 2f + 3f, hd = RoomD / 2f;
+            ax0[a] = c.x - hw; ax1[a] = c.x + hw;
+            var lvB = mLevels.FirstOrDefault(lv => lv.north.Contains(r) || lv.south.Contains(r));
+            float oz = lvB != null ? lvB.b.oz : mBuildings[0].oz;
+            if (r.kind == 'X') { az0[a] = c.z - hd - 3f; az1[a] = c.z + hd + 0.5f; }
+            else if (r.side == 'N') { az0[a] = oz - 2.3f; az1[a] = c.z + hd + 0.5f; }   // the room and the whole corridor in front of it
+            else { az0[a] = c.z - hd - 0.5f; az1[a] = oz + 2.3f; }
+            ay0[a] = c.y - 0.8f; ay1[a] = c.y + RoomH + 0.6f;
         }
-        var parts = new List<GameObject>(); var partArea = new List<int>();
-        var allRooms = mLevels.SelectMany(lv => lv.north.Concat(lv.south)).Concat(mSuper != null ? new[] { mSuper } : new MRoom[0]).ToList();
+        var byArea = new List<KeyValuePair<int, GameObject>>();
         foreach (var t in mCulled)
         {
             if (t == null) continue;
-            int a = -1;
-            var room = allRooms.FirstOrDefault(r => r.frame != null && t.IsChildOf(r.frame));
-            if (room != null) a = room.area;
-            else if (mCulledSplit.ContainsKey(t))
+            var room = allRooms.FirstOrDefault(r => t.IsChildOf(r.frame));
+            if (room != null) { byArea.Add(new KeyValuePair<int, GameObject>(room.area, t.gameObject)); continue; }
+            if (!mCulledSplit.ContainsKey(t)) continue;
+            // a corridor's details: each one goes with the nearest room on its floor (either side of the corridor)
+            var kids = new List<Transform>();
+            for (int k = 0; k < t.childCount; k++) kids.Add(t.GetChild(k));
+            var groups = new Dictionary<int, Transform>();
+            foreach (var k in kids)
             {
-                var b = mCulledSplit[t];
-                a = mLevels.First(lv => lv.b == b && Mathf.Abs(t.position.y - lv.y) < 0.5f).gi * 2;
-                // the corridor's details span both halves: split them by where each one is
-                var kids = new List<Transform>();
-                for (int k = 0; k < t.childCount; k++) kids.Add(t.GetChild(k));
-                var w = Group(t, "West half", Vector3.zero); var e = Group(t, "East half", Vector3.zero);
-                foreach (var k in kids) k.SetParent(k.position.x < b.ox + b.Mid ? w : e, true);
-                parts.Add(w.gameObject); partArea.Add(a);
-                parts.Add(e.gameObject); partArea.Add(a + 1);
-                continue;
+                var p = k.position;
+                var near = allRooms.Where(r => Mathf.Abs(r.frame.position.y - t.position.y) < 0.5f && Mathf.Abs(r.frame.position.z - p.z) < 30f)
+                                   .OrderBy(r => Mathf.Abs(r.frame.position.x - p.x) + Mathf.Abs(r.frame.position.z - p.z) * 0.01f).FirstOrDefault();
+                if (near == null) continue;
+                Transform gp;
+                if (!groups.TryGetValue(near.area, out gp)) { gp = Group(t, "By " + near.title, Vector3.zero); groups[near.area] = gp; }
+                k.SetParent(gp, true);
             }
-            if (a < 0) continue;
-            parts.Add(t.gameObject); partArea.Add(a);
+            foreach (var kv in groups) byArea.Add(new KeyValuePair<int, GameObject>(kv.Key, kv.Value.gameObject));
         }
+        byArea = byArea.OrderBy(kv => kv.Key).ToList();
+        var first = new int[areas + 1];
+        for (int a = 0, i = 0; a <= areas; a++) { while (i < byArea.Count && byArea[i].Key < a) i++; first[a] = i; }
         var go = new GameObject("Culler");
         go.transform.SetParent(root, false);
         var cu = Add<FirCuller>(go);
         foreach (var tp in root.GetComponentsInChildren<FirTeleport>(true)) tp.culler = cu;
-        cu.parts = parts.ToArray(); cu.partArea = partArea.ToArray();
+        cu.parts = byArea.Select(kv => kv.Value).ToArray(); cu.partArea = byArea.Select(kv => kv.Key).ToArray(); cu.areaFirst = first;
         cu.ax0 = ax0; cu.az0 = az0; cu.ax1 = ax1; cu.az1 = az1; cu.ay0 = ay0; cu.ay1 = ay1;
-        report.Add("Optimised: " + made + " meshes static-batched (" + kept + " moving ones left dynamic); " + areas + " half-floors sleep unless you're on them (" + parts.Count + " switchable groups)");
+        cu.interval = 0.25f;
+        report.Add("Optimised: " + made + " meshes static-batched (" + kept + " moving ones left dynamic); each of the " + areas + " rooms sleeps unless you're in it or passing it (" + byArea.Count + " switchable groups)");
     }
 }
 #endif

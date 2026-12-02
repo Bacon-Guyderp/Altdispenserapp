@@ -1539,11 +1539,12 @@ public static partial class FirCheckBuilder
 
     class SkelPart { public string name, parent; public Vector3 pivot; public List<Vector3> v = new List<Vector3>(); public List<Vector2> uv = new List<Vector2>(); public List<int> t = new List<int>(); public Mesh mesh; }
     static List<SkelPart> skelParts;
+    static bool skelLite;   // Rattlebone Manor's lighter skeleton (Models/skeleton_parts_lite.txt)
 
     static List<SkelPart> LoadSkeletonParts()
     {
         if (skelParts != null) return skelParts;
-        var ta = AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "/Models/skeleton_parts.txt");
+        var ta = AssetDatabase.LoadAssetAtPath<TextAsset>(Root + (skelLite ? "/Models/skeleton_parts_lite.txt" : "/Models/skeleton_parts.txt"));
         if (ta == null) { report.Add("problem: Models/skeleton_parts.txt is missing, so the skeleton is made of boxes"); return null; }
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         Func<string, float> F = x => float.Parse(x, inv);
@@ -1559,7 +1560,7 @@ public static partial class FirCheckBuilder
         }
         foreach (var sp in list)
         {
-            string path = Gen + "/Skeleton_" + sp.name + ".asset";
+            string path = Gen + (skelLite ? "/SkeletonLite_" : "/Skeleton_") + sp.name + ".asset";
             var m = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             bool isNew = m == null;
             if (isNew) m = new Mesh();

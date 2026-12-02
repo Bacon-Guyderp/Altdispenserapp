@@ -15,10 +15,11 @@ public class FirCuller : UdonSharpBehaviour
     public int[] partArea;         // which area each part belongs to
     public float[] ax0, az0, ax1, az1;   // each area's footprint (with its wings), plus a margin
     public float[] ay0, ay1;             // optional: each area's height band too (Rattlebone Manor's floors are stacked)
+    public int[] areaFirst;              // optional: parts sorted by area, area a's being parts[areaFirst[a]] to parts[areaFirst[a + 1] - 1]
     public float interval = 0.2f;
 
     bool[] awake;
-    bool useY;
+    bool useY, useIndex;
     float[] holdUntil;
     float next;
     bool inited;
@@ -32,6 +33,7 @@ public class FirCuller : UdonSharpBehaviour
         awake = new bool[ax0.Length];
         holdUntil = new float[ax0.Length];
         useY = ay0 != null && ay1 != null && ay0.Length == ax0.Length && ay1.Length == ax0.Length;
+        useIndex = areaFirst != null && areaFirst.Length == ax0.Length + 1;
         for (int a = 0; a < awake.Length; a++) awake[a] = true;   // everything starts on (as saved); the first check puts the rest to sleep
     }
 
@@ -53,6 +55,7 @@ public class FirCuller : UdonSharpBehaviour
     void Set(int a, bool on)
     {
         awake[a] = on;
+        if (useIndex) { for (int i = areaFirst[a]; i < areaFirst[a + 1]; i++) if (parts[i] != null) parts[i].SetActive(on); return; }
         for (int i = 0; i < parts.Length; i++) if (partArea[i] == a && parts[i] != null) parts[i].SetActive(on);
     }
 
