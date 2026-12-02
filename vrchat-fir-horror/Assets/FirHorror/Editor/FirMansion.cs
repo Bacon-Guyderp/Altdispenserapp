@@ -30,7 +30,8 @@ using Object = UnityEngine.Object;
 public static partial class FirCheckBuilder
 {
     public const string MansionScene = "Assets/FirHorror/Rattlebone Manor.unity";
-    const float RoomW = 7f, SecretW = 4f, RoomD = 8f, RoomH = 4f, WestX = -26.5f, TowerX = 26.5f;
+    const float RoomW = 7f, SecretW = 4f, RoomD = 8f, RoomH = 4f, TowerX = 26.5f;
+    static float WestX = -26.5f;   // the west end of the building being built (each building's corridor is as long as its rooms need)
 
     class MRoom
     {
@@ -45,7 +46,22 @@ public static partial class FirCheckBuilder
         public Transform frame; public float cx, cz, y0, w; public int area = -1;
     }
 
-    class MLevel { public string title, wall, floor; public float y; public readonly List<MRoom> north = new List<MRoom>(), south = new List<MRoom>(); }
+    class MLevel
+    {
+        public string title, wall, floor; public float y; public int gi; public MBuilding b; public Transform landing;
+        public readonly List<MRoom> north = new List<MRoom>(), south = new List<MRoom>();
+    }
+
+    /// <summary>A building: the house itself, or one of the wings (each with its own corridors, stair tower and roof).</summary>
+    class MBuilding
+    {
+        public string name; public float ox, oz, west; public Transform root;
+        public readonly List<MLevel> levels = new List<MLevel>();
+        public float Mid { get { return (west + TowerX) / 2f; } }
+    }
+
+    static readonly List<MBuilding> mBuildings = new List<MBuilding>();
+    static readonly Dictionary<Transform, MBuilding> mCulledSplit = new Dictionary<Transform, MBuilding>();
 
     static readonly List<MLevel> mLevels = new List<MLevel>();
     static MRoom mSuper;
@@ -106,7 +122,7 @@ public static partial class FirCheckBuilder
         }
         Directory.CreateDirectory(Gen);
         mats.Clear(); report.Clear(); captions = null; meshCache.Clear(); rigs.Clear(); skelParts = null; stewieParts = null; huntButtons.Clear();
-        mLanding.Clear(); mCulled.Clear(); mSecretsBuilt.Clear(); mTally = null; pendingSecrets.Clear(); pendingTally.Clear();
+        mLanding.Clear(); mCulled.Clear(); mCulledSplit.Clear(); mSecretsBuilt.Clear(); mTally = null; pendingSecrets.Clear(); pendingTally.Clear();
         BakeTextures();
         var old = GameObject.Find("RattleboneManor");
         if (old != null) Undo.DestroyObjectImmediate(old);
@@ -118,11 +134,16 @@ public static partial class FirCheckBuilder
         MansionMaterials();
 
         BuildGrounds(root);                                   // the lawn, the path, the gate, the front of the house
-        var house = Group(root, "Mansion", Vector3.zero);
-        for (int l = 0; l < mLevels.Count; l++) BuildLevel(house, l);
-        BuildTower(house);
-        BuildMansionRoof(house);
-        BuildDirectories(house);
+        foreach (var b in mBuildings)
+        {
+            WestX = b.west;
+            b.root = Group(root, b == mBuildings[0] ? "Mansion" : b.name, V(b.ox, 0, b.oz));
+            foreach (var lv in b.levels) BuildLevel(b.root, lv.gi);
+            BuildTower(b.root, b.levels);
+            BuildMansionRoof(b.root, b.levels);
+        }
+        foreach (var b in mBuildings) { WestX = b.west; BuildDirectories(b); }
+        WestX = mBuildings[0].west;
         MansionOptimize(root);
 
         foreach (var b in root.GetComponentsInChildren<UdonSharpBehaviour>(true)) Sync(b);
@@ -138,7 +159,7 @@ public static partial class FirCheckBuilder
         RenderSettings.ambientLight = new Color(0.3f, 0.3f, 0.3f);
         int rooms = mLevels.Sum(l => l.north.Count(r => r.kind == 'R') + l.south.Count(r => r.kind == 'R'));
         int hosts = root.GetComponentsInChildren<FirRainbowSkeleton>(true).Length, gags = root.GetComponentsInChildren<FirGag>(true).Length;
-        report.Insert(0, "Rattlebone Manor: " + mLevels.Count + " floors, " + rooms + " rooms and " + mSecretsBuilt.Count + " secret rooms; " + hosts + " skeleton hosts and " + gags + " gags");
+        report.Insert(0, "Rattlebone Manor: " + mBuildings.Count + " buildings, " + mLevels.Count + " floors, " + rooms + " rooms and " + mSecretsBuilt.Count + " secret rooms; " + hosts + " skeleton hosts and " + gags + " gags");
         AssetDatabase.SaveAssets();
         Selection.activeGameObject = root.gameObject;
         foreach (var r in report) Debug.Log("Rattlebone Manor: " + r);
@@ -148,7 +169,8 @@ public static partial class FirCheckBuilder
 
     static bool LoadMansion()
     {
-        mLevels.Clear(); mSuper = null;
+        mLevels.Clear(); mBuildings.Clear(); mSuper = null;
+        MBuilding bld = null;
         var ta = AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "/Data/mansion.txt");
         if (ta == null) { EditorUtility.DisplayDialog("Rattlebone Manor", "Data/mansion.txt is missing. Re-import the package.", "OK"); return false; }
         var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -160,7 +182,11 @@ public static partial class FirCheckBuilder
             var p = line.Split('|');
             switch (p[0])
             {
-                case "L": lv = new MLevel { title = p[1], y = float.Parse(p[2], inv), wall = p[3], floor = p[4] }; mLevels.Add(lv); break;
+                case "B": bld = new MBuilding { name = p[1], ox = float.Parse(p[2], inv), oz = float.Parse(p[3], inv) }; mBuildings.Add(bld); break;
+                case "L":
+                    if (bld == null) { bld = new MBuilding { name = "THE HOUSE" }; mBuildings.Add(bld); }
+                    lv = new MLevel { title = p[1], y = float.Parse(p[2], inv), wall = p[3], floor = p[4], gi = mLevels.Count, b = bld };
+                    mLevels.Add(lv); bld.levels.Add(lv); break;
                 case "R":
                     cur = new MRoom { kind = 'R', side = p[1][0], index = ++n, title = p[2], sub = p[3], style = p[4], wall = p[5], floor = p[6], accent = p[7] };
                     (cur.side == 'N' ? lv.north : lv.south).Add(cur); break;
@@ -175,6 +201,13 @@ public static partial class FirCheckBuilder
                 case "G": cur.gags.Add(p); break;
                 case "C": mCode = p[1]; break;
             }
+        }
+        // each building's west end: its corridor is as long as a side's rooms
+        foreach (var b in mBuildings)
+        {
+            var first = b.levels.FirstOrDefault();
+            float len = first == null ? 53f : first.north.Sum(r => r.kind == 'S' ? SecretW : RoomW);
+            b.west = TowerX - len;
         }
         return mLevels.Count > 0;
     }
@@ -255,6 +288,7 @@ public static partial class FirCheckBuilder
     static void BuildLevel(Transform house, int l)
     {
         var lv = mLevels[l];
+        var bld = lv.b;
         var g = Group(house, lv.title, V(0, lv.y, 0));
         float y = lv.y;
         // place the rooms along each side, west to east
@@ -265,7 +299,7 @@ public static partial class FirCheckBuilder
             {
                 r.w = r.kind == 'S' ? SecretW : RoomW;
                 r.cx = x + r.w / 2f; r.cz = r.side == 'N' ? 2f + RoomD / 2f : -2f - RoomD / 2f; r.y0 = y;
-                r.area = l * 2 + (r.cx < 0f ? 0 : 1);
+                r.area = l * 2 + (r.cx < bld.Mid ? 0 : 1);
                 x += r.w;
             }
             if (Mathf.Abs(x - TowerX) > 0.01f) report.Add("problem: " + lv.title + " side ends at x " + x + ", not " + TowerX);
@@ -280,11 +314,22 @@ public static partial class FirCheckBuilder
         var sGaps = lv.south.Where(r => r.kind == 'R').Select(r => new Gap(r.cx, 2f, 2.8f)).ToArray();
         WallAlongX(cor, "Wall N", 1.95f, WestX, TowerX, 0, RoomH, cw, nGaps);
         WallAlongX(cor, "Wall S", -1.95f, WestX, TowerX, 0, RoomH, cw, sGaps);
-        WallAlongZ(cor, "Wall W", WestX + 0.05f, -1.9f, 1.9f, 0, RoomH, cw);
-        Text("Floor name", cor, V(WestX + 0.12f, 2.9f, 0), Face(Vector3.right), V2(3.6f, 0.7f), 0.42f, "<b>" + lv.title + "</b>").color = new Color(1f, 0.85f, 0.45f);
-        Text("Floor help", cor, V(WestX + 0.12f, 2.35f, 0), Face(Vector3.right), V2(3.6f, 0.4f), 0.15f, "the stairs are at the far (east) end of the corridor").color = Color.white;
+        bool garden = Mathf.Abs(lv.y) < 0.01f;   // the ground floor: a garden door at the west end, out to the other buildings
+        if (garden)
+        {
+            WallAlongZ(cor, "Wall W", WestX + 0.05f, -1.9f, 1.9f, 0, RoomH, cw, new Gap(0, 1.8f, 2.8f));
+            Box(cor, "Floor garden door", V(WestX - 0.1f, -0.1f, 0), V(0.25f, 0.2f, 2.4f), M("MansionStone"));
+            Text("Floor name", cor, V(WestX + 0.12f, 3.45f, 0), Face(Vector3.right), V2(3.6f, 0.6f), 0.36f, "<b>" + (bld == mBuildings[0] ? "" : bld.name + ": ") + lv.title + "</b>").color = new Color(1f, 0.85f, 0.45f);
+            Text("Floor help", cor, V(WestX + 0.12f, 2.05f, 1.75f), Face(Vector3.right), V2(1.4f, 0.8f), 0.13f, "the garden door: out to " + (mBuildings.Count > 1 ? "the wings and " : "") + "the lawn.\nthe stairs are at the far (east) end").color = Color.white;
+        }
+        else
+        {
+            WallAlongZ(cor, "Wall W", WestX + 0.05f, -1.9f, 1.9f, 0, RoomH, cw);
+            Text("Floor name", cor, V(WestX + 0.12f, 2.9f, 0), Face(Vector3.right), V2(3.6f, 0.7f), 0.42f, "<b>" + (bld == mBuildings[0] ? "" : bld.name + ": ") + lv.title + "</b>").color = new Color(1f, 0.85f, 0.45f);
+            Text("Floor help", cor, V(WestX + 0.12f, 2.35f, 0), Face(Vector3.right), V2(3.6f, 0.4f), 0.15f, "the stairs are at the far (east) end of the corridor").color = Color.white;
+        }
         var deco = Group(cor, "Corridor details", Vector3.zero);
-        mCulled.Add(deco);
+        mCulled.Add(deco); mCulledSplit[deco] = bld;
         Box(deco, "Runner", V(mid - 0.5f, 0.012f, 0), V(len - 3f, 0.02f, 1.6f), M("MansionRunner"), false);
         for (float lx = WestX + 3.5f; lx < TowerX; lx += 7f)
         {
@@ -314,16 +359,16 @@ public static partial class FirCheckBuilder
         // ---- the rooms
         foreach (var r in lv.north.Concat(lv.south)) BuildMRoom(g, lv, r);
         // ---- the outside walls of this floor (cladding) and its windows: only above ground
-        if (y >= -0.01f) Cladding(house, y, l == mLevels.Count - 1);
+        if (y >= -0.01f) Cladding(house, bld, y, lv == bld.levels[bld.levels.Count - 1]);
     }
 
     /// <summary>The house's outside skin for one floor: brick, with lit windows; the front door is cut out on the ground floor.</summary>
-    static void Cladding(Transform house, float y, bool top)
+    static void Cladding(Transform house, MBuilding bld, float y, bool top)
     {
         var g = Group(house, "Outside " + y, V(0, y, 0));
         float h = top ? RoomH + 0.4f : 5f;
         var clad = M("MansionClad");
-        var foyer = mLevels.SelectMany(l => l.south).FirstOrDefault(r => r.title == "THE FOYER" && Mathf.Abs(r.y0 - y) < 0.1f);
+        var foyer = bld.levels.SelectMany(l => l.south).FirstOrDefault(r => r.title == "THE FOYER" && Mathf.Abs(r.y0 - y) < 0.1f);
         float len = TowerX - WestX + 0.4f, mid = (TowerX + WestX) / 2f;
         if (foyer != null)
         {
@@ -334,17 +379,25 @@ public static partial class FirCheckBuilder
             Box(g, "Floor threshold", V(foyer.cx, -0.1f, -10.1f), V(2.6f, 0.2f, 0.26f), M("MansionStone"));
         }
         else Box(g, "Wall front", V(mid, h / 2f, -10.1f), V(len, h, 0.2f), clad);
-        if (top && mSuper != null && mSuper.frame != null)
+        if (top && bld == mBuildings[0] && mSuper != null && mSuper.frame != null)
         {
             float a = mSuper.cx - mSuper.w / 2f - 0.2f, b = mSuper.cx + mSuper.w / 2f + 0.2f;
             Box(g, "Wall back W", V((WestX - 0.2f + a) / 2f, h / 2f, 10.1f), V(a - WestX + 0.2f, h, 0.2f), clad);
             Box(g, "Wall back E", V((b + TowerX + 0.2f) / 2f, h / 2f, 10.1f), V(TowerX + 0.2f - b, h, 0.2f), clad);
         }
         else Box(g, "Wall back", V(mid, h / 2f, 10.1f), V(len, h, 0.2f), clad);
-        Box(g, "Wall west", V(WestX - 0.1f, h / 2f, 0), V(0.2f, h, 20.4f), clad);
+        if (Mathf.Abs(y) < 0.01f)
+        {
+            // the garden door
+            Box(g, "Wall west S", V(WestX - 0.1f, h / 2f, -5.75f), V(0.2f, h, 8.9f), clad);
+            Box(g, "Wall west N", V(WestX - 0.1f, h / 2f, 5.75f), V(0.2f, h, 8.9f), clad);
+            Box(g, "Wall west lintel", V(WestX - 0.1f, (2.8f + h) / 2f, 0), V(0.2f, h - 2.8f, 2.6f), clad);
+            Text("Garden door sign", g, V(WestX - 0.22f, 3.3f, 0), Face(Vector3.left), V2(3.4f, 0.5f), 0.24f, "<b>" + (bld == mBuildings[0] ? "RATTLEBONE MANOR" : bld.name) + "</b>").color = new Color(1f, 0.85f, 0.45f);
+        }
+        else Box(g, "Wall west", V(WestX - 0.1f, h / 2f, 0), V(0.2f, h, 20.4f), clad);
         Box(g, "Wall east N", V(TowerX + 0.1f, h / 2f, 7.55f), V(0.2f, h, 5.3f), clad);
         Box(g, "Wall east S", V(TowerX + 0.1f, h / 2f, -7.05f), V(0.2f, h, 6.3f), clad);
-        foreach (var r in mLevels.SelectMany(l => l.north.Concat(l.south)).Where(r => Mathf.Abs(r.y0 - y) < 0.1f && r.kind == 'R' && r != foyer))
+        foreach (var r in bld.levels.SelectMany(l => l.north.Concat(l.south)).Where(r => Mathf.Abs(r.y0 - y) < 0.1f && r.kind == 'R' && r != foyer))
         {
             float sz = r.side == 'N' ? 10.21f : -10.21f;
             Box(g, "Window glow", V(r.cx, 2.1f, sz), V(1.3f, 1.7f, 0.02f), M("MansionWindow"), false);
@@ -378,7 +431,7 @@ public static partial class FirCheckBuilder
             if (i - 1 >= 0 && row[i - 1].kind == 'S' && row[i - 1].opens == 'e') { secret = row[i - 1]; doorSide = -WorldEastIsLocal(south); }
         }
         else if (r.kind == 'S') entrySide = r.opens == 'w' ? -WorldEastIsLocal(south) : WorldEastIsLocal(south);
-        bool hasSuper = mSuper != null && r.kind == 'S' && r.side == 'N' && lv == mLevels[mLevels.Count - 1];
+        bool hasSuper = mSuper != null && r.kind == 'S' && r.side == 'N' && lv == mBuildings[0].levels[mBuildings[0].levels.Count - 1];
         bool foyer = r.title == "THE FOYER";
 
         // ---- the shell: floor, ceiling and four walls (each room has its own inner wall faces, so neighbours never fight)
@@ -569,6 +622,7 @@ public static partial class FirCheckBuilder
     static void SecretDoor(Transform f, MRoom r, MRoom secret, Vector3 at, Vector3 normal, Vector3 slide, Material wall)
     {
         var door = Group(f, "Secret door to " + secret.title, at);
+        mCulled.Add(door);   // asleep with the rest of its half-floor (you can't reach it from anywhere else)
         door.localRotation = Face(normal);
         string mech = secret.mech;
         bool flat = mech == "painting" || mech == "mirror" || mech == "candlestick" || mech == "suit of armour" || mech == "keypad";
@@ -628,6 +682,7 @@ public static partial class FirCheckBuilder
             move = V(0, 2.45f, 0);
             // the candlestick stands on a little table in front of the room, beside the panel
             var tbl = Group(f, "Candle table", at + normal * 0.45f + V(0, 0, -1.5f));
+            mCulled.Add(tbl);
             DPrim(PrimitiveType.Cylinder, "Table top", tbl, V(0, 0.8f, 0), V(0.6f, 0.02f, 0.6f), M("DoorWood"));
             DPrim(PrimitiveType.Cylinder, "Table leg", tbl, V(0, 0.4f, 0), V(0.08f, 0.4f, 0.08f), M("DoorWood"));
             trigger = Trig(tbl, "Candlestick", V(0, 0.82f, 0));
@@ -667,6 +722,7 @@ public static partial class FirCheckBuilder
             DPrim(PrimitiveType.Cylinder, "Vault wheel", door, V(0, 1.3f, -0.2f), V(0.6f, 0.03f, 0.6f), M("Brass"), Quaternion.Euler(90, 0, 0));
             for (int k = 0; k < 4; k++) DPrim(PrimitiveType.Cylinder, "Spoke", door, V(0, 1.3f, -0.22f), V(0.04f, 0.3f, 0.04f), M("Brass"), Quaternion.Euler(0, 0, k * 45f));
             var kp = Group(f, "Vault keypad", at + normal * 0.03f + V(0, 1.3f, -1.4f));
+            mCulled.Add(kp);
             kp.localRotation = Face(normal);
             Box(kp, "Backing", V(0, 0.05f, 0.02f), V(0.72f, 1.1f, 0.03f), M("Board"), false);
             var disp = Text("Display", kp, V(0, 0.45f, -0.01f), Quaternion.identity, V2(0.6f, 0.14f), 0.1f, "");
@@ -722,7 +778,7 @@ public static partial class FirCheckBuilder
     /// the east end. The flight up from each floor runs east along the north half to the next floor's platform; walk back
     /// along that floor's walkway to its landing. A wall between the halves keeps you off the flights.
     /// </summary>
-    static void BuildTower(Transform house)
+    static void BuildTower(Transform house, List<MLevel> mLevels)
     {
         var g = Group(house, "Stair tower", Vector3.zero);
         float x0 = TowerX, xl = 30.5f, xp = 40.5f, x1 = 43f, zs = -3.8f, zn = 4.8f, zd = 0.5f;
@@ -786,13 +842,14 @@ public static partial class FirCheckBuilder
             Text("Sign down", lg, V(xl - 0.05f, 3.25f, (zs + zd) / 2f), Face(Vector3.left), V2(3.8f, 0.7f), 0.2f, "<b>" + down + "</b>").color = Color.white;
             Box(lg, "Sign wall", V(xl, 3.6f, (zs + zn) / 2f), V(0.1f, 1.4f, zn - zs), M("MansionClad"), false);
             Text("Here", lg, V(x0 + 0.12f, 3.5f, -2.9f), Face(Vector3.right), V2(1.6f, 0.4f), 0.2f, "<b>" + mLevels[l].title + "</b>").color = new Color(1f, 0.85f, 0.45f);
-            mLanding.Add(Marker(lg, "Arrive", V(28.6f, 0.05f, -1.2f), -90f));
+            mLevels[l].landing = Marker(lg, "Arrive", V(28.6f, 0.05f, -1.2f), -90f);
+            mLanding.Add(mLevels[l].landing);
         }
     }
 
     // =================================================================== the roof
 
-    static void BuildMansionRoof(Transform house)
+    static void BuildMansionRoof(Transform house, List<MLevel> mLevels)
     {
         var top = mLevels[mLevels.Count - 1];
         float y = top.y + RoomH + 0.2f, mid = (TowerX + WestX) / 2f, len = TowerX - WestX + 0.4f;
@@ -800,14 +857,16 @@ public static partial class FirCheckBuilder
         Box(g, "Roof slab", V(mid, y + 0.1f, 0), V(len, 0.2f, 20.4f), M("MansionRoof"));
         Box(g, "Mansard", V(mid, y + 1.1f, 0), V(len - 1.2f, 1.8f, 19.2f), M("MansionRoof"));
         Box(g, "Mansard top", V(mid, y + 2.05f, 0), V(len - 2.4f, 0.2f, 18f), M("MansionIron"));
-        foreach (float cx in new[] { -20f, -7f, 7f, 20f })
+        foreach (float cf in new[] { -0.38f, -0.13f, 0.13f, 0.38f })
         {
+            float cx = mid + cf * len;
             Box(g, "Chimney", V(cx, y + 3.2f, 3.5f), V(1.2f, 4f, 1.2f), M("MansionClad"));
             Box(g, "Chimney cap", V(cx, y + 5.25f, 3.5f), V(1.5f, 0.2f, 1.5f), M("MansionStone"), false);
         }
-        foreach (float cx in new[] { -16f, -2f, 12f })
+        foreach (float cf in new[] { -0.3f, 0f, 0.3f })
             foreach (float sz in new[] { -1f, 1f })
             {
+                float cx = mid + cf * len;
                 Box(g, "Dormer", V(cx, y + 1.2f, sz * 9.4f), V(2f, 1.6f, 1.2f), M("MansionClad"), false);
                 Box(g, "Dormer window", V(cx, y + 1.2f, sz * 10.01f), V(1.1f, 1f, 0.02f), M("MansionWindow"), false);
                 Box(g, "Dormer roof", V(cx, y + 2.1f, sz * 9.4f), V(2.3f, 0.2f, 1.5f), M("MansionRoof"), false);
@@ -820,19 +879,45 @@ public static partial class FirCheckBuilder
     {
         var g = Group(root, "Grounds", Vector3.zero);
         var lawn = M("MansionLawn");
-        float bx0 = WestX - 0.2f, bx1 = 43.2f, bz0 = -10.2f, bz1 = 10.2f;
-        Box(g, "Floor lawn S", V(10f, -0.1f, (bz0 - 60f) / 2f), V(160f, 0.2f, bz0 + 60f), lawn);
-        Box(g, "Floor lawn N", V(10f, -0.1f, (bz1 + 60f) / 2f), V(160f, 0.2f, 60f - bz1), lawn);
-        Box(g, "Floor lawn W", V((-70f + bx0) / 2f, -0.1f, 0), V(bx0 + 70f, 0.2f, bz1 - bz0), lawn);
-        Box(g, "Floor lawn E", V((bx1 + 90f) / 2f, -0.1f, 0), V(90f - bx1, 0.2f, bz1 - bz0), lawn);
-        Box(g, "Floor lawn NE", V((TowerX + 0.2f + bx1) / 2f, -0.1f, (4.9f + bz1) / 2f), V(bx1 - TowerX - 0.2f, 0.2f, bz1 - 4.9f), lawn);
-        Box(g, "Floor lawn SE", V((TowerX + 0.2f + bx1) / 2f, -0.1f, (bz0 - 3.9f) / 2f), V(bx1 - TowerX - 0.2f, 0.2f, -3.9f - bz0), lawn);
+        // every building's footprint (its body, and its stair tower), and the lawn everywhere else
+        var holes = new List<MRect>();
+        foreach (var bd in mBuildings)
+        {
+            holes.Add(new MRect(bd.ox + bd.west - 0.2f, bd.oz - 10.2f, bd.ox + TowerX + 0.2f, bd.oz + 10.2f));
+            holes.Add(new MRect(bd.ox + TowerX + 0.2f, bd.oz - 3.9f, bd.ox + 43.2f, bd.oz + 4.9f));
+        }
+        float gx0 = -70f, gx1 = 90f, gz0 = -60f, gz1 = Mathf.Max(60f, mBuildings.Max(bd => bd.oz) + 30f);
+        foreach (var bd in mBuildings) gx0 = Mathf.Min(gx0, bd.ox + bd.west - 30f);
+        Lawn(g, lawn, gx0, gx1, gz0, gz1, holes);
         // the edge of the world: a low wall all round, far out
-        foreach (var e in new[] { new { p = V(10f, 0.5f, -60f), s = V(160f, 1f, 0.4f) }, new { p = V(10f, 0.5f, 60f), s = V(160f, 1f, 0.4f) },
-                                  new { p = V(-70f, 0.5f, 0), s = V(0.4f, 1f, 120f) }, new { p = V(90f, 0.5f, 0), s = V(0.4f, 1f, 120f) } })
+        float gmx = (gx0 + gx1) / 2f, gmz = (gz0 + gz1) / 2f;
+        foreach (var e in new[] { new { p = V(gmx, 0.5f, gz0), s = V(gx1 - gx0, 1f, 0.4f) }, new { p = V(gmx, 0.5f, gz1), s = V(gx1 - gx0, 1f, 0.4f) },
+                                  new { p = V(gx0, 0.5f, gmz), s = V(0.4f, 1f, gz1 - gz0) }, new { p = V(gx1, 0.5f, gmz), s = V(0.4f, 1f, gz1 - gz0) } })
         {
             Box(g, "Wall boundary", e.p, e.s, M("MansionStone"));
             Solid(g, "Wall boundary (invisible)", e.p + V(0, 2.5f, 0), V(e.s.x, 4f, e.s.z));
+        }
+        // the garden path: out of each building's garden door (the west end of its ground floor), joined up along the west
+        if (mBuildings.Count > 1)
+        {
+            float px = mBuildings.Min(bd => bd.ox + bd.west) - 6f;
+            float pz0 = mBuildings.Min(bd => bd.oz), pz1 = mBuildings.Max(bd => bd.oz);
+            Box(g, "Garden path", V(px, 0.012f, (pz0 + pz1) / 2f), V(2.4f, 0.02f, pz1 - pz0 + 2.4f), M("MansionPath"), false);
+            foreach (var bd in mBuildings)
+            {
+                float dx = bd.ox + bd.west - 0.2f;
+                Box(g, "Garden path", V((px + dx) / 2f, 0.012f, bd.oz), V(dx - px, 0.02f, 2.4f), M("MansionPath"), false);
+                foreach (float s2 in new[] { -1.6f, 1.6f })
+                {
+                    DPrim(PrimitiveType.Cylinder, "Lamp post", g, V(dx - 2.5f, 1.4f, bd.oz + s2), V(0.12f, 1.4f, 0.12f), M("MansionIron"));
+                    DPrim(PrimitiveType.Sphere, "Lamp", g, V(dx - 2.5f, 2.95f, bd.oz + s2), Vector3.one * 0.45f, M("GlowWarm"));
+                }
+                var sg = Group(g, "Wing sign " + bd.name, V(px - 1.8f, 0, bd.oz + 2.2f));
+                sg.localRotation = Quaternion.Euler(0, 90f, 0);
+                DPrim(PrimitiveType.Cylinder, "Sign post", sg, V(0, 0.8f, 0.05f), V(0.1f, 0.8f, 0.1f), M("DeskWood"));
+                Box(sg, "Sign board", V(0, 1.75f, 0.05f), V(2.2f, 0.6f, 0.06f), M("Board"), false);
+                Text("Sign text", sg, V(0, 1.75f, -0.01f), Quaternion.identity, V2(2.1f, 0.55f), 0.2f, "<b>" + (bd == mBuildings[0] ? "THE MAIN HOUSE" : bd.name) + "</b>  >").color = new Color(1f, 0.85f, 0.45f);
+            }
         }
         // the path to the front door, the porch, the gate, lamp posts, the sign, the moon
         var foyer = mLevels.SelectMany(l => l.south).FirstOrDefault(r => r.title == "THE FOYER");
@@ -882,15 +967,47 @@ public static partial class FirCheckBuilder
         Text("Welcome", g, V(fx, 2.3f, -37.6f), Face(Vector3.back), V2(4f, 0.35f), 0.22f, "<b>WELCOME</b>  <size=70%>(the gate is open)</size>").color = new Color(1f, 0.85f, 0.45f);
     }
 
+    struct MRect { public float x0, z0, x1, z1; public MRect(float a, float b, float c, float d) { x0 = a; z0 = b; x1 = c; z1 = d; } }
+
+    /// <summary>Lawn over the rectangle x0..x1, z0..z1, leaving out the holes: cut into a grid along every hole's edges.</summary>
+    static void Lawn(Transform g, Material lawn, float x0, float x1, float z0, float z1, List<MRect> holes)
+    {
+        var xs = new SortedSet<float> { x0, x1 }; var zs = new SortedSet<float> { z0, z1 };
+        foreach (var h in holes) { xs.Add(h.x0); xs.Add(h.x1); zs.Add(h.z0); zs.Add(h.z1); }
+        var X = xs.Where(v => v >= x0 && v <= x1).ToList(); var Z = zs.Where(v => v >= z0 && v <= z1).ToList();
+        int n = 0;
+        for (int j = 0; j + 1 < Z.Count; j++)
+        {
+            int i = 0;
+            while (i + 1 < X.Count)
+            {
+                // run along the row while the cells are lawn, and lay one box for the run
+                Func<int, bool> Free = k => { float cx = (X[k] + X[k + 1]) / 2f, cz = (Z[j] + Z[j + 1]) / 2f; return !holes.Any(h => cx > h.x0 && cx < h.x1 && cz > h.z0 && cz < h.z1); };
+                if (!Free(i)) { i++; continue; }
+                int k2 = i; while (k2 + 1 < X.Count - 1 && Free(k2 + 1)) k2++;
+                float a = X[i], b = X[k2 + 1];
+                Box(g, "Floor lawn " + n++, V((a + b) / 2f, -0.1f, (Z[j] + Z[j + 1]) / 2f), V(b - a, 0.2f, Z[j + 1] - Z[j]), lawn);
+                i = k2 + 1;
+            }
+        }
+    }
+
     // =================================================================== the directories: teleports to every floor
 
-    static void BuildDirectories(Transform house)
+    static void BuildDirectories(MBuilding bld)
     {
+        // the lawn, the other buildings (their ground floors), and every floor of this one
         var dests = new List<KeyValuePair<string, Transform>> { new KeyValuePair<string, Transform>("THE FRONT LAWN", mSpawn) };
-        for (int l = 0; l < mLevels.Count && l < mLanding.Count; l++) dests.Add(new KeyValuePair<string, Transform>(mLevels[l].title, mLanding[l]));
+        foreach (var o in mBuildings)
+        {
+            if (o == bld) continue;
+            var ground = o.levels.FirstOrDefault(l => Mathf.Abs(l.y) < 0.01f) ?? o.levels[0];
+            if (ground.landing != null) dests.Add(new KeyValuePair<string, Transform>(o == mBuildings[0] ? "THE MAIN HOUSE" : o.name, ground.landing));
+        }
+        foreach (var l in bld.levels) if (l.landing != null) dests.Add(new KeyValuePair<string, Transform>(l.title, l.landing));
         // on every landing (on the tower's south wall) and in the foyer (on its front wall, beside the door)
-        for (int l = 0; l < mLanding.Count; l++) MDirectory(house, "Directory " + mLevels[l].title, V(28.5f, mLevels[l].y, -3.68f), Vector3.forward, dests);
-        var foyer = mLevels.SelectMany(lv => lv.south).FirstOrDefault(r => r.title == "THE FOYER");
+        foreach (var l in bld.levels) MDirectory(bld.root, "Directory " + l.title, V(28.5f, l.y, -3.68f), Vector3.forward, dests);
+        var foyer = bld.levels.SelectMany(lv => lv.south).FirstOrDefault(r => r.title == "THE FOYER");
         if (foyer != null && foyer.frame != null)
         {
             var d = Group(foyer.frame, "Directory", V(2.3f, 0, -RoomD / 2f + 0.12f));
@@ -905,8 +1022,14 @@ public static partial class FirCheckBuilder
         Box(g, "Board", V(0, 1.75f, 0.02f), V(1.7f, 1.8f, 0.03f), M("Board"), false);
         Text("Title", g, V(0, 2.5f, -0.01f), Quaternion.identity, V2(1.6f, 0.25f), 0.15f, "<b>THE MANOR DIRECTORY</b>").color = new Color(1f, 0.85f, 0.45f);
         Text("Sub", g, V(0, 2.32f, -0.01f), Quaternion.identity, V2(1.6f, 0.15f), 0.07f, "press to go straight there (or take the stairs)").color = new Color(0.8f, 0.8f, 0.8f);
+        bool two = dests.Count > 7;   // two columns when there are a lot of places
+        if (two) { g.Find("Board").localScale = new Vector3(1.75f, 1f, 1f); }
         for (int i = 0; i < dests.Count; i++)
-            TeleportButton(g, dests[i].Key, V(0, 2.1f - i * 0.28f, -0.03f), Vector3.back, dests[i].Value, V(1.4f, 0.22f, 0.06f));
+        {
+            int col = two ? i / ((dests.Count + 1) / 2) : 0, row = two ? i % ((dests.Count + 1) / 2) : i;
+            float x = two ? (col == 0 ? -0.75f : 0.75f) : 0f;
+            TeleportButton(g, dests[i].Key, V(x, 2.1f - row * 0.26f, -0.03f), Vector3.back, dests[i].Value, V(1.4f, 0.21f, 0.06f));
+        }
     }
 
     // =================================================================== keeping it quick (Quest)
@@ -950,35 +1073,35 @@ public static partial class FirCheckBuilder
         var ax0 = new float[areas]; var ax1 = new float[areas]; var az0 = new float[areas]; var az1 = new float[areas]; var ay0 = new float[areas]; var ay1 = new float[areas];
         for (int a = 0; a < areas; a++)
         {
-            var lv = mLevels[a / 2];
+            var lv = mLevels[a / 2]; var b = lv.b;
             bool west = a % 2 == 0;
-            ax0[a] = west ? WestX - 2f : -8f; ax1[a] = west ? 8f : 45f;
-            az0[a] = -16f; az1[a] = 16f;
-            if (a / 2 == mLevels.Count - 1 && mSuper != null && mSuper.frame != null) az1[a] = Mathf.Max(az1[a], mSuper.cz + RoomD / 2f + 3f);
+            ax0[a] = b.ox + (west ? b.west - 2f : b.Mid - 8f); ax1[a] = b.ox + (west ? b.Mid + 8f : 45f);
+            az0[a] = b.oz - 16f; az1[a] = b.oz + 16f;
+            if (b == mBuildings[0] && lv == b.levels[b.levels.Count - 1] && mSuper != null && mSuper.frame != null) az1[a] = Mathf.Max(az1[a], mSuper.cz + RoomD / 2f + 3f);
             ay0[a] = lv.y - 0.8f; ay1[a] = lv.y + RoomH + 0.6f;
         }
         var parts = new List<GameObject>(); var partArea = new List<int>();
+        var allRooms = mLevels.SelectMany(lv => lv.north.Concat(lv.south)).Concat(mSuper != null ? new[] { mSuper } : new MRoom[0]).ToList();
         foreach (var t in mCulled)
         {
             if (t == null) continue;
             int a = -1;
-            // which floor and half is it in?
-            for (int l = 0; l < mLevels.Count; l++)
-                if (Mathf.Abs(t.position.y - mLevels[l].y) < 0.5f) a = l * 2;
-            if (a < 0) continue;
-            var room = mLevels.SelectMany(lv => lv.north.Concat(lv.south)).Concat(mSuper != null ? new[] { mSuper } : new MRoom[0]).FirstOrDefault(r => r.frame != null && t.IsChildOf(r.frame));
+            var room = allRooms.FirstOrDefault(r => r.frame != null && t.IsChildOf(r.frame));
             if (room != null) a = room.area;
-            else
+            else if (mCulledSplit.ContainsKey(t))
             {
+                var b = mCulledSplit[t];
+                a = mLevels.First(lv => lv.b == b && Mathf.Abs(t.position.y - lv.y) < 0.5f).gi * 2;
                 // the corridor's details span both halves: split them by where each one is
                 var kids = new List<Transform>();
                 for (int k = 0; k < t.childCount; k++) kids.Add(t.GetChild(k));
                 var w = Group(t, "West half", Vector3.zero); var e = Group(t, "East half", Vector3.zero);
-                foreach (var k in kids) k.SetParent(k.position.x < 0 ? w : e, true);
+                foreach (var k in kids) k.SetParent(k.position.x < b.ox + b.Mid ? w : e, true);
                 parts.Add(w.gameObject); partArea.Add(a);
                 parts.Add(e.gameObject); partArea.Add(a + 1);
                 continue;
             }
+            if (a < 0) continue;
             parts.Add(t.gameObject); partArea.Add(a);
         }
         var go = new GameObject("Culler");

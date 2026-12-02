@@ -1,0 +1,395 @@
+# THE FAR WING, floors 1-4
+WING THE FAR WING | 0 | 135
+
+FLOOR THE HAUNTED FLOOR | damask:#b0a8c0 | carpet:#3a2a4a
+R THE HAUNTED NURSERY | the rocking horse rocks itself. it's very polite about it | party | GlowGhost
+H Nanny Nightshade Nuchae | F1o | Don't mind the rocking horse. It rocks itself every night at midnight. It's just practising. It wants to be in a race.
+G The rocking horse | shake | cube | DeskWood | The rocking horse rocks back and forth all on its own, very fast, like it can see a finish line.
+G The music box | spin | cyl | GiftGold | A music box opens and the tiny dancer inside spins round, playing a slightly wrong lullaby.
+S THE TOY GHOSTS' ROOM | where old toys go when they're forgotten | bedroom | GlowGhost
+H Teddy Ghost Theodore Tibialis | M3k | We're the forgotten toys! We haunt this room! We're not scary! We just want somebody to play with! Please play with us!
+G The ghost teddy | fly | sph | GlowGhost | A see-through teddy bear floats up off the shelf and does a little loop in the air.
+G The jack in the box | pop | cube | GiftRed | Boo! A skeleton jack in the box pops out. Then it apologises. It didn't mean to scare you.
+R THE HAUNTED PORTRAIT HALL | the portraits change when you're not looking | pillars | GiftGold
+H Portrait Painter Phantasm Phalangeal | M2g | I paint the portraits. They don't stay how I paint them. This one was smiling. Now she's eating a sandwich. Where did she get a sandwich?
+G The changing portrait | flip | cube | GiftGold | The portrait flips. The lady in it is now wearing sunglasses. She looks very cool.
+G The wandering eyes | slide | sph | LabWhite | A pair of painted eyes slides from one portrait to the next, following you down the hall.
+S THE BACK OF THE PAINTINGS | where the portraits live when they leave their frames | dining | GiftGold
+H Escaped Portrait Penelope Perineal | F1s | Shh! We sneak out of our frames at night! We have tea back here! Don't tell the painter! He thinks we're very still!
+G The tea party | shake | cyl | Porcelain | A little tea party rattles. Six portraits are having tea. One of them is just a bowl of fruit.
+G The empty frame | spin | cube | GiftGold | An empty frame spins on the wall. Its portrait is out. Back in ten minutes, says a note.
+R THE POLTERGEIST'S PLAYROOM | things fly around. that's the whole room | ruins | Mist
+H Poltergeist Pip Phalanx Distal | M3k | Wheee! I throw things! Spoons! Books! Socks! I don't mean to be naughty! I just get very excited!
+G The flying spoons | fly | cyl | Metal | A cloud of spoons flies round the room, clinking, then lands neatly back in the drawer.
+G The levitating book | grow | cube | Book2 | A book floats up off the shelf and opens to a random page. The poltergeist is reading. Upside down.
+S THE POLTERGEIST'S TIDY UP ROOM | where everything thrown ends up | crates | Mist
+H Tidy Ghost Tabitha Tarsometatarsal | F1s | I'm the poltergeist's mother. I tidy up after him. Every spoon, every sock, every flying teacup. Forty years. He's still very excitable.
+G The sock basket | grow | cyl | GemPink | A basket overflows with socks that were thrown across the house.
+G The broom | slide | cyl | DeskWood | A broom sweeps the floor all by itself. The tidy ghost is very busy.
+R THE HAUNTED KITCHEN | the kettle boils by itself. the cupboards slam. the toast is lovely | dining | Metal
+H Ghost Cook Glenda Gastrocnemius | F1o | The cupboards slam all night. The kettle screams. The fridge hums a little tune. I've never been scared. I've been too busy making toast.
+G The slamming cupboard | flip | cube | DoorWood | A cupboard door slams open and shut, open and shut, like it's trying to say something.
+G The screaming kettle | shake | cyl | Metal | The kettle screams. Not whistles. Screams. Then it calms down and makes a lovely cup of tea.
+S THE GHOST PANTRY | food for ghosts. it's see-through | shelves | GlowGhost
+H Pantry Ghost Percy Pericardial | M2g | See-through bread. See-through cheese. See-through cake. It tastes of nothing. We eat it anyway. Ghost etiquette.
+G The ghost cake | grow | cyl | GlowGhost | A see-through cake puffs up on the shelf. It's lovely to look at. You can see the shelf through it.
+G The ghost jam | spin | cyl | GlowGhost | A jar of ghost jam spins. It's strawberry flavour. Ghost strawberry. It tastes of a memory.
+R THE HAUNTED LIBRARY | the books whisper to each other | library | GlowGhost
+H Ghost Librarian Ophelia Oblique | F1o | Shhh. Not you. The books. They whisper all night. Gossip, mostly. That one's very rude about the dictionary.
+G The whispering books | shake | cube | Book3 | The books on the top shelf rustle and whisper. Something about the cookbook having an affair with the atlas.
+G The flying page | fly | cube | Paper | A single page flies out of a book and swoops round the library like a paper bird.
+S THE BOOK OF SHADOWS | one book, on a pedestal, under a spotlight | pillars | Black
+H Shadow Reader Silas Septum | M2g | This book is full of spooky spells. I've tried them all. One turns tea into coffee. One makes your hat itchy. The rest do nothing.
+G The spell book | flip | cube | Black | The spell book flips open by itself. A cloud of purple sparkles puffs out. Somebody's hat starts itching.
+G The candle | spin | cyl | Wax | A black candle spins on the pedestal, and its flame turns green.
+R THE HAUNTED BATHROOM | there's a ghost in the mirror. she's doing her makeup | water | Porcelain
+H Mirror Ghost Mavis Mentalis | F1s | Do you mind? I'm getting ready! I've been getting ready since nineteen twenty! I'm nearly done! Just the lipstick!
+G The steamy mirror | flip | cube | Glass | The steamy mirror flips, and somebody's written in the steam: you need a new towel.
+G The dripping tap | shake | cyl | Metal | The tap drips. Drip. Drip. Drip. Every drip is a perfect musical note.
+S THE PLUGHOLE GHOST'S HOME | there's a ghost living in the plughole | cave | PoolBlue
+H Plughole Ghost Plumbo Pleura | M2g | Gurgle. Hello. I live in the plughole. It's lovely down here. Lots of hair. Lots of rings. Gurgle. Lots of rubber ducks.
+G The gurgle | grow | sph | PoolBlue | A gurgle swells up out of the plughole, and a ring pops out with it.
+G The rubber duck | pop | sph | GlowYellow | A rubber duck pops up out of the drain, very startled. It's been down there for years.
+R THE HAUNTED ATTIC | old trunks, old dolls, old ghosts | crates | DoxieBrown
+H Attic Ghost Agatha Arachnoid | F1o | I live in the attic. I creak the floorboards at night. Creak. Creak. That's me. I'm very good at it. Creak.
+G The creaky floorboard | shake | cube | DeskWood | A floorboard creaks very loudly, and every skeleton in the house looks up at the ceiling.
+G The doll | spin | cap | GemPink | An old doll on a trunk slowly turns her head to look at you. Then she waves. She's friendly.
+S THE DOLLS' TEA PARTY | the dolls have been having tea for a hundred years | dining | GemPink
+H Doll Hostess Dorothy Dura | F1k | More tea? It's pretend tea! It's the best kind! It never gets cold! It never spills! It's never there at all!
+G The doll teapot | shake | sph | Porcelain | The tiny teapot pours tiny pretend tea into a tiny pretend cup.
+G The doll guests | spin | cap | GemPink | Six dolls round the table all turn their heads at once to look at you. Would you like to sit down?
+R THE HAUNTED HALLWAY | it gets longer every time you walk down it | ruins | Black
+H Hallway Walker Hugo Hypogastric | M3s | I've been walking down this hallway for twelve years! It gets longer every time! I'm nearly at the end! I can see the door! It's getting further away!
+G The stretching rug | slide | cube | Rug | The hallway rug slides away from you, getting longer and longer.
+G The door at the end | grow | cube | DoorWood | The door at the end of the hallway gets bigger, then smaller, then very far away.
+S THE END OF THE HALLWAY | you made it | party | GlowGold
+H Finish Line Fanny Falciform | F1k | You made it to the end of the hallway! Nobody ever makes it! Here's your prize! It's a door! It leads back to the start!
+G The finishing tape | slide | cube | GlowGold | A golden finishing tape snaps across the room. You win. Win what? You win.
+G The confetti | fly | sph | GemPink | A puff of confetti bursts over your head. Congratulations, hallway walker.
+R THE HAUNTED STAIRCASE | every step creaks a different note | stage | DeskWood
+H Stair Musician Stella Stylohyoid | F1s | Step on the stairs in the right order and they play a tune! Do re mi! I've worked out three songs! The fourth one opens a secret door!
+G The singing step | shake | cube | DeskWood | A step creaks a perfect high C. The next one creaks an E. The stairs are singing.
+G The banister | slide | cyl | DoorWood | A ghost slides down the banister, whooping, and vanishes at the bottom.
+S THE ROOM THE FOURTH SONG OPENS | you played the right tune | stage | GemPurple
+H Song Keeper Simeon Sesamoid Bones | M2g | You played the fourth song! Nobody plays the fourth song! It's very long! And very boring! You must be very patient.
+G The piano | shake | cube | Black | A ghostly piano plays the fourth song back to you. It's just the same note, forty times.
+G The music stand | spin | cyl | Metal | A music stand spins, flipping pages of a song nobody's ever finished.
+R THE HAUNTED GREENHOUSE | the flowers glow at night | garden | GlowGreen
+H Ghost Gardener Gilbert Gyrus | M2o | The flowers glow in the dark. Ghost flowers. You water them with moonlight. They're very low maintenance.
+G The glowing flower | grow | sph | GlowGreen | A glowing flower opens slowly, lighting up the whole greenhouse with a soft green light.
+G The watering can | flip | cyl | Metal | A watering can tips over and pours out moonlight. Somehow.
+S THE MOONLIGHT WELL | where the moonlight is kept | water | NightSky
+H Moon Keeper Morwenna Myelin | F1o | Every night I fill a bucket with moonlight from this well. For the flowers. It's very heavy. Moonlight is heavier than you'd think.
+G The moonlight bucket | shake | cyl | GlowYellow | A bucket of moonlight sloshes, glowing silver.
+G The reflection | spin | sph | GemWhite | The moon's reflection spins round in the well, then winks.
+R THE HAUNTED CLOCK ROOM | every clock stopped at midnight. except one | pillars | Brass
+H Clock Ghost Chester Chorda | M2o | Every clock stopped at midnight on the night I died. All except that one. It keeps going. It's fast. It's very annoying.
+G The stopped clocks | shake | cyl | Brass | All the stopped clocks rattle at once, then go quiet. Midnight. Still midnight.
+G The one clock | spin | cyl | Porcelain | The one working clock spins its hands round at top speed. Still running fast.
+S THE CLOCKWORK HEART | the clock that's still ticking, opened up | machines | Brass
+H Clockwork Carla Carotid | F1s | Tick. Tock. This is the heart of the house. If it stops, the whole manor stops. Don't touch it. Okay, you can touch it. Gently.
+G The clockwork heart | shake | sph | Brass | The clockwork heart ticks, and every gear in the room turns with it.
+G The spring | pop | cyl | Metal | A spring pops out of the clockwork. Boing. A tiny bit of the manor slows down.
+R THE HAUNTED SECRET STUDY | a desk, a quill, and a letter that writes itself | office | DeskWood
+H Ghost Writer Wilhelmina Wrist Bone | F1o | I'm writing a letter. I've been writing it since eighteen sixty. Dear sir. Comma. I've been very busy since then.
+G The writing quill | shake | cyl | LabWhite | A quill pen scribbles across a page all on its own. Dear sir. Dear sir. Dear sir.
+G The ink pot | spin | cyl | Black | The ink pot spins, then tips over. A blob of ink spells: oops.
+S THE UNSENT LETTERS ROOM | every letter the ghost never posted | library | Paper
+H Letter Ghost Lorcan Lunate Surface | M2g | Four thousand letters. None of them posted. Dear sir. Dear madam. Dear cat. She wrote to her cat a lot.
+G The letter pile | drop | cube | Paper | A pile of letters slides off the desk like a paper avalanche.
+G The stamp | spin | cube | GiftRed | A stamp spins in the air. It's never been licked. Ghosts can't lick.
+
+FLOOR THE SPORTS FLOOR | stripe:#e0f0d0 | wood:#c8a878
+R THE FOOTBALL CHANGING ROOM | the team talk, the kit, the smelly socks | office | HeroBlue
+H Football Coach Fergus Femoral | M2s | Right lads! Second half! You're two nil down! Get out there and run! You're skeletons! You're very light! Run faster!
+G The tactics board | flip | cube | LabWhite | The tactics board flips. The plan is: kick the ball. Into the goal. That's it.
+G The smelly socks | grow | cyl | GiftBlue | A pile of football socks swells up. The smell knocks a fly out of the air.
+S THE TROPHY CABINET | every trophy the team has won. there's one | shelves | GlowGold
+H Kit Man Kenny Kinocilium | M2o | One trophy! Nineteen fifty two! We were the only team that turned up! We still celebrate every year!
+G The single trophy | spin | cyl | GlowGold | The one trophy spins on its shelf, polished every day for seventy years.
+G The old photo | flip | cube | Paper | An old team photo flips. Eleven skeletons. All grinning. They still have the same grins.
+R THE TENNIS COURT | the ball goes right through the racket | stage | GiftGreen
+H Tennis Pro Tamsin Tuberosity | F1s | Fifteen love! Thirty love! I haven't hit a single ball! The racket has holes in it! I have holes in me! The ball just goes through everything!
+G The tennis ball | fly | sph | GlowYellow | A tennis ball flies over the net, through the racket, through the skeleton, and out of the window.
+G The umpire's chair | shake | cube | DeskWood | The umpire's chair wobbles. The umpire shouts: out! It was in. Everybody argues.
+S THE BALL BOY'S CUPBOARD | where every lost tennis ball ends up | crates | GlowYellow
+H Ball Boy Barnaby Bulbar | M3k | I fetch every ball! Every single one! Under the stands! In the bushes! Over the wall! I've got four million! I'm very fast!
+G The ball avalanche | drop | sph | GlowYellow | A cupboard full of tennis balls bursts open and they bounce everywhere.
+G The fetching | slide | sph | GlowYellow | A tennis ball rolls across the floor and a skeleton ball boy chases it, very fast.
+R THE BOXING RING | the boxers keep knocking each other's heads off | stage | HeroRed
+H Boxing Champ Butch Brachium | M2s | Float like a butterfly! Rattle like a skeleton! Jab! Hook! Uppercut! My head flew off! Ref! Is that allowed?
+G The punching glove | fly | cube | HeroRed | A boxing glove flies across the ring and knocks a skeleton's head clean off. He catches it. Round two.
+G The bell | shake | cyl | Brass | Ding ding! The bell rings for round two. Both boxers are looking for their skulls.
+S THE CORNER | where the boxers sit between rounds | office | HeroRed
+H Cornerman Cuthbert Costal | M2o | Sit down! Have some water! It goes straight through! Now get back out there and find your head!
+G The water bottle | flip | cyl | PoolBlue | A water bottle squirts water into a boxer's mouth. It comes straight out the bottom.
+G The towel | fly | cube | LabWhite | A towel flies into the ring. Somebody's thrown it in. The boxer is very relieved.
+R THE GOLF COURSE | one hole. four hundred strokes | garden | GiftGreen
+H Golfer Gerald Glenohumeral Joint | M2o | Fore! That's four hundred and six. I've been trying to get the ball in the hole since nineteen eighty. It's a very small hole.
+G The golf ball | slide | sph | LabWhite | The golf ball rolls towards the hole, circles round it, stops on the edge, and refuses to drop in.
+G The flag | spin | cyl | GlowRed | The flag in the hole spins round. It's laughing at the golfer. Flags can laugh.
+S THE GOPHER'S BURROW | the gopher that steals all the golf balls | cave | DoxieBrown
+H Gopher Gary Gingival | M3k | It's me! I steal the golf balls! I've got four hundred! They're my treasure! Every time he gets close to the hole, I nick the ball!
+G The golf ball pile | grow | sph | LabWhite | A pile of stolen golf balls grows in the gopher's burrow.
+G The gopher | pop | sph | DoxieBrown | A gopher skeleton pops up out of a hole, grabs a golf ball, and pops back down.
+R THE BASKETBALL COURT | every shot goes in. it's a very generous hoop | arcade | GlowOrange
+H Hoops Star Hank Humeroulnar | M3s | Three pointer! Swish! Another one! Swish! This hoop is enormous! Nobody misses! It's the best game in the world!
+G The basketball | fly | sph | GlowOrange | A basketball flies across the court and drops perfectly through the hoop. Swish.
+G The giant hoop | grow | cyl | GlowRed | The hoop grows to the size of a paddling pool. That's why everybody scores.
+S THE MASCOT'S CHANGING ROOM | the team mascot lives here | bedroom | GlowOrange
+H Mascot Molly Mesenchyme | F1k | I'm the mascot! I wear a big fluffy orange costume! I can't see out of it! I've danced into the wrong stadium twice!
+G The mascot head | spin | sph | GlowOrange | A big fluffy mascot head spins on a stand, grinning a very big grin.
+G The pom poms | shake | sph | GemPink | A pair of pom poms shakes all on its own. Go team! Go! Somebody!
+R THE SWIMMING POOL | skeletons swim like rocks. they sink | water | PoolBlue
+H Swim Teacher Sally Squamosal Suture | F1s | Arms out! Kick your legs! Breathe! You don't breathe! And you're sinking! Very good form, though!
+G The diving board | flip | cube | GiftBlue | The diving board springs, and a skeleton does a perfect dive straight to the bottom. Ten out of ten.
+G The armbands | grow | cyl | GlowOrange | A pair of orange armbands puffs up. They don't help skeletons at all. They're very cheerful though.
+S THE BOTTOM OF THE POOL | where all the skeletons who sank sit | water | PoolBlue
+H Pool Bottom Bob Bowman | M3s | Hello! Welcome to the bottom! Everybody who sank is down here! We have a card game going! Bring your own cards!
+G The underwater card game | shake | cube | GlowRed | An underwater card game wobbles. Cards float about. Somebody's winning. Nobody can tell who.
+G The bubbles | fly | sph | Glass | A stream of bubbles rises up. Somebody laughed. Skeletons don't breathe. Somebody laughed anyway.
+R THE BOWLING GREEN | gentle bowling on grass | garden | GiftGreen
+H Bowls Champion Barbara Basisphenoid | F1o | Gentle. Gentle. Roll it towards the little white ball. Very gentle. Don't knock anybody's skull off. Not like last time.
+G The bowl | slide | sph | Black | A heavy bowl rolls across the green and curves gently towards the little white ball. Kiss.
+G The jack | shake | sph | LabWhite | The little white ball wobbles. It's very nervous. Everybody keeps rolling things at it.
+S THE GREENKEEPER'S SHED | where the lawn mower lives | crates | GiftGreen
+H Greenkeeper Godfrey Gnathic | M2o | I mow the green every morning at five. Very short. Very flat. Like a snooker table. A bowl went through my foot once. I didn't notice.
+G The lawn mower | slide | cube | HeroRed | A lawn mower trundles across the floor on its own, mowing a carpet.
+G The grass clippings | fly | sph | GiftGreen | A puff of grass clippings sprays up from the mower and settles on everyone.
+R THE GYMNASTICS HALL | backflips, cartwheels and bones flying everywhere | stage | GemPink
+H Gymnast Gemma Gubernaculum | F1k | Backflip! Cartwheel! Somersault! My leg's over there! My arm's over there! Ten out of ten! Somebody pass my leg!
+G The balance beam | shake | cube | DeskWood | A skeleton cartwheels along the balance beam and arrives in two pieces. Perfect landing, though.
+G The springboard | pop | cube | GlowRed | A springboard pops a skeleton up into the air. She does three flips and lands on her head. Points for style.
+S THE CHALK ROOM | chalk, chalk and more chalk | lab | LabWhite
+H Chalk Dusty Dante Diploe | M3s | Chalk your hands! Chalk your feet! Chalk your skull! I've chalked so much I'm just a white cloud now!
+G The chalk cloud | grow | sph | LabWhite | A cloud of chalk puffs up, and when it clears, everyone is completely white. Well. Even whiter.
+G The chalk bucket | shake | cyl | Metal | A chalk bucket rattles. Somebody sneezes. Another cloud.
+R THE CRICKET PAVILION | a five day match with a tea break every hour | dining | LabWhite
+H Cricket Captain Clarence Calcar Avis | M2o | Day four. We've scored nine runs. It's lovely weather. Time for tea. Then lunch. Then tea. Then the game resumes, slowly.
+G The cricket ball | fly | sph | GlowRed | A red cricket ball flies past the window. Howzat! Everybody looks around. Nobody knows what happened.
+G The tea urn | shake | cyl | Metal | The tea urn rumbles. Tea time again. The players walk off the field very slowly.
+S THE SCOREBOARD BOX | inside the old scoreboard | office | DeskWood
+H Scorekeeper Sebastian Sinus Tarsi | M2o | I flip the numbers by hand. Nine runs. Ten. I've been flipping since nineteen forty. I've only needed about four numbers.
+G The number cards | flip | cube | LabWhite | A number card flips round. Ten runs. Somebody somewhere cheers very quietly.
+G The cushion | shake | cube | Curtain | A cushion wobbles on the scorer's chair. It's very worn. It's been sat on for eighty years.
+R THE SKI SLOPE | an indoor ski slope made of mashed potato | snow | LabWhite
+H Ski Instructor Sven Sternohyoid | M2s | Bend your knees! Lean forward! Don't worry about the mashed potato! It's very soft! Very tasty!
+G The skier | slide | cap | GiftRed | A skier zooms down the slope, does a jump, and lands face first in the mashed potato.
+G The snowplough | grow | cube | GlowYellow | A tiny snowplough clears a path through the mashed potato. Somebody follows it with gravy.
+S THE GRAVY GONDOLA | the ski lift. it goes through a gravy waterfall | water | DoxieBrown
+H Gondola Operator Gwendolyn Glabellar | F1s | All aboard! Mind the gravy waterfall! It's hot! It's delicious! You'll be covered! Everybody's always covered!
+G The gondola | slide | cube | GiftRed | A little red gondola slides across the ceiling on its cable, dripping gravy.
+G The gravy waterfall | grow | cyl | DoxieBrown | A waterfall of gravy pours down. Everybody below holds up a plate.
+R THE RACE TRACK | the skeletons run very fast. their bones run faster | arcade | GlowRed
+H Sprinter Sid Supraspinatus | M3s | On your marks! Get set! Go! I won! My legs came second! My skull came fourth! My left arm's still running!
+G The starting gun | pop | cyl | Black | Bang! The starting pistol fires, and four skeletons leap off the blocks. Their bones arrive separately.
+G The finish line | slide | cube | LabWhite | A finishing tape snaps, and a skeleton's leg crosses it first. The rest of him arrives later.
+S THE PHOTO FINISH ROOM | who really won? let's look | office | Black
+H Photo Judge Philippa Pterion | F1s | Let's look at the photo. Leg. Leg. Skull. Arm. Very close. The winner is... the leg. The leg wins. The leg is delighted.
+G The photo | flip | cube | Paper | The photo finish flips over. A leg is over the line first. A skull is waving behind it.
+G The medal | spin | cyl | GlowGold | A gold medal spins round, waiting to go on a leg.
+
+R THE TABLE TENNIS ROOM | ping. pong. ping. pong. for nine hours | arcade | GiftGreen
+H Ping Pong Pro Penelope Ptosis | F1s | Ping! Pong! Ping! Pong! We've been rallying since breakfast! Nobody's missed! Nobody can stop! Send help! Ping!
+G The ping pong ball | fly | sph | LabWhite | A ping pong ball flies back and forth across the table so fast it's just a white blur.
+G The bat | flip | cube | GlowRed | A table tennis bat flips through the air and lands on the table, ready for the next rally.
+S THE LOST BALL DRAIN | every ping pong ball that bounced away | crates | LabWhite
+H Ball Finder Fabian Falx Cerebri | M3s | Under the radiator! Behind the curtains! In the soup! Every ping pong ball ends up here! I've got four thousand! They all bounce!
+G The ball tide | slide | sph | LabWhite | A tide of ping pong balls rolls across the floor, bouncing and clicking.
+G The bouncing pile | shake | sph | LabWhite | A pile of ping pong balls bounces up and down all on its own, like popcorn.
+
+FLOOR THE MUSIC FLOOR | stripe:#f0d8e8 | parquet:#ffffff
+R THE PIANO ROOM | the piano keys are made of bones. very appropriate | stage | Black
+H Pianist Paolo Pyramidal | M2s | Every key on this piano is a bone! I play my own relatives! This one's Grandad! He's a lovely C sharp!
+G The grand piano | shake | cube | Black | The grand piano plays a dramatic chord all by itself, and the lid slams shut on the pianist's fingers. Ow.
+G The metronome | shake | cyl | DeskWood | The metronome ticks back and forth, faster, faster, faster, until it falls over.
+S THE PIANO TUNER'S ROOM | the piano tuner tunes everything. including you | lab | Metal
+H Piano Tuner Pierre Pubofemoral | M2o | A little flat. Let me tighten your ribs. There. Now you're a perfect F. Sing! See? Perfect F.
+G The tuning fork | shake | cyl | Metal | A tuning fork hums, and every skeleton in the room starts humming the same note.
+G The loose string | fly | cyl | Metal | A loose piano string twangs loose and flies across the room. Boing.
+R THE ROCK BAND GARAGE | three skeletons, one chord, loud | stage | HeroRed
+H Rock Guitarist Ricky Rotator | M3s | One, two, three, four! Wahhhhhh! I only know one chord! It's the best chord! We play it forty times in every song!
+G The guitar | shake | cube | HeroRed | An electric guitar screams out a single power chord, and every window rattles.
+G The drum kit | shake | cyl | GlowRed | The drum kit explodes into a drum solo all by itself. The drummer is out getting crisps.
+S THE AMPLIFIER STACK | the amps go up to fifty | machines | Black
+H Roadie Rhonda Rugose | F1s | These amps go up to fifty! Most amps go up to ten! Fifty! Never turn it past forty! Last time the roof came off!
+G The giant amp | grow | cube | Black | The giant amp swells up, buzzing, and the speaker cone pulses like a heartbeat.
+G The volume knob | spin | cyl | Metal | The volume knob spins round to fifty. Everybody covers their ears. They don't have ears.
+R THE OPERA HOUSE | the fat lady sings. she's a skeleton. she's not fat | stage | GiftRed
+H Opera Diva Delphine Diaphragm | F1s | Laaaaaa! That's my top note! It shatters glass! Skulls too! Not mine! Laaaaaa! Mind your heads!
+G The shattering glass | shake | cyl | Glass | A glass on a table vibrates, wobbles, and shatters at the diva's top note. Bravo!
+G The red curtain | flip | cube | GiftRed | The heavy red curtain sweeps open. Applause. It sweeps shut. More applause.
+S THE PROMPTER'S BOX | the little box under the stage where the prompter whispers | office | Black
+H Prompter Percival Petrosal | M2g | Psst. Your next line is: oh, my heart. Psst. You don't have a heart. Just say it anyway.
+G The script | flip | cube | Paper | The script flips to the next page. The prompter whispers the line. The singer ignores him.
+G The candle | spin | cyl | Wax | A tiny candle in the prompter's box spins its flame round. Very dramatic box.
+R THE DISCO | the skeletons dance all night | neon | GemPink
+H DJ Disco Delta Bone | M3s | Turn it up! Put your hands in the air! Wave them like you just don't care! Oh no! My hands flew off!
+G The disco ball | spin | sph | GemWhite | The disco ball spins and covers the whole room in little moving lights.
+G The light up floor | shake | cube | GemPink | The light up floor flashes pink, blue and green, and every skeleton on it starts dancing whether they want to or not.
+S THE DJ'S RECORD VAULT | ten thousand records, all labelled | shelves | Black
+H Record Keeper Rex Rhomboid Minor | M2o | Every record ever made. Sorted by colour. And then by how good they are to dance to. Number one: the hokey cokey. Every time.
+G The spinning record | spin | cyl | Black | A record spins on the turntable, and a tiny skeleton rides it round like a carousel.
+G The record avalanche | drop | cube | Black | A stack of records slides off the shelf and rolls away across the floor like wheels.
+R THE ORCHESTRA REHEARSAL ROOM | eighty musicians, one conductor, chaos | stage | DeskWood
+H Conductor Cornelius Cuboideonavicular | M2o | From the top! Violins, softer! Trumpets, louder! Triangle, you've been playing the wrong piece for an hour! Again!
+G The conductor's baton | fly | cyl | LabWhite | The conductor waves the baton so hard it flies out of his hand and into the tuba.
+G The triangle | shake | cube | Metal | Ting. The triangle plays one note at exactly the wrong moment. The whole orchestra stops and stares.
+S THE TRIANGLE PLAYER'S ROOM | the triangle player's private practice room | office | Metal
+H Triangle Virtuoso Tobias Trigone | M3s | Ting. Ting. I've practised for twenty years. Ting. I play one note per concert. Ting. It has to be perfect.
+G The golden triangle | spin | cube | GlowGold | A golden triangle spins on a velvet stand. It's played one note in its whole life.
+G The practice note | shake | cube | Metal | Ting. A single perfect note rings out. The triangle player weeps with joy.
+R THE KARAOKE BAR | everybody sings. nobody can sing | neon | GlowRed
+H Karaoke Host Kylie Kneecap Cap | F1s | Next up, a skeleton singing a love song! Give it up for him! He's terrible! We love him! Everybody sing along!
+G The microphone | shake | cyl | Black | The microphone squeals with feedback, and everybody covers their ears.
+G The lyrics screen | flip | cube | HeroBlue | The lyrics screen flips to the next line. It's in a language nobody knows. Everybody sings anyway.
+S THE BACKSTAGE OF THE KARAOKE | where the brave singers recover | bedroom | GlowRed
+H Recovering Singer Rory Retina | M3s | I sang the high note. I don't have lungs. I sang it anyway. I need to lie down for a week.
+G The throat sweets | shake | cyl | GemPink | A tin of throat sweets rattles. For a skeleton. With no throat. It's the thought that counts.
+G The encore sign | pop | cube | GlowGold | A sign pops up saying: encore. The singer faints.
+R THE BRASS BAND ROOM | oompah oompah | stage | Brass
+H Tuba Player Tobias Tibiofibular | M2s | Oompah! Oompah! I play the tuba! It's very big! I live in it now! It's warm in here!
+G The tuba | grow | cyl | Brass | The tuba swells up, gives one enormous oompah, and a skeleton pops out of the end of it.
+G The marching drum | shake | cyl | GiftRed | A big marching drum booms. Left, right, left, right. Everybody marches on the spot.
+S THE TUBA'S INSIDES | inside the tuba, which is bigger than you'd think | cave | Brass
+H Tuba Dweller Tim Tarsal Tunnel | M3s | It's very echoey in here! Echo! Echo! When he plays, the whole place shakes! Oompah! Oompah!
+G The echo | grow | sph | Brass | A huge echo grows round the inside of the tuba. Oompah. Oompah. Oompah.
+G The spit valve | pop | cyl | Metal | The spit valve pops open. Nothing comes out. Skeletons don't spit. It's just tradition.
+R THE MUSIC SHOP | try any instrument. please don't | shelves | DoxieBrown
+H Shopkeeper Sheldon Sinoatrial | M2o | You can try anything! Except the drums. And the trumpet. And the bagpipes. Mostly I mean the bagpipes.
+G The bagpipes | grow | sph | GiftRed | Somebody tries the bagpipes. They make a noise like an angry goose. Everybody leaves.
+G The ukulele | shake | cube | DoxieBrown | A ukulele strums itself. It's the only instrument in the shop that's having a good time.
+S THE BAGPIPE QUARANTINE | the bagpipes are kept in here. for safety | crates | GiftRed
+H Bagpipe Warden Bruce Buccal | M2s | Every bagpipe the shop ever sold, returned. Fifty of them. They wheeze at night. I wear earmuffs. On my skull.
+G The wheezing bagpipes | grow | sph | GiftRed | A pile of bagpipes wheezes all at once. It sounds like geese having an argument.
+G The earmuffs | spin | sph | GemPink | A pair of fluffy earmuffs spins on a hook. The most valuable thing in the room.
+R THE CHOIR LOFT | forty voices, one tune | stage | LabWhite
+H Choirmaster Caius Cervical | M2o | Altos, sopranos, tenors, basses, and Kevin. Kevin sings his own song. Kevin's very happy.
+G The choir | shake | cap | LabWhite | Forty skeletons in white robes sing one perfect note together. Then Kevin sings a different one.
+G The hymn book | flip | cube | Book1 | A hymn book flips open to page four hundred. The song has eighty verses.
+S THE BELL TOWER | the bells ring every hour. very loudly | ruins | Brass
+H Bell Ringer Bartholomew Bicuspid | M2s | Dong! Dong! Dong! I ring the bells! I've rung them so long my skull rings too! Listen! Dong!
+G The great bell | shake | cyl | Brass | The great bell swings, and the whole tower hums. A pigeon falls off the roof in surprise.
+G The rope | slide | cyl | DoxieBrown | A bell rope slides up and down all by itself. The bell ringer is having a nap.
+R THE BEATBOX ROOM | boots and cats and boots and cats | neon | GlowGreen
+H Beatboxer Benny Buccinator | M3s | Boots and cats! Boots and cats! I'm a skeleton! My teeth clack! Best beatbox ever! Clack! Boots! Clack!
+G The clacking teeth | shake | cube | BoneWhite | A set of teeth clacks out a beat all on its own. Boots and cats.
+G The speaker | grow | cube | Black | A speaker swells up with every beat, booming.
+S THE ECHO STUDIO | everything you say comes back louder | cave | GlowGreen
+H Echo Producer Edwina Ectoderm | F1s | Say something! Something! Something! It comes back better than you said it! It's free reverb!
+G The echo wave | grow | sph | GlowGreen | A ripple of sound spreads across the studio, bouncing off every wall.
+G The mixing desk | shake | cube | Black | The mixing desk lights up and every slider moves on its own. Somebody's remixing your voice.
+R THE LULLABY ROOM | the quietest room in the manor | bedroom | GemPurple
+H Lullaby Singer Lavinia Lingual | F1o | Hush now. Close your eye sockets. Go to sleep. Zzz. That's the whole song. It works every time.
+G The mobile | spin | sph | GlowYellow | A baby's mobile spins slowly, little moons and stars going round and round.
+G The music box | shake | cube | GemPurple | A music box plays the quietest lullaby in the world. A ghost in the next room falls asleep.
+S THE DREAM ROOM | where the lullabies go | party | GemPurple
+H Dream Weaver Dorian Dendrite | M2g | Everybody who falls asleep to the lullaby ends up dreaming in here. Clouds. Marshmallows. A skeleton horse. Normal dreams.
+G The dream horse | slide | cap | GemWhite | A skeleton horse with wings gallops across the dream room and vanishes.
+G The marshmallow cloud | grow | sph | GemPink | A marshmallow cloud puffs up. You could sleep on it. Somebody already is.
+R THE STREET BUSKER'S CORNER | a hat, a guitar, and four pence | ruins | GiftRed
+H Busker Bob Bucco Labial | M3s | Spare some change? I play three songs! All the same song! In different hats! Thank you! Four pence! I'm rich!
+G The busker's hat | spin | cyl | Black | The busker's hat spins on the ground. A coin flies in. Then a button. Then a sandwich.
+G The guitar case | flip | cube | DoxieBrown | The guitar case flips open, and a whole crowd of tiny skeleton fans pops out, cheering.
+S THE BUSKER'S BANK | the busker's savings. mostly buttons | crates | GlowGold
+H Accountant Annabel Antihelix | F1s | Four pence. Two buttons. A bus ticket. A pickled onion. That's forty years of busking. He's very proud.
+G The savings jar | shake | cyl | Glass | The savings jar rattles. Buttons. A coin. An onion.
+G The pickled onion | spin | sph | LabWhite | A pickled onion spins in the air. It's the busker's most valuable possession.
+
+FLOOR THE TRAVEL FLOOR | stripe:#f8f0d8 | wood:#d0b090
+R THE PARIS ROOM | a tiny tower, a cafe, and a skeleton with a beret | dining | GiftBlue
+H Parisian Pierre Pelvic Brim | M2s | Bonjour! A croissant? It goes right through me! Oh la la! The view from the tiny tower is magnifique! It's one metre tall!
+G The tiny tower | grow | cube | Metal | A tiny iron tower grows up from the floor to the ceiling, then shrinks back down, very modest.
+G The croissant | fly | cyl | Bun | A croissant flies through the air like a boomerang and lands back on its plate.
+S THE PARIS SEWERS | the famous sewers, very romantic | water | Stone
+H Sewer Guide Sylvie Sublingual | F1s | Welcome to the sewers! They're very famous! People write books about them! They smell like a very old cheese!
+G The sewer boat | slide | cube | DeskWood | A little boat drifts along the sewer canal, carrying a skeleton holding a rose.
+G The rat | pop | sph | BoneWhite | A rat skeleton pops up, wearing a tiny beret. Bonjour.
+R THE TOKYO ROOM | neon lights, vending machines, bullet train | neon | GemPink
+H Tokyo Tourist Takeshi Tarsometa | M3s | So many vending machines! This one sells hot soup! This one sells umbrellas! This one sells a smaller vending machine!
+G The vending machine | shake | cube | GemPink | A vending machine rattles and drops out a tiny vending machine. That one drops out a tinier one.
+G The bullet train | slide | cube | LabWhite | A white bullet train zooms through the room so fast it's gone before you see it.
+S THE CAPSULE HOTEL | a hotel where every room is a tube | bedroom | LabWhite
+H Capsule Guest Ken Keratocyte | M2o | It's very cosy! I can't sit up! I can't turn round! I'm a skeleton, I fold up very small! It's perfect!
+G The capsule | flip | cube | LabWhite | A capsule door flips open, and a skeleton folded into a tiny square waves.
+G The neon sign | spin | cube | GemPink | A neon sign spins, flashing: welcome. The W is broken.
+R THE LONDON ROOM | a red bus, a phone box and drizzle | crates | HeroRed
+H Londoner Lionel Lambdoidal | M2o | Lovely day! It's drizzling! It's always drizzling! Fancy a cuppa? Mind the gap! There's no gap! I just like saying it!
+G The red bus | slide | cube | HeroRed | A red double decker bus trundles across the room. Every seat is full of skeletons. All of them reading newspapers.
+G The phone box | flip | cube | GiftRed | A red phone box door flips open. Inside, a skeleton is on hold. Since nineteen sixty.
+S THE PALACE GUARD'S HUT | a tall furry hat and no smiling | office | Black
+H Palace Guard Percy Pisohamate | M2s | I'm not allowed to smile. I'm a skeleton. I'm always smiling. They've given me a very stern hat to make up for it.
+G The tall hat | grow | cyl | Black | A tall furry guard's hat grows taller, and taller, until it touches the ceiling.
+G The marching boots | slide | cube | Black | A pair of shiny black boots marches across the floor on its own. Left. Right. Left.
+R THE NEW YORK ROOM | yellow taxis, tall buildings and a big apple | crates | GlowYellow
+H Taxi Driver Tony Trapezoideum | M2s | Hey! Where ya going? I know a shortcut! It's longer! But it's a shortcut! Hey, watch the meter! It's going up!
+G The yellow taxi | slide | cube | GlowYellow | A yellow taxi honks and drives across the room. Beep beep! Get outta the way!
+G The big apple | spin | sph | GlowRed | A giant red apple spins on a plinth. It's the big apple. Somebody took a bite.
+S THE SUBWAY TUNNEL | the subway runs all night | cave | Metal
+H Subway Musician Sam Saphenous | M3s | I play the saxophone down here all night! The trains go by! The rats dance! It's the best stage in the city!
+G The subway train | slide | cube | Metal | A subway train rushes past in a blur. A skeleton's hat goes with it.
+G The dancing rat | spin | sph | BoneWhite | A rat skeleton spins round in a little dance to the saxophone.
+R THE EGYPT ROOM | pyramids, camels and mummies | ruins | CornYellow
+H Tour Guide Tutankhamen Tib | M2o | This pyramid is four thousand years old! Inside, a mummy! The mummy is a skeleton wrapped in bandages! We're cousins!
+G The pyramid | grow | cube | CornYellow | A golden pyramid grows up out of the sand, then sinks back down slowly.
+G The mummy | pop | cap | LabWhite | A mummy pops up out of a sarcophagus, says hello, and asks for new bandages.
+S THE MUMMY'S TOMB | the mummy's bedroom, four thousand years old | bedroom | GlowGold
+H Mummy Mabel Malleus Head | F1o | Welcome to my tomb! Mind the curse. It's just a sign. It says: please wipe your feet. That's the curse.
+G The sarcophagus | flip | cube | GlowGold | The golden sarcophagus lid flips open. The mummy inside is reading a magazine.
+G The scarab | slide | sph | GiftGreen | A golden beetle skuttles across the floor and hides under the treasure.
+R THE AUSTRALIA ROOM | kangaroos, the outback and a lot of spiders | beach | GlowOrange
+H Outback Ollie Olecranon | M3s | G'day! Watch out for the kangaroo, the koala, the snake, the spider, the other spider and the much bigger spider!
+G The kangaroo | pop | cap | DoxieBrown | A kangaroo skeleton hops into the room, boxes a skeleton, and hops away again.
+G The boomerang | fly | cyl | DeskWood | A boomerang flies across the room, round the light, and comes back. Straight into a skull.
+S THE SPIDER CORNER | the biggest spider in the world. it's very polite | cave | Black
+H Spider Steve Sphenopalatine | M2g | Hello! I'm the big spider! Everybody screams! I just want to make friends! I've knitted everybody a jumper!
+G The giant spider | grow | sph | Black | A spider the size of a dog puffs up, and waves all eight legs.
+G The spider jumper | fly | cube | GemPink | A tiny knitted jumper flies across the room. The spider made it for you.
+R THE SWISS ALPS ROOM | mountains, cheese with holes, and a lot of yodelling | snow | Snow
+H Yodeller Yolanda Yoke Bone | F1s | Yodel-ay-ee-oo! Yodel-ay-ee-oo! I've been yodelling for six hours! The echo is still coming back! Yodel!
+G The cuckoo clock | pop | cube | DeskWood | A cuckoo pops out of the clock. It yodels instead of cuckooing.
+G The holey cheese | spin | cyl | CornYellow | A wheel of holey cheese spins. You can see right through the holes. Like a skeleton.
+S THE CHOCOLATE VAULT | where the Swiss chocolate is kept | crates | DoxieBrown
+H Chocolatier Charlotte Chorion | F1s | Milk chocolate! Dark chocolate! White chocolate! Chocolate shaped like a skull! That's the best seller!
+G The chocolate skull | spin | sph | DoxieBrown | A chocolate skull spins on a golden stand. Too beautiful to eat. Eat it anyway.
+G The chocolate fountain | grow | cyl | DoxieBrown | A chocolate fountain swells up and pours. Somebody's put a marshmallow on a stick.
+R THE RIO CARNIVAL ROOM | samba, feathers and a lot of dancing | party | GlowGreen
+H Samba Dancer Sofia Soleus | F1s | Samba! Samba! Feathers on my skull! Sequins on my ribs! We dance from dawn till dawn!
+G The feather headdress | grow | sph | GlowGreen | A huge feather headdress puffs up, and the dancer under it can't see anything at all.
+G The drum line | shake | cyl | GlowYellow | A line of drums plays a samba so fast the floor bounces.
+S THE COSTUME WORKSHOP | where every feather is stuck on by hand | lab | GlowGreen
+H Feather Sticker Felipe Fibrocartilage | M3s | Four million feathers! Every one stuck on by hand! I've got feathers stuck on me! I'm a skeleton bird now!
+G The glue pot | shake | cyl | Glass | A glue pot rattles. Feathers fly up and stick to everything.
+G The sequin cloud | fly | sph | GemWhite | A cloud of sequins sprays up and rains down like glitter rain.
+R THE VENICE ROOM | canals, gondolas and singing | water | PoolBlue
+H Gondolier Giovanni Gastrosplenic | M2s | O sole mio! I sing while I paddle! I paddle very badly! We've been going in circles for an hour! O sole mio!
+G The gondola | slide | cube | Black | A black gondola slides across the water, and the gondolier sings a very long note.
+G The pigeon | fly | sph | BoneSilver | A pigeon skeleton flies across the square and steals a slice of pizza.
+S THE MASK SHOP | carnival masks, very fancy | shelves | GlowGold
+H Mask Maker Marcello Masseter | M2o | Every mask is handmade! Feathers! Gold! Sequins! I sell them to skeletons! They don't need masks! They wear them anyway!
+G The golden mask | spin | cube | GlowGold | A golden carnival mask spins on a stand, glittering.
+G The mask wall | shake | cube | GemPurple | A whole wall of masks shakes, and every mask turns to look at you.
+R THE NORTH POLE ROOM | snow, ice and a penguin who got lost | snow | Snow
+H Explorer Edmund Ethmoidal | M2o | I've reached the North Pole! There's a penguin here! Penguins live at the South Pole! He's very lost! I'm taking him home!
+G The lost penguin | slide | cap | Black | A penguin skeleton waddles across the ice, holding a tiny map. Upside down.
+G The flag | spin | cyl | GlowRed | A flag spins on the pole. It says: we were here. Then: so was a penguin.
+S THE IGLOO CAFE | hot chocolate, in an igloo | dining | Snow
+H Igloo Barista Ingrid Infraspinatus | F1s | Hot chocolate? It's the only hot thing for a thousand miles! Drink it fast! It freezes in four seconds!
+G The hot chocolate | grow | cyl | DoxieBrown | A mug of hot chocolate steams, then freezes solid, steam and all.
+G The ice table | shake | cube | Glass | An ice table wobbles. A penguin is sitting at it, drinking hot chocolate.
+R THE SAFARI ROOM | lions, elephants, and a jeep | farm | CornYellow
+H Safari Guide Simba Spongiosa | M2s | Look! An elephant! Look! A lion! Look! A giraffe! They're all skeletons! It's very easy to count their ribs!
+G The elephant | shake | sph | BoneSilver | An elephant skeleton shakes its trunk and sprays a skeleton tourist with water.
+G The safari jeep | slide | cube | GiftGreen | A green safari jeep bounces across the room with four skeletons holding on to their hats.
+S THE WATERING HOLE | where all the animals come to drink | water | PoolBlue
+H Watering Hole Warden Wanda Wishbone Ridge | F1o | Every animal comes here in the evening. Lions, zebras, giraffes. They're all skeletons. The water goes right through them. They come anyway. Habit.
+G The giraffe | grow | cap | CornYellow | A giraffe skeleton stretches its neck all the way down to the water, and all the way back up.
+G The splash | shake | cyl | PoolBlue | A hippo skeleton splashes into the watering hole. Everybody gets wet.
+R THE HAWAII ROOM | grass skirts, surfboards and pineapples | beach | GlowYellow
+H Surfer Sandy Sphenoethmoidal | M3s | Aloha! Surf's up! Grab a board! The waves are perfect! The ocean is a paddling pool! The waves are very small!
+G The surfboard | slide | cube | GiftBlue | A surfboard slides across the floor, and a skeleton rides it perfectly. On a very small wave.
+G The pineapple | spin | sph | GlowYellow | A pineapple spins on a stand. Somebody put a little hat on it.
+S THE VOLCANO LOOKOUT | the volcano is rumbling | ruins | GlowFlame
+H Volcano Watcher Vince Vagus | M2s | It's rumbling! It's rumbling! Oh, that's my stomach. I don't have a stomach. Oh no. It IS the volcano!
+G The volcano | grow | cyl | GlowFlame | The volcano rumbles and puffs up a little cloud of orange smoke. Then it settles down.
+G The lava | slide | cube | GlowOrange | A slow trickle of lava slides down the side of the volcano. Somebody toasts a marshmallow on it.

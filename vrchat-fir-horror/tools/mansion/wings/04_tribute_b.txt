@@ -1,0 +1,295 @@
+# THE TRIBUTE WING, floors 5-7 (continues 03_tribute_a.txt)
+
+FLOOR THE TV FLOOR | stripe:#d8f0f0 | carpet:#3a4a6a
+R THE BLUE BOX ROOM | for Doctor Who: a police box that's bigger on the inside | space | HeroBlue
+H Time Lord Fan Theo Thoracic | M2s | It's bigger on the inside! Look! Wait. It's exactly the same size on the inside. I made it out of a wardrobe. It's still very exciting.
+G The blue box | shake | cube | HeroBlue | The blue box wheezes and groans and fades away, then fades back exactly where it was.
+G The sonic screwdriver | spin | cyl | GlowGreen | A buzzing screwdriver spins in the air. It opens everything except wooden things. And jars.
+S THE CONTROL ROOM | inside the blue box, properly bigger | space | GlowGreen
+H Companion Clara Clinoid | F1s | It really is bigger on the inside in here! Much bigger! There's a swimming pool somewhere! I've been looking for it for six years!
+G The time rotor | grow | cyl | GlowGreen | The glowing time rotor in the middle of the console rises and falls, humming like it's breathing.
+G The lever | flip | cube | Brass | A lever flips, and the whole room tilts. Everybody grabs the railings. Somebody falls in the swimming pool, probably.
+R THE STARSHIP BRIDGE ROOM | for Star Trek: to boldly go | space | GlowYellow
+H Captain Kirkwood Coracoacromial | M2s | Captain's log! Day nine thousand! We have boldly gone nowhere. We're in a room. The engines are made of cardboard. Morale is high!
+G The captain's chair | spin | cube | GlowYellow | The captain's chair spins round very dramatically. The captain points at the screen. Engage!
+G The transporter | grow | cyl | BeamWhite | A sparkly column of light grows up, and a skeleton appears in it. Or disappears. Hard to tell.
+S THE TRANSPORTER ROOM | where everyone gets beamed about | lab | BeamWhite
+H Transporter Chief Teague Tectorial | M2o | Energise! Oh. You've come out a bit scrambled. Your skull's on backwards. Hold still. Energise again.
+G The transporter pad | pop | cyl | BeamWhite | A skeleton sparkles into existence on the pad, looks down, and realises his feet are on the wrong legs.
+G The control panel | shake | cube | GlowRed | The transporter panel beeps angrily. It doesn't like being called the beam thingy.
+R THE UPSIDE DOWN ROOM | for Stranger Things: fairy lights, waffles and a world turned upside down | party | GlowRed
+H Kid on a Bike Kipper Kyphus | M3k | The fairy lights are flashing! Something's in the wall! Quick, grab the waffles! Waffles fix everything!
+G The flashing lights | shake | cube | GlowRed | A string of fairy lights flashes, one letter at a time, spelling out: help. Then: snacks.
+G The waffle | spin | cyl | Honey | A golden waffle spins on a plate. A kid with a shaved head grabs it and runs.
+S THE OTHER SIDE | the upside down version of this room | cave | DarkGlowCyan
+H Upside Downer Ugo Uvula | M2g | Everything's upside down in here! The chairs are on the ceiling! I'm on the ceiling! Oh no, you're upside down! No, I am!
+G The floating spores | grow | sph | Mist | A cloud of grey spores floats up slowly and drifts across the room. Very spooky. Very sneezy.
+G The ceiling chair | flip | cube | DeskWood | A chair on the ceiling flips the right way up, then falls on the floor. Wrong side.
+R THE PAPER COMPANY ROOM | for The Office: a regional paper company and a man staring into the camera | office | Paper
+H Assistant Regional Manager Abe Atlantoaxial | M2s | Assistant regional manager! Not assistant to the regional manager! It's a big difference! The difference is I'm a skeleton!
+G The stapler in jelly | shake | cube | GlowYellow | A stapler sits inside a block of yellow jelly. It wobbles. Somebody is going to be furious.
+G The camera stare | flip | cube | Black | A skeleton turns to look straight at you, like you're the camera. Then turns back. Nothing happened.
+S THE ANNEX | the back room of the paper company | office | Paper
+H Accountant Kev Koilonychia | M3s | I made chilli. I spilled the chilli. I'm a skeleton, I spilled it right through myself. It's the best thing I do.
+G The chilli pot | drop | cyl | GlowRed | A big pot of chilli tips off the table and goes everywhere. The accountant sighs a very long sigh.
+G The paper ream | fly | cube | Paper | A ream of paper explodes into a snowstorm of pages. It's a paper company. That's fine.
+R THE MYTH BUSTING ROOM | for MythBusters: test the myth. then blow it up | lab | GlowOrange
+H Myth Buster Moe Malleostapedial | M2s | Myth: a skeleton can't swim. Result: confirmed! He sank! Myth two: a skeleton can be launched from a cannon. Let's find out!
+G The test dummy | fly | cap | BoneWhite | A test dummy skeleton flies across the room out of a cannon and lands in a pile of cushions. Myth: plausible.
+G The explosion | grow | sph | GlowOrange | A small, controlled explosion puffs up in a safety tent. Everybody puts on safety goggles afterwards.
+S THE BUSTED MYTH ARCHIVE | every myth they ever tested | shelves | Cardboard
+H Archivist Archie Arcuate | M2o | Can a goldfish remember a song? Busted. Can a duck's quack echo? Busted. Can a skeleton do a cartwheel? Confirmed. I did it.
+G The goldfish bowl | shake | cyl | Glass | A goldfish bowl wobbles, and the goldfish inside very clearly hums a tune. Myth: re-opened.
+G The duck | shake | sph | GlowYellow | A duck quacks. The quack echoes round the room. Busted, again.
+R THE COLOURFUL RANGERS ROOM | for Power Rangers: five colours, one giant robot | stage | HeroRed
+H Red Ranger Rudy Rostral | M3s | It's morphing time! I put on my red suit! The others put on blue, yellow, pink and black! Then we stand in a line and do a pose!
+G The pose | shake | cap | HeroRed | Five skeletons in five colours do a dramatic pose, and coloured smoke puffs up behind them.
+G The giant robot | grow | cube | Metal | A robot made of five smaller robots puffs up. One leg's on backwards. It still saves the day.
+S THE COMMAND CENTRE | a big floating head in a tube | lab | GlowGold
+H Mentor Head Mortimer Mental | M2g | Rangers! I am a giant head in a tube. I have been for years. I would like a hat. Nobody brings me a hat.
+G The head tube | grow | cyl | BeamWhite | A glowing tube swells with light, and a giant skeleton head floats inside, looking hopeful.
+G The alarm robot | shake | cap | Metal | A little robot runs round in circles shouting: aye yi yi. It does this every time anything happens.
+R THE QUIZ SHOW ROOM | for Jeopardy!: answer in the form of a question | stage | HeroBlue
+H Quiz Contestant Quentin Quadrate | M2o | What is... a skeleton? Correct! I'll take bones for five hundred. What is... also a skeleton? Correct again! I'm on a roll!
+G The buzzer | pop | cyl | GlowRed | A buzzer pops up and three skeletons slam it at once. They tie. Nobody knew the answer.
+G The answer board | flip | cube | HeroBlue | A blue square on the board flips over. The answer is: this. The question is: what is this. Thirty points.
+S THE CONTESTANT GREEN ROOM | where contestants wait, nervously | dining | GiftGreen
+H Nervous Contestant Nell Neuromuscular | F1s | I've studied every encyclopedia in the world! I know everything! I just forget it all the moment the light comes on!
+G The flash cards | fly | cube | Paper | A stack of flash cards flies into the air and lands in perfect alphabetical order. Then falls over.
+G The nervous tea | shake | cyl | Porcelain | A cup of tea rattles on its saucer. It's nervous too.
+R THE COFFEE SHOP ROOM | for Friends: a big orange sofa and six friends who never leave | dining | GlowOrange
+H Barista Gunnar Glossal | M2s | Same six people. Same orange sofa. Every day for ten years. They never pay. They've never ordered anything but coffee.
+G The orange sofa | shake | cube | GlowOrange | The big orange sofa wobbles. Six skeletons on it all lean in at the same time to listen to some gossip.
+G The coffee cup | grow | cyl | Porcelain | The coffee cup swells to the size of a bucket. That's how they like it here.
+S THE APARTMENT ACROSS THE HALL | a purple door and a frame on the peephole | bedroom | GemPurple
+H Neighbour Nicky Nasopalatine | F1s | Everybody just walks in! Nobody knocks! There's a duck living in the bathroom! A skeleton duck! He's lovely!
+G The duck | slide | sph | GlowYellow | A duck walks across the room, very confident. He lives here. He pays rent. In crumbs.
+G The peephole frame | spin | cyl | GiftGold | The little gold frame round the peephole spins all the way round and stops, slightly crooked.
+R THE DETECTIVE'S FLAT | for Sherlock Holmes: a violin, a pipe and deductions | library | DoxieBrown
+H Detective Shirley Shinbone | F1s | I deduce you came up the stairs. I deduce you're a visitor. I deduce you're looking at me. Elementary, my dear skeleton.
+G The violin | shake | cyl | DoxieBrown | A violin plays itself, very badly, while the detective thinks very hard.
+G The magnifying glass | grow | sph | Glass | A magnifying glass swells up and shows a footprint on the carpet. It's the detective's own footprint.
+S THE MIND PALACE | where the detective keeps everything she knows | pillars | GemPurple
+H Mind Palace Butler Benedict Basale | M2o | Welcome to the mind palace. Every fact she knows has a room. This one's for the bus timetable. She doesn't take the bus.
+G The floating fact | spin | cube | GlowGold | A floating fact spins in the air. It says: the butler did it. He didn't. He's offended.
+G The memory door | flip | cube | DoorWood | A door flips open in the air. Behind it is a perfect memory of a cup of tea.
+R THE ODD FAMILY ROOM | for The Addams Family: a hand that walks and a family that snaps | bedroom | Black
+H Family Butler Lurch Lymphatic | M2o | You rang? No. You pressed. Same thing. Welcome to the house. Mind the hand. He's helpful. He does the post.
+G The walking hand | slide | cube | BoneWhite | A hand skeleton walks across the floor on its fingers, carrying the post.
+G The snap | shake | cap | Black | Everybody in the room snaps their fingers twice. Snap snap. Click click. Rattle rattle.
+S THE FAMILY CRYPT | a cosy family crypt with a fireplace | ruins | GemPurple
+H Grandmama Gertrude Glossopalatine | F1o | Tea, dear? It's eye of newt. Or is it eye of toad? I forget. They taste the same. Sit by the fire.
+G The cauldron | grow | cyl | Black | A little cauldron bubbles over with something purple. It smells like toast.
+G The candelabra | shake | cyl | Brass | A candelabra rattles, and all the candles light themselves one by one.
+R THE SUNNY STREET ROOM | for Sesame Street: a friendly street with a lot of puppets | garden | GlowYellow
+H Friendly Neighbour Fozzle Foramen Ovale | M3s | Today's word is: bones! Today's number is: two hundred and six! That's how many bones you have! Isn't that fun!
+G The giant bird | shake | cap | GlowYellow | A very tall yellow bird skeleton waves hello and nearly hits the ceiling.
+G The rubbish bin | pop | cyl | Metal | The lid of a rubbish bin pops up and a grumpy green face looks out. Go away. Pops back in.
+S THE COUNTING CASTLE | where everything gets counted | ruins | GemPurple
+H Counting Count Coccygeus | M2o | One bone! Ah ah ah! Two bones! Ah ah ah! Two hundred and six bones! Ah ah ah! Every skeleton is my favourite thing to count!
+G The counted bats | fly | sph | Black | Bats fly round the castle and get counted, one at a time. Ah ah ah.
+G The thunder | shake | cube | BeamWhite | Every time something gets counted, there's a crack of thunder. It's very dramatic counting.
+R THE SILENT COMEDIAN'S ROOM | for Mr. Bean: a teddy, a tiny car and no words at all | bedroom | DoxieBrown
+H Silent Funnyman Sylvester Sinciput | M3s | Mmm? Hmm. Mmm! Mmmmm. Hmm. (He's not saying anything. He's making noises. It's very funny.)
+G The teddy | spin | sph | DoxieBrown | A small brown teddy spins round on the bed, looking at you very seriously.
+G The tiny car | slide | cube | GiftGreen | A tiny green car zooms across the floor with an armchair strapped to the roof and a skeleton driving it from the armchair.
+S THE ROAST CHICKEN HAT ROOM | where the Sunday roast went very wrong | dining | DoxieBrown
+H Roast Rescuer Ronald Retinaculum | M2o | Somebody got their head stuck in a roast chicken. It was me. I'm a skeleton. It went right through. It's a hat now.
+G The roast hat | spin | cap | DoxieBrown | A roast chicken spins on a skeleton's head like a very greasy hat.
+G The gravy boat | slide | cyl | DoxieBrown | A gravy boat sails across the table on a river of gravy.
+
+FLOOR THE TOYS AND GAMES FLOOR | stripe:#f8e0d0 | parquet:#ffffff
+R THE BRICK BUILDER ROOM | for LEGO: every brick you'll ever step on | crates | HeroRed
+H Brick Master Benjy Bicipital | M3k | I built the manor! Out of bricks! Ten million bricks! I stepped on four million of them! Ouch! Ouch! Ouch!
+G The brick | drop | cube | HeroRed | A single brick drops from the ceiling onto the floor, right where somebody is about to step.
+G The minifigure | pop | cap | GlowYellow | A little yellow figure pops up out of a box, takes its hat off, puts it on its foot, and stands there proudly.
+S THE BRICK SORTING ROOM | sorted by colour, then size, then mood | shelves | GiftBlue
+H Sorter Sorrel Sternoclavicular | F1s | Red ones here. Blue ones there. The angry ones over in the corner. Bricks have moods. You just have to listen.
+G The brick river | slide | cube | GiftBlue | A river of blue bricks slides across the floor, clicking together into a perfect road.
+G The missing piece | pop | cube | GlowGold | The one piece everyone's been looking for pops up. It was in the hoover. It's always in the hoover.
+R THE PROPERTY TRADING ROOM | for Monopoly: a board game that takes nine hours | dining | GiftGreen
+H Banker Bobby Bifid | M2s | You've landed on my hotel! That's two thousand pounds! You don't have two thousand pounds? You have a skeleton? I'll take the skeleton.
+G The dice | fly | cube | LabWhite | A pair of dice flies across the board, bounces off the jail, and lands on a double six. Roll again.
+G The top hat token | spin | cyl | Metal | The little silver top hat token spins on Go, collecting two hundred again.
+S THE JAIL | just visiting | ruins | Metal
+H Jailbird Jasper Jugular Notch | M3s | I've been in here for three turns. Then three more. Then forty years. I keep rolling. I never get a double.
+G The jail bars | shake | cube | Metal | The bars of the little jail rattle. The skeleton inside rolls the dice. No double. Again.
+G The get out card | flip | cube | GlowOrange | A get out of jail free card flips over. It's blank on the back. Somebody drew a smiley face.
+R THE SIX FACED CUBE ROOM | for Rubik's Cube: twist it, turn it, never solve it | lab | GiftRed
+H Cube Twister Cynthia Ciliary | F1s | I've been trying to solve this cube for forty years. I've solved one side. One side! The other five are a mystery to me.
+G The giant cube | spin | cube | GiftRed | A giant colourful cube twists and turns on its own, and for one second, every side is perfect. Then it scrambles itself again.
+G The stickers | fly | cube | GlowYellow | A shower of coloured stickers flies off the cube. Somebody cheated. Everybody saw.
+S THE SPEEDCUBING LAB | solved in four seconds | lab | GiftBlue
+H Speedcuber Sammy Synovial | M3k | Four point two seconds! Personal best! Watch my fingers! Well. My finger bones. They go very fast.
+G The timer | flip | cube | Black | A timer flips over, stopping at four point two seconds. Everybody claps.
+G The lubed cube | spin | cube | GiftBlue | A cube spins so smoothly it hums.
+R THE TOY CAR TRACK ROOM | for Hot Wheels: orange track, loops and very fast tiny cars | arcade | GlowOrange
+H Track Builder Tyrone Tympanum | M3k | The orange track goes all the way round the room! Through the loop! Off the table! Into the cat! Sorry cat!
+G The loop | spin | cyl | GlowOrange | An orange loop spins, and a tiny car whizzes round it upside down.
+G The tiny car | slide | cube | GlowRed | A tiny red car shoots across the floor at a hundred miles an hour, tiny scale.
+S THE GARAGE OF TINY CARS | every tiny car, parked neatly | shelves | Metal
+H Parking Attendant Pete Pectoral | M2o | Ten thousand tiny cars. Every one parked perfectly. One of them is the wrong way round. It's driving me mad.
+G The wrong way car | spin | cube | HeroBlue | A tiny car spins round to face the right way. Then back to the wrong way. It's doing it on purpose.
+G The car carrier | slide | cube | GlowYellow | A tiny car carrier lorry drives across the shelf, delivering more tiny cars.
+R THE DREAM HOUSE ROOM | for Barbie: a pink dream house, and a lot of shoes | party | GemPink
+H Dream House Diva Daisy Digastric | F1s | It's all pink! The walls, the car, the pool, the horse! I'm a skeleton! I'm pink now too! I painted myself!
+G The pink car | slide | cube | GemPink | A little pink convertible drives across the room. Very fast. Very pink.
+G The shoe rack | spin | cube | GemPink | A shoe rack spins round, showing off four hundred tiny shoes. Nobody has tiny feet.
+S THE SHOE VAULT | every single tiny shoe that got lost | crates | GemPink
+H Shoe Finder Sheila Sheath | F1k | Every tiny doll shoe that ever got lost? It's here! Under the sofa? Here! In the hoover? Here! Up the dog's nose? Also here!
+G The shoe fountain | fly | cube | GemPink | A fountain of tiny pink shoes sprays into the air and rains down. None of them are a pair.
+G The magnet | pop | cube | HeroRed | A shoe magnet pops up and every tiny shoe in the room flies towards it.
+R THE FOAM DART ROOM | for Nerf: foam darts everywhere | arcade | GlowOrange
+H Dart Blaster Darius Dorsiflexor | M3k | Pew pew! Foam darts! They stick to the window! They stick to the ceiling! One stuck to my skull! I'm a target now!
+G The dart storm | fly | cyl | GlowOrange | A storm of orange foam darts flies across the room and sticks to everything except the target.
+G The target | shake | cube | GlowRed | The target wobbles nervously. Nobody has hit it. Ever.
+S THE LOST DART CAVE | every foam dart that went under the sofa | cave | GlowOrange
+H Dart Collector Duncan Duodenal | M3s | Under the sofa, behind the bookcase, in the fish tank. Every lost dart comes here. Four million darts. All slightly chewed by the dog.
+G The dart pile | drop | cyl | GlowOrange | A mountain of foam darts topples over and buries the collector. A dart sticks to his skull.
+G The chewed dart | shake | cyl | GlowOrange | A chewed dart wobbles. The dog was very thorough.
+R THE MODELLING DOUGH ROOM | for Play-Doh: squish it, mould it, it all turns brown | lab | GlowYellow
+H Dough Sculptor Doris Diploic | F1k | I made a skeleton out of dough! Then a dog! Then a car! Then I mixed all the colours and now everything is brown!
+G The dough pot | pop | cyl | GlowYellow | A pot of dough pops its lid off and the smell fills the room. Everybody remembers being six.
+G The dough skeleton | grow | cap | GemPink | A dough skeleton puffs up. It's lumpy. It's the best one ever made.
+S THE DOUGH FACTORY | where all the colours get mixed. on purpose | machines | DoxieBrown
+H Dough Mixer Dilbert Dorsal Root | M2o | We mix the colours here. Red, blue, yellow, green. All together. Result: brown. Every time. Nobody believes me.
+G The dough press | shake | cube | Metal | The dough press squeezes out a long brown spaghetti. It was every colour a second ago.
+G The brown lump | grow | sph | DoxieBrown | A brown lump of dough swells up proudly. It used to be a rainbow.
+R THE POTATO HEAD ROOM | for Mr. Potato Head: put the bits on wherever you like | party | DoxieBrown
+H Potato Fan Percy Perimysium | M3s | You can put the ears where the eyes go! And the eyes where the mouth goes! It's like being a skeleton! Everything comes off!
+G The potato | shake | sph | DoxieBrown | A potato wobbles with its eyes where its feet should be. It looks very happy.
+G The flying parts | fly | sph | GlowRed | A pair of lips, an ear and a hat fly off the potato and land on a skeleton instead.
+S THE SPARE PARTS DRAWER | where the missing ears are | shelves | GlowRed
+H Ear Keeper Ernest Endolymph | M2o | Ears. Four hundred ears. Every potato loses its ears eventually. Nobody comes back for them. I give them to skeletons.
+G The ear drawer | slide | cube | GiftRed | A drawer slides out, full of plastic ears, all listening very carefully.
+G The moustache | pop | cube | Black | A plastic moustache pops up out of the drawer and sticks itself to the nearest skull.
+R THE TUMBLING TOWER ROOM | for Jenga: take out a block, put it on top, don't sneeze | crates | DeskWood
+H Tower Builder Tilly Talus | F1s | Very carefully. Very slowly. Take out one block. Put it on top. Don't breathe. Don't sneeze. Don't rattle. Oh no.
+G The wooden tower | drop | cube | DeskWood | The tall wooden tower wobbles, wobbles, and crashes down. Everybody screams. Then they build it again.
+G The single block | slide | cube | DeskWood | A single block slides out of the tower all by itself, very slowly, very smugly.
+S THE STEADY HANDS CLINIC | for skeletons whose hands rattle too much | lab | DeskWood
+H Hand Steadier Hector Hamatum | M2s | Rattle, rattle, rattle. Your hands shake because they're bones. Hold this cup of tea. Don't spill it. Oh, you spilled it.
+G The steady hand test | shake | cube | Metal | A buzz wire game buzzes the moment a skeleton's hand touches it. Bzzzt. Again.
+G The tea | drop | cyl | Porcelain | A cup of tea topples off a tray. The steady hands clinic is going well.
+R THE CARD GAME ROOM | for UNO: draw four, reverse, skip, and a family argument | dining | GlowRed
+H Card Shark Cecil Cuneonavicular | M2s | Draw four! Reverse! Skip! Draw four again! I said the word! I said it! I have one card! You all heard me!
+G The draw four | fly | cube | Black | A draw four card flies across the table and lands on the skeleton who was just about to win. Not today.
+G The card pile | grow | cube | GlowRed | A pile of cards grows in front of one skeleton. He's drawn forty cards. He's still smiling.
+S THE HOUSE RULES ROOM | where every family's house rules are written down | library | GlowYellow
+H Rules Lawyer Rufus Retromandibular | M2o | You can stack draw twos! No you can't! Yes you can! It's in our house rules! Every family has different rules. I've written them all down. Four hundred books.
+G The rule book | flip | cube | Book1 | The house rule book flips open. Rule one: whoever wins does the washing up.
+G The argument | shake | cap | BoneWhite | Two skeletons argue about the rules so hard their jaws rattle.
+R THE DIGITAL PET ROOM | for Tamagotchi: feed it, clean it, play with it, or it gets cross | office | GemPink
+H Pet Carer Penny Periorbital | F1k | It's hungry! I fed it! It's dirty! I cleaned it! It's bored! I played with it! It's hungry again! It's been nine seconds!
+G The egg device | shake | sph | GemPink | A little egg-shaped device beeps and beeps and beeps. Somebody has to feed it.
+G The pixel pet | pop | cube | Black | A pixel pet pops up on the screen, does a tiny dance, then asks for food. Again.
+S THE PIXEL PET HOTEL | where the pets go when the batteries run out | bedroom | GemPink
+H Hotel Manager Harriet Helix | F1s | When the batteries run out, they come here. They get a little bed and some pixel snacks. They're very happy here. Very happy.
+G The tiny bed | shake | cube | GemPink | A tiny pixel bed rocks gently. A pixel pet is snoring in it. Zzz. In pixels.
+G The pixel snack | spin | cube | GlowYellow | A pixel snack spins in the air. It's a burger. It's eight pixels big.
+R THE TRANSFORMING ROBOT ROOM | for Transformers: robots in disguise. as furniture | machines | HeroRed
+H Robot Fan Rex Retrocalcaneal | M2s | That chair? A robot! That lamp? A robot! That skeleton? Also a robot! No. That's me. I'm just a skeleton. Or am I?
+G The transforming car | flip | cube | HeroRed | A red lorry flips, unfolds, clanks and stands up as a robot. Then sits back down as a lorry.
+G The transforming chair | grow | cube | DeskWood | A chair stands up, unfolds into a small robot, says hello, and folds back into a chair.
+S THE ROBOT DISGUISE ROOM | where robots practise looking like furniture | office | Metal
+H Disguise Coach Dougal Dentoalveolar | M2o | You're a table. Stay a table. Don't move. Don't beep. You beeped. Tables don't beep. Again.
+G The beeping table | shake | cube | DeskWood | A table beeps. Then it pretends it didn't. Everyone heard it.
+G The robot coat stand | spin | cyl | Metal | A coat stand spins round on its own, then freezes. Nothing to see here. Just a coat stand.
+
+FLOOR THE HEROES AND LEGENDS FLOOR | damask:#c8c8e0 | carpet:#2a2a4a
+R THE BAT CAVE ROOM | for Batman: a cave, a cape and a lot of gadgets | cave | Black
+H Caped Fan Bruce Buttock | M2s | I'm a skeleton in a bat costume! I fight crime at night! Mostly I stand on rooftops looking moody! It's cold up there!
+G The utility belt | spin | cube | GlowYellow | A yellow utility belt spins on a stand. It has forty pockets. One of them has a sandwich in.
+G The bat signal | grow | cyl | GlowYellow | A beam of light shoots up to the ceiling with a bat shape in it. Somebody needs help. Or just wants attention.
+S THE BUTLER'S PANTRY | the butler keeps the cave tidy | dining | Porcelain
+H Butler Alfred Alveolus | M2o | Tea, sir? Another rooftop tonight? Very good, sir. I'll iron the cape. Again. Bats are very hard on capes.
+G The silver tray | spin | cyl | Metal | A silver tray spins on one finger. Tea, biscuits, and a tiny first aid kit.
+G The ironed cape | flip | cube | Black | A freshly ironed cape flips off the board, perfectly creased.
+R THE MAN OF STEEL ROOM | for Superman: a cape, a phone box and a pair of glasses | stage | HeroBlue
+H Super Fan Clark Clavicular | M2s | I put on glasses and nobody recognises me! I take them off and I'm a super skeleton! It works! I don't have a face! It works perfectly!
+G The phone box | flip | cube | GiftRed | A phone box door flips open and a skeleton bursts out in a red cape, then trips over it.
+G The cape | fly | cube | GiftRed | A red cape flies across the room all on its own, looking very heroic.
+S THE FORTRESS OF ICE | a cold, crystal hideaway | snow | Glass
+H Crystal Keeper Kara Keratin | F1s | Everything in here is made of crystal. The chairs, the table, the cups. It's very beautiful. You can't sit on any of it. Too cold.
+G The crystal | grow | cyl | Glass | A tall crystal grows up out of the floor, glowing, humming one clear note.
+G The ice throne | shake | cube | Snow | The ice throne wobbles. Nobody sits on it. Somebody tried. Brrr.
+R THE WALL CRAWLER ROOM | for Spider-Man: webs, walls and a friendly neighbourhood | ruins | HeroRed
+H Web Slinger Peter Periosteum | M3s | Thwip! Thwip! I'm climbing the wall! Oh. I'm a skeleton. I can't climb walls. I'm just leaning on the wall. Thwip.
+G The web | grow | sph | LabWhite | A big sticky web grows across the corner, and a skeleton gets stuck to it, waving.
+G The spider | drop | sph | HeroRed | A spider skeleton drops down on a thread and dangles upside down. Hello.
+S THE NEWSPAPER OFFICE | where they print the hero's photos | office | Paper
+H Editor Jonah Jawbone Jr | M2s | Pictures! I need pictures! Of the web guy! Every day! Why are they always blurry? Why is he always waving?
+G The printing press | shake | cube | Metal | The printing press rattles and prints a front page. The headline is: menace. The photo is a skeleton waving.
+G The camera flash | pop | cube | BeamWhite | A camera flashes. The editor blinks. He doesn't have eyelids. He blinks anyway.
+R THE SEWER LAIR ROOM | for Teenage Mutant Ninja Turtles: pizza, sewers and four turtles | water | GiftGreen
+H Turtle Fan Tony Tegmen Tympani | M3k | Pizza! Pizza in the sewer! Four turtles! Each with a different colour mask! I'm the skeleton with the purple one! Pizza!
+G The pizza box | flip | cube | Cardboard | A pizza box flips open. Steam rolls out. Four turtle skeletons appear from nowhere.
+G The sewer lid | spin | cyl | Metal | A manhole cover spins in the air and lands with a clang. Somebody's coming up.
+S THE DOJO | a rat sensei, very wise | stage | DeskWood
+H Rat Sensei Splinter Sphenomandibular | M2o | Patience. Discipline. Pizza. These are the three lessons. The third lesson is the most popular.
+G The training dummy | shake | cap | DeskWood | A training dummy wobbles after a karate chop. The chop was very gentle. The dummy is fine.
+G The incense | grow | sph | Mist | A wisp of incense smoke grows into a shape. It's a pizza.
+R THE HEROES' HQ ROOM | for The Avengers: a team of heroes in a big tower | office | GlowRed
+H Team Member Tim Thenar | M2s | Assemble! We all stand in a circle and look up at the camera! It's very cool! Then we go and have a sandwich!
+G The shield | spin | cyl | HeroBlue | A round shield with a star on it spins across the room and bounces off three walls.
+G The hammer | shake | cyl | Metal | A heavy hammer sits on the table. Every skeleton tries to lift it. None of them can. It's very heavy.
+S THE SHAWARMA PLACE | where heroes eat after a big battle | dining | DoxieBrown
+H Shop Owner Sammy Sacroiliac | M3s | Every time they save the world, they come here and eat in silence. Nobody talks. They're very tired. Very good tippers.
+G The wrap | spin | cyl | DoxieBrown | A wrap spins on a plate. A tired hero reaches for it in slow motion.
+G The tired heroes | shake | cap | BoneWhite | A row of tired skeletons chews in silence. It's the best meal they've ever had.
+R THE AMAZON ROOM | for Wonder Woman: a lasso, bracelets and an invisible jet | pillars | GlowGold
+H Warrior Princess Diana Dermis | F1s | My golden lasso makes everyone tell the truth! Who's a skeleton? I am! Who's a skeleton? Also me! It's a very boring lasso for us.
+G The golden lasso | spin | cyl | GlowGold | A golden lasso spins in the air and loops round a skeleton. He tells the truth. He took the last biscuit.
+G The bracelets | shake | cyl | Metal | Two silver bracelets clang together, deflecting a tiny foam dart. Ping.
+S THE INVISIBLE JET HANGAR | the jet is here. you just can't see it | space | Glass
+H Mechanic Mabel Mesentery | F1s | I've been fixing the invisible jet for eight years. I don't know if it's working. I don't know where it is. I bumped into it this morning.
+G The invisible jet | slide | cube | Glass | Something invisible slides across the hangar. You can only tell because a mechanic skeleton is clinging to it.
+G The spanner | shake | cube | Metal | A spanner hangs in mid-air, attached to something invisible.
+R THE MUTANT ACADEMY ROOM | for X-Men: a school for gifted youngsters | library | GlowYellow
+H Gifted Student Scott Scapholunate | M3s | My power is: I'm a skeleton! It's not much of a power! But I'm very light! I can be lifted by a strong breeze!
+G The power test | grow | sph | GlowRed | A red beam grows out of a skeleton's eye sockets and knocks a teacup off the shelf. Oops. Sorry.
+G The wheelchair | slide | cube | Metal | A wheelchair glides across the room and stops at the head of the table. The headmaster is here.
+S THE DANGER ROOM | a training room. it's mostly very safe | space | GlowRed
+H Danger Room Operator Dex Distal | M2g | Danger level one: a squeaky ball. Danger level two: a bigger squeaky ball. Danger level ten: a very big squeaky ball.
+G The squeaky ball | fly | sph | GlowRed | A squeaky ball flies across the danger room and bonks a student. Squeak.
+G The level button | pop | cube | GlowYellow | A button pops up: danger level eleven. Nobody's ever pressed it. It's just a bigger ball.
+R THE DUNGEON MASTER'S ROOM | for Dungeons and Dragons: roll the dice. make the story | dining | GemPurple
+H Dungeon Master Dmitri Dentate Gyrus | M2o | You enter a dark room. There's a skeleton. It's me. Roll for initiative. Natural one. You trip over the rug.
+G The twenty sided die | spin | sph | GemPurple | A twenty sided die spins on the table, slows, wobbles, and lands on a one. Everybody groans.
+G The dragon miniature | shake | cube | GiftRed | A tiny dragon miniature wobbles on the map. It's very small. It's very angry.
+S THE DRAGON'S HOARD | the dragon has been collecting dice | cave | GlowGold
+H Dice Dragon Drogo Diastema | M2g | Every die that ever rolled under the table is mine. Four thousand dice. Every one of them a natural one. I keep them safe.
+G The dice hoard | grow | sph | GlowGold | A mountain of dice grows bigger. The dragon sits on it, very content.
+G The dragon breath | fly | sph | GlowFlame | A puff of dragon breath flies across the cave and toasts a marshmallow perfectly.
+R THE VAMPIRE'S CASTLE ROOM | for Dracula: a count, a coffin, and no mirrors | bedroom | GiftRed
+H Count Coffin Corpuscle | M2g | I vant to... oh. Skeletons have no blood. I'll have a cup of tea instead. Two sugars. I'm a changed vampire.
+G The coffin | flip | cube | Black | The coffin lid flips open. The count sits up, yawns, and asks what time it is.
+G The bat | fly | sph | Black | A bat flies round the room three times and turns into a very dizzy skeleton.
+S THE GARLIC CUPBOARD | the count's worst nightmare | crates | LabWhite
+H Garlic Grower Gilbert Galea | M2o | Garlic! Four hundred bulbs! The count won't come in here. Neither will anyone else. It smells like the world's biggest pizza.
+G The garlic string | shake | cyl | LabWhite | A string of garlic swings. The smell knocks a fly out of the air.
+G The garlic bread | pop | cube | Bun | A slice of garlic bread pops up out of a toaster. A vampire faints in the next room.
+R THE MONSTER LAB ROOM | for Frankenstein: it's alive. it's very polite | lab | GlowGreen
+H Doctor's Assistant Igor Ileal | M3s | Master! The lightning! The table! The monster! It's alive! It would like a cup of tea! And a hug!
+G The lightning machine | shake | cube | Metal | The lightning machine crackles, sparks, and lights up the room. The monster on the table sits up and waves.
+G The bolts | spin | cyl | Metal | Two big bolts spin on the monster's neck, like it's thinking very hard.
+S THE MONSTER'S BEDROOM | the monster just wants some peace and quiet | bedroom | GiftGreen
+H The Monster Mortimer Mesial | M2o | I'm not scary. I just want a nice sit down and a book. Everyone runs away. Except you. Thank you. Would you like a biscuit?
+G The flowers | grow | sph | GemPink | A little vase of flowers blooms by the monster's bed. He picked them himself.
+G The teddy | shake | sph | DoxieBrown | A teddy bear wobbles on the pillow. The monster's had it since he was made.
+R THE ROUND TABLE ROOM | for King Arthur: a round table, a sword in a stone, and some knights | pillars | GlowGold
+H Knight Lancelot Labial | M2s | Whoever pulls the sword from the stone shall be king! I've tried! Forty times! My arm came off! The sword didn't!
+G The sword in the stone | shake | cyl | Metal | The sword in the stone wobbles, very slightly. Somebody's been trying. It's not budging.
+G The round table | spin | cyl | DeskWood | The round table spins round, so everybody gets to be at the head of the table. Very fair.
+S THE LADY OF THE LAKE'S POND | where the sword really came from | water | PoolBlue
+H Lady of the Lake Lydia Lacuna | F1o | I hand out swords from my lake. Very good swords. I've run out. Would anyone like a spoon? It's a magic spoon.
+G The magic spoon | pop | cyl | GlowGold | A golden spoon rises out of the lake, held by a skeleton hand. It's not a sword. It's very magical, though.
+G The lily pad | spin | cyl | GiftGreen | A lily pad spins on the pond, and a frog skeleton on it bows.
+R THE OUTLAW'S CAMP ROOM | for Robin Hood: steal from the rich, give to the skeletons | farm | GiftGreen
+H Merry Man Much Maxillary | M3s | We steal from the rich and give to the poor! The poor are skeletons! They don't need money! We give them hats!
+G The bow and arrow | fly | cyl | DeskWood | An arrow flies across the camp and splits another arrow in half. Then a third. Show off.
+G The bag of gold | shake | sph | GlowGold | A bag of gold coins jingles. It's for the poor. The poor want hats.
+S THE SHERIFF'S TREASURY | where the taxes are kept. the hats are here too | crates | GlowGold
+H Tax Collector Toby Tragus | M2o | Taxes, taxes, taxes! Four hundred bags of gold! And four hundred hats. The outlaws keep stealing the gold and leaving the hats.
+G The hat pile | grow | cyl | GiftGreen | A pile of green hats with feathers grows in the corner. Nobody wants them. They're very nice hats.
+G The counting table | shake | cube | DeskWood | The counting table rattles as coins are counted. One. Two. Gone. Stolen. Again.

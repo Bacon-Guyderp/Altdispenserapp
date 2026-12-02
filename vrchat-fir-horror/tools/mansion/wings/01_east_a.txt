@@ -1,0 +1,296 @@
+# THE EAST WING, floors 1-3. Format: see WINGS in tools/mansion/gen.py. R = a room, S = its secret room (next door).
+WING THE EAST WING | 0 | 45
+
+FLOOR THE HOBBY FLOOR | stripe:#e8e0d0 | parquet:#ffffff
+R THE KNITTING CIRCLE | twelve skeletons, one scarf, no necks | party | GemPink
+H Knitter Nora Nasal | F1o | Knit one, purl two, lose a finger, pick it back up. That's the pattern. I've been knitting this scarf since nineteen fifty. It's four miles long.
+G The ball of yarn | slide | sph | GemPink | The ball of yarn rolls off and unravels all the way down the corridor. Somebody has to wind that back up. Nobody will.
+G The tangled kitten | pop | sph | BoneWhite | A tiny skeleton kitten pops out of the knitting basket, completely tangled in wool, and looks extremely pleased with itself.
+S THE YARN VAULT | the good wool. kept under lock and needle | crates | GemPurple
+H Vault Knitter Vomer | F1s | Shh. This is the emergency yarn. Cashmere. Silk. One ball of something that glows. We only use it for very important scarves.
+G The glowing yarn | spin | sph | AlienGlow | The glowing ball of yarn spins in the air and hums. Nobody knows what animal it came from. Nobody asks.
+G The giant needles | flip | cyl | Brass | Two knitting needles the size of oars clack together all by themselves and knit a sock for a giant.
+R THE STAMP COLLECTION | four hundred albums of tiny paper squares | library | Paper
+H Philatelist Phil Fibula | M2o | This stamp is upside down. A printing error. Worth a fortune. I licked it. Now it's worth slightly less.
+G The magnifying glass | grow | sph | Glass | The magnifying glass swells to the size of a window. Behind it, a stamp the size of a door.
+G The sneeze | fly | cube | Paper | Somebody sneezes, and four hundred stamps flutter up like a flock of tiny paper birds.
+S THE RAREST STAMP ROOM | one stamp, one spotlight, one very nervous guard | pillars | GlowGold
+H Guard Gordon Glabella | M2s | Don't breathe on it. Don't look at it too hard. This is the only stamp in the world with a skeleton on it. It's me. I posed.
+G The velvet rope | shake | cyl | CaneRed | The velvet rope wobbles nervously every time someone gets within three metres of the stamp.
+G The stamp | spin | cube | GiftGold | The world's rarest stamp spins slowly on its plinth. On the back, in tiny letters: please return to sender.
+R THE MODEL SHIP ROOM | ships in bottles. and one bottle in a ship | shelves | PoolBlue
+H Captain Bottlebones | M2o | It took me forty years to build a ship in a bottle. Then I built a bottle in a ship. Then a ship in the bottle in the ship. I need a hobby. Oh wait.
+G The ship in a bottle | shake | cyl | Glass | The tiny ship in the bottle rocks on a tiny stormy sea, and a tiny skeleton on deck is very tiny-seasick.
+G The cannon | fly | sph | Black | Boom! A tiny cannon fires a tiny cannonball across the room. It bonks off a lampshade. Direct hit.
+S THE BOTTLE IN A SHIP | you are now inside a bottle, inside a ship | water | Glass
+H Stowaway Sternal | M3s | Hello! You found the bottle inside the ship! I've lived in here since the model was built. It's cosy. The view is a bit curved.
+G The cork door | pop | cyl | Cardboard | The cork pops up out of the floor like a trapdoor. Through it, you can see the whole model room, very, very big.
+G The message | flip | cube | Paper | A message in a bottle flips open. It says: help, I am stuck in a bottle in a ship in a bottle. Please send snacks.
+R THE PUZZLE ROOM | ten thousand pieces. nine thousand nine hundred and ninety nine of them found | office | GiftBlue
+H Puzzler Pisiform | M3s | One piece missing! One! I've searched for nine years. It's sky. Every other piece is also sky. It's an all-sky puzzle. Why did I buy this.
+G The missing piece | pop | cube | Sky | The last piece of sky pops up out of the carpet. It was under the rug the whole time. It's always under the rug.
+G The puzzle box | flip | cube | Cardboard | The puzzle box flips over. The picture on the front is of a skeleton doing this puzzle. Very meta.
+S THE CORNER PIECE CLOSET | where the corner pieces go when you can't find them | crates | GiftBlue
+H Corner Keeper Cuneiform | M3s | Every corner piece anybody ever lost. Four million of them. All sorted. I give them back on special occasions, like never.
+G The corner pile | drop | cube | GiftBlue | A mountain of corner pieces avalanches off the shelf. Every one of them has a little bit of blue sky on it.
+G The edge pieces | slide | cube | Cardboard | A long line of edge pieces slides out across the floor, all holding hands, very proud of themselves.
+R THE POTTERY STUDIO | the wheel spins. the pots wobble. the potter wobbles more | machines | Dirt
+H Potter Patricia Parietal | F1s | Every pot I make comes out shaped like a skull. I'm trying to make a vase. It's a skull. A mug? Skull. I've accepted it.
+G The potter's wheel | spin | cyl | Dirt | The potter's wheel spins up to a terrifying speed, and the lump of clay on it becomes a perfect little skull. Again.
+G The kiln | shake | cube | Brick | The kiln rumbles, pings, and opens. Inside: forty identical clay skulls, all slightly surprised.
+S THE BROKEN POT ROOM | every pot that didn't make it, glued back together with love | ruins | Stone
+H Glue Master Gonial | M2s | Every pot that cracked comes here. I glue them back. They're not pretty. But they're whole. Like me. Mostly.
+G The glued vase | shake | cyl | Porcelain | The glued vase wobbles, and a single crack lights up with gold, like it's very proud of the repair.
+G The tower of pots | drop | cyl | Dirt | A stack of broken pots topples over, but every piece lands perfectly in place. Practice.
+R THE BIRDWATCHING LOFT | binoculars, a notebook, and no birds at all | garden | GiftGreen
+H Twitcher Trapezium | M3s | Spotted: zero birds today. Zero yesterday. Zero since nineteen sixty eight. I think the birds can see me. I think the birds are scared of skeletons.
+G The binoculars | spin | cyl | Black | The binoculars swing round all by themselves and point straight at you. You are now the most interesting bird.
+G The bird | fly | sph | HeroRed | A single red bird lands on the windowsill, looks at the skeleton, screams, and flies away. That's the first one.
+S THE HIDE | the birdwatcher's hide. the birds are watching from in here | farm | DoxieBrown
+H Bird Spy Bregmatic | M2g | Coo. Coo. I'm a bird. Don't tell him. I've been watching him watch for birds for forty years. Best show in town.
+G The feather disguise | grow | sph | GiftRed | A skeleton wearing a feather costume puffs up like a pigeon and coos at the window. Very convincing. To no one.
+G The bird notebook | flip | cube | Paper | The notebook flips open. Every page says: he still hasn't seen us. Then: he still hasn't seen us. Then a drawing of a happy bird.
+R THE TRAIN SPOTTERS' ROOM | the window faces a railway. there is no railway | office | Metal
+H Spotter Sphenoidal | M2o | The nine fifteen is late. Again. There are no trains here. There never were. But if there were, they'd be late.
+G The timetable | flip | cube | Paper | The train timetable flips over. Every single train is listed as: cancelled, due to skeletons on the line.
+G The whistle | shake | cyl | Brass | A distant train whistle blows. The spotter leaps up, writes something down, and sits back down very satisfied.
+S THE TINY STATION | a whole railway station, built for mice | crates | HeroRed
+H Stationmaster Stapedius | M3k | Welcome to Mouse Junction! Platform one for cheese! Platform two for more cheese! Mind the gap! It's a big gap for a mouse!
+G The mouse train | slide | cube | HeroRed | A train of matchboxes rattles across the floor, packed with tiny mouse skeletons waving tiny hats.
+G The station clock | spin | cyl | Porcelain | The tiny station clock spins round and round. Mouse time runs fast. They've had nine Tuesdays today.
+R THE MAGIC CLUB | pick a card. any card. no, not that one | stage | GemPurple
+H Magician Mandible the Marvellous | M2s | For my next trick, I'll pull a rabbit out of my hat. Ta da! A skeleton rabbit. They're a lot easier to keep. They don't eat anything.
+G The top hat | pop | cyl | Black | A rabbit skeleton pops out of the top hat, does a little bow, and pops back in again.
+G The sawing box | shake | cube | GemPurple | The magician saws the box in half. Both halves wave. They were always two halves. He just held them close.
+S THE MAGICIAN'S SECRET ROOM | where all the tricks are explained. please forget everything | lab | GemPurple
+H Assistant Atlas | F1s | This is where the magic happens. And by magic I mean mirrors, string, and a very patient rabbit. Don't tell the audience.
+G The trick deck | fly | cube | GiftRed | A whole deck of cards flies up and arranges itself into a fountain. Every single card is the ace of spades.
+G The vanishing cabinet | flip | cube | Black | The vanishing cabinet flips open. Inside, the last fourteen volunteers, playing cards. They seem happy.
+R THE GARDEN GNOME COLLECTION | three hundred gnomes. they move when you blink | garden | HeroRed
+H Gnome Herder Glenohumeral | F1o | Mind the gnomes. They like to be counted. Three hundred. Three hundred and one. Where did he come from? There's always one more.
+G The extra gnome | pop | cap | HeroRed | An extra gnome pops up from behind a flowerpot. There were three hundred. Now there are three hundred and one.
+G The fishing gnome | shake | cap | PoolBlue | The fishing gnome jiggles his rod and actually catches a fish out of a teacup. He's never caught anything before.
+S THE GNOME HQ | where the gnomes plan things | office | HeroRed
+H Gnome General Gibbus | M3k | At ease, gnomes! Operation Blink is a success! Every time she blinks, we move one step closer. By spring we'll be in the kitchen.
+G The battle map | flip | cube | Paper | The battle map flips open. It's a plan of the garden, and every gnome is marked with a tiny red pin.
+G The gnome salute | shake | cap | HeroRed | A row of gnomes salutes all at once, then freezes, because somebody's looking.
+R THE COIN ROOM | a penny for your thoughts. we have ninety million pennies | shelves | GlowGold
+H Numismatist Nuchal | M2s | Every coin ever minted in Bonetown. Most of them are buttons. One of them is a biscuit. Delicious, but not legal tender.
+G The coin fountain | fly | cyl | GlowGold | A fountain of coins sprays up out of a jar and every single one lands on its edge. The odds of that are terrible.
+G The coin flip | flip | cyl | GiftGold | The coin flips. Heads. It flips again. Heads. It flips forty times. Heads. It has two heads. It's a cheating coin.
+S THE PIGGY BANK VAULT | one enormous piggy bank. it oinks | pillars | GemPink
+H Banker Bacon Bones | M2o | The biggest piggy bank in the world. It holds four billion pennies, and one very confused moth. We don't break it. We'd never get it back together.
+G The giant piggy bank | shake | sph | GemPink | The giant piggy bank wobbles, jingles, and oinks. It's full. It's been full since nineteen ten.
+G The slot | pop | cube | GiftGold | A single penny pops out of the slot like a tongue. The piggy bank is teasing you.
+R THE LAUNDRY FOLDING CLUB | the most competitive folding in the land | shelves | LabWhite
+H Folding Champion Fontanel | F1s | The fitted sheet. The final boss. I have trained for thirty years. Today I fold it perfectly. Today. Today. ...Tomorrow.
+G The fitted sheet | grow | cube | LabWhite | The fitted sheet puffs up and becomes a ball. It's not folded. It's a ball. It wins. It always wins.
+G The folding robot | spin | cube | Metal | The folding robot spins up, folds a towel into a swan, then folds itself into a swan. Very tidy robot.
+S THE ODD SOCK SANCTUARY | where lonely socks find each other | party | GemPink
+H Sock Matchmaker Sinusoid | F1k | Welcome to the sanctuary! Every lonely sock comes here to find love! That stripy one just met a spotty one! It's not a match, but they're happy!
+G The sock wedding | pop | cap | GemPink | Two odd socks pop up side by side, and a little veil drops on one of them. A sock wedding! Everybody cries.
+G The sock fountain | fly | sph | GiftBlue | A fountain of odd socks sprays up into the air and comes down in perfect pairs. A miracle.
+R THE CROSSWORD ROOM | one across: a skeleton's favourite instrument. trombone | office | Paper
+H Puzzle Setter Pterygoid | M2o | Seven letters: a skeleton who is good at crosswords. Me. It's me. That's not seven letters. I'm counting my bones.
+G The giant crossword | flip | cube | Paper | The giant crossword flips over, and every answer is filled in with the word: bones. All of them. Even the long ones.
+G The pencil | slide | cyl | GlowYellow | A pencil zooms across the room on its own, does seven down, and erases it out of embarrassment.
+S THE ANSWER CUPBOARD | every crossword answer in history, in alphabetical order | library | Paper
+H Answer Keeper Alveolar | M3s | You can look up any answer in here. But that's cheating. Here, I'll give you one: the answer is always bones. Always. Bones.
+G The answer book | flip | cube | Book1 | The answer book flips open to the right page all by itself. It's very helpful. Annoyingly helpful.
+G The eraser | spin | cube | GemPink | The giant eraser spins round, rubbing out every wrong answer in the building. It's busy.
+
+FLOOR THE SPA FLOOR | stripe:#d0f0e8 | checker:#ffffff
+R THE SAUNA | ninety degrees. the skeletons don't sweat. they just sit | water | DeskWood
+H Sauna Master Sudorific | M2s | Ahhh. Ninety degrees. Very relaxing. A shame I can't sweat. I just sit here and slowly get warm. Like toast.
+G The hot stones | shake | sph | GlowFlame | The hot stones sizzle as somebody pours water on them, and a cloud of steam spells out: relax.
+G The hourglass | flip | cyl | Glass | The sauna hourglass flips. Fifteen more minutes. It flips again. Fifteen more. The skeleton never leaves.
+S THE STEAM VAULT | the steam from every sauna, stored for emergencies | machines | Mist
+H Steam Keeper Scaphoid | M2g | Hissss. Every puff of steam goes into these tanks. Why? In case of a cold day. Hisss. It's never a cold day. Hisss.
+G The steam tank | grow | cyl | Mist | The steam tank swells and lets out a long, satisfied hiss, like a kettle sighing.
+G The pressure gauge | shake | cyl | Brass | The pressure gauge needle swings to the word: cosy. Then to: very cosy. Then to: oh no.
+R THE MUD BATH | very good for the skin. we don't have skin | water | Dirt
+H Mud Bather Malar | F1s | Mud's wonderful. Full of minerals. They go right through me, of course. I'm mostly mud now. Mud with a skeleton in it.
+G The mud bubble | grow | sph | Dirt | A great big mud bubble rises, wobbles, and pops with a noise that is very rude.
+G The cucumber eyes | pop | cyl | GiftGreen | Two cucumber slices pop up into the empty eye sockets. Perfect fit. Finally, a skeleton use for cucumbers.
+S THE MUD MONSTER'S DEN | the mud monster lives down here. he's very gentle | cave | Dirt
+H Mud Monster Muddleton | M2g | Blorp. Hello. I'm the mud monster. I'm just a skeleton who stayed in the mud bath too long. Fifty years too long. Blorp.
+G The mud hand | pop | cap | Dirt | A muddy hand pops out of the floor, waves politely, and sinks back down. Blorp.
+G The mud pie | fly | sph | Dirt | A mud pie flies across the den and lands with a splat on a sign that says: no throwing mud pies.
+R THE MASSAGE ROOM | they massage every bone. there are two hundred and six | bedroom | GemWhite
+H Masseur Metacarpal | M2s | Relax. I'll start with the toes. Twenty six bones in each foot. Then the hands. This will take about three weeks. Just relax.
+G The massage table | shake | cube | LabWhite | The massage table rattles, and every bone of the skeleton on it clicks back into place with a satisfying crunch.
+G The whale song | grow | sph | PoolBlue | Relaxing whale music swells. Then it's just a whale, very loudly, asking where it parked its car.
+S THE ROOM OF CLICKS | where they keep the satisfying cracking noises | lab | GemWhite
+H Click Collector Crepitus | M3s | Crack! Click! Pop! Every knuckle crack in the spa ends up in a jar in here. Listen. Click. Isn't that satisfying?
+G The jar of clicks | shake | cyl | Glass | The jar of clicks rattles, and forty knuckles pop at once. It's deeply satisfying. Do it again.
+G The bubble wrap | pop | cube | Glass | A roll of bubble wrap pops up out of the floor and every bubble pops at once. Bliss.
+R THE FLOAT TANK | float in the dark and think about nothing. the skeletons sink | water | Black
+H Floater Fossa | M2o | You're meant to float. I don't float. I sink straight to the bottom. Very peaceful at the bottom. Nobody bothers you.
+G The float tank lid | flip | cube | Black | The float tank lid flips open. A skeleton sits on the bottom of the tank, waves, and blows a single bubble.
+G The rubber ring | spin | cyl | GlowOrange | A rubber ring spins on the water. It's for the skeleton. It doesn't help. He still sinks. With a ring on.
+S THE BOTTOM OF THE TANK | the floor of the float tank. it goes down further than you'd think | cave | PoolBlue
+H Deep Floater Dorsum | M2g | Bloop. Welcome to the bottom. There's a whole town down here of skeletons who sank. We have a bakery. Everything's soggy.
+G The soggy bread | drop | cube | Bun | A loaf of soggy bread drops onto a tiny underwater table with a sad squelch.
+G The bubble chain | fly | sph | Glass | A chain of silvery bubbles rises up out of nowhere and pops one by one, playing a little tune.
+R THE NAIL SALON | ten fingers. ten toes. no nails. lots of polish | office | GemPink
+H Manicurist Minnie Mallet | F1s | What colour? Ruby? Ocean? I'll just paint the ends of your bones. Very fashionable. All the skeletons are doing it.
+G The nail polish rack | shake | cube | GemPink | The nail polish rack jiggles, and forty little bottles clink like a wind chime.
+G The fan | spin | cyl | LabWhite | The little nail fan spins up to full speed and blows the skeleton's hand clean off. It's fine. Paint's dry.
+S THE GLITTER VAULT | all the glitter ever spilt. kept. forever | party | GemWhite
+H Glitter Warden Glossa | F1k | Careful! Glitter's in everything! Once it's on you it's on you forever! I came in here in nineteen ninety and I'm still sparkly!
+G The glitter bomb | grow | sph | GemWhite | Poof! A cloud of glitter bursts and settles on every single surface. It will be here for a thousand years.
+G The disco skull | spin | sph | GemWhite | A skull covered in glitter spins on a plinth, sparkling. It's very proud. It didn't choose this life.
+R THE YOGA STUDIO | very bendy skeletons | stage | GemPurple
+H Yogi Yokebone | F1s | And breathe in. And breathe out. Oh, you don't breathe. Okay. Just pretend. Now, downward dog. Lovely. Your spine came off. Pop it back.
+G The yoga mat | slide | cube | GemPurple | A yoga mat unrolls itself across the room and a skeleton immediately ties itself in a knot on it.
+G The pretzel pose | shake | cap | BoneWhite | A skeleton in the pretzel pose wobbles, untangles, and falls into a neat pile of bones. Namaste.
+S THE KNOT ROOM | for skeletons who got stuck in a yoga pose | ruins | GemPurple
+H Untangler Uncus | M3s | Another one in a knot! Hold still! Left leg over the right arm, under the spine, round the skull. There. Free! Oh no. Now I'm stuck.
+G The skeleton knot | spin | sph | BoneWhite | A skeleton tied in a perfect knot slowly spins round and round, waving cheerfully with the only free hand.
+G The instruction poster | flip | cube | Paper | The instruction poster flips. Step one: don't. Step two: seriously, don't. Step three: call the untangler.
+R THE HOT TUB | bubbles, bubbles, and a skeleton who refuses to get out | water | PoolBlue
+H Bubbler Basihyal | M3s | I've been in this hot tub since the spa opened. My bones are very clean. I may never leave. Pass the rubber duck.
+G The jets | shake | cyl | PoolBlue | The hot tub jets switch on and the skeleton goes spinning round the tub like a very relaxed whirlpool.
+G The rubber duck fleet | slide | sph | GlowYellow | A fleet of rubber ducks sails across the hot tub in formation. The admiral duck has a tiny hat.
+S THE PLUMBING ROOM | where the hot tub's bubbles come from | machines | Metal
+H Plumber Plantaris | M2s | Every bubble in that hot tub is made by hand. By me. I blow them through this pipe. Twenty four hours a day. My cheeks are tired. I have no cheeks.
+G The bubble pipe | grow | cyl | Metal | The bubble pipe swells, gurgles, and sends a single perfect bubble up through the ceiling.
+G The wrench | spin | cube | Metal | A wrench spins on the floor like a compass and points north. To the hot tub. It's always the hot tub.
+R THE BEAUTY PARLOUR | bone polish, skull buffing, and the latest jaw styles | office | GemPink
+H Stylist Styrene Sacrum | F1s | Skull polish, darling? We buff it till it shines. Then a little bone powder. Then a wig. Wigs are very in. Hair's very out.
+G The wig stand | spin | sph | GemPink | The wig stand spins, showing off forty fabulous wigs. One of them is a moustache. A very confident moustache.
+G The hair dryer | grow | sph | LabWhite | The giant hair dryer roars, and the skeleton under it shines like a brand new trophy.
+S THE WIG CLOSET | every wig, every colour, every size | shelves | GemPurple
+H Wig Keeper Wolfbone | M3s | Try one! This one's the popstar. This one's the judge. This one's the poodle. It's an actual poodle. He likes being worn.
+G The poodle wig | pop | sph | LabWhite | The poodle wig pops up and barks. It wants to be worn. It wants to see the world.
+G The wig avalanche | drop | cube | GemPurple | An avalanche of wigs tumbles off the top shelf. A skeleton disappears under them and comes out very fluffy.
+R THE COLD PLUNGE | four degrees. bracing. very bracing | snow | Glass
+H Plunger Pollex | M2s | One, two, three, in! Brrrrr! Out! I do this every morning. Good for the circulation. I don't have circulation. Still bracing.
+G The ice bucket | drop | cyl | Glass | A bucket of ice water tips over the skeleton's head. He says nothing. He's used to it. His teeth chatter all on their own.
+G The chattering teeth | shake | cube | BoneWhite | A pair of teeth chatters so hard it shuffles across the floor all on its own.
+S THE IGLOO SUITE | a luxury igloo. heated. sort of | snow | Snow
+H Igloo Host Inion | F1o | Welcome to the igloo suite. The bed is ice, the chairs are ice, the tea is ice. We do have a lovely woolly blanket. It's ice.
+G The ice bed | shake | cube | Snow | The ice bed creaks. Somebody is sleeping in it. Very soundly. Very, very coldly.
+G The snowball | fly | sph | Snow | A snowball flies out of nowhere and hits the host right in the skull. Snowball fight! Nobody else is here. It came from the walls.
+R THE SPA RECEPTION | relaxation starts here. after the paperwork | office | GemWhite
+H Receptionist Rachis | F1s | Welcome to the spa! Please sign here, here, here, initial here, and here. Very relaxing paperwork. Now please wait. For a while.
+G The bell | shake | cyl | Brass | Ding! The reception bell rings itself. The receptionist sighs, very calmly. Very calmly indeed.
+G The fluffy robe | fly | cube | LabWhite | A fluffy white robe flies off its hook and wraps itself round the nearest skeleton. Mandatory relaxation.
+S THE COMPLAINTS DEPARTMENT | the spa's complaints, all of them, ever | office | GlowRed
+H Complaints Officer Crura | M2o | The sauna's too hot. The plunge is too cold. The mud's too muddy. I file them all. In this bin. Very relaxing filing.
+G The complaints bin | grow | cyl | Metal | The complaints bin fills up, overflows, and politely swallows the overflow.
+G The suggestion box | pop | cube | DeskWood | A suggestion pops out of the suggestion box: more naps. It's approved. Everybody naps.
+R THE MEDITATION GARDEN | sit quietly. listen to the gravel | garden | Stone
+H Monk Meatus | M2o | Shhh. Listen. The gravel is talking. It says crunch. It always says crunch. Very wise, gravel.
+G The gravel rake | slide | cube | DeskWood | A little rake glides across the gravel all on its own and draws a perfect spiral. Then a skull. Then a smiley face.
+G The gong | shake | cyl | Brass | Bonnng. The gong rings. Everybody relaxes. A skeleton falls over. Too relaxed.
+S THE GONG STORE | spare gongs, for when someone gets carried away | pillars | Brass
+H Gong Master Gnathion | M2s | Every gong in the spa is from here. That one's big. That one's bigger. That one's the size of a door. We don't ring that one. It knocks down walls.
+G The giant gong | shake | cyl | Brass | The giant gong shivers, but doesn't ring. Thank goodness. Everyone breathes out. Nobody breathes.
+G The tiny gong | spin | cyl | GiftGold | A tiny gong spins, and rings a tiny ting. The smallest bit of relaxation possible.
+R THE SPA CAFE | green juice, green tea, and a green skeleton | dining | GiftGreen
+H Juicer Jugum | M3s | Kale, spinach, celery and more kale! Very healthy! It goes straight through me and onto the floor, so I'm also very good at mopping!
+G The juicer | shake | cyl | GiftGreen | The juicer buzzes, rattles, and squeezes out one single glass of extremely green juice. It glows a bit.
+G The smoothie | grow | cyl | GemPink | The smoothie glass swells, and the straw shoots out like a cork. Blueberry everywhere.
+S THE JUNK FOOD CUPBOARD | the spa staff's real snacks | crates | GlowOrange
+H Snack Smuggler Sella | M3s | Shh! Crisps, doughnuts, fizzy pop! Don't tell the juicer! Kale is for customers! This is for us!
+G The doughnut tower | drop | cyl | GemPink | A tower of doughnuts topples over and every doughnut rolls under a different chair.
+G The fizzy pop | fly | cyl | GlowOrange | A can of fizzy pop shoots up into the air like a rocket, spraying orange everywhere. Worth it.
+
+FLOOR THE SCIENCE FLOOR | concrete:#d8dce0 | checker:#ffffff
+R THE CHEMISTRY LAB | beakers, bubbles and a smell like burnt toast | lab | GlowGreen
+H Doctor Dentate | M2s | Add a drop of this, a drop of that, and... boom. Oh. Not supposed to boom. Write that down. Never do that again. Okay, do it again.
+G The bubbling beaker | grow | cyl | GlowGreen | The beaker bubbles over, and green foam crawls across the bench like a slow, friendly caterpillar.
+G The explosion | pop | sph | GlowOrange | Boom! A small, polite explosion puffs out of a test tube and leaves a perfect ring of smoke.
+S THE FORBIDDEN CUPBOARD | chemicals you should never mix. all mixed. on purpose | lab | GlowRed
+H Mad Chemist Mastoidale | M2g | Ha ha ha! Everything they said not to mix, I mixed! Result? A jelly that sings. Listen. It's terrible. It's my favourite.
+G The singing jelly | shake | cyl | GlowRed | The singing jelly wobbles and warbles one long, wobbly note. It's off key. It doesn't care.
+G The fizzing flask | fly | cyl | Glass | The flask fizzes, rattles, and flies up to the ceiling, where it sticks, upside down, still fizzing.
+R THE PHYSICS LAB | gravity, magnets, and a pendulum that never stops | lab | Metal
+H Professor Pivot | M2o | Gravity! Watch. I drop a feather and a bone at the same time. The bone falls faster. Because of air resistance. And because it's mine and I'm clumsy.
+G Newton's cradle | shake | cube | Metal | The Newton's cradle clacks back and forth, and the end ball flies off and bonks a skeleton on the nose hole.
+G The magnet | pop | cube | HeroRed | A giant magnet rises up, and every metal thing in the room slides towards it. Including the professor's belt buckle.
+S THE ANTI-GRAVITY ROOM | the floor is optional in here | space | PortalPurple
+H Floating Prof Fovea | M3s | Wheee! Gravity's off in here! I've been floating for three years! I can't reach the switch! The switch is on the floor! Wheee!
+G The floating chair | fly | cube | DeskWood | A chair drifts up off the floor and turns slowly upside down, like it's always wanted to see the ceiling.
+G The floating tea | spin | sph | Porcelain | A floating teapot pours a cup of tea into the air, where it forms a perfect, wobbling sphere.
+R THE BIOLOGY LAB | the skeleton model is real. he's very proud | lab | BoneWhite
+H Model Skeleton Mortimer Minor | M3s | I'm the skeleton model! Students point at me and say names. Femur! Tibia! Mortimer! That last one's my name. They're learning.
+G The microscope | grow | cyl | Metal | The microscope zooms in, and the slide on it shows a tiny skeleton, looking back up through it, waving.
+G The jar of eyeballs | shake | cyl | Glass | The jar of eyeballs rattles. All the eyeballs turn to look at you. They're marbles. Probably.
+S THE SPECIMEN ROOM | the strangest bones in the collection | shelves | Glass
+H Curator Chondral | M2o | A two-headed snake skeleton. A fish with knees. A cat bone that's just a question mark. I don't label them. I just look at them.
+G The fish with knees | slide | cap | PoolBlue | The fish with knees walks out of its jar, across the shelf, and back again. It's proud of its knees.
+G The question mark bone | spin | cyl | BoneWhite | The question mark bone spins slowly. Nobody knows what animal it came from. Not even the question mark.
+R THE ROBOTICS LAB | the robots are building a skeleton. the skeleton is building a robot | machines | Metal
+H Engineer Eminence | M2s | This is Rattle-Bot. He's a robot shaped like a skeleton. I'm a skeleton shaped like an engineer. We understand each other.
+G Rattle-Bot | shake | cap | Metal | Rattle-Bot shuffles forward, beeps twice, and does the robot dance. Badly. He's a robot. It's his only dance.
+G The robot arm | spin | cyl | HeroRed | A robot arm spins round, picks up a spanner, and very gently hands it to nobody.
+S THE ROBOT GRAVEYARD | where old robots go to beep their last | ruins | Metal
+H Robot Mourner Rho | M2g | Beep. Here lies Toaster Bot. Beep. And Vacuum Bot. Beep. And the one who only said hello. Hello, old friend. Beep.
+G The flickering robot | shake | cube | Metal | An old robot flickers to life, says hello, and powers down again, satisfied.
+G The spare parts | drop | cube | Metal | A box of spare parts tips over and the parts quietly assemble themselves into a little robot dog.
+R THE ASTRONOMY LAB | charts, models, and a telescope pointed at the ceiling | space | NightSky
+H Stargazer Sagittal | M3s | The planets, in order: big rock, small rock, cloudy rock, us, red rock, giant rock, ring rock, sideways rock, blue rock. I'm a scientist.
+G The planet model | spin | sph | GiftGold | The planet model spins round, and one of the tiny planets flies off and rolls under the desk.
+G The star chart | flip | cube | NightSky | The star chart flips, and the stars shuffle themselves into a picture of a skeleton dog.
+S THE PLANETARIUM CUPBOARD | a planetarium the size of a wardrobe | space | NightSky
+H Star Projector Sulcus | M2g | Lie back. Look up. Every star in the universe. In a cupboard. It's a bit cramped. That one's Orion's belt. That one's a coat hook.
+G The projector | spin | sph | NightSky | The star projector turns slowly, and stars swirl all across the cupboard ceiling.
+G The coat hook star | pop | sph | GlowYellow | The coat hook lights up like a star. It's been dreaming of this its whole life.
+R THE VOLCANO SCIENCE FAIR | thirty baking soda volcanoes. all erupting | party | GlowOrange
+H Fair Judge Jugal | M2o | First prize goes to... the volcano that erupted the most. Second prize: the one that erupted on the judges. That was me. I'm sticky.
+G The volcano | pop | cyl | GlowOrange | The baking soda volcano erupts, and foam pours down its sides like the world's slowest, most orange waterfall.
+G The rosette | spin | cyl | GiftBlue | A blue first prize rosette spins round and round, looking for its winner.
+S THE LOSING PROJECTS ROOM | every science fair project that came last | crates | Cardboard
+H Last Place Lacunar | M3k | My project was: does a potato like music? Result: the potato did not say. Last place again! I'm so proud!
+G The musical potato | shake | sph | DoxieBrown | The potato wobbles, possibly to the music. Science may never know.
+G The trophy for trying | spin | cyl | GiftGold | A tiny trophy spins round. It says: you tried. It's the best trophy in the building.
+R THE TIME MACHINE LAB | the time machine works. it just goes forward one second at a time | machines | Brass
+H Time Traveller Tenon | M2s | It works! I've travelled forward in time! One second! And another! And another! I've been doing it all day. It's very tiring.
+G The time machine | spin | cube | Brass | The time machine whirs, flashes, and vanishes, then reappears one second later in exactly the same place.
+G The calendar | fly | cube | Paper | The calendar's pages tear off and fly across the room. Tuesday. Tuesday. Tuesday. It's always Tuesday.
+S THE YESTERDAY ROOM | it's yesterday in here | bedroom | Mist
+H Yesterday Ylium | M2o | It's yesterday in here. I've been here since tomorrow. Don't worry about it. Did you have a nice yesterday? Me too.
+G The rewinding clock | spin | cyl | Porcelain | The clock in the corner spins backwards, very fast, then stops at a time that hasn't happened yet.
+G The déjà vu | flip | cube | Mist | You feel like you've seen this gag before. You have. It just flipped. It just flipped.
+R THE WEATHER MACHINE LAB | it makes weather. mostly drizzle | machines | Sky
+H Meteorologist Mylo | M3s | Sunshine? No. Snow? No. Drizzle. It only makes drizzle. I've tried everything. I even kicked it. More drizzle.
+G The drizzle cloud | grow | sph | Mist | A tiny cloud swells up over the bench and drizzles very gently on everything. Again.
+G The lightning rod | shake | cyl | Metal | The lightning rod crackles, sparks, and makes a noise like a very small thunder. A sneeze of thunder.
+S THE RAINBOW ROOM | where the weather machine keeps its rainbows | party | GemPink
+H Rainbow Keeper Raphe | F1k | Every rainbow it ever made is in here! There's only one. It made one rainbow. It's very small. Look how small it is!
+G The tiny rainbow | grow | cyl | GemPink | The tiny rainbow puffs up to the size of a doorway, just for a moment. Everyone gasps.
+G The pot of gold | pop | cyl | GlowGold | A pot of gold pops up at the end of the rainbow. It's chocolate coins. They're very old chocolate coins.
+R THE CLONING LAB | there are four of everyone in here | lab | GemWhite
+H Doctor Duplicate | M2s | Welcome to the cloning lab! Welcome to the cloning lab! Sorry, that was my clone. Welcome to the cloning lab! That one too.
+G The clone pod | pop | cap | BoneWhite | A clone pod opens and out steps a skeleton identical to the doctor, except it's wearing a little hat.
+G The clipboard | flip | cube | Paper | The clipboard flips. It's a list of clones. Number forty three is crossed out. Nobody knows what happened to forty three.
+S THE CLONE BREAK ROOM | where the clones go to complain about each other | dining | GemWhite
+H Clone Forty Three | M3s | I'm number forty three! I escaped! They think I'm gone! I just sit in here and eat biscuits. Don't tell the others.
+G The clone biscuits | drop | cyl | Bun | A plate of biscuits drops onto the table, and forty identical hands reach for them at once.
+G The name tags | fly | cube | Paper | Forty name tags flutter down from the ceiling. They all say: Doctor Duplicate. Very confusing break room.
+R THE SHRINKING RAY LAB | point it at something. now it's small | lab | PortalGreen
+H Professor Petite | M3k | I shrank myself! By accident! It's fine! Everything's very big now! Please don't step on me!
+G The shrink ray | spin | cyl | PortalGreen | The shrink ray spins round and zaps a teapot. The teapot is now the size of a pea. It's still full of tea.
+G The giant flea | pop | sph | Black | A flea pops up. It's huge. Wait. No. It's normal size. Everything else is small. Oh dear.
+S THE TINY CITY | a whole city, shrunk by accident | crates | GiftBlue
+H Tiny Mayor Torus | M3k | Welcome to Tiny Town! Population: a thousand very small skeletons! We were all shrunk by the ray! We're thriving! We have a tiny bus!
+G The tiny bus | slide | cube | GlowYellow | A tiny bus beeps and drives across the room, full of tiny skeletons, all waving tiny hands.
+G The tiny fireworks | fly | sph | GemPink | Tiny fireworks burst over the tiny city. It's the tiny city's birthday. Everyone sings a tiny song.
+R THE INVENTIONS ROOM | every invention the manor ever made. none of them work | shelves | Brass
+H Inventor Ischium | M2o | The self-buttering toast. The automatic hat. The umbrella for fish. Not one of them works. I've never been happier.
+G The automatic hat | pop | cyl | Black | The automatic hat pops up and lands on the inventor's head. Then it keeps going. Up and down. Forever.
+G The self-buttering toast | flip | cube | Honey | The toast butters itself. Then it butters the table. Then it butters the inventor. It doesn't know when to stop.
+S THE PATENT OFFICE | where the manor's inventions are registered. all four thousand of them | office | Paper
+H Patent Clerk Pecten | M2s | The umbrella for fish? Approved. The edible chair? Approved. The skeleton key that's actually a skeleton? Approved. Everything's approved. I love my job.
+G The rubber stamp | shake | cube | GlowRed | Thunk. The rubber stamp slams down by itself. Approved. Thunk. Approved. Thunk. It approved the desk.
+G The filing tower | drop | cube | Paper | A tower of patent forms drops off the shelf. Every one of them says: approved.
+R THE FOSSIL LAB | dinosaur bones. the skeletons are a bit jealous | ruins | Stone
+H Palaeontologist Pubis | F1s | This dinosaur is sixty five million years old. I'm only two hundred. He makes me feel young. And small. Very small.
+G The dinosaur skull | flip | sph | BoneWhite | The dinosaur skull opens its jaws, yawns, and closes them again. It's had a very long nap.
+G The tiny brush | shake | cyl | DeskWood | A tiny brush dusts a fossil very, very carefully. Underneath the dust: another fossil. And another. Fossils all the way down.
+S THE DINOSAUR'S BEDROOM | the dinosaur sleeps here at night. don't tell the museum | bedroom | GiftGreen
+H Rex the Night Watchman | M2g | Rrroar. Sorry. That's how I say good evening. I'm the dinosaur skeleton. At night I come in here and read. I'm on chapter two. My arms are very short.
+G The tiny reading lamp | pop | cyl | GlowYellow | A tiny reading lamp switches on beside an enormous bed. The dinosaur's arms can just about reach it.
+G The giant slippers | slide | cube | GiftGreen | A pair of enormous fluffy slippers shuffle across the floor all by themselves, ready for bedtime.

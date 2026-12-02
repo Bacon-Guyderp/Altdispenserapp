@@ -15,18 +15,35 @@ wallpapers and floors. Set it up with **Rattlebone Manor > One-Click Setup**. Th
 * **The way in:** you start on the front lawn, outside the gate. A path between flower beds and lamp posts leads up
   to the porch and the open front doors. The house is brick, with lit windows, a slate mansard roof, chimneys and
   dormers, and a crenellated stair tower at the east end.
-* **Four floors:** the basement, the ground floor, upstairs and the attic. Each has a corridor (with a red runner,
-  lamps, framed skull portraits and a name plate over every door) and **seven small rooms on each side**. That's
-  **56 rooms** in all.
-* **Every room has a skeleton host** (press them) **and two gags.** That's 65 voiced, captioned hosts (with the
-  secret rooms) and 130 voiced gags. Each room has its own wallpaper or panelling, its own floor, a rug, a
+* **The house** has four floors: the basement, the ground floor, upstairs and the attic. Each has a corridor (with a
+  red runner, lamps, framed skull portraits and a name plate over every door) and **seven small rooms on each side**.
+* **Three wings** stand behind it, joined by a lamp-lit garden path from each building's garden door (the west end of
+  its ground floor). Each wing is seven floors tall, with six rooms down each side of every corridor, and **every
+  room has its own secret room right next door**:
+  * **the East Wing:** hobbies, a spa, science, food, an office, weather and the ocean
+  * **the Tribute Wing:** unofficial fan tributes to real franchises (see below)
+  * **the Far Wing:** a haunted floor, sports, music, travel, animals, history and space
+* **In all: 308 rooms and 261 secret rooms.**
+* **Every room has a skeleton host** (press them) **and two gags.** That's 569 voiced, captioned hosts (with the
+  secret rooms) and 1,138 voiced gags. Each room has its own wallpaper or panelling, its own floor, a rug, a
   chandelier, furniture to suit it, a window (above ground), and its title on the back wall.
 * **The stairs** are in the tower at the east end of each corridor. Each flight runs east up the north half of
   the tower to the next floor; walk back along that floor's walkway to its corridor. To go down, go along the
   walkway and round the far end. **The manor directory** (on every landing, and in the foyer by the door)
   teleports you to any floor or back to the front lawn.
 * **The foyer** has the founder's portrait, and a board that counts the **secret rooms you've found**. It's your
-  own count, out of 9.
+  own count, out of 261.
+* **The Tribute Wing** is done the way Fir Warning did its fan rooms:
+  * Each room names the franchise it celebrates on its sign: Super Mario, Sonic, Zelda, Pac-Man, Tetris,
+    Minecraft, Pokemon, Among Us, Portal, SpongeBob, Scooby-Doo, the Simpsons, Ben 10, Bluey, Star Wars,
+    Jurassic Park, Ghostbusters, Back to the Future, Shrek, Toy Story, Doctor Who, Star Trek, Stranger Things,
+    LEGO, Monopoly, Batman, Spider-Man, the Turtles, Dungeons and Dragons, and more (84 in all).
+  * Each also says "an unofficial fan tribute; not affiliated".
+  * The people in them are skeleton fans and cosplayers, and the jokes are new: no logos, likenesses or catchphrases.
+  * Each tribute room's secret room is a deeper cut: the warp pipe, the special stage, the cake that was real
+    after all...
+
+The house's rooms:
 
 | Floor | North side (west to east) | South side (west to east) |
 |---|---|---|
@@ -37,12 +54,12 @@ wallpapers and floors. Set it up with **Rattlebone Manor > One-Click Setup**. Th
 
 ### The secret rooms
 
-There are nine, hidden between rooms and behind walls. Each opens from something in a neighbouring room that's
+In the house there are nine, hidden between rooms and behind walls; in the wings, every room has one. Each opens from something in a neighbouring room that's
 not quite right; press it and the door slides out of the way. Each player finds each secret for themselves
 (nothing is synced). Every secret room has its own skeleton host, two gags and a gold plaque. The doorman's line,
 the librarian's warning about the red book, the founder's portrait and the tour guide's last line are all hints.
 
-<details><summary>Where they are (spoilers)</summary>
+<details><summary>Where the house's nine are (spoilers)</summary>
 
 | Secret room | Floor | How to get in |
 |---|---|---|
@@ -57,14 +74,24 @@ the librarian's warning about the red book, the founder's portrait and the tour 
 | Secret Secret Room | The Attic | a book called 'not a secret' (bookcase), inside the Secret Observatory |
 
 The Bone Vault's keypad wants the year on the founder's portrait in the foyer (1847).
+
+In the wings, each secret room opens from the room just west of it, by one of the same eight ways in (the keypads
+want the same year).
 </details>
 
 ### How it's built
 
-* **The rooms:** all in `tools/mansion/rooms.py`. Run `python tools/mansion/gen.py` to write
+* **The rooms:**
+  * The house's rooms are in `tools/mansion/rooms.py`.
+  * The wings are in `tools/mansion/wings/*.txt`, one line per thing (the format is at the top of the WINGS section
+    of `gen.py`). The walls, floors, routines and ways into the secret rooms are picked for them.
+  * Run `python tools/mansion/gen.py` to write
   `Assets/FirHorror/Data/mansion.txt` (it also checks that every material, style, voice and routine exists, and
-  that nothing mentions a tree). Then run `python tools/make_voices.py --mansion` to record the 195 lines into
-  `Audio/Mansion/` and add their captions.
+  that nothing mentions a tree).
+  * Then run `python tools/make_voices.py --mansion` to record the 1,707 lines into `Audio/Mansion/` and add their
+    captions.
+  * Unity compresses these lines a little harder than the rest (FirAudioImport), so the world stays small enough to
+    upload.
 * **The textures:** `tools/mansion/make_textures.py` draws the manor's own (a skull damask, stripes,
   panelling, parquet, checker tiles, stone, slate and a neutral carpet). Then run `python tools/bake_textures.py`.
 * **The builder:** `Editor/FirMansion.cs` builds the house: grounds, floors, rooms, secret doors, the stair
@@ -74,12 +101,13 @@ The Bone Vault's keypad wants the year on the founder's portrait in the foyer (1
   * `Scripts/FirSecret.cs`: a secret door with a giveaway prop.
   * `Scripts/FirSecretTally.cs`: the foyer's count.
   * The keypad is Fir Warning's `FirCodeLock`, which now also tells the count.
-  * `FirCuller` can now take a height band, so each half of each floor sleeps (hosts, gags and furniture) unless
-    you're on it. That leaves about 50 per-frame scripts awake instead of 216.
-* **The test:** `bash tools/sim/run_mansion.sh` builds the manor in the simulator and runs 38 checks:
-  * it walks from the lawn through the gate and the front door, into all 56 rooms, and up every flight of stairs
-  * it presses all 65 hosts and 130 gags
-  * it opens all 9 secret rooms, and cracks the vault with the code from the portrait
+  * `FirCuller` can now take a height band, so each half of each floor sleeps (hosts, gags, furniture and secret
+    doors) unless you're on it. That leaves about 30 per-frame scripts awake instead of 2,167.
+* **The test:** `bash tools/sim/run_mansion.sh` builds the manor in the simulator and runs 31 checks:
+  * it walks from the lawn through the gate and the front door, into all 308 rooms, up all 21 flights of stairs,
+    and along the garden path to every wing
+  * it presses all 569 hosts and 1,138 gags
+  * it opens all 261 secret rooms, and cracks every keypad with the code from the portrait
   * it uses every directory and checks the culler
   * it checks that nothing tree-like is in the world
 

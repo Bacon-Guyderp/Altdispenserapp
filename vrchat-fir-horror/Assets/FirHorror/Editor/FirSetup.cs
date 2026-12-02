@@ -34,7 +34,7 @@ public static class FirSetup
         EditorPrefs.SetBool(AskedKey, true);
         int pick = EditorUtility.DisplayDialogComplex("Fir Warning",
                 "Set up a world now?\n\nFir Warning: the scene 'Fir Warning' with the whole horror world built in.\n\n" +
-                "Rattlebone Manor: a separate world, a mansion of gags (56 rooms with skeleton hosts, and secret rooms).\n\n" +
+                "Rattlebone Manor: a separate world, a mansion of gags (308 rooms and 261 secret rooms, each with a skeleton host).\n\n" +
                 "Either is ready to test and upload. You can also run them later from Fir Warning > One-Click Setup or Rattlebone Manor > One-Click Setup.",
                 "Fir Warning", "Later", "Rattlebone Manor");
         if (pick == 0) Run();

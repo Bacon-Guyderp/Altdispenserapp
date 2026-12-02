@@ -1,0 +1,396 @@
+# THE TRIBUTE WING, floors 1-4: unofficial fan tributes to real franchises, done the way Fir Warning's fan rooms were:
+# the franchise is named, the jokes are original, the people in them are skeleton fans and cosplayers, and there are no
+# logos, likenesses or catchphrases. Every sub line gets "(an unofficial fan tribute; not affiliated)" added by gen.py.
+WING THE TRIBUTE WING | 0 | 90
+
+FLOOR THE VIDEO GAME FLOOR | stripe:#d8d8f8 | checker:#ffffff
+R THE PLUMBER ROOM | for Super Mario: pipes, blocks and a lot of jumping | arcade | HeroRed
+H Plumber Fan Pip Pisiform | M3s | I've jumped on every block in this room! Two hundred blocks! Not one coin! I think they're just blocks! I'm going to keep jumping!
+G The question block | pop | cube | GlowGold | The question block pops up and bonks a skeleton on the skull. A single coin flies out. He's thrilled. Finally.
+G The warp pipe | grow | cyl | GiftGreen | The green pipe grows out of the floor, and a skeleton slides down it with a happy little whistle.
+S THE WARP PIPE | the pipe goes somewhere. it goes here | arcade | GiftGreen
+H Warp Zone Wally Wedge | M3k | You found the warp zone! Pick a pipe! Pipe one goes to world four! Pipe two goes to world eight! Pipe three goes to the kitchen!
+G The three pipes | pop | cyl | GiftGreen | Three green pipes pop up in a row. One of them has a sign on it: kitchen. Snacks are a kind of world.
+G The coin shower | fly | cyl | GlowGold | A shower of coins sprays up out of a pipe and rains back down, clinking, all over the floor.
+R THE SPEEDY HEDGEHOG ROOM | for Sonic the Hedgehog: rings, loops and going very fast | arcade | HeroBlue
+H Speedrunner Swift Sternum | M3s | Gotta go faster! Faster! I've run this loop nine hundred times! My shoes are on fire! My bones are on fire! I've never been happier!
+G The golden ring | spin | cyl | GlowGold | A golden ring spins in the air, shining. A skeleton grabs it, and it makes the best little noise in the world.
+G The spring | pop | cube | GlowRed | A red spring pops up out of the floor and launches a skeleton straight into the ceiling. Boing. He's fine.
+S THE SPECIAL STAGE | the bonus level behind the giant ring | space | GemPurple
+H Bonus Level Bonnie Bicep | F1k | You jumped through the giant ring! Welcome to the special stage! Collect the shiny gem! Don't touch the bumpers! Too late!
+G The chaos gem | spin | sph | GemPurple | A shining gem spins in the middle of the stage, humming with very fast energy.
+G The bumper | shake | sph | GlowRed | A big red bumper wobbles, and anyone who touches it gets bounced back to the start.
+R THE HERO OF HYRULE ROOM | for The Legend of Zelda: a sword, a shield and a lot of pots | ruins | GiftGreen
+H Green Tunic Gordon Glenoid | M2s | It's dangerous to go alone! So I brought pots. Lots of pots. I smash them. Sometimes there's a rupee. Mostly there's dust.
+G The pot | shake | cyl | Dirt | The pot shakes, cracks, and a single green gem rolls out. The cosplayer shouts with joy.
+G The chest | pop | cube | GlowGold | The treasure chest creaks open, very slowly, and a skeleton holds up what's inside with both hands. It's a key. A small key.
+S THE BOMBABLE WALL ROOM | there was a crack in the wall. of course there was | cave | Stone
+H Wall Bomber Bertha Basion | F1s | Crack in the wall? Bomb it! I bombed four walls getting in here. The manor's going to send me a bill. Worth it.
+G The bomb | grow | sph | Black | A round black bomb sizzles, swells, and pops with a puff. The wall behind it is perfectly fine. Wrong wall.
+G The heart container | spin | cube | GlowRed | A heart container spins on a plinth. Grab it and you feel a tiny bit tougher. Skeletons can always use more heart.
+R THE PAC-MAN ROOM | for Pac-Man: dots, ghosts and a lot of chomping | arcade | GlowYellow
+H Pellet Eater Percival Pivot | M3s | Waka waka! I'm eating every dot in the maze! They fall out of my ribs! I eat them again! It's the perfect meal!
+G The power pellet | grow | sph | GlowYellow | The power pellet glows and swells, and every ghost in the room suddenly turns blue and runs away.
+G The ghost | slide | cap | GlowRed | A red ghost slides round the corner of the maze, sees the cosplayer, and very sensibly turns back.
+S THE GHOST HOUSE | where the four ghosts go between games | bedroom | GemPink
+H Ghost Landlady Gertie Gonion | F1o | Four ghosts live here. The red one's grumpy, the pink one's sweet, the blue one's shy, and the orange one's never home.
+G The ghost bunk beds | shake | cube | GemPink | The ghosts' bunk beds wobble. Somebody's having a bad dream about being eaten.
+G The eyes | slide | sph | LabWhite | A pair of ghost eyes zooms across the floor, back to the house, after being chomped. Respawning.
+R THE TETRIS ROOM | for Tetris: falling blocks, and the long straight one never comes | crates | GiftBlue
+H Block Stacker Brick Brachial | M2s | I need the long one. The straight one. I've been waiting for nine years. Here comes a square. Another square. Squares!
+G The falling block | drop | cube | GiftRed | A block drops from the ceiling and lands perfectly, fitting into a gap in the wall like it was always meant to.
+G The straight piece | slide | cyl | PoolBlue | The long straight piece finally slides in. A whole line flashes and vanishes. The stacker weeps with joy.
+S THE LINE CLEAR LOUNGE | where cleared lines go to relax | party | GiftBlue
+H Cleared Line Clive Clavicle | M3s | We're the lines that got cleared! We vanished! We came here! It's very nice! Free biscuits! Square biscuits!
+G The square biscuit | spin | cube | Bun | A square biscuit spins on a plate. It's shaped like the square piece. It's still the most common one.
+G The music box | shake | cube | DeskWood | A music box plays a very famous tune about falling blocks, faster and faster and faster.
+R THE MINECRAFT ROOM | for Minecraft: everything is a block, including the skeletons | crates | GrassBlock
+H Block Builder Bevel | M2s | I built this whole room by hand. Block by block. Then I built a house. Then a castle. Then a copy of the manor. Inside the manor.
+G The punchable block | shake | cube | DoorWood | A skeleton punches a wooden block until it pops into a tiny floating block. That's how you get wood. Everyone knows.
+G The creeper hiss | grow | cube | GiftGreen | A green block creeps up behind a skeleton and hisses. Everyone freezes. It's just a cactus. Phew.
+S THE NETHER CUPBOARD | a portal in the cupboard. it's warm in there | cave | GlowRed
+H Portal Builder Pyramidalis | M3s | I built a purple portal in the cupboard! It goes somewhere very hot! I've packed sun cream! And a fire extinguisher!
+G The portal | spin | cube | PortalPurple | The purple portal swirls and hums. Something on the other side waves.
+G The lava bucket | shake | cyl | GlowFlame | A bucket of lava wobbles. Nobody is carrying it. Nobody wants to.
+R THE POKEMON ROOM | for Pokemon: catching critters, but everything here is a skeleton critter | garden | GlowRed
+H Trainer Toby Tibial | M3k | I've caught a skeleton mouse, a skeleton bird, and a skeleton turtle! I want to catch them all! I'm going to need a bigger backpack!
+G The capture ball | pop | sph | GlowRed | A red and white ball pops open and a tiny skeleton mouse jumps out, sparking with excitement.
+G The healing machine | shake | cube | GemPink | The healing machine plays its happy little jingle, and every skeleton in the room feels much better.
+S THE TALL GRASS | something is rustling in the tall grass | farm | GiftGreen
+H Grass Rustler Ruffian Radius | M2g | Rustle rustle. You walked into the tall grass. A wild skeleton appeared! It's me. I'm the wild skeleton. I've been waiting.
+G The rustling grass | shake | cyl | GiftGreen | The tall grass rustles. A wild critter appears! It's a skeleton duck. It's very confused.
+G The critter cry | pop | sph | BoneWhite | A little skeleton critter pops up out of the grass and says its own name, very loudly, twice.
+R THE STREET FIGHTER ROOM | for Street Fighter: a fighting game tournament, all skeletons | stage | HeroRed
+H Champion Chopbone | M2s | Round one! Fight! I know all the special moves! Down, forward, punch! My arm flies off! That's my special move!
+G The fireball | fly | sph | GlowOrange | A fireball flies across the room and hits the opponent, who rattles and falls into a neat pile.
+G The health bar | shake | cube | GlowYellow | The health bar shakes and drains to almost nothing. One more hit. Somebody's fingers are sweating. Somehow.
+S THE BONUS STAGE | the car smashing level | ruins | GiftRed
+H Car Smasher Krunch Kyphosis | M3s | It's the bonus round! Smash the car! Smash it! Kick! Punch! The car's fine. The car is fine. I'm in pieces.
+G The bonus car | shake | cube | GiftRed | The bonus car rattles as a skeleton kicks it. A hubcap flies off. Big points.
+G The time bonus | flip | cube | GlowGold | The time bonus counter flips round, adding up the points. Ding, ding, ding, ding.
+R THE DONKEY KONG ROOM | for Donkey Kong: barrels, ladders and a very big ape skeleton | ruins | DoxieBrown
+H Ladder Climber Lumbosacral | M2s | Every time I get halfway up the ladder, a barrel rolls down and knocks me off. Then I climb back up. I'm on my four hundredth try.
+G The rolling barrel | slide | cyl | DeskWood | A barrel rolls across the floor and a skeleton jumps over it, perfectly. Then the next one gets him.
+G The big ape | shake | sph | DoxieBrown | A huge ape skeleton at the top of the room beats its chest. It sounds like a xylophone.
+S THE BARREL STORE | where all the barrels come from | crates | DeskWood
+H Barrel Supplier Burl Bursa | M2o | I supply all the barrels. Four thousand a day. Roll, roll, roll. The ape throws them, the plumber jumps them, I make more. Steady work.
+G The barrel tower | drop | cyl | DeskWood | A tower of barrels topples over and they all roll off in different directions.
+G The oil drum fire | grow | cyl | GlowFlame | A burning oil drum flares up, and a little flame with eyes hops out and looks around.
+R THE SPACE INVADERS ROOM | for Space Invaders: the aliens march left, then right, then down | space | AlienGlow
+H Defender Dex Deltoid | M3s | Here they come! Left, left, left. Down. Right, right, right. Down! They're so slow! I've been shooting for forty years! They're still coming!
+G The invader | slide | cube | AlienGlow | A row of pixel aliens shuffles left across the wall, then drops down a step. Getting closer.
+G The laser cannon | pop | cube | GlowGreen | The laser cannon pops up and fires a single blip. It misses everything. It misses beautifully.
+S THE MOTHERSHIP | the little ship that flies across the top for bonus points | space | GlowRed
+H Mothership Pilot Mylohyoid | M2g | Weeeooo. That's the noise my ship makes. I fly across the top of the screen. You never hit me. Weeeooo. Nobody ever hits me.
+G The flying saucer | slide | cyl | GlowRed | The red saucer slides across the ceiling making a weeeooo noise. Mystery points!
+G The points | flip | cube | GlowGold | A sign flips over: three hundred points. Or fifty. Or a question mark. It's a mystery.
+R THE KIRBY ROOM | for Kirby: a round pink hero who swallows everything | party | GemPink
+H Puffball Fan Patty Pulp | F1k | Inhale! Swallow! Copy the ability! I swallowed a fork once! I got the fork power! I can eat things very politely now!
+G The pink puffball | grow | sph | GemPink | A pink puffball puffs up, floats off the floor, and drifts across the room, very pleased with itself.
+G The star | fly | cube | GlowYellow | A yellow star shoots out of the puffball's mouth and bounces off a wall. Ping!
+S THE DREAM LAND KITCHEN | where the puffball's food comes from. there's not enough | dining | GemPink
+H Chef Kawaii Calvarial | M3s | Cakes! Pies! Watermelons! Whole hams! The puffball eats it all in one gulp! I need forty more ovens!
+G The cake | pop | cyl | GemPink | A cake pops up out of the oven and immediately gets sucked out of the room by a very strong breath.
+G The empty plate | spin | cyl | Porcelain | An empty plate spins on the counter. It had a whole roast on it a second ago.
+R THE METROID ROOM | for Metroid: a bounty hunter's suit, rolled into a ball | space | SuitOrange
+H Bounty Hunter Cosplayer Varia Vomer | F1s | My suit's handmade! The helmet took six months! The arm cannon shoots ping pong balls! Watch me roll into a ball. Ow. Ow.
+G The power suit | shake | cap | SuitOrange | The orange power suit stands on its plinth, then strikes a very dramatic pose all on its own.
+G The energy tank | grow | cyl | AlienGlow | An energy tank glows and fills up. The bounty hunter cosplayer feels ninety nine more energy.
+S THE MORPH BALL TUNNEL | a tunnel only a ball can fit through | cave | SuitOrange
+H Tunnel Roller Rotula | M3s | You can only get in here rolled up in a ball! I've been rolled up for two days! I'm very dizzy! I can't unroll!
+G The morph ball | slide | sph | SuitOrange | An orange ball rolls through the tunnel, drops a tiny bomb, and bounces on the blast.
+G The secret item | spin | sph | GlowYellow | A glowing secret item spins in the end of the tunnel. It's an upgrade. It does nothing. You feel amazing.
+
+FLOOR THE MORE GAMES FLOOR | stripe:#f0d8f0 | carpet:#4a3a6a
+R THE BATTLE BUS ROOM | for Fortnite: a bus, a balloon and a lot of dancing | party | GlowGold
+H Dance Emote Dave Diaphysis | M3s | Thank the bus driver! Jump! Land! Dance! I don't fight. I just dance. I've won nine games by dancing. Nobody can hit a dancing skeleton.
+G The battle bus | fly | cube | HeroBlue | A blue bus floats across the ceiling under a hot air balloon. Somebody thanks the driver.
+G The supply drop | drop | cube | GlowGold | A supply crate drops from the ceiling on a little parachute. Inside: a banana. Very valuable banana.
+S THE STORM'S EDGE | the purple storm is coming. it's very slow | ruins | PortalPurple
+H Storm Dodger Sorrel Septal | M2s | The storm's closing in! Run! Oh. It's very slow. I can walk. I can have a sandwich. Okay, now run.
+G The purple wall | slide | cube | PortalPurple | A purple storm wall slides in from the side, very slowly, and politely nudges everyone towards the middle.
+G The healing drink | spin | cyl | PoolBlue | A blue healing drink spins on the floor, glowing. Somebody needs that. Somebody always needs that.
+R THE AMONG US ROOM | for Among Us: the crew, the tasks, and one of them is sus | space | GlowRed
+H Crewmate Cyan Cuboidal | M3s | I was doing my tasks! Wires, cards, wires again! Somebody vented! It was red! Red was in electrical! Red is very sus!
+G The emergency button | pop | cyl | GlowRed | The emergency button pops up and blares. Everyone runs to the table. Somebody's about to be very dramatic.
+G The vent | flip | cube | Metal | The vent flips open. A skeleton pops out, sees you, and pops right back in. Nothing to see here.
+S THE ELECTRICAL ROOM | where everything suspicious happens | machines | GlowYellow
+H Impostor Ivan Ischial | M2g | I was just fixing the wires. I'm a crewmate. A totally normal crewmate. With a very normal knife. It's a butter knife. For the wires.
+G The wires | shake | cube | GlowYellow | The coloured wires spark and wiggle. Red to red, blue to blue. Task complete. Satisfying.
+G The swipe card | slide | cube | LabWhite | A card swipes through a reader. Too fast. Too slow. Too fast. It'll never be the right speed.
+R THE ROBLOX ROOM | for Roblox: the obby, the noob, and the oof | crates | GlowYellow
+H Noob Ned Navicular | M3k | I'm a noob! I've got the default face and the default clothes! I fell off the obby forty times! Oof! Oof! Oof!
+G The obby block | slide | cube | GlowRed | A red obby block slides back and forth over a pit. A skeleton jumps on it, slips, and falls. Respawn.
+G The oof | pop | cap | GlowYellow | A blocky yellow skeleton pops up, falls apart into four pieces, and makes a sad little noise.
+S THE ADMIN ROOM | where the admins live. they can do anything | office | GlowGold
+H Admin Abby Acromial | F1k | I'm the admin! I can fly! I can make things big! I can turn you into a cheese! Don't ask me to! I'll do it!
+G The admin wand | spin | cyl | GlowGold | The admin wand spins and a tiny cheese appears where a chair used to be. Admins.
+G The ban hammer | flip | cyl | Black | The ban hammer flips over and slams down on a table. The table has been banned. It's gone.
+R THE PORTAL ROOM | for Portal: test chambers, portals and a cube you love | lab | PortalGreen
+H Test Subject Tess Trapezoid | F1s | I'm in a test. I've been in a test for nine years. The cake is coming, they said. I'm still waiting. I've grown very attached to this cube.
+G The companion cube | spin | cube | GemPink | The companion cube spins slowly on a button. It has little hearts on it. You will never leave it behind.
+G The orange portal | pop | cyl | InkOrange | An orange portal pops open on the wall. A skeleton walks in, and falls out of the ceiling on the other side of the room.
+S THE CAKE STORE | the cake was real. it's just in here | dining | GemPink
+H Cake Guard Coronal | M3s | You found the cake! It was always here! They forgot to bring it out! It's been in this cupboard for ten years. It's a bit stale.
+G The cake | grow | cyl | GemPink | A chocolate cake with a single candle puffs up on its stand. It's real. It's very real.
+G The candle | pop | cyl | Wax | The candle on the cake lights itself. Nobody sings. Somebody should sing.
+R THE HALO ROOM | for Halo: a green armoured soldier, and a ring in space | space | GiftGreen
+H Spartan Cosplayer Sparks Supinator | M2s | My armour's made of cardboard and spray paint. Took a year. The helmet doesn't fit. I've been wearing it for a week. I can't get it off.
+G The armour helmet | spin | sph | GiftGreen | A green armour helmet spins on a stand, with a shiny orange visor reflecting the whole room.
+G The ring world | spin | cyl | Sky | A model of a giant ring spins in space, with tiny painted meadows and seas on the inside.
+S THE WARTHOG GARAGE | where the jeep goes to get its bumps fixed | machines | GiftGreen
+H Mechanic Medial | M2o | Every time somebody drives the jeep, it flips over. Every time. I fix it. They flip it. I've fixed it four thousand times.
+G The flipping jeep | flip | cube | GiftGreen | The jeep flips over in the garage, for no reason at all, and lands on its wheels again.
+G The toolbox | shake | cube | HeroRed | The toolbox rattles. All the tools are spanners. The mechanic only believes in spanners.
+R THE PONG ROOM | for Pong: the first video game, two paddles and a dot | arcade | LabWhite
+H Paddle Player Pong Pedicle | M2o | Back in my day, games were a dot and two lines! And we liked it! We played for nine hours! The dot never got tired!
+G The dot | slide | cube | LabWhite | A square white dot slides across the room, bounces off a paddle, and slides back. Beep. Boop.
+G The scoreboard | flip | cube | Black | The scoreboard flips to eleven. Eleven to nil. The skeleton on the other paddle never moved. He fell asleep.
+S THE ARCADE GRAVEYARD | where the old arcade cabinets rest | ruins | Black
+H Retro Ranger Radiocarpal | M2g | Rest in peace, old cabinets. You took my coins. You gave me joy. You never gave back my coins.
+G The flickering screen | shake | cube | GlowGreen | An old arcade screen flickers on, shows: insert coin, and flickers off again.
+G The coin slot | pop | cyl | GlowGold | A coin pops back out of the coin slot. Thirty years later. A refund.
+R THE FROGGER ROOM | for Frogger: cross the road, cross the river, don't get squashed | farm | GlowGreen
+H Frog Crosser Fergus Fibular | M3s | Hop! Hop! Lorry! Hop! Log! Hop! Crocodile! Not a log! Not a log! I'm fine. I'm a skeleton. I've been squashed forty times.
+G The frog | pop | sph | GlowGreen | A frog skeleton hops out across the floor, one square at a time, very carefully.
+G The log | slide | cyl | DeskWood | A log floats across the room. The frog jumps on it and rides it, very pleased.
+S THE LILY PAD HOME | the frog's home at the top of the screen | water | GlowGreen
+H Frog Granny Fimbriae | F1o | Welcome home, dear! You made it across the road! And the river! Have a fly. It's a skeleton fly. It's crunchy.
+G The lily pad | spin | cyl | GlowGreen | A lily pad spins on the water. A frog sits on it, with a tiny cup of tea.
+G The fly | fly | sph | Black | A fly buzzes across the pond. The frog granny's tongue snaps out. Missed. Next time.
+R THE FIVE NIGHTS ROOM | for Five Nights at Freddy's: a night guard and some very twitchy animatronics | office | DoxieBrown
+H Night Guard Norman Neural | M3s | Close the door! Check the cameras! Is the bear in the hallway? He's in the hallway! No he's not! Where is he? Oh. He's behind me. Hello, bear.
+G The camera monitor | flip | cube | Black | The camera monitor flips up. Hallway: empty. Stage: empty. Kitchen: one bear, eating a pizza.
+G The animatronic | pop | cap | DoxieBrown | A brown bear animatronic pops up at the window, waves cheerfully, and ducks back down. Not scary. Very polite.
+S THE PARTS AND SERVICE ROOM | where the animatronics get their bolts tightened | machines | Metal
+H Repair Tech Rhinal | M2s | This one's eyes are loose. This one sings off key. This one keeps wandering off at night. I don't know where he goes. The office, probably.
+G The spare head | shake | sph | DoxieBrown | A spare animatronic head on a shelf blinks. The tech says it does that. It's fine. It's fine.
+G The music box | spin | cyl | GiftBlue | A little music box spins and plays a tune. All the animatronics in the building stop and listen.
+R THE UNDERTALE ROOM | for Undertale: be kind to monsters. even the skeletons | library | LabWhite
+H Pun Teller Pun Pubic | M3s | Why don't skeletons fight each other? They don't have the guts. Heh. I've got a skele-ton of these. That's a joke about my bones.
+G The spaghetti | grow | cyl | CornYellow | A plate of spaghetti puffs up on the table. It's been there a long time. It's a work of art. It's terrible.
+G The mercy button | pop | cube | GlowYellow | A yellow button labelled spare pops up. Everybody presses it. Everybody is friends now.
+S THE SNOWY SENTRY POST | a little wooden lookout in the snow | snow | Snow
+H Sentry Sleeper Sesamoid Minor | M2o | Shh. I'm on sentry duty. Which means I'm asleep. I'm very good at sentry duty. Zzz.
+G The sentry hat | spin | cyl | HeroBlue | A blue hat spins on top of the sentry post, the guard fast asleep underneath.
+G The ketchup bottle | shake | cyl | GlowRed | A ketchup bottle wobbles on the shelf. Somebody drinks ketchup straight from the bottle. That's a choice.
+R THE SPLATOON ROOM | for Splatoon: ink everything. win by colour | arcade | InkOrange
+H Ink Kid Inky Inguinal | F1k | Splat! Splat! I've painted the whole room orange! The other team painted it blue! Now it's brown! Nobody wins! We're all brown!
+G The ink roller | slide | cube | InkOrange | An ink roller zooms across the floor, leaving a wide orange stripe behind it.
+G The ink blast | grow | sph | InkBlue | A blob of blue ink swells and bursts, and the orange wall is suddenly blue. Fair's fair.
+S THE INK RESERVOIR | where the colours are kept | machines | InkBlue
+H Ink Mixer Ingrid Inion | F1s | Orange, blue, pink, green. Every colour of ink. Mix them all together and you get mud. Don't mix them all together.
+G The ink tank | shake | cyl | InkOrange | The orange ink tank sloshes and bubbles. A tiny squid skeleton pops up and waves.
+G The paint splatter | fly | sph | InkBlue | A splatter of blue ink flies across the room and spells out the word: win.
+R THE KART RACING ROOM | for Mario Kart: banana skins and a very blue shell | arcade | GlowYellow
+H Kart Racer Kurt Kyphotic | M3s | First place! First place! Oh no. A blue shell. Every time I'm in first place. Every single time. Boom.
+G The banana skin | slide | sph | GlowYellow | A banana skin slides across the track. A kart spins out on it, around and around and around.
+G The blue shell | fly | sph | HeroBlue | A spiky blue shell flies across the room and hits whoever's in first place. That's the rules.
+S THE SHORTCUT | the secret shortcut. it's longer | ruins | GlowYellow
+H Shortcut Sid Sagittalis | M2s | This is the secret shortcut! Through the wall, round the back, over the bridge! It's longer than the normal track! But it's secret!
+G The boost pad | pop | cube | InkOrange | A boost pad pops up and zooms a kart straight into a wall. Boost. Crash. Boost.
+G The trophy | spin | cyl | GlowGold | A golden cup spins on a pedestal. It's for the slowest lap. It's very shiny.
+R THE ANGRY BIRDS ROOM | for Angry Birds: a slingshot and some very cross birds | ruins | GlowRed
+H Bird Launcher Bertie Bursal | M3s | Pull back! Aim! Let go! The bird flies! The tower falls! The pigs laugh! The pigs always laugh! Again!
+G The slingshot | fly | sph | GlowRed | A red bird launches out of the slingshot, sails across the room, and knocks down a whole tower of blocks.
+G The wobbly tower | drop | cube | DeskWood | The wobbly tower of planks collapses. A little green pig skeleton waves from the rubble, unharmed.
+S THE PIGS' HIDEOUT | the pigs are planning something | office | GlowGreen
+H Pig Planner Porcine Pons | M2g | Oink. The birds think we stole their eggs. We did. We wanted omelettes. We don't eat omelettes. We're skeletons.
+G The egg | spin | sph | LabWhite | A stolen egg spins under a glass dome. The pigs guard it very seriously.
+G The blueprint | flip | cube | PoolBlue | A blueprint flips open. It's a plan for a tower. The tower is made of the same blocks. It will fall down. Again.
+
+FLOOR THE CARTOON FLOOR | stripe:#f8f0c0 | checker:#ffffff
+R THE PINEAPPLE UNDER THE SEA ROOM | for SpongeBob SquarePants: a sea sponge, a starfish and a fry cook | water | GlowYellow
+H Fry Cook Fan Finnian Frontonasal | M3k | I'm ready! I'm ready! I made a burger out of sea foam! It's mostly foam! Order up! Order up!
+G The jellyfish | fly | sph | GemPink | A pink jellyfish floats across the room, buzzing. Somebody chases it with a net and falls over.
+G The spatula | flip | cube | Metal | The spatula flips a burger so high it sticks to the ceiling. The fry cook cheers anyway.
+S THE BURGER RECIPE VAULT | the secret formula. it's on a napkin | office | GlowGold
+H Formula Guard Fritz Fasciae | M2o | The secret formula. Kept safe for years. Locked behind six doors. I've read it. It just says: love. And pickles.
+G The safe | shake | cube | Metal | The safe rattles. Inside, very faintly, something smells like a burger.
+G The napkin | flip | cube | Paper | The secret napkin flips over. It's blank on the other side. Of course it is.
+R THE MYSTERY VAN ROOM | for Scooby-Doo: a talking dog, a van, and a man in a mask | crates | GemPurple
+H Meddling Kid Marla Medulla | F1s | Every monster we catch, we pull off the mask, and it's always the caretaker! I pulled off a skeleton's mask once. It was another skeleton.
+G The mask | flip | cube | GlowGreen | The monster's mask flips off. Underneath: the caretaker. Again. He looks very embarrassed.
+G The sandwich | grow | cube | Honey | A sandwich stacks itself up to the ceiling, forty layers high. A dog skeleton eyes it from across the room.
+S THE SNACK CUPBOARD | where the dog keeps the dog snacks | shelves | DoxieBrown
+H Snack Hound Sniffles Sphenoidale | M3k | Snacks! Dog snacks! I'm a skeleton dog! They fall straight through! I'll do anything for one! I'll solve a mystery!
+G The snack box | pop | cube | DoxieBrown | A box of dog snacks pops open and a skeleton dog jumps out of nowhere, tail wagging.
+G The trap door | flip | cube | DeskWood | The trap door flips open. Underneath: another trap door. Mysteries.
+R THE TOONS ROOM | for Looney Tunes: anvils, holes you can pick up, and a coyote | ruins | CornYellow
+H Coyote Cosplayer Wiley Wrist | M2s | This time I'll catch that bird! I've ordered an anvil, a rocket and a giant magnet! It's all from the same shop! It never works!
+G The anvil | drop | cube | Black | An anvil drops from the ceiling and lands with a clang, right next to a skeleton. He looks up. Another one's coming.
+G The portable hole | flip | cyl | Black | A portable hole flips off the floor, and a skeleton walks straight through the wall it's stuck on.
+S THE ACME WAREHOUSE | every gadget, every rocket, every anvil | crates | GlowRed
+H Warehouse Worker Wally Wormian | M2o | Rocket skates, giant slingshot, earthquake pills. One customer ordered all of it. Every week. For sixty years. Our best customer.
+G The rocket skates | slide | cube | GlowRed | A pair of rocket skates zooms across the warehouse and straight into a wall. Splat.
+G The tiny umbrella | pop | cyl | GiftRed | A tiny umbrella pops up. It's to protect you from the anvil. It won't help.
+R THE CAT AND MOUSE ROOM | for Tom and Jerry: a chase that never ends | dining | Metal
+H Mouse Hole Marty Malleolar | M3k | The cat's coming! Hide! He's got a frying pan! He's going to miss! He's going to hit himself! Bonk! Ha!
+G The mouse hole | pop | cyl | Black | A tiny mouse skeleton pops out of a hole in the wall, grabs a piece of cheese, and zips back in.
+G The frying pan | flip | cyl | Black | A frying pan flips through the air and bonks the cat skeleton on the head. He goes cross-eyed.
+S THE MOUSE'S HOUSE | inside the mouse hole. it's lovely | bedroom | DoxieBrown
+H Mouse Host Morris Mamillary | M3k | Welcome to my house! It's behind the wall! I've got a bed made from a matchbox! And a sofa made from a sponge! Mind the cat!
+G The matchbox bed | shake | cube | GiftRed | The tiny matchbox bed rocks gently. A tiny mouse skeleton snores in it.
+G The cheese wheel | spin | cyl | CornYellow | A cheese wheel bigger than the mouse spins in the corner. He's very proud of it.
+R THE SPRINGFIELD ROOM | for The Simpsons: a yellow family on a couch | stage | GlowYellow
+H Couch Gag Carl Coracoid | M3s | Every time the show starts, the family runs in and does something funny on the couch! I've seen every couch gag! All of them! I'm on the couch now!
+G The couch | shake | cube | GiftRed | The orange couch wobbles, and a whole family of yellow skeletons tumbles off it in a heap.
+G The pink doughnut | spin | cyl | GemPink | A giant pink doughnut with sprinkles spins on a plate. Somebody drools. They don't have saliva. They drool anyway.
+S THE NUCLEAR PLANT BREAK ROOM | glowing green rods and a very old boss | lab | GlowGreen
+H Safety Inspector Snoozy Sulcal | M2o | Safety inspector. I'm very important. I sleep through every alarm. The rods glow green. I glow a bit green too.
+G The glowing rod | shake | cyl | GlowGreen | A glowing green rod rattles in a box. It's probably fine. Everyone says it's probably fine.
+G The alarm | pop | sph | GlowRed | A red alarm light pops on and spins. The safety inspector snores louder.
+R THE SUMMER HOLIDAY ROOM | for Phineas and Ferb: a hundred and four days, a new invention every day | machines | GlowOrange
+H Inventor Kid Ingenious Iliac | M3k | Today we're building a rollercoaster! In the garden! Tomorrow, a time machine! Mum's coming home! Quick! Everything vanish!
+G The backyard rollercoaster | slide | cube | GlowOrange | A tiny rollercoaster car zooms across the room, loops once, and vanishes just as a door opens.
+G The platypus | pop | sph | PoolBlue | A teal platypus skeleton pops up, puts on a tiny hat, and stands up very straight. A secret agent.
+S THE SECRET AGENT LAIR | the platypus's headquarters | space | PoolBlue
+H Major Monitor Mastoid | M2s | Agent P, the doctor is building another machine. It makes everything evil. Or smaller. Or evil and smaller. Go.
+G The mission screen | flip | cube | Black | The mission screen flips on. A man with a moustache waves from the screen. He's very serious.
+G The tiny hat | spin | cyl | DoxieBrown | A tiny brown fedora spins on a hook. The platypus's hat. Never touch the hat.
+R THE LAND OF OOO ROOM | for Adventure Time: a boy, a stretchy dog and a candy kingdom | party | GemPink
+H Adventurer Finn Fan Fovea Capitis | M3k | Grab your friends, we're going to very distant lands! With a stretchy dog! Mathematical! That's a word that means great!
+G The stretchy dog | grow | cap | GlowYellow | A yellow dog skeleton stretches out across the whole room, like a very long bridge.
+G The candy castle | spin | cube | GemPink | A pink candy castle spins on a plinth. Somebody licks a wall. It's very sweet.
+S THE ICE KING'S CLOSET | crowns, penguins and a lot of love songs | snow | Glass
+H Penguin Pal Pip Pectineal | M3s | Wenk! I'm a penguin skeleton! The king has two hundred of us! He writes us songs! They're terrible! We love them!
+G The crown | spin | cyl | GlowGold | A golden crown with jewels spins in the air. It's very, very old. It sparkles a bit sadly.
+G The penguin parade | slide | cap | Black | A parade of penguin skeletons waddles across the room. Wenk. Wenk. Wenk.
+R THE MYSTERY SHACK ROOM | for Gravity Falls: a gift shop, a journal and a lot of weird | library | DoxieBrown
+H Twin Detective Dipper Dentary | M3k | Number three! The journal! Everything in this town is weird! The gnomes, the lake, the shack! Let me write this down!
+G The journal | flip | cube | GiftRed | A red journal flips open to a page of very careful notes. One page just says: trust no one. Then: trust the pig.
+G The pet pig | shake | sph | GemPink | A pet pig skeleton wobbles happily. It's the most trustworthy thing in town.
+S THE VENDING MACHINE BASEMENT | there's a lab behind the vending machine | lab | GlowGreen
+H Lab Assistant Lazlo Lacrimal | M2o | Type the code into the vending machine, and it opens! Behind it, a secret lab! The snacks are very old. Don't eat the snacks.
+G The vending machine | flip | cube | GlowRed | The vending machine swings open like a door, revealing a staircase going down. Snacks still inside.
+G The strange device | spin | cyl | AlienGlow | A strange glowing device spins on the bench. Nobody knows what it does. Nobody wants to find out.
+R THE OMNITRIX ROOM | for Ben 10: a watch that turns you into aliens | space | GlowGreen
+H Watch Wearer Wally Wishbone | M3k | I slap the watch, and I turn into an alien! A big one! A fast one! A tiny one! Oh. I'm a skeleton again. It times out!
+G The alien watch | spin | cyl | GlowGreen | A green watch spins on a stand, flashing. Slap it and it turns into something. Something random.
+G The transformation | grow | sph | GlowGreen | A flash of green light swells up, and a skeleton becomes a skeleton made of rock. Then fire. Then back again.
+S THE RUSTY RV | the family's motor home, full of alien gadgets | crates | Metal
+H Grandpa Gadget Gaster Gland | M2o | Smoothie? It's made with worms. Alien worms. Very healthy. Good for the bones. Most of the bones.
+G The worm smoothie | shake | cyl | GlowGreen | A worm smoothie wobbles in a glass, and a worm waves.
+G The RV door | flip | cube | Metal | The RV door flips open. Inside is bigger than outside. Of course it is.
+R THE MUDDY PUDDLES ROOM | for Peppa Pig: jumping in muddy puddles | farm | GemPink
+H Puddle Pig Pinky Pelvic | F1k | Jumping in muddy puddles! Splash! Everybody loves jumping in muddy puddles! I'm a skeleton! The mud goes right through! Splash!
+G The muddy puddle | shake | cyl | Dirt | A muddy puddle splashes up, and a little pig skeleton jumps in, again and again and again.
+G The snort | pop | sph | GemPink | A pink pig skeleton pops up and snorts. Then everybody snorts. Then everybody falls over laughing.
+S THE DADDY'S BIG TUMMY ROOM | a cupboard full of very big jumpers | shelves | GemPink
+H Jumper Folder Jacob Jugular | M2o | Big jumper, bigger jumper, biggest jumper. All for the daddy pig. He's very proud of his tummy. Skeletons don't have tummies. I'm jealous.
+G The big jumper | grow | cube | GiftBlue | A jumper puffs up enormous on its hanger, then politely deflates.
+G The muddy boots | slide | cube | GiftRed | A pair of tiny muddy red boots walk across the floor all on their own, back to the puddles.
+R THE BLUE HEELER ROOM | for Bluey: a family of dogs, and every day is a game | party | HeroBlue
+H Game Inventor Gizmo Gluteal | F1k | We're playing a game! The floor is lava! No, the floor is the sea! No, the floor is a skeleton! It's all of them! Let's play!
+G The balloon | fly | sph | GiftRed | A balloon floats up, and everybody tries to keep it off the floor. Keepy uppy. It nearly lands. Save!
+G The dad game | shake | cap | HeroBlue | A dad dog skeleton lies on the floor pretending to be a rug. The kids walk on him. He's very tired. He's very happy.
+S THE MAGIC XYLOPHONE ROOM | tap it and everybody freezes | stage | GiftBlue
+H Xylophone Kid Xiphoid | M3k | One tap, everybody freezes! Two taps, everybody unfreezes! Three taps, everybody does the chicken dance! I made that one up!
+G The magic xylophone | shake | cube | GiftBlue | The magic xylophone plays one note. Every skeleton in the room freezes mid-step.
+G The frozen dad | spin | cap | HeroBlue | A dad skeleton is frozen mid-sneeze. He'll be like that until somebody taps again.
+R THE CRYSTAL TEMPLE ROOM | for Steven Universe: a boy, a beach town, and a lot of gems | pillars | GemPink
+H Gem Fan Garnet Gleno | F1s | Every gem has a power! Pink makes shields! Purple makes whips! The skeleton gem makes... rattles! It's me. I'm the skeleton gem.
+G The pink shield | grow | sph | GemPink | A pink bubble shield swells up around a skeleton. Something bounces off it. A sandwich. Safe.
+G The warp pad | pop | cyl | GemWhite | A warp pad pops up and flashes. A skeleton appears on it from somewhere far away, holding a doughnut.
+S THE GEM FUSION ROOM | two skeletons dance and become one bigger skeleton | stage | GemPurple
+H Fusion Dancer Fiona Fissure | F1s | When two people dance together perfectly, they fuse! Into one big person! We tried it. We just fell over. It's harder than it looks.
+G The fusion flash | grow | sph | GemWhite | A flash of white light swells up, and two skeletons become one very tall skeleton with four arms.
+G The unfusion | flip | cap | BoneWhite | The tall skeleton wobbles, flips, and falls apart into two again. They argue about whose fault it was.
+
+FLOOR THE MOVIE FLOOR | damask:#e8d8c0 | carpet:#5a2a2a
+R THE GALAXY FAR AWAY ROOM | for Star Wars: laser swords, droids and a very big space station | space | GlowRed
+H Laser Swordsman Luke Lumbar | M2s | I've built a laser sword! It's a torch with a cardboard tube on! Vwoom! Vwoom! It's very realistic! Vwoom!
+G The laser sword | spin | cyl | GlowRed | A red laser sword spins in the air, humming. Vwoom. Somebody makes the noise with their mouth.
+G The droid | shake | sph | LabWhite | A little round droid wobbles across the room, beeping and whistling. Nobody knows what it's saying. It's very upset about something.
+S THE DROID REPAIR SHOP | beep boop beep | machines | Metal
+H Droid Mechanic Doolittle Disc | M2o | This droid needs oil. This one needs a new leg. This one is just a bin with a light on it. I'm repairing him anyway.
+G The gold droid | shake | cap | GlowGold | A gold droid skeleton waves its arms in a panic. We're doomed! We're doomed! It does this every day.
+G The oil can | flip | cyl | Metal | The oil can tips over and oils the floor. Two droids slide across it, beeping.
+R THE DINOSAUR PARK ROOM | for Jurassic Park: life finds a way, mostly through the fence | farm | GiftGreen
+H Park Ranger Raptor Radix | M3s | Life finds a way! Usually through the fence! The fence is very short! The dinosaurs are skeletons! They're very friendly! Mostly!
+G The T-rex | shake | sph | BoneWhite | A huge dinosaur skeleton head shakes behind the fence. A glass of water on a table ripples. Boom. Boom.
+G The jeep | slide | cube | GiftGreen | A little green jeep slides across the room very fast, chased by something with big teeth.
+S THE DINO HATCHERY | the eggs are hatching | lab | GlowYellow
+H Egg Keeper Ernie Epiphysis | M2s | Every egg in this incubator is a dinosaur. That one's a raptor. That one's a triceratops. That one's a chicken. I don't know how that got there.
+G The hatching egg | shake | sph | GlowYellow | An egg rattles, cracks, and a tiny dinosaur skeleton pokes its head out and squeaks.
+G The baby dinosaur | pop | sph | BoneWhite | A baby dinosaur skeleton pops up out of a straw nest, yawns, and goes back to sleep.
+R THE GHOSTBUSTERS ROOM | for Ghostbusters: proton packs, slime and a very big marshmallow | lab | GlowGreen
+H Ghost Catcher Gus Gonial | M2s | Who you gonna... no, I'm not allowed to say it. It's their line. I'm just a skeleton with a vacuum cleaner. Very good vacuum, though.
+G The slime ghost | fly | sph | GlowGreen | A green slime ghost swoops across the room, eats a sandwich, and leaves a slime trail on everything.
+G The ghost trap | pop | cube | Metal | The ghost trap pops open, sucks up the slime ghost with a flash, and snaps shut.
+S THE CONTAINMENT UNIT | every ghost they ever caught | machines | GlowRed
+H Containment Clerk Cyrus Cribrosa | M2g | Every ghost they ever caught is in here. Four hundred ghosts. Don't press the big red button. If you press it they all get out.
+G The containment door | shake | cube | Metal | The containment door rattles. Something inside wants out. Very much.
+G The big red button | pop | cyl | GlowRed | The big red button pops up. A sign underneath says: absolutely do not. Somebody always does.
+R THE TIME TRAVEL CAR ROOM | for Back to the Future: a car that goes eighty eight and leaves fire tracks | machines | Metal
+H Doc Fan Deke Dural | M2o | Great scott! No, wait, that's his line. Mine is: oh my goodness! The car! It goes back in time! It needs a lot of lightning!
+G The flux thingy | shake | cube | Metal | The time thingy in the car flashes in a Y shape. Something is about to happen. Something very fast.
+G The fire tracks | slide | cube | GlowFlame | Two lines of fire slide across the floor, where a car just vanished. A licence plate spins on the spot.
+S THE CLOCK TOWER | the lightning is going to strike at exactly 10:04 | ruins | Brass
+H Lightning Watcher Lorenzo Lamina | M3s | Any second now! The lightning! The cable! The car! The clock! I've been waiting at the top of this tower for a very long time!
+G The clock tower | spin | cyl | Brass | The clock tower's hands spin round and stop at four minutes past ten.
+G The lightning bolt | pop | cube | BeamWhite | Crack! Lightning strikes the clock tower, right on time.
+R THE ADVENTURER'S ROOM | for Indiana Jones: whips, hats, and a big rolling boulder | ruins | DoxieBrown
+H Archaeologist Arch Acetabulum | M2s | I grabbed the golden idol! I put a bag of sand in its place! Same weight! Exactly the same! Oh no. The boulder.
+G The boulder | slide | sph | CaveRock | A giant boulder rolls across the room. A skeleton runs ahead of it, holding his hat on.
+G The golden idol | spin | sph | GlowGold | A golden idol spins on a pedestal. Somebody puts a bag of sand next to it. Click.
+S THE SNAKE PIT | snakes. why did it have to be snakes | cave | GiftGreen
+H Snake Charmer Sylvester Sutural | M2g | Ssssnakes. Lots of ssssnakes. They're skeletons too. They can't bite. They just rattle. Ssss. Rattle. Ssss.
+G The snake | slide | cap | BoneWhite | A long snake skeleton slithers across the floor, rattling its tail.
+G The torch | pop | cyl | GlowFlame | A burning torch pops up, and every snake in the pit backs away, ssssulking.
+R THE SWAMP ROOM | for Shrek: an ogre's swamp. ogres are like onions | farm | GiftGreen
+H Ogre Fan Oscar Occipital | M3s | Ogres are like onions! They've got layers! I'm a skeleton! I've got no layers! I'm just the inside bit! I'm like an onion with no onion!
+G The onion | grow | sph | Glass | A giant onion puffs up. Inside, another onion. Inside that, another one. Layers.
+G The swamp | shake | cube | GiftGreen | The swamp water bubbles. A gas bubble pops. The whole room goes a bit green.
+S THE OUTHOUSE | the most famous outhouse in film | shelves | DeskWood
+H Outhouse Attendant Ox Orbital | M2o | Occupied! Occupied! Oh, it's you. Come in. Not like that. It's a tiny wooden toilet. I keep it very clean.
+G The outhouse door | flip | cube | DeskWood | The outhouse door flips open, and a skeleton inside reads a newspaper very calmly.
+G The fairy tale book | flip | cube | Book2 | A fairy tale book flips open, and a page tears itself out. The ogre needed it.
+R THE TOY BOX ROOM | for Toy Story: the toys come alive when nobody's looking | party | GlowYellow
+H Toy Sheriff Tex Tibio | M2s | Reach for the sky! No, that's the pull string talking. I'm just a skeleton in a cowboy hat. There's a snake in my boot. There's a snake in my boot.
+G The space ranger | flip | cap | GlowGreen | A space ranger toy skeleton jumps off the bed, spreads his wings, and falls. With style.
+G The toy freeze | shake | cube | GlowYellow | Somebody opens the door. Every toy in the room drops to the floor and freezes. Nobody moved. Nobody.
+S THE CLAW MACHINE | the claw chooses who will go | arcade | AlienGlow
+H Alien Toy Alvin Alar | M3k | Ooooh. The claw. The claw is our master. The claw chooses who will go and who will stay. It chose you. Lucky.
+G The claw | drop | cyl | Metal | The claw drops down, grabs a little green alien toy, lifts it up, and drops it. Every time.
+G The little green alien | pop | sph | AlienGlow | A little three-eyed alien pops up out of the pile, staring at the claw in wonder.
+R THE YELLOW BRICK ROAD ROOM | for The Wizard of Oz: follow the yellow road | garden | GlowYellow
+H Scarecrow Stan Scaphocephal | M3s | If I only had a brain! I'm a skeleton! I don't have a brain either! Or a heart! Or any courage! I'm all three characters!
+G The ruby shoes | spin | cube | GlowRed | A pair of sparkly ruby shoes spins on a cushion. Click them three times and you go home. You're home already.
+G The flying monkey | fly | sph | DoxieBrown | A flying monkey skeleton swoops across the room and steals a hat.
+S THE BEHIND THE CURTAIN ROOM | pay no attention to the skeleton behind the curtain | office | GiftGreen
+H Great and Powerful Gilbert Gomphosis | M2o | I am the great and powerful wizard! Well. I'm a skeleton with a microphone and a lot of smoke. Don't tell anyone.
+G The big floating head | grow | sph | GiftGreen | A huge green head made of smoke puffs up and booms. Behind it, a skeleton presses a button.
+G The microphone | shake | cyl | Black | The microphone squeals with feedback. The wizard jumps.
+R THE SHARK BEACH ROOM | for Jaws: just when you thought it was safe | beach | PoolBlue
+H Lifeguard Lars Lunulae | M2s | Everybody out of the water! Shark! Oh, it's a skeleton shark. It can't bite. It just nibbles. Everybody back in the water.
+G The shark fin | slide | cube | Metal | A shark fin slides across the floor, very slowly, and a tune starts playing. Dun dun. Dun dun.
+G The rubber ring | spin | cyl | GlowOrange | A rubber ring spins on the water. A skeleton floats in it, sunbathing, completely unaware.
+S THE BIGGER BOAT | you're going to need it | water | DeskWood
+H Boat Captain Bertram Brachioradial | M2o | You're going to need a bigger boat. So I built one. It's very big. It's this room. The shark's under it. It's waving.
+G The steering wheel | spin | cyl | DeskWood | The boat's wheel spins round, and the whole room rocks very slightly.
+G The shark | pop | sph | Metal | A shark skeleton pops up next to the boat, says hello, and sinks back down.
+R THE GIANT MONSTER ROOM | for Godzilla: a very big lizard, a very small city | ruins | GiftGreen
+H Monster Fan Moe Mandibular | M2g | Raaawr! I'm the monster! I'm stomping on the tiny city! It's made of cardboard! I'm very sorry! Raaawr!
+G The tiny city | shake | cube | Cardboard | A tiny cardboard city shakes, and a tiny skeleton citizen runs out screaming in a tiny voice.
+G The atomic breath | fly | sph | DarkGlowCyan | A blue glowing breath shoots out of the monster's mouth and roasts a marshmallow on a stick.
+S THE TINY CITY HALL | the tiny mayor is not happy | office | Cardboard
+H Tiny Mayor Morton Molar | M3k | That's the fourth time this year! He keeps stepping on the city! I'm sending him a very strongly worded letter! A tiny letter!
+G The tiny letter | fly | cube | Paper | A tiny letter flies up into the air and lands on the monster's toe. He reads it. He's very sorry.
+G The tiny bulldozer | slide | cube | GlowYellow | A tiny bulldozer rebuilds the tiny city very quickly.
+R THE WIZARDING SCHOOL ROOM | for Harry Potter: wands, owls and moving staircases | library | GiftRed
+H Wizard Student Wilbur Wedgebone | M3s | I'm a skeleton wizard! I wave my wand and say a spell! Nothing happens! My wand is a chopstick! It's very magical!
+G The flying broom | fly | cyl | DeskWood | A broomstick zooms round the room on its own, very fast, looking for somebody to ride it.
+G The owl | pop | sph | DoxieBrown | An owl skeleton pops up through the window with a letter in its beak. It's for you. It's late.
+S THE CUPBOARD UNDER THE STAIRS | small, cosy, and full of spiders | bedroom | DoxieBrown
+H Spider Friend Sid Spinal | M3k | I live in the cupboard under the stairs! With the spiders! They're my friends! They're skeleton spiders! Very crunchy!
+G The spider | pop | sph | Black | A spider skeleton drops down on a thread, says hello, and climbs back up.
+G The letter storm | fly | cube | Paper | A hundred letters fly in through the letterbox all at once. They're all the same letter.
+R THE HOME ALONE ROOM | for Home Alone: paint cans, tar, and a lot of marbles on the floor | dining | GlowRed
+H Prankster Kevin Kneebone | M3k | They left me home alone! It's the best! I've set up traps everywhere! Marbles! Paint cans! A tarantula! Nobody's coming! Yay!
+G The paint can | fly | cyl | GlowRed | A paint can swings down on a rope and bonks a burglar skeleton on the skull. Doink.
+G The marbles | slide | sph | GemWhite | A tray of marbles spills across the floor, and a burglar skeleton skates on them, flailing.
+S THE BURGLARS' HIDEOUT | the two burglars have a plan. it's a bad plan | crates | Black
+H Burglar Barry Bonefoot | M2s | The plan is: we go in, we take the stuff, we come out. What could go wrong? Everything. Everything could go wrong.
+G The tarantula | pop | sph | Black | A tarantula skeleton pops up on a burglar's face. He screams. He's a skeleton. He screams anyway.
+G The crowbar | shake | cyl | Metal | The crowbar shakes in a burglar's hand. He's scared of the house now. The house is winning.

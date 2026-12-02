@@ -1,0 +1,296 @@
+# THE FAR WING, floors 5-7 (continues 05_far_a.txt)
+
+FLOOR THE ANIMAL FLOOR | stripe:#e8f0d8 | wood:#c8a878
+R THE CAT ROOM | forty cats. all skeletons. all on the furniture | bedroom | DoxieBrown
+H Cat Lady Catherine Carpal Tunnel | F1o | Forty cats! Every one a skeleton! They purr like maracas! They knock everything off the table! Exactly like real cats!
+G The knocked off cup | drop | cyl | Porcelain | A cat skeleton stares at you, puts a paw on a cup, and slowly pushes it off the table. Crash. No regrets.
+G The cat in a box | pop | cube | Cardboard | A cat skeleton pops up out of a cardboard box. It's too small. It's perfect.
+S THE CAT FLAP DIMENSION | through the cat flap, to where cats go at night | space | GemPurple
+H Night Cat Nimbus Nictitans | M2g | Meow. Every cat goes through the flap at night and comes here. We have meetings. About you. You're doing fine.
+G The cat meeting | shake | cap | Black | A circle of cat skeletons sits in a meeting. One of them is taking notes. It's about you.
+G The laser dot | slide | sph | GlowRed | A red laser dot slides across the floor, and forty cats chase it in a stampede.
+R THE DOG KENNEL | very good boys, very good bones | farm | DoxieBrown
+H Dog Walker Dex Dewclaw | M3s | Fetch! Good boy! Fetch! He brought back a bone! It's his own leg! Good boy! Here, have your leg back!
+G The fetch bone | fly | cap | BoneWhite | A bone flies across the room, and a dog skeleton catches it. It's one of his own. He's very proud.
+G The wagging tail | shake | cyl | BoneWhite | A dog skeleton's tail wags so hard his whole back half wags too.
+S THE DOGHOUSE | the dog's actual house. it's very nice | bedroom | GiftRed
+H Doghouse Host Duke Dorsum Sellae | M2s | Woof! Welcome to my house! I have a bed, a bowl and four thousand chewed slippers! All of them yours!
+G The slipper pile | grow | cube | GemPink | A mountain of chewed slippers grows in the corner. None of them are a pair.
+G The squeaky toy | shake | sph | GlowYellow | A squeaky toy squeaks. Every dog in the building runs in.
+R THE PARROT AVIARY | parrots that repeat everything you say. even the rude things | garden | GlowGreen
+H Bird Keeper Bertha Brachial Plexus | F1s | Careful what you say in here. They repeat everything. Somebody said a very rude word in nineteen ninety. They're still saying it.
+G The talking parrot | shake | sph | GlowGreen | A parrot skeleton says: hello. Then: hello. Then: who's a pretty skeleton. Then something rude. Sorry.
+G The feather cloud | fly | sph | GlowRed | A cloud of red feathers bursts up as forty parrots take off at once.
+S THE PARROT SCHOOL | where the parrots learn new words | office | GlowGreen
+H Parrot Teacher Polly Pollicis | F1s | Today's word is: biscuit! Biscuit! Biscuit! They've learned it! Tomorrow's word is: please. They never learn please.
+G The blackboard | flip | cube | Black | The blackboard flips. Today's word: biscuit. Somebody's drawn a biscuit too.
+G The graduating parrot | pop | sph | GlowGreen | A parrot pops up in a tiny graduation hat. It knows forty words. Mostly biscuit.
+R THE HORSE STABLE | horses, hay and a lot of neighing | farm | DoxieBrown
+H Stable Hand Stanley Stifle | M2o | That's Thunder. That's Lightning. That's Kevin. Kevin's a horse skeleton too. He's the fastest. He can't stop. He just keeps going.
+G The horse | shake | cap | DoxieBrown | A horse skeleton neighs and shakes its mane. It doesn't have a mane. It shakes anyway.
+G The horseshoe | fly | cube | Metal | A horseshoe flies off and lands, clang, on a post. Ringer!
+S THE HAYLOFT | where the horses keep their secret snacks | crates | CornYellow
+H Hayloft Hattie Hamate Hook | F1k | Carrots! Apples! Sugar lumps! The horses hide them up here! Kevin's hidden four hundred carrots! He's very organised!
+G The carrot stash | grow | cyl | GlowOrange | A pile of hidden carrots grows bigger. Kevin's been busy.
+G The hay bale | drop | cube | CornYellow | A hay bale drops from above and lands with a soft flump.
+R THE PENGUIN PARADE | they waddle. that's the whole show | snow | Black
+H Penguin Keeper Pembroke Pedal | M2s | And here come the penguins! Waddle, waddle, waddle! That's it! That's the show! It's my favourite show!
+G The waddling penguins | slide | cap | Black | A line of penguin skeletons waddles across the ice, very seriously, one behind the other.
+G The fish bucket | shake | cyl | Metal | A bucket of fish skeletons rattles. Every penguin turns round at once.
+S THE PENGUIN DISCO | the penguins really let loose in here | neon | GemPink
+H Disco Penguin Percy Pinna | M3k | Waddle disco! Waddle left! Waddle right! Slide on your belly! Spin! Penguins are amazing dancers! Nobody knows!
+G The disco ball | spin | sph | GemWhite | A disco ball spins over a crowd of penguins all doing the same dance.
+G The belly slide | slide | cap | Black | A penguin belly slides across the dance floor and spins at the end. Ten out of ten.
+R THE ELEPHANT HOUSE | the elephant never forgets. who you are | farm | BoneSilver
+H Elephant Keeper Ellie Ethmoid Bulla | F1s | She never forgets. She remembers everybody who ever visited. She remembers you. You were here in a dream once. She remembers that too.
+G The trunk spray | fly | sph | PoolBlue | The elephant skeleton fills its trunk and sprays a jet of water right across the room.
+G The peanut | drop | sph | DoxieBrown | A single peanut drops from the ceiling. The elephant catches it with her trunk. Very gently.
+S THE ELEPHANT'S MEMORY ROOM | everything she's ever remembered | library | BoneSilver
+H Memory Archivist Morton Mammillary Body | M2o | Every visitor, every face, every sandwich anybody ate near her. All written down. Here's you. You had a cheese sandwich.
+G The memory book | flip | cube | Book2 | A memory book flips open to a page with your name in it. And a drawing of a cheese sandwich.
+G The memory box | spin | cube | DeskWood | A little box spins on the shelf. Inside: a peanut from nineteen fifty. She remembers it fondly.
+R THE MONKEY HOUSE | swinging, chattering and banana throwing | garden | GlowYellow
+H Monkey Minder Milo Metacarpal Head | M3s | They swing! They chatter! They throw bananas! Duck! Too late! Banana in the eye socket! They think it's hilarious!
+G The swinging monkey | slide | cap | DoxieBrown | A monkey skeleton swings across the room on a vine and lands on the minder's head.
+G The banana | fly | cyl | GlowYellow | A banana flies across the room and lands in a skull. Bullseye. The monkeys cheer.
+S THE BANANA BUNKER | where the monkeys keep the good bananas | crates | GlowYellow
+H Banana Banker Barry Basilic | M2s | Four thousand bananas! All perfectly ripe! The monkeys guard them day and night! You can have one! No you can't! They're watching!
+G The banana pyramid | grow | cube | GlowYellow | A pyramid of bananas grows up to the ceiling. A monkey sits on top like a king.
+G The banana peel | slide | cyl | GlowYellow | A banana peel slides across the floor. Somebody's about to slip.
+R THE REPTILE HOUSE | snakes, lizards and a tortoise who is very old | lab | GiftGreen
+H Reptile Keeper Roxanne Rugae | F1s | That tortoise is four hundred years old. He's been walking to his food bowl since eighteen thirty. He's nearly there.
+G The tortoise | slide | sph | GiftGreen | The ancient tortoise skeleton moves one centimetre towards its food bowl. The crowd goes wild.
+G The lizard | shake | cap | GlowGreen | A lizard skeleton does a little push up on a rock. Showing off.
+S THE TORTOISE'S DESTINATION | his food bowl. he'll be here in ten years | dining | GiftGreen
+H Bowl Waiter Wilfred Wolffian | M2o | I've been waiting with his lettuce for forty years. He's very close now. I can see him. He's waving. Very slowly.
+G The lettuce | spin | sph | GiftGreen | A lettuce spins on a plate. It's been changed nine thousand times. Always fresh. Just in case.
+G The welcome banner | flip | cube | GlowGold | A banner flips open: welcome, tortoise. It's been ready for forty years.
+R THE BEE HIVE | buzzing, honey, and a queen | garden | Honey
+H Beekeeper Beatrice Basihyoid | F1s | The bees are very friendly! They can't sting skeletons! There's nothing to sting! They just buzz round my ribs! It tickles!
+G The honey drip | drop | cyl | Honey | A drop of honey drips off the hive and lands on a skeleton's skull. He licks it. He can't lick.
+G The swarm | grow | sph | GlowYellow | The bee swarm puffs up into a buzzing cloud, then politely goes back into the hive.
+S THE QUEEN BEE'S CHAMBER | the queen is very busy | pillars | GlowGold
+H Queen Bee Bianca Bicuspid Valve | F1o | I am the queen! I have eight thousand children! They all want something! Honey! Pollen! A pony! No pony!
+G The royal jelly | shake | cyl | GlowGold | A pot of royal jelly wobbles. It's very important jelly.
+G The crown | spin | cyl | GlowGold | A tiny crown spins over the queen. She's very proud of it.
+R THE OWL ROOM | very wise owls. they mostly say hoo | library | DoxieBrown
+H Owl Keeper Orson Occipital Condyle | M2o | Ask the owls anything. They're very wise. Watch. What's two plus two? Hoo. See? Very wise. Hoo knows.
+G The owl head spin | spin | sph | DoxieBrown | An owl skeleton turns its head all the way round. Then round again. Show off.
+G The hoot | shake | sph | DoxieBrown | Hoo. Hoo. The whole room hoots at once.
+S THE OWL LIBRARY | the owls' own library. every book is about mice | library | DoxieBrown
+H Owl Librarian Olwen Oculomotor | F1o | Hoo. Every book in here is about mice. Mice of the world. Mice and how to catch them. Mice, a love story.
+G The mouse book | flip | cube | Book1 | A book about mice flips open. It's a cookbook. The mice in the next room are very worried.
+G The reading lamp | pop | cyl | GlowYellow | A tiny reading lamp pops on. An owl reads by it, glasses on the end of its beak.
+R THE FISH POND | koi, frogs and a heron who looks very innocent | water | GlowOrange
+H Pond Keeper Penelope Prepuce Pinna | F1o | That heron is not innocent. Look at him. Standing there. Pretending to be a statue. He's had four koi this week.
+G The koi | slide | cap | GlowOrange | A big orange koi skeleton glides across the pond, perfectly calm.
+G The heron | shake | cap | BoneSilver | A heron skeleton stands very still, then wobbles. He's not a statue. Everybody knows.
+S THE FROG CHOIR | the frogs rehearse every night | stage | GlowGreen
+H Frog Conductor Felix Flexor | M3s | Ribbit! Ribbit! Altos, ribbit higher! Basses, ribbit lower! Kevin, you're a toad, you're in the wrong choir!
+G The frog choir | shake | sph | GlowGreen | A row of frogs ribbits in harmony. One of them is a toad. He's very loud.
+G The lily pad stage | spin | cyl | GlowGreen | A lily pad stage spins round, and a frog takes a little bow.
+R THE BUTTERFLY HOUSE | hundreds of skeleton butterflies | garden | GemPink
+H Butterfly Keeper Bella Brachioradialis | F1k | Shh! Don't move! A butterfly's landed on your skull! Oh! It's beautiful! Oh! Another one! You're wearing a butterfly hat now!
+G The butterfly | fly | sph | GemPink | A butterfly skeleton flutters up and lands on a skeleton's nose. He goes cross-eyed. He doesn't have eyes.
+G The cocoon | pop | cap | LabWhite | A cocoon wobbles, splits, and a tiny skeleton butterfly crawls out and stretches its wings.
+S THE MOTH LOUNGE | the moths are jealous of the butterflies | neon | GlowYellow
+H Moth Manager Morris Moth Bone | M2g | Everybody loves the butterflies. Nobody loves us. We have a lamp. We love the lamp. The lamp is all we have.
+G The lamp | grow | sph | GlowYellow | A lamp glows brighter, and forty moths fly round it in a perfect circle. They're so happy.
+G The moth disco | spin | sph | GemWhite | A disco ball spins, and the moths go absolutely wild.
+
+FLOOR THE HISTORY FLOOR | panel:#c0a080 | stone:#b0aca4
+R THE CAVEMAN CAVE | the first skeletons. they invented the wheel. and the drum | cave | CaveRock
+H Caveman Grog Greater Wing | M2o | Grog invent wheel! Grog invent fire! Grog invent sandwich! Grog very busy! Grog need nap!
+G The stone wheel | slide | cyl | Stone | A stone wheel rolls across the cave floor. The very first wheel. It's square-ish.
+G The cave painting | flip | cube | CaveRock | A cave painting flips over. On the back: a drawing of a skeleton eating a sandwich.
+S THE FIRST KITCHEN | where the first sandwich was made | dining | CaveRock
+H Cave Chef Grub Gyral | M2s | First sandwich! Two rocks! Mammoth in middle! Very crunchy! Mostly rocks! Grub very proud!
+G The rock sandwich | shake | cube | Stone | A sandwich made of two rocks and a slab of mammoth wobbles on the table. Very historic.
+G The campfire | grow | cyl | GlowFlame | The world's first campfire flares up, and every caveman skeleton gasps.
+R THE ROMAN BATHS | togas, mosaics and a lot of steam | water | LabWhite
+H Senator Septimus Sphenoparietal | M2o | Friends, Romans, skeletons! Lend me your ears! You don't have ears! Lend me your skull, then! I'll give it back!
+G The toga | fly | cube | LabWhite | A toga flies off a skeleton in the steam and lands on a statue. The statue looks very smart now.
+G The mosaic | flip | cube | GiftBlue | A mosaic tile flips over. The whole mosaic is a picture of a skeleton in a bath.
+S THE GLADIATOR CHANGING ROOM | the gladiators are very nervous | office | Metal
+H Gladiator Gaius Gastrocnemius Head | M2s | I'm a gladiator! I'm very brave! I'm fighting a lion today! It's a lion skeleton! It's just as nervous as me!
+G The helmet | spin | sph | Metal | A gladiator's helmet with a huge plume spins on a stand.
+G The nervous lion | shake | sph | GlowOrange | A lion skeleton shakes in the corner. He doesn't want to fight anybody. He wants a nap.
+R THE PYRAMID BUILDERS' CAMP | stacking blocks since forever | ruins | CornYellow
+H Block Hauler Bek Bulbourethral | M2s | Pull! Pull! Another block! Four million to go! It's going to be a pyramid! Or a very big pile! Pull!
+G The giant block | slide | cube | CornYellow | A giant stone block slides across the floor on rollers, pulled by forty skeletons.
+G The plan | flip | cube | Paper | The plans for the pyramid flip over. On the back: a smaller pyramid. A practice pyramid.
+S THE ARCHITECT'S TENT | where the pyramid plans are made | office | CornYellow
+H Architect Akhet Alar Cartilage | M2o | Triangle. Triangle. Big triangle. Pointy at the top. I've designed forty pyramids. They're all the same pyramid.
+G The model pyramid | spin | cube | GlowGold | A golden model pyramid spins on the desk. It's the same as all the others. Lovely.
+G The measuring rope | slide | cyl | DoxieBrown | A knotted measuring rope slides across the floor, measuring everything. Even the cat.
+R THE CASTLE GREAT HALL | knights, banquets and a jester | dining | GlowGold
+H Court Jester Jingles Jugal Process | M3s | Why did the knight go to the dentist? To get his teeth crowned! Ha! I'm the jester! The king never laughs! Ha!
+G The banquet table | shake | cube | DeskWood | A banquet table rattles as forty skeletons bang their goblets. Hooray! For the king! Or something!
+G The jester's hat | spin | cyl | GiftRed | A jester's hat spins, and all its little bells jingle at once.
+S THE ROYAL TASTER'S CUPBOARD | the king's food taster checks everything | dining | GlowGold
+H Food Taster Theobald Tonsil | M2o | I taste the king's food to check it's safe! I'm a skeleton! It all falls straight through! I've no idea if it's safe!
+G The goblet | shake | cyl | GlowGold | A golden goblet wobbles. The taster sips. It goes straight through. Safe? Probably.
+G The pie | grow | cyl | DoxieBrown | A pie swells up. Four and twenty skeleton blackbirds pop out and sing.
+R THE PIRATE SHIP DECK | yo ho ho and a bottle of fizzy pop | water | DeskWood
+H Pirate Captain Peg Patella | M2s | Arr! Hoist the sails! Swab the deck! Walk the plank! The plank is very short! You just step off it onto the floor!
+G The plank | flip | cube | DeskWood | A skeleton walks the plank, flips off the end, and lands on the floor half a metre below. Arr.
+G The treasure map | flip | cube | Paper | A treasure map flips open. X marks the spot. The spot is under the captain's bed.
+S THE CROW'S NEST | the lookout at the top of the mast | ruins | DeskWood
+H Lookout Larry Lumbrical | M3k | Land ho! No, that's a cloud! Land ho! No, that's a whale! Land ho! No, that's the kitchen! We're still in the manor!
+G The telescope | spin | cyl | Brass | The lookout's telescope swings round. Land ho! It's the bathroom.
+G The pirate flag | flip | cube | Black | The pirate flag flips in the wind. It's a skull and crossbones. It's a self portrait.
+R THE VIKING LONGHOUSE | horns, beards and a lot of shouting | dining | DoxieBrown
+H Viking Chief Bjorn Bonesplitter | M2s | Skål! We raid! We feast! We sing! We raid the kitchen! We feast on sandwiches! We sing about the sandwiches!
+G The horned helmet | spin | sph | Metal | A horned helmet spins on a pole. The horns are very pointy. Mind your eye sockets.
+G The drinking horn | fly | cyl | BoneWhite | A drinking horn flies across the table and lands in the chief's hand. Skål!
+S THE LONGBOAT SHED | where the longboat is kept, very long | crates | DeskWood
+H Shipwright Sigrid Sigmoid Notch | F1s | Our longboat is the longest in the land! It's so long the front is in the shed and the back is in the next village!
+G The dragon prow | shake | sph | GlowGreen | The carved dragon on the front of the boat wobbles and roars. It's just the wind. Probably.
+G The oars | slide | cyl | DeskWood | A row of oars slides out of the boat and back in again. Practice.
+R THE KNIGHTS' ARMOURY | swords, shields and very squeaky armour | shelves | Metal
+H Squire Simon Scaphoid Tubercle | M3s | I polish the armour! Every day! It still squeaks! The knights clank everywhere! You can hear them three villages away!
+G The squeaky armour | shake | cap | Metal | A suit of armour squeaks, clanks, and falls over. Somebody needs oil.
+G The shield wall | spin | cyl | GiftRed | A round red shield spins off the wall and rolls across the floor like a wheel.
+S THE OIL CAN ROOM | the knights' most precious treasure | lab | Metal
+H Oil Keeper Ottilie Oblique Popliteal | F1s | One drop of oil, and the knights stop squeaking. For an hour. Then they squeak again. Forty cans a day.
+G The oil can | flip | cyl | Metal | An oil can tips and squirts a perfect drop onto a knee joint. Squeak stops. Silence. Bliss.
+G The oil puddle | grow | cyl | Black | An oil puddle spreads across the floor. A knight slides through it like he's on ice.
+R THE SAMURAI DOJO | discipline, honour, and very tidy shoes | stage | GiftRed
+H Samurai Sensei Sora Sustentaculum | M2o | Discipline. Patience. Line your shoes up neatly at the door. That is the first lesson. And the second. And the third.
+G The katana | spin | cyl | Metal | A wooden practice sword spins in the air and lands perfectly on its stand.
+G The tidy shoes | slide | cube | Black | A pair of shoes slides itself into a perfect line with the other shoes. Honour.
+S THE TEA CEREMONY ROOM | very slow, very calm tea | dining | GiftGreen
+H Tea Master Tomoko Temporal | F1o | We make the tea slowly. Very slowly. It takes four hours. You don't drink it. You look at it. It's very calming.
+G The whisk | shake | cyl | DeskWood | A bamboo whisk whisks green tea very slowly into a perfect froth.
+G The teacup | spin | cyl | Porcelain | A teacup turns three times on its saucer. Then you look at it. For a long time.
+R THE WILD WEST SALOON | swinging doors, a piano and a sheriff | dining | DoxieBrown
+H Sheriff Shane Shinbone | M2s | This manor ain't big enough for the two of us! It's very big! There's room for everybody! Never mind!
+G The swinging doors | flip | cube | DoorWood | The saloon doors swing open, and a tumbleweed rolls in. Nobody knows where it came from.
+G The honky tonk piano | shake | cube | Black | The saloon piano plays a jolly tune, very fast, very wrong.
+S THE SHERIFF'S JAIL | the only prisoner is a goat | ruins | Metal
+H Deputy Dusty Deltoid Tuberosity | M3s | The jail's been empty for years. Except the goat. The goat ate the sheriff's hat. He's serving ten years.
+G The goat | shake | cap | LabWhite | A goat skeleton in the cell bleats and chews the cell bars. He's not sorry.
+G The wanted poster | flip | cube | Paper | A wanted poster flips over. Wanted: the goat. For hat crimes.
+R THE VICTORIAN PARLOUR | very stiff collars, very small cakes | dining | GemPurple
+H Lady Prudence Pterygopalatine | F1o | One does not slouch. One does not laugh. One eats a very small cake with one's little finger out. One has no little finger. One improvises.
+G The tiny cake | spin | cyl | GemPink | A tiny cake spins on a tiny plate. It's the size of a coin. That's polite.
+G The stiff collar | grow | cyl | LabWhite | A very stiff collar puffs up so high the skeleton wearing it can't see over it.
+S THE SMELLING SALTS CUPBOARD | for when a lady faints. which is hourly | shelves | GlowGreen
+H Maid Matilda Metatarsophalangeal | F1s | A lady fainted! Smelling salts! A lady fainted! Smelling salts! Forty times a day. They faint at everything. A mouse. A loud noise. A cake.
+G The salts bottle | shake | cyl | GlowGreen | A little bottle of smelling salts rattles, ready for the next fainting.
+G The fainting couch | flip | cube | GemPurple | A fainting couch tips over. Somebody fainted on it again.
+R THE ROARING TWENTIES CLUB | jazz, flappers and the Charleston | neon | GlowGold
+H Flapper Fizzy Fibrous Joint | F1s | Twenty three skidoo! The bee's knees! The cat's pyjamas! I don't know what any of it means! Dance!
+G The jazz trumpet | shake | cyl | Brass | A jazz trumpet blasts out a note so smooth the whole room starts doing the Charleston.
+G The pearl necklace | spin | sph | GemWhite | A long pearl necklace spins round and round a skeleton's neck as she dances.
+S THE SECRET SPEAKEASY | knock three times. say the password | dining | Black
+H Doorman Dashiell Dorsal Pedal | M2s | Password? Wrong. Password? Wrong. Password? That's right! It's: please. Nobody ever guesses please.
+G The peephole | flip | cube | Black | A peephole slides open in the door. Two eye sockets look out. Password?
+G The fizzy pop | grow | cyl | GlowOrange | A glass of fizzy pop fizzes up and over. It's a very naughty drink in here. It's just pop.
+
+R THE GREEK THEATRE | masks, columns and a chorus that won't stop singing | pillars | LabWhite
+H Chorus Leader Kallisto Kneecap | F1s | We are the chorus! We tell you what's happening! A skeleton walks on! He walks off! We sing about it! For two hours!
+G The comedy mask | flip | cube | GlowGold | A smiling theatre mask flips over. On the back: a frowning one. Then it flips back. It can't decide.
+G The column | shake | cyl | LabWhite | A marble column wobbles. Somebody leaned on it during the big speech.
+S THE ORACLE'S CAVE | ask the oracle anything | cave | Mist
+H Oracle Ophelia Odontoid | F1o | Ask me anything. Will it rain? Maybe. Will you be happy? Probably. What's for dinner? Soup. It's always soup.
+G The oracle smoke | grow | sph | Mist | A cloud of mysterious smoke rises from a crack in the floor. It smells of soup.
+G The prophecy scroll | flip | cube | Paper | A scroll flips open. The prophecy says: you will find a secret room. You did. Well done.
+
+FLOOR THE SPACE FLOOR | concrete:#c0c8d8 | metal:#a0a8b8
+R THE ROCKET LAUNCH PAD | three, two, one... still on the ground | machines | GlowRed
+H Mission Control Mitch Masseteric | M2s | Three! Two! One! Lift off! No lift off! Three! Two! One! It's a cardboard rocket! It never goes anywhere! I love it!
+G The rocket | grow | cyl | LabWhite | The rocket shakes, smokes, rumbles, and rises one centimetre. Everybody cheers like it reached the moon.
+G The countdown clock | flip | cube | Black | The countdown clock flips: three, two, one, zero, minus one, minus two. Still waiting.
+S THE REAL LAUNCH ROOM | the rocket that actually works | space | GlowFlame
+H Real Astronaut Ripley Ridge | F1s | The cardboard rocket is a decoy. This one works. I've been to the moon four times. Nobody believes me. I have photos. They're blurry.
+G The working rocket | shake | cyl | Metal | The real rocket rumbles. A small flame flickers under it. Then it goes out. Maintenance day.
+G The blurry photo | flip | cube | Paper | A blurry photo flips over. It might be the moon. It might be a cheese.
+R THE MOON BASE | low gravity. skeletons bounce | space | LabWhite
+H Moon Walker Milo Mastoid Process | M3s | Boing! Boing! Low gravity! I can jump really high! Boing! I hit the ceiling! Boing! I hit it again!
+G The bouncing skeleton | pop | cap | BoneWhite | A skeleton bounces up to the ceiling in low gravity, bonks it, and drifts gently back down.
+G The flag | shake | cyl | GlowRed | A flag on the moon stands perfectly still. There's no wind. Then it wiggles. Somebody's poking it.
+S THE MOON CHEESE MINE | the moon IS made of cheese. we checked | cave | CornYellow
+H Cheese Miner Chester Chiasmal | M2s | Turns out the moon really is made of cheese! We mine it! It's a bit old! Very strong! Smell that!
+G The cheese pick | shake | cyl | Metal | A pickaxe chips a lump of moon cheese out of the wall. It's very holey.
+G The cheese cart | slide | cube | CornYellow | A mining cart full of moon cheese rolls past. Somebody's following it with crackers.
+R THE SPACE STATION | floating, eating out of tubes, and looking out of the window | space | Metal
+H Astronaut Annie Antecubital | F1s | Everything floats! The water floats! The food floats! My skull floats! Somebody grab my skull! It's drifting!
+G The floating sandwich | fly | cube | Honey | A sandwich floats across the station, slowly spinning. A skeleton chases it, also spinning.
+G The floating skull | spin | sph | BoneWhite | A skull spins slowly in mid-air. Its body is reaching for it from across the room.
+S THE SPACE TOILET | the most complicated toilet ever made | lab | Metal
+H Space Plumber Spud Sphincter | M2o | Forty switches. Twelve levers. A vacuum hose. A manual that's four hundred pages long. It's just a toilet. In space.
+G The toilet controls | shake | cube | Metal | Forty buttons on the space toilet light up at once. Somebody pressed the wrong one.
+G The manual | flip | cube | Book1 | The toilet manual flips open to chapter twelve: don't panic.
+R THE ALIEN EMBASSY | the aliens are very friendly. and very green | lab | AlienGlow
+H Alien Ambassador Zorp Zygomatic | M2g | Greetings, earthlings! Oh. Skeletons. Greetings, skeletons! Take me to your leader! Oh. He's a skeleton too.
+G The flying saucer | slide | cyl | AlienGlow | A tiny flying saucer zooms across the room, beeping, and parks in a cupboard.
+G The alien handshake | shake | cap | AlienGlow | An alien offers a handshake. It has nine fingers. Skeletons have five. It takes a long time.
+S THE ALIEN GIFT SHOP | souvenirs from planet Zorp | shelves | AlienGlow
+H Gift Shop Grob Gubernacular | M3s | Snow globes of Zorp! T-shirts of Zorp! Mugs of Zorp! Zorp is a very small planet. It looks like a bean.
+G The snow globe | shake | sph | Glass | A snow globe of planet Zorp shakes. It looks like a bean in a blizzard.
+G The alien mug | spin | cyl | AlienGlow | A mug that says I went to Zorp spins on the shelf. It glows in the dark.
+R THE OBSERVATORY DOME | the biggest telescope in the manor | space | NightSky
+H Astronomer Astrid Atlantooccipital | F1s | That's Mars! That's Jupiter! That's a skeleton on a spaceship waving! Hello! He waved back!
+G The dome | spin | cyl | Metal | The observatory dome rotates, slowly, with a great grinding noise.
+G The comet | fly | sph | GlowYellow | A comet flies across the window, trailing sparkles.
+S THE STAR NAMING OFFICE | name a star for just four pence | office | GlowYellow
+H Star Namer Stanislav Stapes | M2o | Name a star! Four pence! That one's called Gerald! That one's called Also Gerald! People like Gerald!
+G The star certificate | flip | cube | Paper | A star certificate flips over. Your star is called: Gerald.
+G The tiny star | spin | sph | GlowYellow | A tiny star spins in a jar. It's Gerald. He's very bright.
+R THE BLACK HOLE ROOM | everything gets pulled in. including socks | space | Black
+H Black Hole Scientist Bea Bulb | F1s | Careful! Don't get too close! Everything gets pulled in! Light! Time! Socks! Especially socks! That's where they go!
+G The black hole | grow | sph | Black | The black hole swells, and a sock gets slowly sucked across the room and into it.
+G The spaghetti | slide | cyl | CornYellow | A skeleton gets too close and stretches out like spaghetti. Then he walks back, fine.
+S THE OTHER SIDE OF THE BLACK HOLE | where all the socks come out | party | GemPink
+H Sock Receiver Sidney Sinusoidal | M3k | Every sock in the universe comes out here! Every one! Billions! None of them match! It's a sock party!
+G The sock rain | fly | sph | GemPink | A rain of odd socks pours out of a hole in the ceiling.
+G The sock mountain | grow | cyl | GiftBlue | A mountain of socks grows taller and taller.
+R THE MARS ROVER GARAGE | the rover is very slow and very lonely | machines | GlowRed
+H Rover Driver Rufus Radial Head | M2o | The rover drives one metre a day. It's been driving for ten years. It's very far away. It sends me photos of rocks. Lovely rocks.
+G The rover | slide | cube | Metal | A little rover rolls forward one centimetre and stops to take a photo of a rock.
+G The rock photo | flip | cube | GlowRed | A photo of a red rock flips up on the screen. Then another. Then the same rock again.
+S THE ROVER'S DIARY | the rover writes a diary every night | library | GlowRed
+H Diary Reader Dolores Dorsalis | F1s | Day four thousand. Saw a rock. Day four thousand and one. Saw the same rock. It's very moving. I cry every time.
+G The diary | flip | cube | Book3 | The rover's diary flips open. Today: rock. Yesterday: rock. Tomorrow: hoping for rock.
+G The rover photo wall | shake | cube | GlowRed | A wall of rock photos wobbles. Four thousand photos. All rocks. All different. Sort of.
+R THE ASTRONAUT TRAINING CENTRE | spinning chairs and space food | lab | LabWhite
+H Trainer Tara Thoracolumbar | F1s | Into the spinning chair! Spin! Spin! Now eat the space food! It's a pudding in a tube! Don't be sick! You can't be sick! You're a skeleton!
+G The spinning chair | spin | cube | Black | The spinning chair spins so fast the skeleton in it becomes a blur.
+G The food tube | shake | cyl | GemPink | A tube of space pudding squirts out across the room.
+S THE SPACE FOOD LARDER | dried, frozen and squeezed into tubes | shelves | GemWhite
+H Space Chef Sergei Sacrococcygeal | M2s | Freeze dried ice cream! Tube soup! Powdered sandwiches! Just add water! Most of it tastes like cardboard. Delicious cardboard.
+G The freeze dried ice cream | spin | cube | GemPink | A slab of freeze dried ice cream spins in its packet. It crumbles if you look at it.
+G The tube soup | drop | cyl | GlowOrange | A tube of soup drops off the shelf and squirts on the floor. It's tomato.
+R THE SATELLITE DISH ROOM | listening for aliens. they've called twice | machines | Metal
+H Radio Listener Ronald Ramus | M2o | Shh! I'm listening! Beep. Beep. That's the aliens! They're asking what the weather's like! I told them: drizzle!
+G The satellite dish | spin | cyl | Metal | The satellite dish swings round to face a different bit of sky. Beep. Wrong number.
+G The radio static | shake | cube | GlowGreen | The radio crackles and hisses. A tiny voice says: hello. Is this the pizza place?
+S THE ALIEN PHONE BOOK | every alien's number | library | AlienGlow
+H Phone Book Keeper Phoebe Pterygoid Hamulus | F1s | Zorp: four, four, four. Glorp: nine, nine. Florp: they don't have a phone. They have a very loud horn.
+G The phone book | flip | cube | AlienGlow | The alien phone book flips open. Every name is Zorp. It's a very confusing book.
+G The alien phone | shake | cube | AlienGlow | An alien phone rings with a noise like a kazoo. Nobody answers. It's for you.
+R THE PLANET MODEL ROOM | the solar system, made of fruit | party | GlowOrange
+H Fruit Astronomer Fennimore Fovea Centralis | M3s | The sun's a grapefruit! Earth's a grape! Jupiter's a melon! Pluto's a pea! Pluto's not even a planet anymore! He's still a pea!
+G The melon Jupiter | spin | sph | GlowOrange | A melon spins on a stick in the middle of a fruit solar system.
+G The pea Pluto | shake | sph | GlowGreen | A tiny pea on the end of a wire wobbles. Is he a planet? He doesn't care. He's a pea.
+S THE PLUTO SUPPORT GROUP | for small things that got left out | dining | GemPurple
+H Pluto Pal Penrose Pubic Arch | M2o | Welcome to the group. Pluto's here. So's the little toe. And the appendix. And Kevin. We all got left out of something.
+G The support circle | shake | cap | GemPurple | A circle of chairs wobbles. Everyone in the group nods kindly at Pluto.
+G The tissues | pop | cube | LabWhite | A box of tissues pops up. Pluto's crying. Happy tears. He's been included.
+R THE ZERO GRAVITY GYM | lift weights. they're weightless | space | GlowYellow
+H Space Trainer Gus Gravity Groove | M2s | Lift it! It weighs nothing! You're so strong! Look at you go! Lift the whole gym! It weighs nothing! You're amazing!
+G The floating weights | fly | cyl | Metal | A set of weights floats up off the rack and drifts gently across the gym.
+G The space treadmill | slide | cube | Black | A treadmill rolls along, and a skeleton runs on it, strapped down with bungee cords.
+S THE SPACE NAP POD | astronauts sleep standing up | bedroom | GemWhite
+H Napping Astronaut Nadia Nasolacrimal | F1s | Zzz. I sleep standing up, strapped to the wall. Very comfortable. Zzz. Sometimes I float off. Zzz. I wake up in the kitchen.
+G The sleeping bag | shake | cap | GiftBlue | A sleeping bag strapped to the wall wobbles. A gentle snore comes out.
+G The floating pillow | fly | cube | LabWhite | A pillow drifts off across the room, slowly, looking for its astronaut.
+R THE ROBOT DOG KENNEL | space dogs that are robots that are skeletons | machines | Metal
+H Robo Vet Roberta Retromolar | F1s | This is Sparky. He's a robot dog skeleton. He fetches satellites. Good boy, Sparky! Fetch the moon!
+G The robot dog | shake | cap | Metal | A robot dog skeleton wags its metal tail and beeps happily.
+G The fetch satellite | fly | sph | Metal | A small satellite flies across the room, and the robot dog fetches it back. Good boy.
+S THE SPACE DOG HALL OF FAME | the bravest dogs in space | pillars | GlowGold
+H Hall Keeper Henrietta Hilum | F1o | These are the bravest dogs who ever went to space. Rocket. Biscuit. Sir Woofington. They all came back. All very good dogs.
+G The dog statue | spin | cap | GlowGold | A golden statue of a space dog spins slowly on its plinth.
+G The medal | shake | cyl | GlowGold | A medal for being a very good dog in space wobbles in a glass case.

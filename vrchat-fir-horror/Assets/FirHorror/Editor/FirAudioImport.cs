@@ -18,6 +18,15 @@ public class FirAudioImport : AssetPostprocessor
         var s = imp.defaultSampleSettings;
         s.loadType = AudioClipLoadType.CompressedInMemory;
         s.preloadAudioData = false;
+        // Rattlebone Manor's 1,700 voice lines: a little more compression, so the world stays small enough to upload (and
+        // fits on Quest). They're narrow-band speech already, so they don't sound any different.
+        if (assetPath.StartsWith("Assets/FirHorror/Audio/Mansion/"))
+        {
+            s.compressionFormat = AudioCompressionFormat.Vorbis;
+            s.quality = 0.3f;
+            s.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate;
+            s.sampleRateOverride = 16000;
+        }
         imp.defaultSampleSettings = s;
     }
 }

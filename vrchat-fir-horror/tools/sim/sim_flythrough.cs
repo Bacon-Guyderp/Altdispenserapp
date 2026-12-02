@@ -143,6 +143,21 @@ public static class SimFly {
     var all = root.GetComponentsInChildren<Transform>(true);
     Func<string, Transform> F = n => all.First(t => t.name == n && t.Find("Contents") != null);
     Func<Transform, float, float, float, Vector3> In = (f, x, y, z) => f.TransformPoint(new Vector3(x, y, z));
+    if (Environment.GetEnvironmentVariable("FLY_WINGS") == "1") {   // the wings
+      Cam(new Vector3(-70f, 30f, -20f), new Vector3(0f, 8f, 80f), 2.2f);                    // everything, from high up
+      Cam(new Vector3(-52f, 1.7f, 20f), new Vector3(-45f, 2f, 90f), 2.2f);                  // the garden path between the wings
+      Cam(new Vector3(-37f, 1.7f, 90f), new Vector3(20f, 1.5f, 90f), 2.2f);                 // the Tribute Wing's ground floor corridor
+      foreach (var n in new[] { "THE PLUMBER ROOM", "THE SPEEDY HEDGEHOG ROOM", "THE PAC-MAN ROOM", "THE GALAXY FAR AWAY ROOM", "THE BAT CAVE ROOM", "THE PIZZA KITCHEN", "THE HAUNTED NURSERY", "THE MOON BASE" }) {
+        var f = F(n); Cam(In(f, 0f, 1.75f, -3.6f), In(f, 0f, 1.4f, 3f), 2.2f);
+      }
+      var wp = All<FirSecret>(A).First(x => x.door.name.Contains("WARP PIPE"));
+      var pr = F("THE PLUMBER ROOM");
+      Sim.Press(A, wp);
+      Cam(In(pr, -1.2f, 1.7f, -1.5f), wp.door.position + new Vector3(0, 1.3f, 0), 2.2f);
+      var wz = F("THE WARP PIPE");
+      Cam(In(wz, 1.4f, 1.7f, -3.4f), In(wz, -0.4f, 1.3f, 2.5f), 2.2f);
+      return;
+    }
     Cam(new Vector3(-2f, 1.7f, -43f), new Vector3(-2f, 5f, -10f), 2.2f);                       // the gate and the house
     Cam(new Vector3(18f, 9f, -40f), new Vector3(5f, 6f, 0f), 2.2f);                             // from the side: the whole front
     var foyer = F("THE FOYER");
