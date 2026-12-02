@@ -6,10 +6,11 @@
   X|title|sub|style|wall|floor|accent|mech|label                     the secret-secret room (behind the attic's north secret room)
   H|name|hex|act|voice|line                                         the room's skeleton host
   G|name|kind|shape|sx,sy,sz|mat|amount|lift|voice|line             one of its gags
+  E|name|hex|act|voice|line                                         one of the room's other two skeletons (tools/mansion/extras/*.txt)
   C|code                                                            the Bone Vault's keypad code
   B|name|x|z                                                        a wing: the levels after it belong to it, built at (x, 0, z)
 The wings come from tools/mansion/wings/*.txt (see WINGS below for their format).
-The n-th R/S/X line's clips are Mansion/mn_{n:03}h (host), mn_{n:03}g0 and g1 (gags).
+The n-th R/S/X line's clips are Mansion/mn_{n:03}h (host), mn_{n:03}g0 and g1 (gags), and mn_{n:03}x0 and x1 (the other two).
 """
 import importlib.util, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -68,8 +69,18 @@ def main():
             assert kind in KINDS and shape in SIZE and mat in known and gvoice in VOICES, title + ": " + gname
             lift = "0" if kind in ("pop", "drop", "slide", "fly") else "1"
             rows.append("|".join(["G", gname, kind, shape, SIZE[shape], mat, AMOUNT.get(kind, "2"), lift, gvoice, gline]))
+        ex = EXTRAS.get(title)
+        assert ex is not None and len(ex) == 2, title + ": needs two more skeletons in tools/mansion/extras (has " + str(len(ex or [])) + ")"
+        for i, (role, evoice, eline) in enumerate(ex):
+            assert evoice in VOICES and "|" not in eline and not BANNED.search(eline) and not BANNED.search(role), title + ": " + role
+            ename = next(role + " " + b for b in BONES[(k * 7 + i * 13) % len(BONES):] + BONES if role + " " + b not in names)
+            names.add(ename)
+            rows.append("|".join(["E", ename, HEX[(k * 5 + i * 3 + 1) % len(HEX)], str(EXTRA_ACTS[(k * 2 + i) % len(EXTRA_ACTS)]), evoice, eline]))
+        used.add(title)
         n += 1
 
+    load_extras()
+    used = set()
     rooms = 0
     for title, y, cwall, cfloor, north, south, sn, ss in m.LEVELS:
         check_surface(cwall, title); check_surface(cfloor, title)
@@ -88,8 +99,45 @@ def main():
     wr, ws = wings(room, rows)
     rooms += wr
     rows.append("C|" + m.VAULT_CODE)
+    left = set(EXTRAS) - used
+    assert not left, "extras for rooms that don't exist: " + ", ".join(sorted(left))
     open(OUT, "w", encoding="utf-8").write("\n".join(rows) + "\n")
     print(rooms, "rooms and", n - rooms, "secret rooms ->", os.path.relpath(OUT))
+
+
+# ----------------------------------------------------------------------------------------------------- the other skeletons
+# Every room has its host and two more skeletons. tools/mansion/extras/*.txt:
+#   @ ROOM TITLE
+#   role | voice | line        (twice). Each gets a bone for a surname ("Guest Ulna"), a colour and a routine.
+EXTRAS = {}
+BONES = ["Ulna", "Radius", "Femur", "Tibia", "Fibula", "Patella", "Sternum", "Clavicle", "Scapula", "Humerus", "Pelvis", "Sacrum",
+         "Coccyx", "Mandible", "Maxilla", "Vomer", "Hyoid", "Atlas", "Axis", "Talus", "Cuboid", "Ilium", "Ischium", "Pubis",
+         "Carpal", "Tarsal", "Phalanx", "Rib", "Vertebra", "Skull", "Jawbone", "Knuckle", "Kneecap", "Shinbone", "Thighbone",
+         "Wishbone", "Funnybone", "Backbone", "Cheekbone", "Collarbone", "Anklebone", "Hipbone", "Breastbone", "Elbow", "Heel",
+         "Toe", "Thumb", "Pinkie", "Molar", "Incisor", "Canine", "Lumbar", "Thoracic", "Cervical", "Cranium", "Zygoma",
+         "Malleus", "Incus", "Stapes", "Lacrimal", "Nasal", "Palatine", "Ethmoid", "Sphenoid", "Temporal", "Parietal",
+         "Occipital", "Frontal", "Hamate", "Lunate", "Trapezium", "Pisiform", "Scaphoid", "Capitate", "Navicular", "Cuneiform"]
+EXTRA_ACTS = [18, 23, 28, 31, 4, 8, 13, 16, 20, 22, 25, 27, 29, 30, 32, 1, 3, 5, 9, 10, 11, 12, 14, 15, 17, 19, 21, 24, 26, 0, 2, 6]
+
+
+def load_extras():
+    import glob
+    EXTRAS.clear()
+    for path in sorted(glob.glob(os.path.join(HERE, "extras", "*.txt"))):
+        cur = None
+        for ln, raw in enumerate(open(path, encoding="utf-8"), 1):
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            where = os.path.basename(path) + ":" + str(ln)
+            if line.startswith("@ "):
+                cur = line[2:].strip()
+                assert cur not in EXTRAS, where + ": " + cur + " twice"
+                EXTRAS[cur] = []
+                continue
+            f = [x.strip() for x in line.split(" | ")]
+            assert cur is not None and len(f) == 3, where + ": " + line
+            EXTRAS[cur].append(tuple(f))
 
 
 # ----------------------------------------------------------------------------------------------------------- the wings

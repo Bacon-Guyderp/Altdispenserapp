@@ -1555,17 +1555,18 @@ def mansion_lines():
     path = os.path.join(os.path.dirname(OUT), "Data", "mansion.txt")
     if not os.path.exists(path):
         return
-    n, gi = -1, 0
+    n, gi, ei = -1, 0, 0
     for line in open(path, encoding="utf-8"):
         p = line.rstrip("\n").split("|")
-        if not p or p[0] not in ("R", "S", "X", "H", "G"):
+        if not p or p[0] not in ("R", "S", "X", "H", "G", "E"):
             continue
         if p[0] in ("R", "S", "X"):
-            n, gi = n + 1, 0
+            n, gi, ei = n + 1, 0, 0
             continue
-        voice, text = (p[4], p[5]) if p[0] == "H" else (p[8], p[9])
-        name = f"Mansion/mn_{n:03d}" + ("h" if p[0] == "H" else f"g{gi}")
+        voice, text = (p[8], p[9]) if p[0] == "G" else (p[4], p[5])
+        name = f"Mansion/mn_{n:03d}" + ("h" if p[0] == "H" else f"g{gi}" if p[0] == "G" else f"x{ei}")
         if p[0] == "G": gi += 1
+        if p[0] == "E": ei += 1
         v, speed, pitch, rate, kind = WING4_VOICES[voice]
         filt = AREA_FILTERS[kind].replace("{v:.3f}", f"{1.8 * SKELETON_BOOST:.3f}")
         yield (name, v, speed, pitch, text, f"asetrate=16000*{rate},aresample=22050," + filt)

@@ -24,8 +24,8 @@ setup creates its own scene, `Assets/FirHorror/Rattlebone Manor.unity`, and you 
   * **the Tribute Wing:** unofficial fan tributes to real franchises (see below)
   * **the Far Wing:** a haunted floor, sports, music, travel, animals, history and space
 * **In all: 308 rooms and 261 secret rooms.**
-* **Every room has a skeleton host** (press them) **and two gags.** That's 569 voiced, captioned hosts (with the
-  secret rooms) and 1,138 voiced gags. Each room has its own wallpaper or panelling, its own floor, a rug, a
+* **Every room has at least three skeletons and two gags:** its host, and two more either side of the rug (press
+  them all). That's 1,707 voiced, captioned skeletons and 1,138 voiced gags. Each room has its own wallpaper or panelling, its own floor, a rug, a
   chandelier, furniture to suit it, a window (above ground), and its title on the back wall.
 * **The stairs** are in the tower at the east end of each corridor. Each flight runs east up the north half of
   the tower to the next floor; walk back along that floor's walkway to its corridor. To go down, go along the
@@ -83,12 +83,14 @@ want the same year).
 
 * **The rooms:**
   * The house's rooms are in `tools/mansion/rooms.py`.
+  * The two other skeletons in every room are in `tools/mansion/extras/*.txt`: each one is the room's title,
+    then a role, a voice and a line. Each gets a bone for a surname, a colour and a routine.
   * The wings are in `tools/mansion/wings/*.txt`, one line per thing (the format is at the top of the WINGS section
     of `gen.py`). The walls, floors, routines and ways into the secret rooms are picked for them.
   * Run `python tools/mansion/gen.py` to write
   `Assets/FirHorror/Data/mansion.txt` (it also checks that every material, style, voice and routine exists, and
   that nothing mentions a tree).
-  * Then run `python tools/make_voices.py --mansion` to record the 1,707 lines into `Audio/Mansion/` and add their
+  * Then run `python tools/make_voices.py --mansion` to record the 2,845 lines into `Audio/Mansion/` and add their
     captions.
   * Unity compresses these lines a little harder than the rest (FirAudioImport), so the world stays small enough to
     upload.
@@ -102,11 +104,12 @@ want the same year).
   * `Scripts/FirSecretTally.cs`: the foyer's count.
   * The keypad is Fir Warning's `FirCodeLock`, which now also tells the count.
   * `FirCuller` can now take a height band, so each half of each floor sleeps (hosts, gags, furniture and secret
-    doors) unless you're on it. That leaves about 30 per-frame scripts awake instead of 2,167.
-* **The test:** `bash tools/sim/run_mansion.sh` builds the manor in the simulator and runs 31 checks:
+    doors) unless you're on it. That leaves about 50 per-frame scripts awake instead of 3,305.
+* **The test:** `bash tools/sim/run_mansion.sh` builds the manor in the simulator and runs 33 checks:
   * it walks from the lawn through the gate and the front door, into all 308 rooms, up all 21 flights of stairs,
     and along the garden path to every wing
-  * it presses all 569 hosts and 1,138 gags
+  * it checks every room has at least three skeletons, none of them in the way in
+  * it presses all 1,707 skeletons and 1,138 gags
   * it opens all 261 secret rooms, and cracks every keypad with the code from the portrait
   * it uses every directory and checks the culler
   * it checks that nothing tree-like is in the world
@@ -666,7 +669,7 @@ Late joiners get the current state quietly: no teleport, no replayed gags. They 
 
 **Rattlebone Manor** (the mansion of gags, a separate world) has its own package:
 1. Build it with `python tools/make_unitypackage.py --mansion`. That writes **`RattleboneManor.unitypackage`**, about
-   78 MB: the same scripts and builder, but only the manor's voices and the shared sound effects.
+   100 MB: the same scripts and builder, but only the manor's voices and the shared sound effects.
 2. Import it into a VRChat world project (Worlds SDK 3.5 or newer, with UdonSharp).
 3. Unity asks **"Set up Rattlebone Manor now?"**. Click **Set it up**, or use **Rattlebone Manor > One-Click Setup**
    later. Either way it waits for Unity to finish importing and compiling, imports TextMeshPro's essentials if

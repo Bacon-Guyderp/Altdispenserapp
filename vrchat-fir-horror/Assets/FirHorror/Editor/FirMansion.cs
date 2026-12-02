@@ -42,6 +42,7 @@ public static partial class FirCheckBuilder
         public string title, sub, style, wall, floor, accent, mech, label;
         public string host, hex, voice, line; public int act;
         public readonly List<string[]> gags = new List<string[]>();
+        public readonly List<string[]> extras = new List<string[]>();   // the room's other skeletons (E lines)
         // worked out while building
         public Transform frame; public float cx, cz, y0, w; public int area = -1;
     }
@@ -143,7 +144,7 @@ public static partial class FirCheckBuilder
         RenderSettings.ambientLight = new Color(0.3f, 0.3f, 0.3f);
         int rooms = mLevels.Sum(l => l.north.Count(r => r.kind == 'R') + l.south.Count(r => r.kind == 'R'));
         int hosts = root.GetComponentsInChildren<FirRainbowSkeleton>(true).Length, gags = root.GetComponentsInChildren<FirGag>(true).Length;
-        report.Insert(0, "Rattlebone Manor: " + mBuildings.Count + " buildings, " + mLevels.Count + " floors, " + rooms + " rooms and " + mSecretsBuilt.Count + " secret rooms; " + hosts + " skeleton hosts and " + gags + " gags");
+        report.Insert(0, "Rattlebone Manor: " + mBuildings.Count + " buildings, " + mLevels.Count + " floors, " + rooms + " rooms and " + mSecretsBuilt.Count + " secret rooms; " + hosts + " skeletons (at least three in every room) and " + gags + " gags");
         AssetDatabase.SaveAssets();
         Selection.activeGameObject = root.gameObject;
         foreach (var r in report) Debug.Log("Rattlebone Manor: " + r);
@@ -183,6 +184,7 @@ public static partial class FirCheckBuilder
                     mSuper = cur; break;
                 case "H": cur.host = p[1]; cur.hex = p[2]; cur.act = int.Parse(p[3]); cur.voice = p[4]; cur.line = p[5]; break;
                 case "G": cur.gags.Add(p); break;
+                case "E": cur.extras.Add(p); break;
                 case "C": mCode = p[1]; break;
             }
         }
@@ -481,6 +483,15 @@ public static partial class FirCheckBuilder
         Vector3 hostAt = foyer ? V(-2.3f, 0, 1.2f) : secretRoom ? V(entrySide == 0 ? 0 : -entrySide * 0.4f, 0, 0.6f) : V(0, 0, 1.7f);
         float hostYaw = secretRoom && entrySide != 0 ? (entrySide > 0 ? 60f : -60f) : 180f;
         if (r.host != null) Folk(c, r.host, r.hex, r.act, hostAt, hostYaw, clip + "h");
+        // the other two skeletons, either side of the rug (clear of the way in, the gags and any secret door)
+        for (int k = 0; k < r.extras.Count && k < 2; k++)
+        {
+            var e = r.extras[k];
+            float side = k == 0 ? -1f : 1f;
+            Vector3 at = foyer ? V(side * 1.35f, 0, -0.2f) : secretRoom ? V(side * 1.05f, 0, -0.75f) : V(side * 1.45f, 0, 0.35f);
+            float yaw = secretRoom ? (k == 0 ? 150f : 210f) : (k == 0 ? 160f : 200f);
+            Folk(c, e[1], e[2], int.Parse(e[3]), at, yaw, clip + "x" + k, secretRoom ? 0.85f : 0.92f);
+        }
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         float gx = secretRoom ? 0.95f : 2.25f;
         for (int k = 0; k < r.gags.Count && k < 2; k++)

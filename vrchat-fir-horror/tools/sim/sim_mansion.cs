@@ -53,7 +53,7 @@ public static class SimMansion {
     Console.WriteLine("\n== Building");
     foreach (var l in Sim.BuildLog.Where(l => l.Contains("Rattlebone Manor") || l.Contains("problem"))) Console.WriteLine("  log: " + l);
     Check(!Sim.BuildLog.Any(l => l.Contains("problem")), "the build reports no problems");
-    Check(Sim.BuildLog.Any(l => l.Contains("4 buildings, 25 floors, 308 rooms and 261 secret rooms; 569 skeleton hosts and 1138 gags")), "4 buildings, 25 floors, 308 rooms, 261 secret rooms, 569 hosts, 1138 gags");
+    Check(Sim.BuildLog.Any(l => l.Contains("4 buildings, 25 floors, 308 rooms and 261 secret rooms; 1707 skeletons (at least three in every room) and 1138 gags")), "4 buildings, 25 floors, 308 rooms, 261 secret rooms, 1707 skeletons, 1138 gags");
 
     Console.WriteLine("\n== No trees");
     var banned = new HashSet<string> { "Check_Wall", "Check_Wall2", "Check_WallGreen", "Check_WallDark", "Check_Needles", "Check_ScareGreen", "Check_Hedge", "Check_WindowSnow", "Check_Trunk", "Check_PixelPine" };
@@ -88,6 +88,21 @@ public static class SimMansion {
       if (!Blocked(A, route, out what) && Floored(A, route, out where)) reach++; else notReached.Add(f.name + " (" + what + where + ")");
     }
     Check(rooms == 308 && reach == rooms, reach + " of " + rooms + " rooms walk in from the corridor" + (notReached.Count > 0 ? " | " + string.Join(", ", notReached.Take(5)) : ""));
+
+    {
+      var allFrames = root.GetComponentsInChildren<Transform>(true).Where(t => t.Find("Contents") != null && t.Find("Floor") != null).ToList();
+      var few = allFrames.Where(f => f.Find("Contents").GetComponentsInChildren<FirRainbowSkeleton>(true).Length < 3).Select(f => f.name).ToList();
+      Check(allFrames.Count == 569 && few.Count == 0, "all " + allFrames.Count + " rooms have at least three skeletons" + (few.Count > 0 ? " | not: " + string.Join(", ", few.Take(5)) : ""));
+      var blocked = new List<string>();
+      foreach (var f in allFrames) {
+        bool sec = f.GetComponentsInChildren<TMPro.TextMeshPro>(true).Any(t => t.name == "Plaque text");
+        if (sec) continue;
+        // the two new skeletons stand clear of the way from the door to the middle of the room
+        var route = new[] { W(f, 0, -4.5f) + new Vector3(0, 0.05f, 0), W(f, 0, 0f) + new Vector3(0, 0.05f, 0) };
+        if (Blocked(A, route, out what)) blocked.Add(f.name + ": " + what);
+      }
+      Check(blocked.Count == 0, "...and none of them stands in the way in" + (blocked.Count > 0 ? " | " + string.Join(", ", blocked.Take(4)) : ""));
+    }
 
     Console.WriteLine("\n== The stairs, in every building");
     var buildings = new List<Transform>();
@@ -137,7 +152,7 @@ public static class SimMansion {
       if (spoke && cap) hostOk++; else hostBad.Add(h.name + (spoke ? "" : " (silent)") + (cap ? "" : " (no caption)"));
     }
     Sim.Run(8f);
-    Check(hosts.Count == 569 && hostOk == hosts.Count, hostOk + " of " + hosts.Count + " skeleton hosts speak their line, with a caption" + (hostBad.Count > 0 ? " | " + string.Join(", ", hostBad.Take(6)) : ""));
+    Check(hosts.Count == 1707 && hostOk == hosts.Count, hostOk + " of " + hosts.Count + " skeletons speak their line, with a caption" + (hostBad.Count > 0 ? " | " + string.Join(", ", hostBad.Take(6)) : ""));
     var gf = typeof(FirGag).GetField("running", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
     var gags = All<FirGag>(B);
     var home0 = gags.ToDictionary(g => g, g => g.target.localPosition); var rot0 = gags.ToDictionary(g => g, g => g.target.localRotation); var sc0 = gags.ToDictionary(g => g, g => g.target.localScale);

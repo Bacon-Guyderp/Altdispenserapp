@@ -1,0 +1,505 @@
+# The East Wing's other skeletons.
+@ THE KNITTING CIRCLE
+Purler | F1s | Purl two, drop one, pick it up, drop it again. I've been knitting the same row since Tuesday.
+Wool Winder | M3k | I hold the wool while Nan winds it! My arms are full! My ribs are full! I'm made of wool now!
+@ THE YARN VAULT
+Yarn Guard | M2s | Nobody touches the glowing yarn. Nobody. Not even me. I just stand next to it.
+Sheep | M2o | Baa. I'm the sheep the cashmere came from. I'm a skeleton now. I came to visit my wool.
+@ THE STAMP COLLECTION
+Stamp Licker | M3s | I lick the stamps. Well. I don't have a tongue. I just sort of breathe on them.
+Pen Pal | F1s | I write a letter every day just to use his stamps. I don't know anyone. I write to myself.
+@ THE RAREST STAMP ROOM
+Nervous Collector | M3s | I'm going to look at it. Just look. I'm looking. I'm overwhelmed. I need a sit down.
+Insurance Man | M2o | That stamp is insured for four million pounds. Please don't sneeze.
+@ THE MODEL SHIP ROOM
+Glue Sniffer | M3s | No, not like that. I sniff the glue to check it's the right glue. It's the right glue.
+First Mate | F1s | Aye aye, captain! The ship in the bottle's ready! It's very small! So am I!
+@ THE BOTTLE IN A SHIP
+Tiny Sailor | M3k | I sail the tiny ship! Inside the bottle! Inside the bigger ship! Ahoy!
+Bottle Cleaner | F1s | I clean the bottle from the inside. Every day. It's very hard to see out.
+@ THE PUZZLE ROOM
+Helper | F1k | I've found a piece! It's sky! I've found another! Also sky! It's all sky!
+Box Holder | M2s | I hold up the box so he can see the picture. My arms are tired. The picture is just sky.
+@ THE CORNER PIECE CLOSET
+Edge Piece | M3s | I'm an edge piece. Not a corner. I'm not allowed in here. I'm visiting.
+Sorter | F1s | Top left corners here. Top right there. Somebody's put a bottom left in the wrong box. Again.
+@ THE POTTERY STUDIO
+Clay Fetcher | M3k | Clay! More clay! It's so squishy! I've made a skull! Everyone makes a skull!
+Glazer | F1s | I paint the pots. Blue, green, red. They're still skulls. Very colourful skulls.
+@ THE BROKEN POT ROOM
+Gold Painter | F1s | I fill the cracks with gold. Broken things can be beautiful. That's the whole idea.
+Clumsy Customer | M3s | I broke three of these. I'm very sorry. I keep coming back to see them fixed.
+@ THE BIRDWATCHING LOFT
+Second Twitcher | F1s | I've seen one bird. Once. In nineteen eighty two. I still talk about it.
+Bird Caller | M3s | Tweet tweet! Caw caw! Coo coo! Nothing. The birds are very good at ignoring me.
+@ THE HIDE
+Pigeon in Disguise | M2g | Coo. I'm wearing a moustache. I'm a pigeon pretending to be a skeleton pretending to be a bird.
+Feather Tailor | F1s | I make the feather costumes. One feather at a time. It's very itchy work.
+@ THE TRAIN SPOTTERS' ROOM
+Flask Holder | M2o | Tea? It's going to be a long wait. It's always a long wait.
+Notebook Kid | M3k | I've written down every train I've seen! Here's the list! It's empty!
+@ THE TINY STATION
+Tiny Porter | M3k | Carry your bags, sir? Your bags are bigger than me! I'll try!
+Tiny Ticket Inspector | F1k | Tickets please! Tiny tickets! For tiny trains! This one's a crumb! You can't ride with a crumb!
+@ THE MAGIC CLUB
+Volunteer | M3s | He sawed me in half! Twice! I've lost track of which half I am!
+Rabbit | M3k | I'm the rabbit! I live in the hat! It's very dark in there! Lots of scarves!
+@ THE MAGICIAN'S SECRET ROOM
+Mirror Polisher | F1s | Every trick here is mirrors. I polish them all. Don't tell anyone. Magic is mirrors.
+Card Counter | M2s | Fifty two cards. All aces of spades. I've told him it's suspicious. He doesn't listen.
+@ THE GARDEN GNOME COLLECTION
+Gnome Counter | M3s | Three hundred and two. Three hundred and three. They keep multiplying. Help.
+Watering Gnome | M3k | I'm not a gnome! I'm a skeleton in a gnome hat! I fit in! Shh!
+@ THE GNOME HQ
+Gnome Spy | M2g | I've been undercover in the garden for forty years. The plan is nearly ready.
+Gnome Cook | F1s | Gnome soup for the troops! It's soup. With a little hat in it. Gnome tradition.
+@ THE COIN ROOM
+Coin Polisher | F1s | Every coin gets polished on Tuesdays. Even the biscuit one. Very shiny biscuit.
+Tourist | M3s | Can I flip one? Just one? Heads! Heads again! Is this a trick coin?
+@ THE PIGGY BANK VAULT
+Penny Feeder | F1k | One penny a day! Every day! It's getting very heavy! It oinks when I feed it!
+Hammer Holder | M2s | I've been told never to use this hammer. I just hold it. In case.
+@ THE LAUNDRY FOLDING CLUB
+Challenger | M3s | Today I take the fitted sheet title! I've been training on pillowcases! I'm ready!
+Referee | F1s | The fold must be square. The corners must be crisp. The sheet must not win. It always wins.
+@ THE ODD SOCK SANCTUARY
+Spotty Sock | M3k | I'm a spotty sock! I've found a stripy sock! We're in love! It's very silly!
+Sock Puppet | M2s | Hello! I'm a sock puppet. I've got a skeleton hand in me. It's very bony.
+@ THE CROSSWORD ROOM
+Clue Reader | F1o | Twelve down: something you find in a skeleton. Six letters. Bones? Five. Skulls? Six! Wait.
+Pencil Chewer | M3s | I chew the pencils when I'm stuck. I've got no teeth to chew with. I clack at them.
+@ THE ANSWER CUPBOARD
+Cheater | M3s | I'm not cheating. I'm checking. Okay, I'm cheating. Six across is bones.
+Librarian of Answers | F1s | Every answer, alphabetically. A: apple. B: bones. Most of them are bones.
+@ THE SAUNA
+Towel Wearer | M3s | I wear a towel in the sauna. I don't need one. It's polite.
+Ladle Lady | F1s | One more ladle on the coals. Hisss. Lovely. One more. Hisss.
+@ THE STEAM VAULT
+Steam Taster | M2g | This steam's from nineteen ninety. Mmm. Nice and humid. A good year.
+Valve Turner | M3s | Righty tighty, lefty loosey. I've turned this valve the wrong way for twenty years.
+@ THE MUD BATH
+Mud Masker | F1s | Mud on my skull. Cucumbers on my eye sockets. I look like a very relaxed salad.
+Mud Dodger | M3s | I'm just here for the towels. I'm not going in there. Absolutely not. Oh. I slipped.
+@ THE MUD MONSTER'S DEN
+Mud Monster's Mum | F1o | Blorp. He never writes. Fifty years in the mud. Blorp. At least he's warm.
+Mud Pie Baker | M3k | I make mud pies! They're for the monster! He loves them! Blorp!
+@ THE MASSAGE ROOM
+Client | M2o | Ooh. That's the spot. That's my seventh rib. Ooh. Now the eighth.
+Oil Warmer | F1s | Warm oil for the bones. It just drips off. Very relaxing for the floor.
+@ THE ROOM OF CLICKS
+Knuckle Cracker | M3s | Crack! Listen to that! Every knuckle! Every one of them! Crack!
+Click Tester | F1s | Is it satisfying? I test every click. That one's a nine. That one's a ten.
+@ THE FLOAT TANK
+Lifeguard | M3s | He's sunk again. He always sinks. I just wave at him.
+Waiting Floater | F1s | Next! It's my turn to sink! I'm so excited to sink!
+@ THE BOTTOM OF THE TANK
+Soggy Baker | F1s | Fresh soggy bread! Soggy cakes! Soggy everything! It's a very soggy bakery!
+Underwater Postman | M3s | Post for the bottom of the tank! It's wet! It's always wet! Sorry!
+@ THE NAIL SALON
+Customer | F1k | Pink on the left hand! Blue on the right! Glitter on the toes! All of the toes!
+Nail Filer | F1s | We don't have nails. I file the bone tips. Very smooth. Very fancy.
+@ THE GLITTER VAULT
+Sparkly Visitor | M3s | I walked in for one second. I'm covered. I'll be sparkly forever now. Fine.
+Hoover | M3k | Vroom! I'm trying to hoover up the glitter! It doesn't work! It never works!
+@ THE YOGA STUDIO
+Stretcher | M3s | Reach for the sky! I reached! My arm came off! I'm still reaching!
+Breather | F1s | Breathe in. Breathe out. I don't have lungs. I just go hmmm. It helps.
+@ THE KNOT ROOM
+Knotted One | M3k | I'm stuck in a pretzel! Somebody untie me! Not that way! That way!
+Rope Expert | M2s | Reef knot, granny knot, skeleton knot. The skeleton knot is the hardest.
+@ THE HOT TUB
+Bubble Fan | F1s | The bubbles tickle my ribs! I'm laughing so hard I'm sinking!
+Prune | M2o | I've been in here so long I've gone wrinkly. Skeletons can't go wrinkly. I've managed.
+@ THE PLUMBING ROOM
+Bubble Tester | M3s | That bubble's perfect. That one's wonky. That one's shaped like a duck.
+Pipe Knocker | F1s | Knock knock. That's me checking the pipes. Knock knock. Who's there? Pipes.
+@ THE BEAUTY PARLOUR
+Customer | F1o | Just a polish, dear. And a wig. And a tiara. And some eyelashes. I don't have eyes.
+Mirror Holder | M3s | I hold the mirror. She says I'm doing it wrong. I'm holding it right. She's just very particular.
+@ THE WIG CLOSET
+Poodle Walker | F1k | I take the poodle wig for walks! It barks at the other wigs!
+Wig Tester | M3s | Do I look like a judge? A pop star? A poodle? I look like a skeleton in a poodle.
+@ THE COLD PLUNGE
+Brave One | M3k | I'm going in! I'm going in! I'm not going in. It's too cold.
+Towel Holder | F1s | Out you come. Towel. There. You're shivering. Your teeth are going to fall out.
+@ THE IGLOO SUITE
+Guest in a Hat | M2o | Lovely suite. Very fresh. A bit chilly. I've put on six hats.
+Hot Water Bottle | M3k | I'm the hot water bottle! I'm the only warm thing! Everybody wants to hug me!
+@ THE SPA RECEPTION
+Waiting Guest | M2s | I've been waiting for my massage since nine. It's very relaxing. The waiting.
+Brochure Lady | F1s | Would you like a brochure? It's got all our treatments. Mud, steam, more mud.
+@ THE COMPLAINTS DEPARTMENT
+Complainer | M2o | The soup was too soupy! The robe was too fluffy! I'm writing it all down!
+Shredder | M3s | Whirr. Every complaint goes in the shredder. Whirr. Very relaxing.
+@ THE MEDITATION GARDEN
+Gravel Raker | F1s | Swish, swish. I rake the gravel into patterns. Then the wind comes. Then I rake again.
+Fidgeter | M3k | I can't sit still! I'm trying! I'm meditating! I'm so meditated!
+@ THE GONG STORE
+Gong Polisher | F1s | I polish the gongs. Very carefully. If I bump one, the whole spa wakes up.
+Gong Tester | M3s | Just a tiny tap. Bonnnnng. Oops. Sorry, everybody.
+@ THE SPA CAFE
+Kale Hater | M3s | I ordered chips. They gave me kale. Kale chips. They're still kale.
+Smoothie Fan | F1k | Strawberry banana blueberry mango kale! I can't taste any of it! I love it!
+@ THE JUNK FOOD CUPBOARD
+Crisp Crunch | M3k | Crunch crunch crunch! Shh! They'll hear us! Crunch!
+Doughnut Guard | F1s | One doughnut each. Just one. Okay, two. Fine, the box.
+@ THE CHEMISTRY LAB
+Lab Assistant | F1s | Safety goggles on, gloves on, step back. Further back. Further.
+Beaker Washer | M3k | I wash the beakers! One of them is still fizzing! It's fine! Probably!
+@ THE FORBIDDEN CUPBOARD
+Volunteer | M3s | He asked me to taste the singing jelly. It sang to me. Off key. I'm a changed skeleton.
+Warning Sign Painter | F1s | I paint the warning signs. Do not mix. Do not touch. Do not let it sing.
+@ THE PHYSICS LAB
+Pendulum Swinger | M3k | Wheee! I'm the pendulum! Back and forth! Forever! Science!
+Student | F1s | So gravity pulls everything down. Including my jaw. Every time I'm surprised.
+@ THE ANTI-GRAVITY ROOM
+Floater | F1k | I've been floating so long I've forgotten what down is! Down is that way! No, that way!
+Ceiling Painter | M2s | It's the only room where you can paint the ceiling standing up. Well. Floating up.
+@ THE BIOLOGY LAB
+Student | F1k | That's the femur! That's the tibia! That's... Mortimer! Hi Mortimer!
+Frog Fan | M3s | We're studying frogs today. The frog is a skeleton. It's very easy to study.
+@ THE SPECIMEN ROOM
+Label Writer | F1s | I tried to label the question mark bone. I wrote: question mark. Seems right.
+Jar Dusty | M2o | Dust the jars. Don't look at the jars. The jars look back.
+@ THE ROBOTICS LAB
+Robot Two | M2g | Beep. I'm Rattle-Bot's brother. I also do the robot. Beep.
+Spanner Hander | M3k | Spanner! Screwdriver! Another spanner! I don't know what they do! I just hand them over!
+@ THE ROBOT GRAVEYARD
+Mechanic | M2s | I fix them when I can. Some of them just want to rest. Beep. Rest well, old friend.
+Oil Can | F1s | A drop of oil for each of them. It's a tradition. It makes them shine.
+@ THE ASTRONOMY LAB
+Telescope Kid | M3k | I can see a planet! It's a grape! Somebody put a grape on the lens!
+Chart Maker | F1s | I draw the star charts. The stars keep moving. I keep drawing.
+@ THE PLANETARIUM CUPBOARD
+Usher | F1s | Lie back, enjoy the show. Mind the coat hook. It's a star tonight.
+Snorer | M2o | Zzz. Oh! The stars! Lovely. Zzz.
+@ THE VOLCANO SCIENCE FAIR
+Volcano Kid | M3k | Mine's the biggest! It's going to erupt! It's going to erupt! It erupted on my shoes!
+Parent | F1s | Very good, dear. Lovely volcano. Very sticky.
+@ THE LOSING PROJECTS ROOM
+Potato's Friend | F1k | The potato liked it when I sang. I could tell. It's a very happy potato.
+Last Place Champion | M3s | Last place, nine years running! That's a record! I've got a certificate!
+@ THE TIME MACHINE LAB
+Future Visitor | M3s | I'm from one second in the future. It's very similar. Slightly later.
+Calendar Keeper | F1s | Every second, I change the calendar. It's a very busy job. It's still Tuesday.
+@ THE YESTERDAY ROOM
+Tomorrow's Guest | F1s | I'll see you yesterday. Or did I see you tomorrow? It's very confusing in here.
+Clock Rewinder | M2o | I wind the clocks backwards. It's yesterday. It's always yesterday.
+@ THE WEATHER MACHINE LAB
+Drizzle Tester | M3s | Drizzle again. I'm a bit damp. I'm always a bit damp.
+Sunshine Hoper | F1k | One day it's going to make sunshine! I just know it! Drizzle. Oh well.
+@ THE RAINBOW ROOM
+Colour Counter | M3k | Red, orange, yellow, green, blue, and the purple ones! I counted all the colours!
+Pot Polisher | F1s | I polish the pot at the end of the rainbow. The coins are chocolate. Still shiny.
+@ THE CLONING LAB
+Clone Seven | M3s | I'm clone seven! He's clone eight! We're both very confused!
+Original | M2s | I'm the original! I think! They all say that! We all say that!
+@ THE CLONE BREAK ROOM
+Clone Twelve | M3s | Don't tell anyone forty three is in here. We all know. We bring him biscuits.
+Clone Biscuit Baker | F1s | I bake the biscuits. I'm a clone of the baker. The baker is a clone too.
+@ THE SHRINKING RAY LAB
+Shrunk Cat | M3k | Meow! I got shrunk! I'm the size of a mouse! The mice are chasing me!
+Ray Mechanic | M2s | Careful with that dial. Last time it shrank the canteen. We had tiny lunches for a month.
+@ THE TINY CITY
+Tiny Bus Driver | M3k | All aboard the tiny bus! Next stop: the tiny park! Ding ding!
+Tiny Baker | F1k | Tiny bread! Tiny cakes! Tiny everything! Do you want a crumb? It's a whole loaf!
+@ THE INVENTIONS ROOM
+Test Subject | M3s | I tested the automatic hat. It's still going. Up and down. I've had this hat on for a year.
+Inventor's Apprentice | F1k | I invented a spoon that's a fork! It's called a spork! Oh. Somebody already invented it.
+@ THE PATENT OFFICE
+Applicant | M3s | I'd like to patent a chair. Approved. Even though chairs exist? Approved.
+Filing Clerk | F1s | File, file, file. Approved, approved, approved. I've never filed a rejected one.
+@ THE FOSSIL LAB
+Brush Kid | M3k | I'm brushing a fossil! It's a dinosaur! It's a pebble! It's a dinosaur pebble!
+Museum Guard | M2o | Please don't touch the dinosaur. He's sixty five million years old. He's very ticklish.
+@ THE DINOSAUR'S BEDROOM
+Bedtime Reader | F1s | I read the dinosaur his bedtime story. He likes the one about the comet. He cries every time.
+Night Light | M3k | I'm the night light! The dinosaur's scared of the dark! He's huge! He's scared!
+@ THE PIZZA KITCHEN
+Delivery Boy | M3k | Pizza for room four hundred! It's a skull pizza! They're all skull pizzas!
+Topping Sprinkler | F1s | Cheese, olives, pepperoni eyes. A smile made of peppers. Perfect skull.
+@ THE CHEESE CAVE
+Cheese Taster | M2o | Mmm. Aged. Sharp. Slightly alive. A fine cheese.
+Mouse | M3k | Squeak! I live in the cave! I eat the cheese! The cheese is very old! I'm very happy!
+@ THE SOUP KITCHEN
+Bowl Washer | F1s | I wash the soup bowls. They're never dirty. The soup goes straight through everybody.
+Hungry Visitor | M3s | More soup please! It's all on the floor! More soup!
+@ THE SOUP MOUNTAIN
+Soup Sherpa | M2s | I carry the soup supplies up the mountain. Chicken soup to camp one. Tomato to camp two.
+Frozen Explorer | F1s | I got to the crouton! I touched it! I'm a legend!
+@ THE BAKERY
+Flour Duster | F1k | Flour everywhere! I'm all white! Well, I was already white!
+Bread Taster | M2o | This loaf's lovely. Crusty. Warm. Goes straight through. Lovely.
+@ THE CRUMB MUSEUM
+Tour Guide | F1s | And here we have a crumb from a scone, nineteen twelve. Very historic. Very crumbly.
+Crumb Thief | M3s | I didn't take a crumb. I don't have a crumb. Okay, I have one crumb.
+@ THE ICE CREAM PARLOUR
+Sprinkle Fan | M3k | More sprinkles! More! The ice cream's all sprinkles now! Perfect!
+Cone Holder | F1s | I hold the cones while they're filled. Four hundred a day. My hands are frozen.
+@ THE SECRET FLAVOUR LAB
+Taste Tester | M3s | It tastes like Tuesday! It tastes like purple! It tastes like a song I can't remember!
+Scoop Polisher | F1s | The secret scoop. Polished daily. Only used once a year.
+@ THE SANDWICH SHOP
+Hungry Customer | M3s | I'd like a sandwich. With bread. No? Just the middle then.
+Lettuce Washer | F1s | Lettuce, lettuce, lettuce. Every sandwich gets lettuce. Even the ones with no bread.
+@ THE BREAD BUNKER
+Bread Guard | M2s | Halt! Who goes there? Oh. Hungry visitor. Fine. One slice.
+Toast Maker | F1k | I make toast out of the extra bread! There's so much extra bread!
+@ THE TACO STAND
+Taco Eater | M3k | Crunch! The filling went everywhere! I'm wearing my taco!
+Salsa Maker | F1s | Mild, medium, hot, very hot, and the jar we don't open.
+@ THE HOT SAUCE CELLAR
+Brave Taster | M3s | I tried the medium. My skull went pink. I'm never trying the hot one.
+Fire Extinguisher | M2s | I'm on standby. For the sauce. It's happened before.
+@ THE TEA ROOM ANNEX
+Tea Pourer | F1s | Milk? Sugar? Lemon? A little skull biscuit on the side?
+Cake Stand | M3k | Scones! Jam! Cream! Cream first or jam first? Nobody agrees! It's a war!
+@ THE BISCUIT TIN ROOM
+Sewing Kit | F1o | Yes, I'm the sewing kit. In the biscuit tin. Every family has one. It's tradition.
+Biscuit Hunter | M3k | Where are the biscuits? It's a biscuit tin! There's only thread!
+@ THE FONDUE ROOM
+Bread Dipper | M3s | Dip, swirl, lose it. Dip, swirl, lose it. I've lost nine bits of bread.
+Cheese Stirrer | F1s | Keep stirring. Never stop stirring. The cheese gets angry if you stop.
+@ THE LOST IN FONDUE ROOM
+Ring Owner | F1s | I lost my wedding ring in the fondue! You found it! It's so cheesy!
+Fork Counter | M2o | Four hundred forks rescued. One small boat. Nobody claims the boat.
+@ THE SWEET SHOP
+Sweet Kid | M3k | One of everything please! One more! One more! All of it!
+Jar Climber | F1s | I climb the ladder for the top jars. Gobstoppers are always at the very top.
+@ THE CANDY FACTORY
+Taffy Puller | M3s | Pull! Stretch! Pull! My arms are made of taffy now!
+Wrapper | F1s | Every sweet gets a little wrapper. Twist, twist. Four thousand an hour.
+@ THE BARBECUE PIT
+Sausage Turner | M3s | Turn, turn, turn. The sausages are on fire. That's barbecue.
+Smoke Dodger | F1s | The smoke always follows me. Everywhere I stand. It loves me.
+@ THE SAUCE SAFE
+Sauce Sniffer | M3k | It smells so good! I can't remember the secret either! Nobody can!
+Safe Cracker | M2s | I've been trying to open this safe for nine years. The code is written on the front. I didn't notice.
+@ THE DONUT DINER
+Coffee Pourer | F1s | Coffee? Refill? Refill? It goes straight through. I'll keep pouring.
+Donut Dunker | M3s | Dunk! Donut! Coffee! Dunk! Best breakfast in the house.
+@ THE DONUT HOLE MINE
+Hole Carrier | M3k | I carry the holes up to the bakery! They're very light! They're holes!
+Mine Canary | F1k | Tweet! I'm the canary! Everything's fine down here! Tweet!
+@ THE SPAGHETTI ROOM
+Fork Twirler | F1s | Twirl, twirl, twirl. Three miles of noodle. I'll get there.
+Meatball Roller | M3k | Meatball! Rolling! Off the table! On the floor! Under the door!
+@ THE OTHER END OF THE NOODLE
+Romantic | F1s | When they meet in the middle, I'll play the violin. I've been practising for forty years.
+Noodle Inspector | M2o | The noodle's still in one piece. All three miles. Very impressive noodle.
+@ THE OPEN PLAN OFFICE
+Typist | F1s | Tap tap tap. Tap tap tap. I've been typing the same memo since Monday.
+Intern | M3k | I'm the intern! I make the tea! Forty teas! I'm very good at tea!
+@ THE STAPLER SANCTUARY
+Stapler Visitor | M3s | That's my stapler! Nineteen ninety four! I knew it! I'll leave it here. It's happy.
+Staple Feeder | F1s | Every stapler gets fed. Staples for breakfast, staples for lunch.
+@ THE PHOTOCOPIER ROOM
+Queue | M2s | I've been waiting to photocopy one page since Thursday.
+Face Copier | M3k | I photocopied my face! It's a skull! I photocopied it again! Two skulls!
+@ THE JAMMED PAPER ARCHIVE
+Paper Smoother | F1s | I uncrumple every jammed page. Then I iron it. Then I file it.
+Jam Hunter | M3s | There's a jam in tray three! I'm going in! If I don't come back, tell the printer I tried.
+@ THE BREAK ROOM
+Suspect | M3s | It wasn't me. I don't even like yoghurt. I can't taste. Why would I steal it?
+Kettle Boiler | F1s | Kettle's on. Kettle's always on. It's a break room.
+@ THE YOGHURT THIEF'S LAIR
+Accomplice | M3k | I'm the lookout! He takes the yoghurt, I watch the door! We're a team!
+Lid Licker | F1s | I lick the lids. Well. I try. No tongue. I just look at them lovingly.
+@ THE MEETING ROOM
+Note Taker | F1s | Minutes of the meeting: we met. We'll meet again. Lunch.
+Sleeper | M2o | Zzz. Agreed. Zzz. Excellent point. Zzz.
+@ THE ROOM WHERE THE DECISIONS GET MADE
+Coin Polisher | M3s | I polish the decision coin. It's very important. It decides everything.
+Real Boss's Secretary | F1s | The real boss will see you now. Through the coat. In the cupboard.
+@ THE HR DEPARTMENT
+Form Filler | M3s | Form A for form B. Form B for form C. I've been here since breakfast.
+Mediator | F1s | Let's talk about the stapler. Calmly. Who had it last?
+@ THE FORM MOUNTAIN
+Base Camp Clerk | F1s | Form for climbing. Form for not climbing. Form for falling off.
+Avalanche Rescuer | M2s | I dig people out of the forms. With a smaller form.
+@ THE IT DEPARTMENT
+Helpdesk | F1s | Have you tried turning it off and on again? Have you tried turning it on?
+Keyboard Cleaner | M3k | Crumbs! Crumbs in every keyboard! I found a whole sandwich in one!
+@ THE SERVER ROOM
+Cable Untangler | M3s | I've been untangling this one cable since nineteen ninety nine. It's attached to itself.
+Cloud Visitor | F1s | So this is the cloud? It's a cupboard. I thought it'd be fluffier.
+@ THE ACCOUNTS ROOM
+Number Cruncher | M2s | Crunch. Crunch. Forty pence in. Four million out. Crunch.
+Receipt Holder | F1s | Every receipt goes in the shoebox. The shoebox goes in a bigger shoebox.
+@ THE TAX VAULT
+Auditor | M2o | Four thousand toilet rolls. One party. That's a lot of toilet rolls for one party.
+Party Planner | F1k | It was a toilet roll party! We made mummies! It was the best party!
+@ THE MAIL ROOM
+Parcel Shaker | M3k | What's in this one? Rattle rattle! It's bones! It's always bones!
+Stamp Sticker | F1s | Stamp, stamp, stamp. Every letter gets a stamp. Even the ones going next door.
+@ THE DEAD LETTER OFFICE
+Mouse Postman | M3k | I deliver the mouse's letters! Nobody ever writes back!
+Envelope Mender | F1o | I patch up the torn envelopes. Every one deserves to look its best.
+@ THE COPY ROOM CHAMPIONSHIP
+Chair Racer | M3s | Three, two, one, go! Wheeeee! Into the wall! New record!
+Cheerleader | F1k | Go accounts! Go IT! Go everybody! Office olympics!
+@ THE TROPHY CUPBOARD
+Champion | M2s | Fastest stapler, nineteen ninety two. That was me. I've still got the wrist.
+Trophy Duster | F1s | Dust, dust, dust. The trophies are all paperclips. They're very precious paperclips.
+@ THE CEO'S OFFICE
+Assistant | F1s | I lift the boss into his chair every morning. Then I lift him out for lunch.
+Shareholder | M2o | I own four shares. I'm here to make sure the tiny boss is doing his best. He is.
+@ THE CEO'S NAP POD
+Nap Monitor | M3s | Nap status: deep. Snore level: medium. Dribble: none. Skeleton.
+Lullaby Singer | F1s | Hush little boss, don't say a word. Shh. He's out.
+@ THE LOST PROPERTY OFFICE
+Forgetful Bride | F1s | Is that my wedding cake? I forgot it at the wedding. I forgot the wedding too.
+Umbrella Collector | M3s | Four thousand umbrellas. All black. All the same. Somebody's going to get the wrong one.
+@ THE FOUND PROPERTY OFFICE
+Owner | M2o | That's my umbrella! I lost it in nineteen fifty! Oh. It's very nice now.
+Claim Ticket | F1k | I'm the claim ticket! I fly to the owner! I'm very good at it!
+@ THE WATER COOLER
+Gossip Two | M3s | Did you hear about the yoghurt thief? Did you? Everybody heard. Did you hear?
+Cup Stacker | F1s | Paper cup, paper cup, paper cup. A tower of four hundred cups. Don't sneeze.
+@ THE WHISPER NETWORK
+Rumour Starter | M2g | Psst. The boss is three skeletons in a coat. Pass it on.
+Rumour Checker | F1s | I check the rumours. That one's true. That one's not. That one's about you.
+@ THE RAIN ROOM
+Umbrella Seller | M2s | Umbrellas! Get your umbrellas! Indoor umbrellas! For indoor rain!
+Wet Visitor | F1s | I came in for a moment. I'm soaked. My bones are soaked.
+@ THE DRAIN
+Ring Finder | F1s | Every ring that ever went down the plughole comes here. I give them back. Sometimes.
+Rubber Duck | M3k | Quack! I've been in the drain for twenty years! It's very nice!
+@ THE SNOW ROOM
+Snowball Maker | M3k | Snowball! Snowball! Snowball! Who wants one? Too late!
+Sledger | F1s | Wheeee! Down the hill! Into the wall! Up the hill! Again!
+@ THE SNOW GLOBE
+Globe Dweller | F1s | It's snowing again! Somebody's shaking us! It's lovely! Hold on to your hat!
+Tiny Snowman | M3k | I'm a tiny snowman! In a snow globe! I never melt! Best life!
+@ THE WIND TUNNEL
+Kite Flyer | F1k | My kite's flying! It's flying so fast! It's flying away! Come back kite!
+Hair Holder | M3s | Hold on to your hair! I don't have hair. Hold on to your skull!
+@ THE HAT TRAP
+Hat Owner | M2o | That's my hat! Nineteen sixty! It has a feather! The feather's gone! It's my hat!
+Hat Sorter | F1s | Bowlers here. Top hats there. That one's a lampshade. Somebody wore a lampshade.
+@ THE THUNDERSTORM ROOM
+Scared Dog | M3k | Woof! Thunder! I'm under the bed! I'm a dog skeleton! I'm brave! Not today!
+Thunder Counter | F1s | Flash. One, two, three. Boom. Three seconds. It's the drummer. He's in the next room.
+@ THE THUNDER DRUMMER'S ROOM
+Drum Roadie | M3s | Fresh drumsticks for the thunder! He goes through forty a night!
+Lightning Cymbalist | F1s | Crash! That's me! I'm the lightning! He gets all the credit!
+@ THE FOG ROOM
+Fog Walker | M3s | Is that a wall? It's a wall. Is that a door? It's a wall.
+Torch Holder | F1s | I've got a torch! It helps! A bit! I can see my own hand! Nearly!
+@ THE FOG FACTORY
+Fog Bottler | F1s | Fill the bottle, cork the bottle, label it: fog. Next.
+Spooky House Buyer | M2o | Forty bottles of thick fog for my haunted house please. And one of pea soup.
+@ THE HEATWAVE ROOM
+Fanner | F1s | Fan, fan, fan. It's too hot. I'm a fan. I fan. Fan.
+Ice Lolly Seller | M3k | Ice lollies! Get them before they melt! Too late! Puddles!
+@ THE AIR CONDITIONING ROOM
+Shiverer | M3s | It's lovely and cool! It's very cool! It's too cool! Somebody find me a jumper!
+Thermostat | F1s | I keep it at eighteen degrees. Exactly eighteen. Don't touch me.
+@ THE END OF THE RAINBOW
+Gold Hunter | M3s | I followed the rainbow all the way here! Where's the gold? Hats? Fine. Nice hats.
+Rainbow Painter | F1k | I paint the rainbow every morning! I always run out of purple!
+@ THE HAT SHOP OF THE RAINBOW
+Customer | F1s | I'll take the green one. And the gold one. And that one with the smaller hat on it.
+Hat Stacker | M3s | Nine hats on my head! Ten! Eleven! I can't see!
+@ THE TORNADO ROOM
+Dizzy One | M3s | Which way's up? That way? That way? I'm spinning! I'm still spinning!
+Cow Catcher | F1s | Here comes the cow again! Catch it! Got it! Oh, she's off again.
+@ THE EYE OF THE STORM
+Teapot | M3k | I'm the teapot! I'm very calm! Everything's spinning except me!
+Gardener | F1o | Lovely roses. Lovely calm. Don't look outside. Never look outside.
+@ THE HAIL ROOM
+Bucket Holder | M3s | Clang! Clang! Clang! The hail's landing in my bucket! My bucket's full!
+Helmet Wearer | F1s | I wear a helmet in here. Every day. Very sensible.
+@ THE HAIL FREEZER
+Gerald's Friend | M3k | Hi Gerald! Gerald's my best friend! He's a hailstone! He's very cold!
+Frost Scraper | F1s | Scrape, scrape. Every morning I scrape the frost. Every night it comes back.
+@ THE WEATHER FORECAST STUDIO
+Camera Operator | M3s | Rolling! And she's pointing at the wrong county again! Keep rolling!
+Weather Map Painter | F1s | I paint the little sun stickers. And the clouds. And the skulls. Mostly skulls.
+@ THE BLOOPERS CUPBOARD
+Frog Witness | M2o | I was there in nineteen ninety. Frogs! Everywhere! Raining frogs! I've never forgotten.
+Blooper Reel | M3k | Rewind! Play! Oops! Rewind! Play! Oops!
+@ THE SUNRISE ROOM
+Breakfast Cook | F1s | Breakfast! Again! Every minute! I've made a thousand eggs today!
+Sleepy Head | M3s | Five more minutes. Oh. Sunrise. Five more minutes. Oh. Sunrise.
+@ THE SUNSET ROOM
+Painter | F1s | I've painted this sunset ten thousand times. Every one's different. Every one's lovely.
+Romantic | M2o | It's the perfect place for a proposal. I've proposed nine times. She keeps saying: look at the sunset.
+@ THE CLOUD ROOM
+Cloud Bouncer | M3k | Boing! Oh! I fell through! Boing! Again!
+Cloud Shaper | F1s | This one's a duck. This one's a skull. This one's a duck skull.
+@ THE CLOUD FACTORY
+Fluff Fetcher | M3s | More fluff! The big clouds need more fluff!
+Rain Tester | F1s | Does it rain? Let's see. Drip. Yes. Good cloud.
+@ THE AQUARIUM
+Fish Feeder | F1k | Flakes for the fish! The fish skeleton can't eat them! He swims through them! He loves it!
+Tank Cleaner | M3s | Scrub scrub. Every Tuesday. Freddie watches me. He's very judgemental.
+@ THE SUNKEN TREASURE ROOM
+Crab | M3k | Snip snip! That's my treasure! Okay, it's your treasure! Snip!
+Pearl Polisher | F1s | One pearl. One cloth. Forty years of polishing. Look at it shine.
+@ THE SHIP'S CABIN
+Cabin Boy | M3k | Swab the deck! It's a carpet! I'm swabbing the carpet!
+Navigator | F1s | We're two metres north of the sofa. On course.
+@ THE CAPTAIN'S SECRET MAP ROOM
+Map Folder | M3s | Nobody can fold a map back properly. Nobody. Not even me. I fold maps for a living.
+Cartographer | F1s | I drew the duck map. It's my best work. It leads to a duck.
+@ THE LIGHTHOUSE ROOM
+Second Keeper | M2o | I go round the other way. To balance him out.
+Ship Watcher | F1s | Ship ahoy! It's a bathtub! Ship ahoy! It's another bathtub!
+@ THE KEEPER'S TEA ROOM
+Kettle | M3k | Whistle! Whistle! That's me! Every time the light comes round!
+Biscuit Tin | F1s | There's one biscuit left. The keeper and the cat are both looking at it.
+@ THE SUBMARINE
+Sonar Operator | F1s | Ping. Ping. Big blip. The hot water tank again. Ping.
+Cook | M3s | Submarine sandwiches! Get it? Submarine! I've said it four thousand times!
+@ THE TORPEDO BAY
+Duck Loader | M3k | Load the duck! Squeak! Fire! Squeak! Reload!
+Duck Retriever | F1s | I swim out and get the ducks back after every battle. They're all fine.
+@ THE BEACH HUT
+Sandcastle Kid | F1k | My castle has four towers and a moat! The sea took it! I'll build it again!
+Deckchair Fighter | M2s | This deckchair will not unfold. I've been fighting it since nineteen seventy.
+@ THE SANDCASTLE KINGDOM
+Sand Knight | M3s | I defend the castle! From the sea! I lose every night!
+Sand Queen | F1s | My husband builds the castle every morning. I put the flags on. Teamwork.
+@ THE FISH AND CHIP SHOP
+Vinegar Shaker | F1s | Salt and vinegar? Lots of vinegar? All the vinegar? Okay!
+Queue | M3s | Cod and chips, please. And one for the seagull. He's waiting.
+@ THE SEAGULL'S NEST
+Seagull Chick | M3k | Cheep! Chip! Cheep! Chip! I want a chip!
+Seagull's Wife | F1s | Forty years of chips. He's never once brought home a fish.
+@ THE OCTOPUS GARDEN
+Hat Victim | M3s | He took my hat! Then my scarf! Then my other hat! I'm very cold!
+Seashell Gardener | F1s | Plant a seashell, water it, wait. Nothing grows. It's a seashell.
+@ THE OCTOPUS'S HAT COLLECTION
+Hat Model | F1k | I'm modelling the octopus's hats! He lets me borrow them! Just for a minute!
+Hat Lawyer | M2s | My client would like his hat back. The octopus refuses. We're in court on Tuesday.
+@ THE WHALE'S BELLY
+Fellow Swallowed | F1s | I came in on a fishing boat. Nineteen eighty. The boat's over there. It's our kitchen now.
+Fish | M3k | Glub! I'm a fish skeleton! I live in a whale! It's very roomy!
+@ THE WHALE'S MOUTH
+Dentist | M2s | Open wide. Wider. That's a lot of teeth. Four hundred. Floss is going to take a while.
+Escapee | M3s | When he yawns, I'm out! Any second now! He's not yawning. He's smiling.
+@ THE SHELL COLLECTION
+Shell Listener | F1s | I can hear the sea! And a skeleton saying: you're holding a skull to your ear.
+Hermit Crab | M3k | I'm looking for a bigger shell! This one's too small! That's a skull! It'll do!
+@ THE PEARL DIVING POOL
+Marble Counter | M3s | Four hundred marbles. Four hundred and one. Somebody put in a real pearl.
+Splash Judge | F1s | Seven, eight, nine! Very little splash! Two inches of water helps.
+@ THE MERMAID LAGOON
+Sailor | M3s | Ahoy, mermaid! She splashed me again. Every time I say ahoy.
+Fish Friend | F1k | I'm the mermaid's best friend! I'm a fish! A fish skeleton! We swim together!
+@ THE MERMAID'S DRESSING ROOM
+Shell Bra Maker | F1s | Two shells, one string. That's the whole outfit. Very traditional.
+Mirror Holder | M3s | Left a bit. Right a bit. Lovely. The seaweed suits you.
+@ THE SHIPWRECK
+Castaway | M2o | We've been stranded in this hallway for six years. We've built a hut. Out of the curtains.
+Message Writer | F1s | I've sent forty messages in bottles. They've all gone into the bin.
+@ THE SHIPWRECK'S HOLD
+Pickle Taster | M3s | Two hundred barrels and they're all dill. I wanted sweet. Never mind.
+Piano Player | F1s | It only plays sea shanties. I've learned them all. All four hundred.
+@ THE CORAL REEF
+Snorkeller | F1k | I can see a clownfish! And Kevin! Hi Kevin! He's going the wrong way!
+Coral Gardener | M2o | Coral grows very slowly. A centimetre a year. I've been here a while.
+@ THE REEF'S BACKSTAGE
+Costume Fish | F1s | I'm the sequin fish! Twenty sequins! I sparkle in the spotlight!
+Stagehand | M3s | Kevin's gone the wrong way again. Moving the scenery so he doesn't hit it.

@@ -1,0 +1,197 @@
+# Every room's other two skeletons: "@ ROOM TITLE", then two lines of "role | voice | line". (See gen.py.)
+# The house.
+@ THE WINE CELLAR
+Taster | F1s | Mmm. Notes of blackberry, oak, and a hint of my own elbow. I dipped it in by accident.
+Cork Collector | M3s | Four thousand corks! I don't drink the wine. I just like the pop.
+@ THE BOILER ROOM
+Apprentice | M3k | Is it supposed to whistle like that? It's whistling. It's whistling louder!
+Pipe Fitter | M2s | I've hit that pipe with a spanner every day for thirty years. It's the only thing that works.
+@ THE LAUNDRY
+Sock Hunter | M3s | I've found nine socks today. None of them match. One of them is a glove.
+Ironing Lady | F1o | I iron the sheets, the shirts, and the skeletons. You'd be amazed how creased a skeleton gets.
+@ THE PANTRY
+Bean Counter | M2o | Four hundred and twelve tins of beans. Four hundred and eleven. Somebody's been in here.
+Midnight Snacker | M3s | I'm not here. I'm a jar of pickles. Keep walking.
+@ THE WORKSHOP
+Tool Borrower | M3s | I borrowed his hammer in nineteen eighty. I'll give it back soon. Any day now.
+Carpenter | F1s | I'm building a chair. It's got five legs. Spares are always handy.
+@ THE BOWLING ALLEY
+Pin Setter | M3k | Every time they knock the pins down, I put them back up. The pins are my cousins.
+Score Keeper | F1s | Strike, spare, gutter, gutter, skull. I don't know what a skull is. We just write it down.
+@ THE COLD STORAGE
+Frozen Visitor | M2s | I came in for a lolly in nineteen sixty. Somebody shut the door. I'm fine. Bit chilly.
+Penguin Wrangler | M3s | We've got a penguin in here. Nobody knows why. He seems happy. He's very cool.
+@ THE SMUGGLERS' TUNNEL
+Lookout | M3k | Psst! Is anyone coming? No? Good. Have a crisp. Don't tell the cook.
+Snack Runner | F1s | I carry the snacks from one end of the tunnel to the other. Then back. It's a very long tunnel.
+@ THE FURNACE ROOM
+Coal Shoveller | M2s | More coal! More! I don't know what it heats. I've never been upstairs.
+Marshmallow Toaster | F1k | It's the best fire in the house for marshmallows! Mine just caught fire! It's a torch now!
+@ THE BONE STORAGE
+Inventory Clerk | M2o | One left knee, sixty spare ribs, and a box labelled: miscellaneous bits. Don't open that one.
+Customer | M3s | I need a new pinkie. I lost mine in a door. Have you got one in a medium?
+@ THE OLD GYM
+Weightlifter | M2s | I can lift two hundred kilos! Well. The bar. The bar is cardboard. Still counts.
+Skipping Kid | F1k | One, two, three, four! I skip so fast my bones jingle!
+@ THE PIPE ORGAN BELLOWS
+Organ Fan | M2o | I come down here to feel the music. In my bones. I have nothing else to feel it in.
+Second Pumper | M3k | Pip says it's my turn. It's always my turn. Pump! Pump!
+@ THE LOST AND FOUND
+Seeker | F1s | I lost my head at a party in nineteen fifty eight. Has anybody handed in a skull? Brown eye sockets?
+Finder | M3s | I found a leg! Is it anybody's? No? I'll keep it. You can never have too many.
+@ THE ECHO CHAMBER
+Singer | F1s | La la la la. La la la. La. Listen to the harmonies. I'm a whole choir in here.
+Shy Echo | M3k | Hello? Hello? Sorry. That was me. I'm the echo. I get a bit nervous.
+@ THE DUNGEON
+Prisoner | M3s | I'm not really locked up. The door's open. I just like the décor.
+Coat Hanger | F1o | Hang your coat on the rack, dear. It's not a torture rack. It's a coat rack. It always was.
+@ THE BONE VAULT
+Security Guard | M2s | I guard the femurs. Every night. Nobody's tried to steal them. They're very safe femurs.
+Polisher | F1s | I polish the bones every morning till they gleam. Look at that shine. You can see your skull in it.
+@ THE LIBRARY
+Reader | F1s | I'm on chapter nine of a book about bones. Spoiler. It's about bones.
+Book Stacker | M3s | Fiction on the left, non-fiction on the right, the red book nowhere near anything. Librarian's rules.
+@ THE MUSIC ROOM
+Page Turner | M3k | I turn the pages! It's very important! He's skipped three pages! He didn't notice!
+Critic | M2o | That was dreadful. Play it again. Louder.
+@ THE BILLIARDS ROOM
+Spectator | M2o | I've been watching this game for six hours. Nobody's potted anything. It's thrilling.
+Chalk Thief | M3s | Every cube of chalk in this room? Mine. I don't play. I just like chalk.
+@ THE STUDY
+Ghost Writer | F1s | I'm writing the founder's memoirs for him. Chapter three: he got bored. That's the whole chapter.
+Pencil Sharpener | M3k | Sharp! Sharper! Sharpest! Oh no, it's gone! It's a tiny stump now!
+@ THE PORTRAIT GALLERY
+Art Student | F1k | I'm copying the paintings! Mine look more like potatoes! Very bony potatoes!
+Frame Dusty | M2o | I dust every frame. The portraits sneeze. I say bless you. They never say thank you.
+@ THE TROPHY ROOM
+Runner Up | M3s | Second place, every year since eighteen ninety. I'm the only other entrant. I'm very consistent.
+Engraver | F1s | I engrave the names on the trophies. It's always the same name. I've got very good at it.
+@ THE TEA ROOM
+Biscuit Dunker | M3s | Dunk. Dunk. Splash. The biscuit's gone. Everything goes straight through me. Including the biscuit.
+Little Finger Lady | F1o | One holds the cup like this, little finger out. One has very little finger left. One manages.
+@ THE HIDDEN READING ROOM
+Bookworm | M3k | I've been reading in here so long I've forgotten what outside looks like! Is it nice?
+Bookmark | F1s | I'm the bookmark. I hold the place in every book in here. It's a very important job.
+@ THE CLOAKROOM
+Ticket Holder | M2s | Ticket forty four. I've had it since nineteen thirty. I don't remember what I left.
+Umbrella | F1k | I'm in charge of the umbrellas! There's four hundred! And it never rains indoors!
+@ THE PARLOUR
+Reginald | M2o | Hello. I'm Reginald. I'm in the couch. It's quite comfortable once you get used to it.
+Visitor | F1s | Lovely parlour. Lovely couch. Lovely Reginald. I'll stand, thank you.
+@ THE DINING ROOM
+Soup Taster | M3s | Soup again! I love soup! It goes right through me! I can have it all day!
+Guest of Honour | F1o | I'm the guest of honour. I've been waiting for the main course for nine years. It's soup.
+@ THE FOYER
+Welcome Party | F1s | Welcome! Welcome! Have a look around! There are rooms everywhere! Some of them are hidden!
+Lost Tourist | M3s | I came in for the gift shop. Is there a gift shop? There are eight hundred rooms. One of them must be a gift shop.
+@ THE KITCHEN
+Sous Chef | F1s | I chop the onions. I don't cry. No tear ducts. It's my superpower.
+Washer Upper | M3k | Bubbles! Plates! More bubbles! I've washed this plate eleven times! It's very clean!
+@ THE BALLROOM
+Wallflower | M3s | I'm just standing by the wall. Nobody's asked me to dance. Oh. You'll dance? Watch my feet. And my everything.
+Dance Partner | F1s | One two three, one two three. You're doing great. You're standing on my foot. I can't feel it.
+@ THE CONSERVATORY
+Plant Whisperer | F1o | I talk to the flowers every day. They're very good listeners. The snapping one interrupts.
+Watering Can | M3k | Splash! I water everything! The plants! The floor! The gardener! He doesn't mind!
+@ THE BUTLER'S SECRET OFFICE
+Footman | M2s | I bring the butler his tea while he practises his bow. He bows to me. I bow back. We do this for hours.
+Bell Answerer | F1s | Every bell on that board rings at once. I answer one. The others wait. They're used to it.
+@ THE MASTER BEDROOM
+Lady Lambdoid | F1o | He snores. Eight hundred years of snoring. I've learned to sleep through anything. Even the cannons.
+Pillow Fluffer | M3s | Fluff, fluff, fluff. Every pillow in this house, I fluff it. The skulls leave dents.
+@ THE NURSERY
+Baby Skeleton | M3k | Goo goo! Rattle rattle! I'm a baby skeleton! I'm very small! I've got all my bones!
+Big Sister | F1k | Shh! The baby's asleep! He's not asleep. His eyes are open. He hasn't got eyelids.
+@ THE BATHROOM
+Queue | M2s | I've been waiting for this bathroom since Tuesday. He's still in the bath.
+Towel Folder | F1s | Big towel, little towel, face cloth. I fold them into swans. Today, a skeleton swan.
+@ THE DRESSING ROOM
+Hat Model | M3s | Hat on. Hat off. Hat on. Different hat. I've modelled four hundred hats today. My neck is tired.
+Shoe Lady | F1s | Shoes, shoes, shoes. Six hundred pairs. I only have two feet. I'm working on it.
+@ THE LINEN CLOSET
+Lost Explorer | M3s | I came in for a pillowcase. That was a week ago. It goes back a very long way.
+Sheet Ghost | M2g | Ooooh. I'm a sheet. I live in the closet. I come out at night to be folded.
+@ THE SEWING ROOM
+Pin Cushion Keeper | F1s | Pins in the cushion. Needles in the tin. Buttons in the jar. And one thimble that's always missing.
+Model | M3s | I'm the model for the jumper. I've been standing here for a year. It's going to be very baggy.
+@ THE SLEEPOVER ROOM
+Pillow Fighter | F1k | Pillow fight! Pillow fight! I've got four pillows! You've got none! I win!
+Scaredy Kid | M3k | Was that a ghost? Was that a ghost? It was a sheet. I'm going under the duvet.
+@ THE GHOST'S BEDROOM
+Gilbert | M2g | Oooh. Oh, hello. I'm Gilbert. I'm the ghost. Don't tell the landlady I'm awake. Ooooh.
+Ghost's Friend | F1s | I visit Gilbert every Tuesday. We play cards. He cheats. You can see through his cards.
+@ THE PANIC ROOM
+Calm One | M2o | I'm the calm one. Everybody else panics. I just have a cup of tea. Two sugars. Calmly.
+Bean Counter Too | F1s | Twelve hundred tins of beans. Twelve hundred and one. Where did that one come from?
+@ THE GUEST ROOM
+Other Guest | F1o | I came for one night in nineteen ten. The guest room is very comfortable. I'm in no hurry.
+Maid | F1s | I change the sheets every day. The guests never leave. I've changed them forty thousand times.
+@ THE TWINS' ROOM
+Third Twin | M3k | Nobody knows about me. I'm the third twin. That's not how twins work. I'm here anyway.
+Mum | F1o | Tarsal! Metatarsal! Bed time! Which one of you is which? Never mind. Both of you. Bed.
+@ THE ROOM OF MIRRORS
+Reflection | M2g | I'm the reflection. I've had enough of copying everybody. Today I'm doing my own thing.
+Shy Admirer | F1s | I can't look. There's seventeen of me. They're all looking at me. Very awkward.
+@ THE CLOCK ROOM
+Apprentice Clockmaker | M3k | Tick! Tock! I'm learning to fix clocks! I've broken four! Tick!
+Late Visitor | M3s | Sorry I'm late. Every clock in here said a different time. I trusted the wrong one.
+@ THE SNORING ROOM
+Earplug Seller | M3s | Earplugs! Get your earplugs! Not that skeletons have ears. Still. The noise.
+Sleeping Wife | F1o | Zzzz. Oh, I'm not asleep. I'm just resting my eye sockets. Zzzz.
+@ THE READING NOOK
+Cat Book Fan | F1k | I love the cat skeleton book too! We're starting a book club! There's two of us!
+Librarian's Helper | M3s | Shh. Quiet in the nook. Well. It's a nook. It's very quiet already.
+@ THE PHONE ROOM
+Caller | M3s | I've been on hold since nineteen eighty. The music is lovely. I know every note.
+Switchboard Girl | F1s | Connecting you to the kitchen. Connecting you to the attic. Connecting you to yourself. Hello?
+@ THE TRUNK ROOM
+Packer | F1s | Everything fits in a trunk if you fold it small enough. Even me. Especially me.
+Moth | M3k | Flap flap! I live in the coats! Don't tell anyone! I've eaten three jumpers!
+@ THE DOLLHOUSE ROOM
+Tiny Mayor | M3k | I'm the mayor of the dollhouse! Population: twelve! We're very small! Wave!
+Doll Repairer | F1o | I fix the dolls' tiny chairs and tiny tables. Tiny glue. Tiny screwdriver. Big patience.
+@ THE COSTUME CLOSET
+Cosplayer | F1k | I'm dressed as a skeleton! Wait. I am a skeleton! It's the best costume ever!
+Wardrobe Mistress | F1s | Hang it up, put it back, don't touch the cape. The cape bites.
+@ THE TELESCOPE ROOM
+Assistant Stargazer | F1s | I write down every star he spots. Today: four stars and one rib. The rib was on the lens.
+Moon Fan | M3s | The moon! The moon! It's so round! It's so bright! It looks a bit like a skull, actually.
+@ THE MODEL TRAIN ROOM
+Signalman | M3s | Green light! Red light! The train's late! It's a tiny train! How can it be late?
+Passenger | M3k | I'm a tiny passenger on a tiny train! Tickets please! Mine's a tiny ticket!
+@ THE ARTIST'S STUDIO
+Art Critic | M2o | Hmm. A skull. Very bold. Very skull. I'll give it four stars. Out of a hundred.
+Paint Mixer | F1k | I mixed every colour together! It's brown! Brown again! I love brown!
+@ THE DRAFTY CORNER
+Sock Knitter | F1o | I'm knitting him some warm socks. For his corner. He won't move. So the socks come to him.
+Draught Excluder | M3s | I'm the draught excluder. I lie on the floor. It's my whole job. It's not working.
+@ THE SECRET OBSERVATORY
+Founder's Assistant | F1s | The founder spends every night up here. He's mapping every star. He's up to four.
+Telescope Polisher | M3s | Polish the lens, polish the brass, polish the founder. He likes to shine.
+@ THE BAT LOFT
+Bat | M3k | Squeak! I'm a bat skeleton! I hang upside down! Everything looks the right way up to me!
+Night Watchman | M2o | I watch the bats all night. They watch me all day. Very fair arrangement.
+@ THE BOX OF BOXES
+Delivery Man | M2s | Another box! For the box room! It's got a box in it! Sign here!
+Bubble Wrap Popper | F1k | Pop! Pop! Pop! This is the best room in the house! Pop!
+@ THE OLD TOY ROOM
+Teddy | M2o | I'm the teddy. I'm a hundred years old. One eye, one arm. Still very cuddly.
+Toy Soldier | M3s | Atten-tion! Quick march! Into the wall! Ow! Again!
+@ THE MAID'S QUARTERS
+Under Maid | F1k | I'm the maid's maid! I dust the duster! It's a very small job! I love it!
+Dust Bunny Two | M3k | I'm the other dust bunny! I live under the other bed! We have races!
+@ THE ROOM NOBODY REMEMBERS
+Someone | M2o | Hello. Have we met? I think I live here. I've forgotten. It's that kind of room.
+Visitor Who Forgot | F1s | I came in here for something. I can't remember what. Was it you? It might have been you.
+@ THE STORM WINDOW
+Umbrella Holder | M3s | I hold the umbrella over the window. In case the storm comes in. It never comes in.
+Lightning Counter | F1k | One! Two! Three! Crash! The storm's three miles away! It's always three miles away!
+@ THE ATTIC STAIRS LANDING
+Last Tourist | M3s | Is this the end of the tour? I've got sore feet. I don't have feet. I've got sore bones.
+Gift Shop Lady | F1s | The gift shop's this way! We sell tiny skulls, tiny bones and very big postcards!
+@ THE SECRET STAGE
+Understudy | M3s | I know every line of every gag in the house. Nobody's ever been ill. I'm still waiting.
+Prop Master | F1s | Rubber chicken? Check. Squeaky hammer? Check. Exploding cake? Do not touch the exploding cake.
+@ THE SECRET SECRET ROOM
+Party Guest | F1k | You found us! It's a party! It's been a party since eighteen forty seven! Have some cake!
+Confetti Sweeper | M2o | Every time somebody finds this room, the confetti cannon goes off. Every time. I've swept for a hundred years.

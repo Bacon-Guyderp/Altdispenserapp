@@ -1,0 +1,505 @@
+# The Far Wing's other skeletons.
+@ THE HAUNTED NURSERY
+Ghost Baby | M3k | Boo! Did I scare you? I'm a ghost baby! I'm very small! Boo!
+Night Nurse | F1s | Hush now. The rocking horse is just excited. It'll calm down by morning.
+@ THE TOY GHOSTS' ROOM
+Ghost Soldier | M3s | Atten-tion! I'm a ghost tin soldier! I march through walls! Ow! Not that one!
+Ghost Ball | M3k | Bounce! Bounce! I'm a ghost ball! I bounce through the floor!
+@ THE HAUNTED PORTRAIT HALL
+Visitor | F1s | That portrait just moved. Didn't it? It's eating a sandwich now. It wasn't before.
+Night Guard | M2o | I patrol the hall every night. The portraits pull faces at me. I pull faces back.
+@ THE BACK OF THE PAINTINGS
+Fruit Bowl Portrait | M3s | I'm the bowl of fruit! I come to tea every night! I bring myself!
+Dog Portrait | M3k | Woof! I'm the dog from the hunting picture! I've escaped! Don't tell the horses!
+@ THE POLTERGEIST'S PLAYROOM
+Ducker | M3s | Spoon! Duck! Book! Duck! Sock! I didn't duck that one.
+Ghost Catcher | F1s | I've got a net! I'm going to catch him! He's thrown my net across the room.
+@ THE POLTERGEIST'S TIDY UP ROOM
+Poltergeist Dad | M2g | I used to throw things too. Then I grew up. Now I just rattle the windows.
+Lost Spoon | M3k | I'm a spoon! I've been thrown four hundred times! I've seen the whole house!
+@ THE HAUNTED KITCHEN
+Ghost Cat | M3k | Meow! I'm the kitchen ghost cat! I knock the cups off! Even as a ghost!
+Toast Eater | M3s | The toast here is the best. Haunted toast. Very crispy.
+@ THE GHOST PANTRY
+Ghost Butler | M2o | See-through soup, sir? Very good. I'll bring a see-through spoon.
+Pantry Mouse | M3k | Squeak! I'm a ghost mouse! I eat ghost cheese! It tastes of nothing! I love it!
+@ THE HAUNTED LIBRARY
+Atlas | M2s | I'm the atlas. The rumours about me and the cookbook are... true. We're very happy.
+Dictionary | M2o | I know every word. And every rumour. Gossip: noun. What the books do all night.
+@ THE BOOK OF SHADOWS
+Apprentice Witch | F1k | I tried the spell! My hat itches! It works!
+Spell Tester | M3s | Tea into coffee. Coffee into tea. I've been doing it all morning.
+@ THE HAUNTED BATHROOM
+Ghost Waiting | F1s | She's been doing her makeup for a hundred years. I've been waiting for the mirror for a hundred years.
+Tap Tuner | M3s | Every drip is a note! Drip, do. Drip, re. Drip, mi. It's a song!
+@ THE PLUGHOLE GHOST'S HOME
+Hair Ball | M3k | I'm made of hair! Gurgle! I'm the plughole ghost's best friend!
+Ring Owner | F1o | My ring went down there in nineteen thirty. I visit it on Sundays.
+@ THE HAUNTED ATTIC
+Box Ghost | M2g | I live in a box. Wooo. A cardboard box. Wooo. It's very cosy.
+Floorboard | M3s | Creak! That's me! I'm the creaky floorboard! Creak! I love my job!
+@ THE DOLLS' TEA PARTY
+Teddy Guest | M2o | I've been coming to this tea party for eighty years. The tea's never arrived.
+Cake Doll | F1k | I bring the pretend cake! It's chocolate! It's pretend chocolate! The best kind!
+@ THE HAUNTED HALLWAY
+Lost Visitor | F1s | I came in looking for the bathroom. That was a year ago.
+Hallway Painter | M3s | I paint the walls. The hallway gets longer. I've been painting for twelve years.
+@ THE END OF THE HALLWAY
+Ribbon Cutter | F1s | Congratulations! You're the first one to make it in forty years!
+Prize Giver | M3k | Here's your prize! It's a door! Through it! Back to the start! Ha!
+@ THE HAUNTED STAIRCASE
+Dancer | F1k | Do re mi! I'm dancing on the steps! Every step's a note!
+Stair Ghost | M2g | I slide down the banister every night. Whee. Then I walk back up. Then whee.
+@ THE ROOM THE FOURTH SONG OPENS
+Song Fan | M3s | I love the fourth song! It's one note! Forty times! Masterpiece!
+Patient Listener | F1o | Very long song. Very patient. Very nice.
+@ THE HAUNTED GREENHOUSE
+Glowing Bee | M3k | Bzz! I'm a ghost bee! I glow! The flowers glow! Everything glows!
+Moon Watcher | F1s | When the moon's full, the whole greenhouse lights up. It's beautiful.
+@ THE MOONLIGHT WELL
+Bucket Carrier | M3s | One bucket of moonlight! Very heavy! Two buckets! Even heavier!
+Wishing Ghost | F1k | I made a wish! I wished for more wishes! It didn't work!
+@ THE HAUNTED CLOCK ROOM
+Clock Repairer | M2s | I've tried to fix the fast clock. It's not broken. It's just in a hurry.
+Midnight Ghost | M2g | Is it midnight yet? It's always midnight. Except that one clock.
+@ THE CLOCKWORK HEART
+Oiler | F1s | A drop of oil for the heart. Every hour. Tick, tock, drip.
+Gear Turner | M3s | Turn, turn, turn. This gear turns that gear turns the whole house.
+@ THE HAUNTED SECRET STUDY
+Inkwell Filler | M3k | Ink! More ink! She's been writing dear sir for a hundred years! She uses a lot of ink!
+Reader | M2o | I read her letters. They're all the same letter. Dear sir. It's very suspenseful.
+@ THE UNSENT LETTERS ROOM
+Postman Ghost | M2g | I'm here to collect the letters. I've been here since eighteen sixty. She's still writing.
+Cat Reader | F1k | The letters to the cat are the best! Dear cat, you're very fluffy!
+@ THE FOOTBALL CHANGING ROOM
+Goalkeeper | M2s | I save everything! Well. The ball goes through my ribs. I save most things.
+Substitute | M3k | Put me on, coach! Put me on! I've been on the bench since nineteen seventy!
+@ THE TROPHY CABINET
+Fan | M2o | I was there in fifty two. What a day. We were the only team. We won.
+Polisher | F1s | One trophy. Polished every day. Seventy years. It's very shiny.
+@ THE TENNIS COURT
+Ball Hitter | M3s | I'm hitting the ball! It's going through the racket! It's going through me!
+Line Judge | F1s | Out! In! Out! I don't know! I've got no eyes!
+@ THE BALL BOY'S CUPBOARD
+Ball Girl | F1k | I fetch the balls too! We race! I'm faster! He says he's faster!
+Ball Counter | M2o | Four million balls. Four million and one. Somebody served.
+@ THE BOXING RING
+Opponent | M3s | Rematch! I want a rematch! I found my skull! Rematch!
+Ring Announcer | M2s | In the red corner, a skeleton! In the blue corner, also a skeleton!
+@ THE CORNER
+Water Boy | M3k | Water! It goes straight through! More water! It goes straight through!
+Trainer | F1s | Float like a butterfly. Rattle like a skeleton. And keep your head on.
+@ THE GOLF COURSE
+Caddy | M3s | Seven iron? Nine iron? The putter? It doesn't matter, the hole doesn't like us.
+Spectator | F1s | Shh! He's putting. He's been putting since nineteen eighty.
+@ THE GOPHER'S BURROW
+Gopher Kid | M3k | Dad! Dad! I stole a golf ball! I'm a real gopher now!
+Groundskeeper | M2s | I'll get that gopher one day. One day. I've been saying it for forty years.
+@ THE BASKETBALL COURT
+Point Guard | F1s | Pass! Pass! Shoot! It went in! It always goes in! The hoop's enormous!
+Referee | M2o | Foul! No foul! It's a skeleton bumping a skeleton! Play on!
+@ THE MASCOT'S CHANGING ROOM
+Mascot Helper | M3s | I zip up the costume. Then I spin her round. Then I point her at the stadium.
+Fan | F1k | Can I have a photo with the mascot? Wow! She's so fluffy! She's walking into a wall!
+@ THE SWIMMING POOL
+Lifeguard | M3s | Swimmer in trouble! It's a skeleton! He's sitting on the bottom! He's fine!
+Floatie Kid | F1k | I've got armbands! And a ring! And a float! I'm still sinking! Weee!
+@ THE BOTTOM OF THE POOL
+Card Dealer | M2s | Snap! Underwater snap! Bubbles everywhere! Very slow game.
+Diver | F1s | I dived down to say hello. They've been down here for years. Lovely bunch.
+@ THE BOWLING GREEN
+Bowler | M2o | Gently. Gently. Oops. That was a bit hard. Sorry, jack.
+Tea Lady | F1o | Tea's ready, lads. And a scone. And a nice sit down.
+@ THE GREENKEEPER'S SHED
+Assistant | M3s | I sharpen the mower. I oil the mower. I talk to the mower. It's my friend.
+Worm | M3k | I'm a worm! A skeleton worm! I live under the green! Very flat!
+@ THE GYMNASTICS HALL
+Coach | F1s | And land it! Land it! On your feet! Not your head! Never mind.
+Judge | M2o | Nine point nine. One leg fell off. Still nine point nine.
+@ THE CHALK ROOM
+Sneezer | M3k | Achoo! Chalk everywhere! Achoo! I'm a cloud!
+Bucket Filler | F1s | Fill the chalk bucket. It empties. Fill the chalk bucket.
+@ THE CRICKET PAVILION
+Umpire | M2o | Not out. Not out. Is it tea time? It's tea time.
+Scone Server | F1s | Cucumber sandwiches! Scones! More tea! The game can wait!
+@ THE SCOREBOARD BOX
+Number Painter | M3s | I painted a new number! It's a five! We might need it one day!
+Pigeon | M3k | Coo! I live in the scoreboard! I've seen every run! There's been nine!
+@ THE SKI SLOPE
+Snowboarder | M3s | Gnarly! I'm doing a trick! I'm in the mashed potato!
+Gravy Pourer | F1s | A bit of gravy on the slope makes it faster. And tastier.
+@ THE GRAVY GONDOLA
+Passenger | M2o | Lovely view. Lovely gravy. Lovely gravy all over my lovely view.
+Gondola Mechanic | M3s | The cable's covered in gravy. Everything's covered in gravy. I love my job.
+@ THE RACE TRACK
+Starter | M2s | On your marks! Get set! Oh. He's already gone. He's always early.
+Cheerleader | F1k | Go legs! Go skull! Go arms! Go all of you!
+@ THE PHOTO FINISH ROOM
+Leg | M3s | I won! Me! The leg! First leg ever to win!
+Photographer | F1s | Snap! Leg first. Snap! Skull second. Snap! The rest are still running.
+@ THE TABLE TENNIS ROOM
+Umpire | M2o | Ping. Pong. Ping. Pong. I've counted to a million. I'll keep going.
+Ball Fetcher | M3k | It went under the radiator! I'll get it! It's gone! Another one!
+@ THE LOST BALL DRAIN
+Bouncy Ball | M3k | Boing! I'm the bounciest! I've bounced here from the whole manor!
+Sorter | F1s | White balls here. Orange balls there. Golf balls, wrong drain. Off you go.
+@ THE PIANO ROOM
+Page Turner | F1s | Turn. Turn. He's playing too fast. Turn! Turn!
+Piano Tuner's Dog | M3k | Woof! I sing along! He says I'm flat! I'm a dog!
+@ THE PIANO TUNER'S ROOM
+Tuned Skeleton | M3s | I'm an F! I'm a perfect F! Listen! Fffff!
+Fork Holder | F1s | Every tuning fork in the house. Ting. Ting. Ting. Perfect.
+@ THE ROCK BAND GARAGE
+Drummer | M2s | One, two, three, four! I've lost a drumstick! It's a bone! I've got more!
+Bassist | F1s | I play the bass. Nobody notices me. I'm holding the whole song together.
+@ THE AMPLIFIER STACK
+Earplug Seller | M3s | Earplugs! You'll need them! Skeletons have no ears! You'll need them anyway!
+Volume Fan | M3k | Fifty! Turn it up to fifty! Please! Just once!
+@ THE OPERA HOUSE
+Tenor | M2s | My turn! Laaaa! That's my top note! It doesn't shatter anything!
+Usher | F1s | Programme? Opera glasses? Earmuffs? You'll want the earmuffs.
+@ THE PROMPTER'S BOX
+Understudy | M3s | I know all the lines! Every role! Nobody's ever been ill!
+Candle Lighter | F1k | I light the little candle! So the prompter can see! He can't see! He's a skeleton!
+@ THE DISCO
+Dancer | F1s | Saturday night fever! It's Tuesday! Still fever!
+Light Operator | M3s | Pink! Blue! Green! Strobe! Everybody freeze! Strobe!
+@ THE DJ'S RECORD VAULT
+Record Cleaner | M2o | Dust off the record. Put it back. Dust off the next one. Forever.
+Request Kid | M3k | Play the hokey cokey! Again! Again!
+@ THE ORCHESTRA REHEARSAL ROOM
+Violinist | F1s | Softer, he says. I'm barely touching it. I'm a skeleton. I'm very soft.
+Timpanist | M2s | Boom! Boom! I've been waiting four hundred bars for this! Boom!
+@ THE TRIANGLE PLAYER'S ROOM
+Triangle Teacher | M2o | Hold it like this. Strike it like this. Ting. Perfect. Again. In ten years.
+Fan | F1k | I came to hear the triangle! It was amazing! One ting! Best ting ever!
+@ THE KARAOKE BAR
+Duet Partner | F1s | It's a duet! You sing the high bit! I sing the low bit! We both sing badly!
+Shy Singer | M3s | I'm next. I'm next. I can't. I can. I'm singing! I'm singing!
+@ THE BACKSTAGE OF THE KARAOKE
+Fan | F1k | You were amazing! You were terrible! You were amazingly terrible!
+Voice Coach | M2o | Breathe from your diaphragm. You haven't got one. Breathe from your ribs.
+@ THE BRASS BAND ROOM
+Cornet | F1s | Toot! Toot! I play the little one! I play the tune! The tuba plays the oompah!
+Bandleader | M2s | Left, right! Oompah! Left, right! Oompah!
+@ THE TUBA'S INSIDES
+Echo Kid | M3k | Echo! Echo! Echo! Oompah! Oompah!
+Tuba Cleaner | F1s | I clean the inside of the tuba. Every week. It's very roomy.
+@ THE MUSIC SHOP
+Recorder Kid | M3k | I'm playing the recorder! It's a squeak! It's all squeaks!
+Guitar Tuner | F1s | Every guitar in the shop. Tuned. Then a kid plays one. Untuned.
+@ THE BAGPIPE QUARANTINE
+Bagpipe Fan | M2o | I miss the bagpipes. I visit them. They wheeze at me. I wheeze back.
+Earmuff Wearer | F1s | Four earmuffs. Two hats. A scarf round my skull. Still too loud.
+@ THE CHOIR LOFT
+Kevin | M3s | La la la! I'm Kevin! I'm singing my song! It's a lovely song!
+Soprano | F1s | Aaaaaah! Highest note in the choir! Kevin's still singing his song.
+@ THE BELL TOWER
+Pigeon | M3k | Coo! Every hour! Dong! Coo! I jump every time!
+Rope Puller | F1s | Pull, let go, dong. Pull, let go, dong. Very good for the arms.
+@ THE BEATBOX ROOM
+Rapper | M3s | Yo yo yo! I'm a skeleton! I rhyme with... skeleton! Again!
+Beat Judge | F1s | That beat was a nine! The teeth clacking was very crisp!
+@ THE ECHO STUDIO
+Singer | F1k | La! La! La! It comes back better! I'm amazing in here!
+Sound Engineer | M3s | More echo! More! It's all echo now! Lovely!
+@ THE LULLABY ROOM
+Sleepy Baby | M3k | Zzzz. I'm asleep. Zzzz. Sing it again. Zzzz.
+Night Light | F1s | I'm the night light. I glow very softly. Shh.
+@ THE DREAM ROOM
+Dream Horse | M3s | Neigh! I'm a dream horse! I've got wings! I'm a skeleton! I'm dreamy!
+Sleepwalker | F1s | I'm asleep! I'm walking! I'm in a dream! Nice to meet you!
+@ THE STREET BUSKER'S CORNER
+Dancing Fan | F1k | I dance every time he plays! It's the same song! I've got good at the dance!
+Pigeon Audience | M3k | Coo! Coo! We're the audience! We're pigeons! We clap with our wings!
+@ THE BUSKER'S BANK
+Bank Manager | M2o | Four pence and a pickled onion. Very healthy account. Very healthy onion.
+Coin Counter | M3s | One, two, three, four pence! Counted! Again! Still four!
+@ THE PARIS ROOM
+Mime | M3s | (He's stuck in an invisible box. He's been stuck since nineteen sixty.)
+Painter | F1s | I paint the little tower every day. From the left. From the right. It's one metre tall.
+@ THE PARIS SEWERS
+Sewer Rat | M3k | Squeak! I'm a Parisian rat! I make soup! It's a family recipe!
+Lost Tourist | F1s | Excuse me, is this the way to the museum? No? It's a sewer? Oh.
+@ THE TOKYO ROOM
+Karaoke Fan | F1s | Karaoke after work! Every night! I know four thousand songs!
+Train Pusher | M2s | Everybody on! Push! Squeeze! It's full! Push!
+@ THE CAPSULE HOTEL
+Capsule Neighbour | M3s | Shh! I'm sleeping! I'm folded up! It's very cosy!
+Receptionist | F1s | Your capsule is number four thousand. Third floor. Fourth tube. Mind your head.
+@ THE LONDON ROOM
+Tourist | F1k | Look! A red bus! Another red bus! Everything's red!
+Tea Drinker | M2o | Tea at four. Tea at five. Tea at six. Tea is a lifestyle.
+@ THE PALACE GUARD'S HUT
+Second Guard | M2s | I'm not smiling either. We're both smiling. We can't stop. We're skeletons.
+Tourist | F1s | Can I take a photo? He's not allowed to move! He moved! He's dancing!
+@ THE NEW YORK ROOM
+Pretzel Seller | M3s | Pretzels! Hot dogs! Pretzels shaped like hot dogs!
+Pigeon | M3k | Coo! I'm a New York pigeon! I've seen everything!
+@ THE SUBWAY TUNNEL
+Commuter | F1s | Is this the downtown train? It's the uptown train. I'll take it anyway.
+Rat Dancer | M3k | Squeak! I dance to the saxophone! Every night! Squeak!
+@ THE EGYPT ROOM
+Camel | M2o | I'm the camel. I carry the tourists. I'm a skeleton camel. Very light load.
+Archaeologist | F1s | Look at these hieroglyphics! It's a picture of a skeleton! Eating a sandwich!
+@ THE MUMMY'S TOMB
+Mummy's Cat | M3k | Meow! I'm a mummy cat! I'm wrapped up too! I can't move my tail!
+Bandage Changer | F1s | Fresh bandages for the mummy. Every four thousand years. It's time.
+@ THE AUSTRALIA ROOM
+Koala | M3k | I'm a koala! I'm asleep! I'm always asleep! Wake me next week.
+Surfer | M3s | G'day! Surf's up! The surf's always up!
+@ THE SPIDER CORNER
+Brave Visitor | F1s | It knitted me a jumper. It's lovely. Eight sleeves. Very generous.
+Smaller Spider | M3k | I'm the little spider! I'm the big spider's cousin! I knit socks!
+@ THE SWISS ALPS ROOM
+Goat Herder | M2o | Yodel-ay-hee! The goats come running! They're skeleton goats! Very nimble!
+Skier | F1k | Wheee! Down the mountain! Into the cheese!
+@ THE CHOCOLATE VAULT
+Chocolate Taster | M3s | It's so good! It goes straight through me! I'm covered in chocolate!
+Vault Guard | M2s | Nobody touches the chocolate skull. Nobody. Okay, you can touch it.
+@ THE RIO CARNIVAL ROOM
+Drummer | M3s | Boom boom boom! Samba! Boom boom boom! Faster!
+Float Driver | F1s | My float's covered in feathers! I can't see where I'm going!
+@ THE COSTUME WORKSHOP
+Sequin Sewer | F1s | Sequin, stitch. Sequin, stitch. Four million sequins. Nearly there.
+Feathered One | M3k | I fell in the feathers! I'm a bird! Tweet!
+@ THE VENICE ROOM
+Pigeon Feeder | F1o | Here, pigeons! Crumbs! Oh, they're skeleton pigeons. They don't eat. They just like the company.
+Tourist on a Gondola | M3s | I've been going in circles for an hour! He keeps singing! It's lovely!
+@ THE MASK SHOP
+Customer | F1s | Which mask? The gold one? The feather one? I'll wear both!
+Mask Painter | M3s | Gold paint, gold paint, more gold paint. Every mask is gold.
+@ THE NORTH POLE ROOM
+Polar Bear | M2o | I'm a polar bear! I'm a skeleton! I'm still very cuddly!
+Lost Penguin's Mum | F1s | My son! He's at the wrong pole! He's always at the wrong pole!
+@ THE IGLOO CAFE
+Customer | M3s | One hot chocolate please! Quick! Before it freezes! Too late!
+Penguin Waiter | M3k | Wenk! Table for two? Wenk! It's an ice table!
+@ THE SAFARI ROOM
+Lion | M2s | Roar! I'm the lion! I'm a skeleton lion! I'm the king of the room!
+Zebra | F1s | I'm a zebra! I've got stripes! Well. Ribs. Same thing!
+@ THE WATERING HOLE
+Hippo | M2o | Splash! I'm a hippo skeleton! I'm very big! I'm very bony!
+Thirsty Gazelle | F1k | I'm so thirsty! It goes straight through! I'm still thirsty!
+@ THE HAWAII ROOM
+Hula Dancer | F1s | Sway to the left, sway to the right! My grass skirt's on fire! No, it's fine!
+Coconut Collector | M3s | Coconuts! They fall on my skull! Bonk! That's a good one!
+@ THE VOLCANO LOOKOUT
+Scientist | F1s | It's rumbling! Write it down! It's still rumbling! Write that down!
+Marshmallow Toaster | M3k | Lava marshmallows! The best! Toast it! Toast it! It's on fire!
+@ THE CAT ROOM
+Cat | M3k | Meow! I'm on the table! I'm going to push the cup! I've pushed the cup!
+Cat Visitor | M2o | I came to see one cat. There are forty cats. Forty cats are looking at me.
+@ THE CAT FLAP DIMENSION
+Cat Secretary | F1s | Minutes of the meeting: humans are fine. Dinner should be earlier.
+Kitten | M3k | Mew! I'm new! What's the meeting about? Dinner? Yay!
+@ THE DOG KENNEL
+Puppy | M3k | Woof woof! I'm a puppy skeleton! I chewed a slipper! And a leg! My leg!
+Dog Groomer | F1s | Brush the bones. Polish the bones. Little bow. Good dog.
+@ THE DOGHOUSE
+Cat Visitor | M3s | Meow. I'm visiting the dog. Don't tell anyone. We're friends.
+Slipper Owner | F1o | Those are my slippers! All four thousand! I've been barefoot for years!
+@ THE PARROT AVIARY
+Parrot | M3k | Squawk! Pretty skeleton! Pretty skeleton! Rude word! Sorry!
+Seed Scatterer | M2o | Seeds for the parrots. They don't eat them. They throw them at each other.
+@ THE PARROT SCHOOL
+Pupil | M3k | Biscuit! Biscuit! Please? No! Biscuit!
+Head Parrot | M2s | Squawk. Order. Order in the class. Squawk.
+@ THE HORSE STABLE
+Kevin | M2s | Neigh! I'm Kevin! I'm the fastest! I can't stop! I'm going! Bye!
+Rider | F1k | I'm going to ride Kevin! Where's Kevin? He's gone!
+@ THE HAYLOFT
+Kevin Again | M2s | Neigh. You found my carrots. Please don't tell anybody. Neigh.
+Barn Cat | M3k | Meow! I sleep in the hay! The horses step over me! Very carefully!
+@ THE PENGUIN PARADE
+Penguin | M3k | Waddle! Waddle! I'm in the parade! I'm third! Waddle!
+Photographer | F1s | Smile! Oh, you're all smiling. You're skeletons. Lovely.
+@ THE PENGUIN DISCO
+DJ Penguin | M3s | Wenk! Drop the beat! Wenk! Everybody slide!
+Shy Penguin | M3k | I'm just standing by the wall. Okay. One dance. One slide. Wheee!
+@ THE ELEPHANT HOUSE
+Baby Elephant | M3k | I'm the baby! I can't use my trunk yet! I keep spraying myself!
+Peanut Seller | M2o | Peanuts! For the elephant! She remembers who gives her peanuts. Forever.
+@ THE ELEPHANT'S MEMORY ROOM
+Memory Helper | F1s | She remembers every visitor. I just write them down. You're on page four thousand.
+Visitor Remembered | M3s | She remembers me! From nineteen sixty! I had a jam sandwich!
+@ THE MONKEY HOUSE
+Banana Thrower | M3k | Ooh ooh! Banana! Throw! Ooh ooh! Got him!
+Zookeeper | F1s | Please don't feed the monkeys. They'll throw it back.
+@ THE BANANA BUNKER
+Banana Guard | M3k | Halt! Banana inspection! You're not a banana! Go away!
+Peel Sweeper | M2o | Every peel, swept up. Every day. Somebody always slips. Usually me.
+@ THE REPTILE HOUSE
+Snake | M2g | Sssss. I'm a snake. I shed my skin. I'm a skeleton. Nothing left to shed.
+Lizard Fan | F1k | Look! He's doing a push up! Do another! He's so strong!
+@ THE TORTOISE'S DESTINATION
+Banner Holder | M3s | Welcome tortoise! He's nearly here! He's moved a centimetre!
+Party Planner | F1s | When he arrives, there'll be a party. Cake, music, lettuce. Forty years of planning.
+@ THE BEE HIVE
+Drone Bee | M3k | Bzz! I'm a boy bee! I don't do anything! I just buzz!
+Honey Collector | F1s | One jar of honey. One very sticky skeleton. Worth it.
+@ THE QUEEN BEE'S CHAMBER
+Worker Bee | M3k | Yes, your majesty! Honey, your majesty! No pony, your majesty!
+Royal Guard Bee | M2s | Nobody gets near the queen. Except the eight thousand children.
+@ THE OWL ROOM
+Baby Owl | M3k | Hoo? Hoo? Hoo's that? It's you! Hoo!
+Owl Fan | F1s | They're so wise! Ask them anything! They say hoo! Wise!
+@ THE OWL LIBRARY
+Mouse Spy | M3k | Squeak! I'm reading the mouse books! Know your enemy!
+Library Owl | M2o | Hoo. Shh. Hoo. Shh. Quiet in the owl library.
+@ THE FISH POND
+Frog | M3k | Ribbit! I'm a frog! I live on a lily pad! The heron's looking at me!
+Koi Feeder | F1s | Here fishy fishy. They're skeletons. They swim through the food. They're happy.
+@ THE FROG CHOIR
+Toad | M2s | Croak! I'm the toad! I'm in the wrong choir! I'm staying!
+Tadpole Soprano | M3k | I'm a tadpole! I'm the highest voice! Ribbit! Squeak!
+@ THE BUTTERFLY HOUSE
+Caterpillar | M3k | I'm a caterpillar! I'm going to be a butterfly! A skeleton butterfly!
+Net Holder | M2o | I don't catch them. I just hold the net. They like to land on it.
+@ THE MOTH LOUNGE
+Moth Couple | F1s | We met at the lamp. Forty years ago. Still flying round it together.
+Lamp Lover | M3k | The lamp! The lamp! It's so bright! I love it! The lamp!
+@ THE CAVEMAN CAVE
+Cave Kid | M3k | Grog! Grog! I invent... rock! It already rock? Grog invent second rock!
+Cave Painter | F1s | Me paint wall. Me paint skeleton. Me paint sandwich. Art.
+@ THE FIRST KITCHEN
+Cave Taster | M3s | Rock sandwich! Crunch! Teeth fall out! Good sandwich!
+Fire Keeper | F1s | Keep fire going. Fire very new. Fire very exciting.
+@ THE ROMAN BATHS
+Bath Attendant | F1s | Towel, sir? Oil, sir? Grapes, sir? They go straight through, sir.
+Statue | M2s | I'm a statue. I'm very still. Okay, I'm a skeleton holding very still.
+@ THE GLADIATOR CHANGING ROOM
+Lion | M2o | I'm the lion. I'm very nervous. I don't want to fight anybody. I want a nap.
+Armour Polisher | M3s | Shiny helmet! Shiny shield! Shiny gladiator! Shiny lion!
+@ THE PYRAMID BUILDERS' CAMP
+Water Carrier | F1s | Water for the workers! It goes straight through! More water!
+Overseer | M2s | Pull! One more block! Only four million to go!
+@ THE ARCHITECT'S TENT
+Apprentice Architect | M3k | I drew a pyramid! It's upside down! It's a new idea!
+Model Maker | F1s | Every pyramid gets a little model. Made of sugar cubes. The ants love them.
+@ THE CASTLE GREAT HALL
+King | M2o | Make me laugh, jester. No. Again. No. Again. That one was quite good.
+Knight | M2s | I've come for the banquet! I've brought my own goblet! It's my helmet!
+@ THE ROYAL TASTER'S CUPBOARD
+Cook | F1s | Every dish for the king gets tasted first. He's a skeleton. Nothing's ever poisoned him.
+Blackbird | M3k | Tweet! I was in the pie! I flew out! Everybody screamed!
+@ THE PIRATE SHIP DECK
+Parrot | M3k | Squawk! Pieces of eight! Pieces of eight! I can't count past eight!
+Deck Swabber | M3s | Swab, swab. The deck's very clean. It's a carpet.
+@ THE CROW'S NEST
+Crow | M3k | Caw! It's my nest! He's in my nest! Caw!
+Second Lookout | F1s | Land ho! It's the kitchen again! It's always the kitchen!
+@ THE VIKING LONGHOUSE
+Viking Bard | M3s | I sing the song of the great raid! On the kitchen! We took the biscuits!
+Viking Cook | F1s | Mead! Roast boar! Skeletons don't eat! Everybody still feasts!
+@ THE LONGBOAT SHED
+Rower | M2s | Row! Row! Row! We've not left the shed!
+Dragon Carver | M3s | I carved the dragon on the front. It's very scary. It looks like a duck.
+@ THE KNIGHTS' ARMOURY
+Squeaky Knight | M3s | Squeak! Squeak! I'm sneaking! Squeak!
+Blacksmith | M2s | Clang! Clang! New armour! It'll squeak by Tuesday.
+@ THE OIL CAN ROOM
+Rusty Knight | M2o | One drop. Just one drop. Ahhh. That's the stuff. No more squeak.
+Oil Can Polisher | F1k | The oil can's the most important thing in the castle! I polish it every day!
+@ THE SAMURAI DOJO
+Student | M3k | Shoes in a line! Shoes in a line! I've done my shoes! Look!
+Sword Polisher | F1s | The wooden swords are polished every morning. Wood shines too, if you love it.
+@ THE TEA CEREMONY ROOM
+Guest | M2o | I've been looking at the tea for two hours. Very calm. Very tea.
+Kettle Keeper | F1s | The water must be just right. Not too hot. Not too cold. Just right.
+@ THE WILD WEST SALOON
+Cowboy | M2s | Yee haw! Howdy! I'm a skeleton cowboy! My horse is a skeleton too!
+Saloon Owner | F1s | Lemonade? Sarsaparilla? Milk? This town's very well behaved.
+@ THE SHERIFF'S JAIL
+Goat's Lawyer | M3s | My client the goat is innocent! He only ate half the hat!
+Hat Owner | M2o | That was my best hat. The goat knows what he did.
+@ THE VICTORIAN PARLOUR
+Fainting Lady | F1s | Oh! A mouse! Oh! A cake! Oh! A skeleton! Oh, that's me. Oh!
+Gentleman | M2o | Splendid weather. Splendid cake. Splendid moustache. I don't have one. Splendid anyway.
+@ THE SMELLING SALTS CUPBOARD
+Footman | M3s | Salts for the lady in the parlour! Salts for the lady on the stairs! Salts for me!
+Fainted One | F1o | I'm fine. I just fainted. At the cake. It was very small.
+@ THE ROARING TWENTIES CLUB
+Saxophonist | M3s | Bee bop! Doo wah! Swing it! I'm a skeleton! I swing!
+Charleston Dancer | F1k | Kick! Kick! Flap! Kick! My leg flew off! Keep dancing!
+@ THE SECRET SPEAKEASY
+Bartender | M2s | Lemonade, served very secretly. Shh.
+Gangster Fan | M3s | I'm a gangster! I've got a hat and a violin case! There's a violin in it!
+@ THE GREEK THEATRE
+Actor | M2s | To be, or not to be! Wrong play! Sorry!
+Audience | F1s | Two hours of chorus! When does the play start?
+@ THE ORACLE'S CAVE
+Pilgrim | M3s | I travelled for a year to ask the oracle a question. What's for dinner? Soup!
+Smoke Keeper | F1s | I keep the mysterious smoke going. It's soup steam. Don't tell anyone.
+@ THE ROCKET LAUNCH PAD
+Astronaut | F1s | I've been strapped in for nine years. I've had a lot of time to think.
+Countdown Kid | M3k | Ten! Nine! Eight! I lost count! Ten!
+@ THE REAL LAUNCH ROOM
+Engineer | M2s | Fuel: full. Engines: on. Pilot: on holiday.
+Moon Fan | M3k | You've been to the moon? Four times? Can I come next time?
+@ THE MOON BASE
+Moon Gardener | F1s | I'm growing potatoes on the moon! They're very small! They're very bouncy!
+Space Dog | M3k | Woof! Boing! Woof! Boing! I love low gravity!
+@ THE MOON CHEESE MINE
+Cracker Supplier | M3s | Crackers for the cheese! Every miner gets a cracker! It's the rules!
+Cheese Taster | F1o | Mmm. Very old. Very lunar. A hint of crater.
+@ THE SPACE STATION
+Floating Chef | M3s | Dinner's ready! It's floating away! Catch it!
+Window Watcher | F1s | That's Earth. That's the moon. That's somebody's sock. Floating past.
+@ THE SPACE TOILET
+Queue Floater | M3s | I've been waiting for an hour! Floating! Very slowly! In a queue!
+Manual Reader | F1s | Chapter twelve, page four hundred. Don't panic. I'm panicking.
+@ THE ALIEN EMBASSY
+Interpreter | F1s | He says hello. He says he likes your skull. He says his planet looks like a bean.
+Alien Child | M3k | Zorp! Zorp! I'm a little alien! I've got three eyes! You've got no eyes!
+@ THE ALIEN GIFT SHOP
+Tourist | F1s | One bean planet snow globe please. And a mug. And four t-shirts.
+Shop Alien | M2g | Zorp. Would you like a bag? Zorp. It's five zorps.
+@ THE OBSERVATORY DOME
+Comet Spotter | M3k | Comet! Comet! There! It's gone! Comet!
+Night Owl | F1s | I've been up all night for forty years. The stars are worth it.
+@ THE STAR NAMING OFFICE
+Customer | F1k | I want to name a star! Can it be called Gerald? Oh! They're all Gerald!
+Gerald | M3s | I'm Gerald! Not the star! The skeleton! They named them after me!
+@ THE BLACK HOLE ROOM
+Sock Owner | M3s | My sock! It's gone in! That was my best sock!
+Spaghetti Victim | F1s | I got a bit close. I'm a bit long now. I'll shrink back. Probably.
+@ THE OTHER SIDE OF THE BLACK HOLE
+Sock Sorter | F1s | Billions of socks. No pairs. I'm making a very big quilt.
+Lost Sock | M3k | I'm a sock! I came through the black hole! Where's my partner?
+@ THE MARS ROVER GARAGE
+Rover Fan | F1k | Every rock photo is my favourite! This one! And this one! It's the same rock!
+Mechanic | M2s | One metre a day. Very reliable. Very slow. Very lonely.
+@ THE ROVER'S DIARY
+Rover's Pen Pal | M3s | I write back every day! Dear rover, nice rock! Dear rover, nice rock again!
+Crier | F1s | Day four thousand and two. It saw a rock. I'm not crying. I'm crying.
+@ THE ASTRONAUT TRAINING CENTRE
+Spinner | M3k | Wheee! Spin me again! Again! I'm not dizzy! I'm so dizzy!
+Medic | F1s | Any nausea? No? You're a skeleton. Pass.
+@ THE SPACE FOOD LARDER
+Food Tester | M3s | Freeze dried ice cream! Crunch! It tastes like cardboard! Delicious!
+Water Adder | F1s | Just add water! I've added water to everything! Even the forks!
+@ THE SATELLITE DISH ROOM
+Second Listener | F1s | Shh! Beep beep! That's the aliens asking about the weather again!
+Dish Pointer | M3s | Left a bit! Right a bit! We've lost the aliens! We've found a radio station!
+@ THE ALIEN PHONE BOOK
+Prank Caller | M3k | Is your planet running? Then you'd better catch it! Ha! Zorp hung up!
+Phone Operator | F1o | Connecting you to Zorp. Please hold. Zorp has very long hold music.
+@ THE PLANET MODEL ROOM
+Fruit Polisher | F1s | Polish the grapefruit. Polish the grape. Don't eat Jupiter. Somebody ate Jupiter.
+Pluto Fan | M3k | Pluto's the best planet! He's a pea! I love him!
+@ THE PLUTO SUPPORT GROUP
+Little Toe | M3s | Nobody notices me either. I'm the little toe. I'm always being stubbed.
+Appendix | F1s | Nobody knows what I'm for. Not even me. Hello, Pluto.
+@ THE ZERO GRAVITY GYM
+Floating Jogger | F1k | I'm jogging! I'm not going anywhere! I'm floating! Weee!
+Weight Spotter | M2s | Spot me! It's weightless! Spot me anyway! It's polite!
+@ THE SPACE NAP POD
+Snoring Neighbour | M2o | Zzzz. Oh! I've floated into the kitchen again. Zzzz.
+Alarm Clock | M3k | Ring! Ring! Wake up! You're in space! Ring!
+@ THE ROBOT DOG KENNEL
+Robot Puppy | M3k | Beep! Woof! Beep! I'm a robot puppy! I fetch screws!
+Dog Walker | F1s | Walking a robot dog in space. He keeps fetching satellites. Good boy.
+@ THE SPACE DOG HALL OF FAME
+Tour Guide | F1s | And this is Sir Woofington. He went round the moon twice. He was a very good boy.
+Visiting Dog | M3k | Woof! I want to go to space! Can I go to space? I'm a very good boy!
