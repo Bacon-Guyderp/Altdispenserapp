@@ -402,8 +402,9 @@ public static partial class FirCheckBuilder
                 vis.Add(arm);
             }
             pl.mode = 2; pl.states = 2; pl.stateTurn = V(70f, 0, 0); pl.startStates = new int[4]; pl.solution = want;
-            clue = "<b>SET US LIKE THE PICTURE</b>\n<size=140%>" + string.Join("  ", want.Select(x => x == 0 ? "<color=#70ff90>up</color>" : "<color=#ff7070>down</color>")) + "</size>\n<size=70%>(left to right as you face us)</size>";
-            if (s < 0) clue = clue.Replace("(left to right as you face us)", "(right to left as you face us)");
+            // facing the levers, your left is the back of the room when they're on the +x wall, the front when on the -x wall
+            var shown = s > 0 ? want.Reverse().ToArray() : want;
+            clue = "<b>SET US LIKE THE PICTURE</b>\n<size=140%>" + string.Join("  ", shown.Select(x => x == 0 ? "<color=#70ff90>up</color>" : "<color=#ff7070>down</color>")) + "</size>\n<size=70%>(left to right as you face us)</size>";
         }
         else if (kind == "clock")
         {
