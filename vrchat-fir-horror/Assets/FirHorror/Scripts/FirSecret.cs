@@ -26,7 +26,15 @@ public class FirSecret : UdonSharpBehaviour
     float t0;
     bool open, moving;
 
+    public bool pressable = true;     // false: only a puzzle opens it (FirPuzzleLock calls Open)
+
     public override void Interact()
+    {
+        if (!pressable) return;
+        Open();
+    }
+
+    public void Open()
     {
         if (open || door == null) return;
         open = true; moving = true; t0 = Time.time;

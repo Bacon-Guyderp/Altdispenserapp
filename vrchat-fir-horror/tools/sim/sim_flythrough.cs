@@ -143,6 +143,18 @@ public static class SimFly {
     var all = root.GetComponentsInChildren<Transform>(true);
     Func<string, Transform> F = n => all.First(t => t.name == n && t.Find("Contents") != null);
     Func<Transform, float, float, float, Vector3> In = (f, x, y, z) => f.TransformPoint(new Vector3(x, y, z));
+    if (Environment.GetEnvironmentVariable("FLY_GAMES") == "1") {   // the games and some puzzles
+      foreach (var n in new[] { "THE BOWLING ALLEY", "THE BASKETBALL COURT", "THE MUSIC ROOM", "THE MAGIC CLUB", "THE ROBLOX ROOM", "THE GARDEN GNOME COLLECTION" }) {
+        var f = F(n); Cam(In(f, 0f, 1.75f, -5.0f), In(f, 0f, 1.3f, 4f), 2.2f);
+      }
+      var tables = all.Where(t => t.name == "Puzzle table").Take(40).ToList();
+      foreach (var k in new[] { 0, 1, 2, 3, 4, 5, 6, 7 }) {
+        var t = tables[k]; var room = t.parent.parent;
+        var tl = room.InverseTransformPoint(t.position);
+        Cam(room.TransformPoint(new Vector3(tl.x * 0.35f, 1.7f, tl.z + 1.6f)), t.position + new Vector3(0, 1.1f, 0), 2.2f);
+      }
+      return;
+    }
     if (Environment.GetEnvironmentVariable("FLY_WINGS") == "1") {   // the wings
       Cam(new Vector3(-70f, 30f, -20f), new Vector3(0f, 8f, 80f), 2.2f);                    // everything, from high up
       Cam(new Vector3(-52f, 1.7f, 20f), new Vector3(-45f, 2f, 90f), 2.2f);                  // the garden path between the wings

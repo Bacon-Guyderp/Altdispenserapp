@@ -180,38 +180,136 @@ public static class SimMansion {
     if (cuA != null) { cuA.enabled = false; foreach (var pt in cuA.parts) if (pt != null) pt.SetActive(true); }   // wake the whole house for Alice
     var secrets = All<FirSecret>(A); var secretsB = All<FirSecret>(B);
     var locksA = All<FirCodeLock>(A); var locksB = All<FirCodeLock>(B);
-    Check(secrets.Count + locksA.Count == 261, secrets.Count + " secret doors with a giveaway prop, and " + locksA.Count + " keypads: 261 secret rooms");
+    Check(secrets.Count + locksA.Count == 261, secrets.Count + " puzzle doors and " + locksA.Count + " keypad doors: 261 secret rooms");
     // a route from the room, through each door, into its secret room: shut first; then open them all (the secret-secret room's last)
     Func<Transform, Vector3[]> Into = dr => { var r = new[] { dr.TransformPoint(new Vector3(0, 0, -1.2f)), dr.TransformPoint(new Vector3(0, 0, 0.8f)), dr.TransformPoint(new Vector3(0, 0, 2.4f)) }; for (int k = 0; k < r.Length; k++) r[k].y = dr.position.y + 0.05f; return r; };
     int shut = 0, opened = 0, bobShut = 0; var secretBad = new List<string>();
     var routes = secrets.ToDictionary(fs => fs, fs => Into(fs.door));   // worked out while the doors are still shut
     foreach (var fs in secrets) if (Blocked(A, routes[fs], out what)) shut++; else secretBad.Add(fs.door.name + " isn't shut");
-    foreach (var fs in secrets) Sim.Press(A, fs);
+    // pressing a puzzle door's opener does nothing: only its puzzle opens it
+    foreach (var fs in secrets.Where(x => !x.pressable)) Sim.Press(A, fs);
+    Sim.Run(0.5f);
+    Check(secrets.Count(x => !x.pressable) == secrets.Count && secrets.All(x => !x.IsOpen()), "every secret door is a puzzle now: pressing at it does nothing (" + secrets.Count + " doors)");
+    var puzzles = All<FirPuzzleLock>(A); var puzzlesB = All<FirPuzzleLock>(B);
+    var hb = All<FirHuntButton>(A);
+    Func<FirPuzzleLock, int, FirHuntButton> In = (pl, v) => hb.First(x => x.action == 80 && x.value == v && x.hunt != null && x.hunt.program == pl);
+    var kinds = puzzles.Select(p => p.transform.GetComponentsInChildren<Transform>(true).Select(t => t.name).FirstOrDefault(n => n.StartsWith("Candle ") || n.StartsWith("Book ") || n.StartsWith("Bust ") || n.StartsWith("Lever ") || n == "Wind the clock" || n.StartsWith("Chime ") || n.StartsWith("Hidden switch") || n == "Missing skull") ?? "?")
+                       .Select(n => n.Split(' ')[0]).GroupBy(n => n).ToDictionary(g => g.Key, g => g.Count());
+    Console.WriteLine("  puzzles: " + string.Join(", ", kinds.OrderBy(k => k.Key).Select(k => k.Key + " " + k.Value)));
+    Check(kinds.Count >= 8, kinds.Count + " different kinds of puzzle (plus the coloured-digit keypads)");
+    int wrongOk = 0, wrongN = 0;
+    foreach (var pl in puzzles.Where(p => p.mode == 0 || (p.mode == 1 && p.solution.Contains(0))))
+    {
+        wrongN++;
+        int good = pl.mode == 0 ? pl.solution[0] : Array.IndexOf(pl.solution, 1);
+        int wrongIn = pl.mode == 0 ? Enumerable.Range(0, pl.visuals.Length).First(v => pl.solution.Length < 2 || v != pl.solution[1]) : Array.IndexOf(pl.solution, 0);
+        Sim.Press(A, In(pl, good)); Sim.Step(); Sim.Press(A, In(pl, wrongIn)); Sim.Step();
+        if (!pl.IsSolved()) wrongOk++;
+    }
+    Check(wrongOk == wrongN, "a wrong candle, chime or book starts the puzzle again (" + wrongOk + " of " + wrongN + ")");
+    foreach (var pl in puzzles)
+    {
+        if (pl.mode == 0) foreach (int v in pl.solution) { Sim.Press(A, In(pl, v)); Sim.Step(); }
+        else if (pl.mode == 1) for (int v = 0; v < pl.solution.Length; v++) { if (pl.solution[v] == 1) { Sim.Press(A, In(pl, v)); Sim.Step(); } }
+        else if (pl.mode == 2) for (int v = 0; v < pl.solution.Length; v++) { int n = (pl.solution[v] - pl.StateOf(v) + pl.states) % pl.states; for (int k = 0; k < n; k++) { Sim.Press(A, In(pl, v)); Sim.Step(); } }
+        else { pl.item.position = pl.itemSpot.position; Sim.Run(0.4f); }
+    }
+    Sim.Run(0.5f);
+    Check(puzzles.All(p => p.IsSolved()) && puzzlesB.All(p => !p.IsSolved()), "Alice solves all " + puzzles.Count + " puzzles (Bob hasn't solved any)" + (puzzles.Any(p => !p.IsSolved()) ? " | unsolved: " + string.Join(", ", puzzles.Where(p => !p.IsSolved()).Take(4).Select(p => p.name)) : ""));
+    var portrait = root.GetComponentsInChildren<TMPro.TextMeshPro>(true).First(t => t.name == "Plate");
+    string founder = new string(Plain(portrait.text).Where(char.IsDigit).ToArray());
+    int locksOk = 0, digitsOk = 0;
+    for (int i = 0; i < locksA.Count; i++) {
+      var l = locksA[i];
+      Func<int, FirHuntButton> K = v => hb.First(b => b.action == 61 && b.value == v && b.hunt != null && b.hunt.program == l);
+      bool vault = l.transform.name == "Vault keypad";
+      string code = founder;
+      if (!vault)
+      {
+        // read the four coloured plates hidden in the same room, in the clue's colour order
+        var room = l.transform.parent;
+        var digits = room.GetComponentsInChildren<TMPro.TextMeshPro>(true).Where(t => t.name == "Digit").ToList();
+        code = string.Join("", new[] { "red", "blue", "green", "gold" }.Select(cn => Plain(digits.First(d => d.transform.parent.name == "Hidden digit " + cn).text)));
+        if (code == l.code) digitsOk++;
+      }
+      foreach (int d in new[] { 9, 9, 9, 9, 11 }) { Sim.Press(A, K(d)); Sim.Step(); }
+      bool wrongShut = !l.IsOpen() || code == "9999";
+      foreach (char ch in code) { Sim.Press(A, K(ch - '0')); Sim.Step(); }
+      Sim.Press(A, K(11)); Sim.Step();
+      if (wrongShut && l.IsOpen() && !l.door.activeSelf && locksB[i].door.activeSelf) locksOk++;
+    }
+    Check(locksOk == locksA.Count && digitsOk == locksA.Count - 1, "every keypad opens on its code (" + locksOk + " of " + locksA.Count + "): the founder's year for the Bone Vault, the four hidden coloured digits for the rest (" + digitsOk + " read from their rooms)");
     Sim.Run(2.2f);
     foreach (var fs in secrets) {
       if (fs.IsOpen() && !Blocked(A, routes[fs], out what) && Floored(A, routes[fs], out where)) opened++; else secretBad.Add(fs.door.name + ": " + what + where);
       if (!secretsB.First(x => x.door.name == fs.door.name).IsOpen()) bobShut++;
     }
-    Check(shut == secrets.Count && opened == secrets.Count && bobShut == secrets.Count, "every secret door is shut, opens when Alice presses its giveaway (" + opened + " of " + secrets.Count + "), and Bob's stay shut" + (secretBad.Count > 0 ? " | " + string.Join(", ", secretBad.Take(5)) : ""));
-    var portrait = root.GetComponentsInChildren<TMPro.TextMeshPro>(true).First(t => t.name == "Plate");
-    string code = new string(Plain(portrait.text).Where(char.IsDigit).ToArray());
-    var hb = All<FirHuntButton>(A);
-    int locksOk = 0;
-    for (int i = 0; i < locksA.Count; i++) {
-      var l = locksA[i];
-      Func<int, FirHuntButton> K = v => hb.First(b => b.action == 61 && b.value == v && b.hunt != null && b.hunt.program == l);
-      foreach (int d in new[] { 1, 2, 3, 4, 11 }) { Sim.Press(A, K(d)); Sim.Step(); }
-      bool wrongShut = !l.IsOpen();
-      foreach (char ch in code) { Sim.Press(A, K(ch - '0')); Sim.Step(); }
-      Sim.Press(A, K(11)); Sim.Step();
-      if (wrongShut && l.IsOpen() && !l.door.activeSelf && locksB[i].door.activeSelf) locksOk++;
-    }
-    Check(locksOk == locksA.Count, "every keypad (" + locksOk + " of " + locksA.Count + ") ignores a wrong code and opens on the year from the founder's portrait (" + code + "), for Alice only");
+    Check(shut == secrets.Count && opened == secrets.Count && bobShut == secrets.Count, "every secret door was shut, and opens once its puzzle is solved (" + opened + " of " + secrets.Count + "); Bob's stay shut" + (secretBad.Count > 0 ? " | " + string.Join(", ", secretBad.Take(5)) : ""));
 
     Check(tally.Count() == 261 && Plain(tally.board.text).Contains("261 of 261") && tallyB.Count() == 0, "the foyer board: \"" + Plain(tally.board.text) + "\" (Bob's still says 0)");
     frames = root.GetComponentsInChildren<Transform>(true).Where(t => t.Find("Contents") != null && t.Find("Floor") != null).ToList();
     var secretFrames = frames.Where(f => f.GetComponentsInChildren<TMPro.TextMeshPro>(true).Any(t => t.name == "Plaque text")).ToList();
     Check(secretFrames.Count == 261, secretFrames.Count + " secret rooms, each with its own host and plaque");
+
+    Console.WriteLine("\n== The games");
+    {
+      var ballGames = All<FirBallGame>(A); var whacks = All<FirWhack>(A); var simons = All<FirSimon>(A); var shells = All<FirShells>(A); var lavas = All<FirLava>(A);
+      Check(ballGames.Count + whacks.Count + simons.Count + shells.Count + lavas.Count == 13, (ballGames.Count + whacks.Count + simons.Count + shells.Count + lavas.Count) + " games: " + ballGames.Count + " ball games, " + whacks.Count + " whack-a-moles, " + simons.Count + " copy-the-tunes, " + shells.Count + " shell game, " + lavas.Count + " lava floor");
+      Func<UdonSharp.UdonSharpBehaviour, int, int, FirHuntButton> Btn = (gm, act, v) => hb.First(b => b.action == act && b.value == v && b.hunt != null && b.hunt.program == gm);
+      var bowl = ballGames.Single(g => g.mode == 0);
+      for (int i = 0; i < 6; i++) bowl.pins[i].rotation = Quaternion.Euler(90f, 0, 0);
+      Sim.Run(0.6f);
+      int knocked = bowl.Score();
+      Sim.Press(A, Btn(bowl, 90, 0)); Sim.Run(0.6f);
+      Check(knocked == 6 && bowl.PinsDown() == 0 && bowl.Score() == 0 && Plain(bowl.board.text).Contains("BOWLING"), "bowling: knock over six pins and the board counts 6; RESET PINS stands all ten back up");
+      int goalsOk = 0;
+      foreach (var g in ballGames.Where(g => g.mode == 1))
+      {
+        var home = g.balls[0].position;
+        g.balls[0].position = g.goal.position; Sim.Run(0.5f);
+        bool scored = g.Score() == 1;
+        Sim.Press(A, Btn(g, 90, 0)); Sim.Run(1.6f);
+        if (scored && Vector3.Distance(g.balls[0].position, home) < 0.01f) goalsOk++; else Console.WriteLine("  " + g.title + ": score " + g.Score());
+      }
+      Check(goalsOk == ballGames.Count(g => g.mode == 1), "basketball, the penalty kick and mini golf: a ball in the goal scores, and RETURN BALL brings it home (" + goalsOk + ")");
+      int whackOk = 0;
+      foreach (var w in whacks)
+      {
+        Sim.Press(A, Btn(w, 70, 0));
+        int hits = 0;
+        for (int f = 0; f < 200 && hits < 3; f++) { Sim.Step(); for (int i = 0; i < w.moles.Length; i++) if (w.IsUp(i)) { Sim.Press(A, Btn(w, 71, i)); hits++; } }
+        bool scored = w.Score() >= 3;
+        Sim.Run(31f);
+        if (scored && !w.Playing() && Plain(w.board.text).Contains("best: " + w.Score())) whackOk++;
+      }
+      Check(whackOk == whacks.Count, "whack-a-gnome, -ghost and -alien: they pop up, whacking scores, and the round ends after thirty seconds (" + whackOk + ")");
+      int simonOk = 0;
+      foreach (var sm in simons)
+      {
+        Sim.Press(A, Btn(sm, 73, 0));
+        for (int round = 0; round < 3; round++)
+        {
+          for (int f = 0; f < 400 && !sm.YourTurn(); f++) Sim.Step();
+          for (int i = 0; i < sm.Length(); i++) { Sim.Press(A, Btn(sm, 72, sm.NoteAt(i))); Sim.Step(); }
+        }
+        for (int f = 0; f < 400 && !sm.YourTurn(); f++) Sim.Step();
+        bool grew = sm.Length() == 4;
+        Sim.Press(A, Btn(sm, 72, (sm.NoteAt(0) + 1) % 4)); Sim.Step();
+        if (grew && !sm.Playing()) simonOk++;
+      }
+      Check(simonOk == simons.Count, "copy the tune: play it back right and it grows a note each time; a wrong note ends it (" + simonOk + ")");
+      var sh = shells.Single();
+      Sim.Press(A, Btn(sh, 75, 0));
+      for (int f = 0; f < 600 && !sh.Guessing(); f++) Sim.Step();
+      bool guessing = sh.Guessing();
+      Sim.Press(A, Btn(sh, 74, sh.BallCup())); Sim.Run(0.3f);
+      Check(guessing && sh.Streak() == 1, "the shell game: the cups shuffle, and picking the right one wins");
+      var lv = lavas.Single();
+      Sim.Current = A; lv.OnPlayerTriggerEnter(A.player); Sim.Current = null;
+      bool sent = Vector3.Distance(A.player.pos, lv.start.position) < 0.3f;
+      Sim.Press(A, Btn(lv, 76, 0));
+      Check(sent && lv.Falls() == 1 && lv.Finishes() == 1, "the floor is lava: touch it and you're back at the start; the bell at the end counts your finish");
+    }
 
     Console.WriteLine("\n== The directories and the culler");
     if (cuA != null) { for (int i = 0; i < cuA.parts.Length; i++) if (cuA.parts[i] != null) cuA.parts[i].SetActive(cuA.IsAwake(cuA.partArea[i])); cuA.enabled = true; }   // back to how the culler left them

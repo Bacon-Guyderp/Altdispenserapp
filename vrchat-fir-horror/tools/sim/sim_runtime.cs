@@ -367,8 +367,8 @@ namespace VRC.SDK3.Components {
   public class VRCPickup : VRC.SDKBase.VRC_Pickup { }
   public class VRCSceneDescriptor : VRC.SDKBase.VRC_SceneDescriptor { }
   public class VRCObjectSync : UnityEngine.MonoBehaviour {
-    internal UnityEngine.Vector3 home; internal bool homeSet;
-    public void Respawn() { if (!VRC.SDKBase.Networking.IsOwner(gameObject)) Sim.Fail("ObjectSync.Respawn by a non-owner"); transform.position = home; }
+    internal UnityEngine.Vector3 home; internal UnityEngine.Quaternion homeRot = UnityEngine.Quaternion.identity; internal bool homeSet;
+    public void Respawn() { if (!VRC.SDKBase.Networking.IsOwner(gameObject)) Sim.Fail("ObjectSync.Respawn by a non-owner"); transform.position = home; transform.rotation = homeRot; }
   }
 }
 
@@ -423,6 +423,7 @@ namespace UdonSharp {
     public virtual void OnDeserialization() { }
     public virtual void OnOwnershipTransferred(VRC.SDKBase.VRCPlayerApi p) { }
     public virtual void OnPickup() { } public virtual void OnDrop() { } public virtual void OnPickupUseDown() { }
+    public virtual void OnPlayerTriggerEnter(VRC.SDKBase.VRCPlayerApi p) { }
   }
 }
 
@@ -550,7 +551,7 @@ public static class Sim {
   // Unity serializes empty arrays and empty strings for unassigned public fields
   static void InitSerializedDefaults(Client c) {
     // object sync remembers where each object started (Respawn sends it back there)
-    foreach (var go in c.objects) foreach (var k in go.comps) { var os = k as VRC.SDK3.Components.VRCObjectSync; if (os != null && !os.homeSet) { os.home = go.transform.position; os.homeSet = true; } }
+    foreach (var go in c.objects) foreach (var k in go.comps) { var os = k as VRC.SDK3.Components.VRCObjectSync; if (os != null && !os.homeSet) { os.home = go.transform.position; os.homeRot = go.transform.rotation; os.homeSet = true; } }
     foreach (var go in c.objects) foreach (var b in Behaviours(go))
       foreach (var f in b.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance)) {
         if (f.GetValue(b) != null) continue;

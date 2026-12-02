@@ -15,6 +15,7 @@ setup creates its own scene, `Assets/FirHorror/Rattlebone Manor.unity`, and you 
 * **The way in:** you start on the front lawn, outside the gate. A path between flower beds and lamp posts leads up
   to the porch and the open front doors. The house is brick, with lit windows, a slate mansard roof, chimneys and
   dormers, and a crenellated stair tower at the east end.
+* **The rooms are big:** 10 x 11 m (the secret rooms 6 x 11).
 * **The house** has four floors: the basement, the ground floor, upstairs and the attic. Each has a corridor (with a
   red runner, lamps, framed skull portraits and a name plate over every door) and **seven small rooms on each side**.
 * **Three wings** stand behind it, joined by a lamp-lit garden path from each building's garden door (the west end of
@@ -52,9 +53,43 @@ The house's rooms:
 | Upstairs | Master Bedroom, Nursery, Bathroom, Dressing Room, Linen Closet, Sewing Room, Sleepover Room | Guest Room, Twins' Room, Room of Mirrors, Clock Room, Snoring Room, Reading Nook, Phone Room |
 | The Attic | Trunk Room, Dollhouse Room, Costume Closet, Telescope Room, Model Train Room, Artist's Studio, Drafty Corner | Bat Loft, Box of Boxes, Old Toy Room, Maid's Quarters, Room Nobody Remembers, Storm Window, Attic Stairs Landing |
 
+### Games
+
+Thirteen rooms have a game along one side:
+
+| Game | Where | How it works |
+|---|---|---|
+| Bowling | the Bowling Alley | Ten pins with real physics. Pick up a ball and roll it; the board counts the pins down. RESET PINS stands them up. |
+| Basketball | the Basketball Court, the Old Gym | A hoop on the back wall. Throw the ball through it; the board counts baskets. |
+| Penalty kick | the Football Changing Room | A goal at the far end; throw or drop-kick the ball in. |
+| Mini golf | the Golf Course | A putter and a ball on a green with a bump. Sink it and the ball comes back to the tee. |
+| Whack-a-mole | the Garden Gnome Collection (gnomes), the Pac-Man Room (ghosts), the Space Invaders Room (aliens) | Press START, then whack whatever pops up. Thirty seconds a round. |
+| Copy the tune | the Music Room, the Piano Room, the Disco | Four coloured pads play a tune. Play it back; it grows a note each round. |
+| The shell game | the Magic Club | Three cups shuffle; find the ball. |
+| The floor is lava | the Roblox Room | Stepping stones over lava. Touch the lava and you're back at the start; ring the bell at the end. |
+
+* **Sharing:** the balls and pins are synced, so everyone sees the same game.
+* **Scores:** each player plays the button games for themselves.
+
 ### The secret rooms
 
-In the house there are nine, hidden between rooms and behind walls; in the wings, every room has one. Each opens from something in a neighbouring room that's
+In the house there are nine, hidden between rooms and behind walls; in the wings, every room has one.
+
+**Each secret door now opens with a puzzle.** It's on a table in the front corner of the room next door, by the
+hidden door, with a clue on the wall above. Nine kinds take turns, and every room's answer is its own:
+* **Candles:** light four coloured candles in the order the clue gives.
+* **Books:** pull out the three books with the founder's little white skull on the spine. A wrong book puts them all back.
+* **Busts:** turn three skull busts until they all stare at the hidden door.
+* **Levers:** set four levers up or down like the picture.
+* **Clock:** set the clock to the hour on the calendar.
+* **Chimes:** play a five-note tune on coloured chimes.
+* **Switches:** find three tiny switches hidden around the room.
+* **Skull:** find the missing skull somewhere in the room and put it back on its plinth.
+* **Coloured digits:** four coloured numbers are hidden around the room; type them into the keypad in the clue's
+  colour order.
+
+A wrong candle or chime starts that puzzle again. The Bone Vault keeps its keypad (the founder's year), and the
+secret-secret room opens with the marked books. Each opens from something in a neighbouring room that's
 not quite right; press it and the door slides out of the way. Each player finds each secret for themselves
 (nothing is synced). Every secret room has its own skeleton host, two gags and a gold plaque. The doorman's line,
 the librarian's warning about the red book, the founder's portrait and the tour guide's last line are all hints.
@@ -105,12 +140,16 @@ want the same year).
   * The keypad is Fir Warning's `FirCodeLock`, which now also tells the count.
   * `FirCuller` can now take a height band, so each half of each floor sleeps (hosts, gags, furniture and secret
     doors) unless you're on it. That leaves about 50 per-frame scripts awake instead of 3,305.
-* **The test:** `bash tools/sim/run_mansion.sh` builds the manor in the simulator and runs 33 checks:
+* **The games and puzzles:** `Editor/FirMansionGames.cs` builds them. Their scripts are `FirBallGame`, `FirWhack`,
+  `FirSimon`, `FirShells`, `FirLava` and `FirPuzzleLock`. Their sounds are in `Audio/Mansion/sfx_*.ogg` (made with
+  ffmpeg: sine notes, a noise burst for the pins).
+* **The test:** `bash tools/sim/run_mansion.sh` builds the manor in the simulator and runs its checks:
   * it walks from the lawn through the gate and the front door, into all 308 rooms, up all 21 flights of stairs,
     and along the garden path to every wing
   * it checks every room has at least three skeletons, none of them in the way in
   * it presses all 1,707 skeletons and 1,138 gags
-  * it opens all 261 secret rooms, and cracks every keypad with the code from the portrait
+  * it plays every game
+  * it solves all 261 puzzles (reading each keypad's code from its hidden digits), and walks into every secret room
   * it uses every directory and checks the culler
   * it checks that nothing tree-like is in the world
 
