@@ -9,8 +9,8 @@ own "lantern" (no realtime lights), so it runs on Quest.
 
 A second world built from Fir Warning's parts: the same voiced skeletons, gags, captions and buttons, with **no
 trees in it at all**. There's no hunting tree, no tree wallpaper and no tree props; the mansion has its own
-wallpapers and floors. Set it up with **Rattlebone Manor > One-Click Setup**. That creates its own scene,
-`Assets/FirHorror/Rattlebone Manor.unity`, and you upload it as its own world.
+wallpapers and floors. It comes as its own package, `RattleboneManor.unitypackage`, with a one-click setup (see Setup below). The
+setup creates its own scene, `Assets/FirHorror/Rattlebone Manor.unity`, and you upload it as its own world.
 
 * **The way in:** you start on the front lawn, outside the gate. A path between flower beds and lamp posts leads up
   to the porch and the open front doors. The house is brick, with lit windows, a slate mansard roof, chimneys and
@@ -664,9 +664,18 @@ Late joiners get the current state quietly: no teleport, no replayed gags. They 
 4. **VRChat SDK > Show Control Panel > Builder > Build & Test**. For Quest, switch the platform to
    **Android** and upload the same world again.
 
-**Rattlebone Manor** (the mansion of gags, a separate world): use **Rattlebone Manor > One-Click Setup** (or pick
-**Rattlebone Manor** in the first dialog). It builds `Assets/FirHorror/Rattlebone Manor.unity` and adds it to
-Build Settings; upload that scene as its own world. **Rattlebone Manor > Rebuild In This Scene** rebuilds it.
+**Rattlebone Manor** (the mansion of gags, a separate world) has its own package:
+1. Build it with `python tools/make_unitypackage.py --mansion`. That writes **`RattleboneManor.unitypackage`**, about
+   78 MB: the same scripts and builder, but only the manor's voices and the shared sound effects.
+2. Import it into a VRChat world project (Worlds SDK 3.5 or newer, with UdonSharp).
+3. Unity asks **"Set up Rattlebone Manor now?"**. Click **Set it up**, or use **Rattlebone Manor > One-Click Setup**
+   later. Either way it waits for Unity to finish importing and compiling, imports TextMeshPro's essentials if
+   they're missing, and builds and saves `Assets/FirHorror/Rattlebone Manor.unity`. Then it adds the scene to Build
+   Settings. The build takes a few minutes.
+4. **VRChat SDK > Show Control Panel > Builder > Build & Test**.
+
+In the full Fir Warning package, the first dialog offers Rattlebone Manor too. **Rattlebone Manor > Rebuild In This
+Scene** rebuilds it in whatever scene is open.
 
 **Fir Warning > Build World** rebuilds everything in the open scene, replacing the old world object.
 Re-run it after changing the builder. It works in any open scene, saved or not.

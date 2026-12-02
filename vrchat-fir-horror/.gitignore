@@ -4,3 +4,5 @@ FirWarning-folder.zip
 # rendered videos (tools/sim/run_flythrough.sh)
 *.mp4
 tools/mansion/__pycache__/
+RattleboneManor.unitypackage
+RattleboneManor-folder.zip

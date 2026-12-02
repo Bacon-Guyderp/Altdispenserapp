@@ -17,8 +17,6 @@ public static class FirSetup
     public const string ScenePath = "Assets/FirHorror/Fir Warning.unity";
     const string PendingKey = "FirWarning.setupPending";
     const string TmpTriedKey = "FirWarning.tmpImportTried";
-    const string WorldKey = "FirWarning.setupWorld";   // "mansion" sets up Rattlebone Manor instead
-    static bool Mansion => EditorPrefs.GetString(WorldKey, "") == "mansion";
     static string AskedKey => "FirWarning.askedOnce." + Application.dataPath.GetHashCode();
 
     static FirSetup()
@@ -30,6 +28,7 @@ public static class FirSetup
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return;
         if (EditorPrefs.GetBool(PendingKey)) { Continue(); return; }
+        if (RattleboneSetup.MansionOnly) return;   // RattleboneManor.unitypackage: its own setup offers itself
         if (File.Exists(ScenePath) || File.Exists(FirCheckBuilder.MansionScene) || EditorPrefs.GetBool(AskedKey)) return;
         EditorPrefs.SetBool(AskedKey, true);
         int pick = EditorUtility.DisplayDialogComplex("Fir Warning",
@@ -38,18 +37,7 @@ public static class FirSetup
                 "Either is ready to test and upload. You can also run them later from Fir Warning > One-Click Setup or Rattlebone Manor > One-Click Setup.",
                 "Fir Warning", "Later", "Rattlebone Manor");
         if (pick == 0) Run();
-        else if (pick == 2) RunMansion();
-    }
-
-    [MenuItem("Rattlebone Manor/One-Click Setup", priority = 0)]
-    public static void RunMansion()
-    {
-        if (EditorSceneManager.GetActiveScene().isDirty && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-            return;
-        EditorPrefs.SetString(WorldKey, "mansion");
-        EditorPrefs.SetBool(PendingKey, true);
-        EditorPrefs.DeleteKey(TmpTriedKey);
-        Continue();
+        else if (pick == 2) RattleboneSetup.Run();
     }
 
     [MenuItem("Fir Warning/One-Click Setup", priority = 0)]
@@ -57,7 +45,6 @@ public static class FirSetup
     {
         if (EditorSceneManager.GetActiveScene().isDirty && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             return;
-        EditorPrefs.SetString(WorldKey, "fir");
         EditorPrefs.SetBool(PendingKey, true);
         EditorPrefs.DeleteKey(TmpTriedKey);
         Continue();
@@ -98,7 +85,6 @@ public static class FirSetup
 
         EditorPrefs.DeleteKey(PendingKey);
         EditorPrefs.DeleteKey(TmpTriedKey);
-        if (Mansion) { EditorPrefs.DeleteKey(WorldKey); FirCheckBuilder.MansionSetup(); return; }
         var scene = File.Exists(ScenePath)
             ? EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single)
             : EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);

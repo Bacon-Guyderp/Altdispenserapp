@@ -11,6 +11,8 @@ re-importing a newer package updates files in place instead of duplicating them.
 The zip carries the same .meta files, so both routes give identical GUIDs.
 
   python make_unitypackage.py
+  python make_unitypackage.py --mansion    RattleboneManor.unitypackage: just what Rattlebone Manor needs (the same
+                                           scripts and builder, but only the manor's voices and the shared sounds)
 """
 import argparse, gzip, hashlib, io, os, tarfile, time, zipfile
 
@@ -43,15 +45,27 @@ def meta(path, g, is_dir):
     return head + "DefaultImporter:\n  externalObjects: {}\n" + tail
 
 
-def collect():
+def mansion_only(rel):
+    """Rattlebone Manor's package leaves out every voice folder but the manor's own (Audio/Mansion); the sound effects
+    at the top of Audio stay (the doors, the teleports, the keypads use them)."""
+    parts = rel.split("/")
+    return not (len(parts) >= 4 and parts[2] == "Audio" and parts[3] != "Mansion" and (len(parts) > 4 or "." not in parts[3]))
+
+
+def collect(keep=None):
     root = os.path.join(PROJECT, "Assets", "FirHorror")
     entries = []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = sorted(d for d in dirnames if not d.startswith("."))
         rel_dir = os.path.relpath(dirpath, PROJECT).replace(os.sep, "/")
+        if keep is not None and not keep(rel_dir):
+            dirnames[:] = []
+            continue
         entries.append((rel_dir, None))
         for f in sorted(filenames):
             if f in SKIP or f.endswith(".meta"):
+                continue
+            if keep is not None and not keep(rel_dir + "/" + f):
                 continue
             entries.append((rel_dir + "/" + f, os.path.join(dirpath, f)))
     return entries
@@ -100,12 +114,15 @@ def write_zip(out, entries):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=os.path.join(PROJECT, "FirWarning.unitypackage"))
+    ap.add_argument("--mansion", action="store_true", help="Rattlebone Manor only (RattleboneManor.unitypackage)")
+    ap.add_argument("--out", default=None)
     ap.add_argument("--zip", default=None, help="also write the folder zip here (default: next to --out)")
     a = ap.parse_args()
-    entries = collect()
+    if a.out is None:
+        a.out = os.path.join(PROJECT, "RattleboneManor.unitypackage" if a.mansion else "FirWarning.unitypackage")
+    entries = collect(mansion_only if a.mansion else None)
     write_unitypackage(a.out, entries)
-    zip_out = a.zip or os.path.join(os.path.dirname(os.path.abspath(a.out)), "FirWarning-folder.zip")
+    zip_out = a.zip or os.path.join(os.path.dirname(os.path.abspath(a.out)), ("RattleboneManor-folder.zip" if a.mansion else "FirWarning-folder.zip"))
     write_zip(zip_out, entries)
     files = sum(1 for _, s in entries if s)
     print(f"wrote {a.out} ({os.path.getsize(a.out) / 1e6:.1f} MB) and {zip_out} "

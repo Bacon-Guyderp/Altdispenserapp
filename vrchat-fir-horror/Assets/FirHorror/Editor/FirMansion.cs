@@ -74,31 +74,15 @@ public static partial class FirCheckBuilder
 
     // =================================================================== menus
 
-    /// <summary>Rattlebone Manor > One-Click Setup (FirSetup.RunMansion) ends here, once the SDK and TextMeshPro are in.</summary>
-    public static void MansionSetup()
+    /// <summary>For RattleboneSetup: makes any missing UdonSharp program assets; `created` says whether it had to (they compile next).</summary>
+    public static bool EnsureProgramAssetsForSetup(out bool created)
     {
-        if (EditorSceneManager.GetActiveScene().isDirty && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-        if (TMP_Settings.defaultFontAsset == null)
-        {
-            EditorUtility.DisplayDialog("Rattlebone Manor", "Import TextMeshPro first:\nWindow > TextMeshPro > Import TMP Essential Resources\n\nthen run Rattlebone Manor > One-Click Setup again.", "OK");
-            return;
-        }
-        var scene = File.Exists(MansionScene)
-            ? EditorSceneManager.OpenScene(MansionScene, OpenSceneMode.Single)
-            : EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        EditorSceneManager.SaveScene(scene, MansionScene);
-        EditorUtility.DisplayProgressBar("Rattlebone Manor", "Building the mansion...", 0.5f);
-        bool ok;
-        try { ok = BuildMansion(true); }
-        finally { EditorUtility.ClearProgressBar(); }
-        if (!ok) return;
-        EditorSceneManager.SaveScene(scene, MansionScene);
-        var list = EditorBuildSettings.scenes.ToList();
-        if (!list.Any(s => s.path == MansionScene)) { list.Add(new EditorBuildSettingsScene(MansionScene, true)); EditorBuildSettings.scenes = list.ToArray(); }
-        EditorUtility.DisplayDialog("Rattlebone Manor is ready",
-            "Built the mansion into the scene 'Rattlebone Manor'.\n\n" + string.Join("\n", report.Take(8)) +
-            "\n\nNext: VRChat SDK > Show Control Panel > Builder, then Build & Test (or upload as its own world). You start on the front lawn.", "OK");
+        created = Scripts.Any(n => AssetDatabase.LoadAssetAtPath<UdonSharpProgramAsset>(Root + "/Scripts/" + n + ".asset") == null);
+        return EnsureProgramAssets();
     }
+
+    /// <summary>What the last build said (the setup's final dialog shows the first lines).</summary>
+    public static IEnumerable<string> LastReport { get { return report.ToArray(); } }
 
     [MenuItem("Rattlebone Manor/Rebuild In This Scene", priority = 1)]
     public static void MansionRebuildMenu() { BuildMansion(false); }
