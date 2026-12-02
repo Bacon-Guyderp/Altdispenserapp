@@ -20,6 +20,8 @@ public class FirBallGame : UdonSharpBehaviour
     public VRCObjectSync[] ballSync;
     public Transform[] pins;
     public VRCObjectSync[] pinSync;
+    public Rigidbody[] ballBodies;    // local games (no object sync): sent home by hand
+    public Rigidbody[] pinBodies;
     public Transform goal;            // mode 1: the goal's box is +-goalSize/2 around it, in its own space
     public Vector3 goalSize = new Vector3(0.5f, 0.3f, 0.5f);
     public bool respawnOnScore;       // golf: the ball goes back to the tee after it drops
@@ -30,7 +32,8 @@ public class FirBallGame : UdonSharpBehaviour
     public int argAction;
     public int argValue;
 
-    Vector3[] pinHome;
+    Vector3[] pinHome, ballHome;
+    Quaternion[] pinRot, ballRot;
     int score, best, lastDown;
     float next, cool, respawnAt;
     bool inited;
@@ -41,8 +44,10 @@ public class FirBallGame : UdonSharpBehaviour
     {
         if (inited) return;
         inited = true;
-        pinHome = new Vector3[pins.Length];
-        for (int i = 0; i < pins.Length; i++) if (pins[i] != null) pinHome[i] = pins[i].position;
+        pinHome = new Vector3[pins.Length]; pinRot = new Quaternion[pins.Length];
+        for (int i = 0; i < pins.Length; i++) if (pins[i] != null) { pinHome[i] = pins[i].position; pinRot[i] = pins[i].rotation; }
+        ballHome = new Vector3[balls.Length]; ballRot = new Quaternion[balls.Length];
+        for (int i = 0; i < balls.Length; i++) if (balls[i] != null) { ballHome[i] = balls[i].position; ballRot[i] = balls[i].rotation; }
     }
 
     void Update()
@@ -94,9 +99,17 @@ public class FirBallGame : UdonSharpBehaviour
     public void EvButton()
     {
         if (argAction != 90) return;
+        Init();
         VRCPlayerApi lp = Networking.LocalPlayer;
         for (int i = 0; i < pins.Length; i++)
+        {
             if (pinSync != null && i < pinSync.Length && pinSync[i] != null) { if (Utilities.IsValid(lp)) Networking.SetOwner(lp, pinSync[i].gameObject); pinSync[i].Respawn(); }
+            else if (pins[i] != null)
+            {
+                pins[i].position = pinHome[i]; pins[i].rotation = pinRot[i];
+                if (pinBodies != null && i < pinBodies.Length && pinBodies[i] != null) { pinBodies[i].velocity = Vector3.zero; pinBodies[i].angularVelocity = Vector3.zero; }
+            }
+        }
         SendBallsHome();
         lastDown = 0; score = 0;
         Play(resetClip); Show();
@@ -104,12 +117,18 @@ public class FirBallGame : UdonSharpBehaviour
 
     void SendBallsHome()
     {
+        Init();
         VRCPlayerApi lp = Networking.LocalPlayer;
         for (int b = 0; b < balls.Length; b++)
             if (ballSync != null && b < ballSync.Length && ballSync[b] != null)
             {
                 if (Utilities.IsValid(lp)) Networking.SetOwner(lp, ballSync[b].gameObject);
                 ballSync[b].Respawn();
+            }
+            else if (balls[b] != null)
+            {
+                balls[b].position = ballHome[b]; balls[b].rotation = ballRot[b];
+                if (ballBodies != null && b < ballBodies.Length && ballBodies[b] != null) { ballBodies[b].velocity = Vector3.zero; ballBodies[b].angularVelocity = Vector3.zero; }
             }
     }
 

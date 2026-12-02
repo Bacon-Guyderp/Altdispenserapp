@@ -21,14 +21,79 @@ using Object = UnityEngine.Object;
 /// </summary>
 public static partial class FirCheckBuilder
 {
+    // the rooms with a game chosen by hand (the five synced physics games, and a few that suit one exactly)
     static readonly Dictionary<string, string> MGames = new Dictionary<string, string>
     {
-        { "THE BOWLING ALLEY", "bowling" }, { "THE BASKETBALL COURT", "basketball" }, { "THE OLD GYM", "basketball" },
-        { "THE FOOTBALL CHANGING ROOM", "football" }, { "THE GOLF COURSE", "golf" },
-        { "THE GARDEN GNOME COLLECTION", "whack:gnome" }, { "THE PAC-MAN ROOM", "whack:ghost" }, { "THE SPACE INVADERS ROOM", "whack:alien" },
-        { "THE MUSIC ROOM", "simon" }, { "THE PIANO ROOM", "simon" }, { "THE DISCO", "simon" },
-        { "THE MAGIC CLUB", "shells" }, { "THE ROBLOX ROOM", "lava" },
+        { "THE BOWLING ALLEY", "bowling:skittles:synced" }, { "THE BASKETBALL COURT", "toss:basketballs:synced" }, { "THE OLD GYM", "toss:basketballs:synced" },
+        { "THE FOOTBALL CHANGING ROOM", "football::synced" }, { "THE GOLF COURSE", "golf::synced" },
+        { "THE GARDEN GNOME COLLECTION", "whack:gnomes" }, { "THE PAC-MAN ROOM", "whack:ghosts" }, { "THE SPACE INVADERS ROOM", "gallery:aliens" },
+        { "THE MUSIC ROOM", "simon:pads" }, { "THE PIANO ROOM", "simon:keys" }, { "THE DISCO", "simon:lights" },
+        { "THE MAGIC CLUB", "shells:top hats" }, { "THE ROBLOX ROOM", "lava:LAVA" }, { "THE LAUNDRY", "whack:socks" },
+        { "THE ODD SOCK SANCTUARY", "pairs:socks" }, { "THE TEA ROOM", "shells:teacups" }, { "THE WILD WEST SALOON", "reaction:QUICK DRAW" },
+        { "THE TETRIS ROOM", "stack:blocks" }, { "THE BRICK BUILDER ROOM", "stack:bricks" }, { "THE TUMBLING TOWER ROOM", "stack:planks" },
+        { "THE SOUP KITCHEN", "lava:SOUP" }, { "THE MUD BATH", "lava:MUD" }, { "THE SHARK BEACH ROOM", "lava:SHARKS" },
     };
+
+    // every other room: a game chosen by what the room is about (its title and style), keeping the kinds about even
+    static readonly string[][] MGameRules =
+    {
+        new[] { "SOCK|LAUNDRY|LINEN|SEW|KNIT|WARDROBE|DRESS|COSTUME|HAT|WIG", "pairs:socks", "whack:socks", "toss:socks" },
+        new[] { "TEA|CAFE|COFFEE|DINER|DINING|SOUP|BAKERY|KITCHEN|PANTRY|PIZZA|SANDWICH|TACO|FONDUE|SWEET|CANDY|DONUT|ICE CREAM|CHEESE|BREAD|CRUMB|SPAGHETTI|NOODLE|BARBECUE|SAUCE|BURGER|SNACK|CHOCOLATE|BISCUIT|JUNK", "stack:plates", "shells:teacups", "toss:teabags", "lava:CUSTARD" },
+        new[] { "MUSIC|PIANO|ORCHESTRA|BAND|CHOIR|OPERA|KARAOKE|BEATBOX|LULLABY|BELL|TUBA|BAGPIPE|DISCO|DJ|RECORD|ECHO|CHIME|TRIANGLE|AMPLIFIER|BUSK|SONG|ROCK", "simon:notes", "simon:drums", "simon:bells" },
+        new[] { "GHOST|HAUNTED|SPOOK|POLTERGEIST|CRYPT|VAMPIRE|DUNGEON|MONSTER|BLACK HOLE|NIGHT", "gallery:ghosts", "whack:ghosts", "whack:bats" },
+        new[] { "SPACE|ALIEN|ROCKET|MOON|STAR|PLANET|SATELLITE|ROVER|ASTRONAUT|ZERO GRAVITY|GALAXY|STARSHIP|OBSERVATORY|TELESCOPE|PLUTO|MARS", "gallery:aliens", "whack:aliens", "reaction:LAUNCH CONTROL" },
+        new[] { "OCEAN|SEA|FISH|POOL|BATH|WATER|LAKE|SWIM|REEF|WHALE|MERMAID|SHIP|SUBMARINE|PIRATE|LIGHTHOUSE|AQUARIUM|PEARL|SHELL|BEACH|DRAIN|PLUGHOLE|WELL|DUCK|PENGUIN|FROG|POND|HOT TUB|FLOAT|SAUNA|STEAM", "lava:SHARKS", "toss:fish", "whack:fish", "gallery:ducks" },
+        new[] { "GARDEN|GNOME|FARM|HORSE|STABLE|HAY|BEE|BUTTERFLY|GREENHOUSE|CONSERVATORY|SAFARI|MONKEY|ELEPHANT|REPTILE|TORTOISE|OWL|PARROT|BIRD|ANIMAL|ZOO|DOG|CAT|MOLE|GOPHER|RABBIT", "whack:moles", "toss:apples", "gallery:ducks" },
+        new[] { "LIBRARY|BOOK|READ|STUDY|OFFICE|PATENT|PUZZLE|CROSSWORD|MEMORY|ANSWER|STAMP|LETTER|MAIL|FORM|ARCHIVE|DETECTIVE|MIND|QUIZ|SCHOOL|ACADEMY|ACCOUNTS|TAX", "pairs:cards", "pairs:stamps", "reaction:BEAT THE BELL" },
+        new[] { "TOY|BRICK|BLOCK|BOX|CRATE|TRUNK|STORAGE|MINE|PYRAMID|TOWER|BOTTLE|BUNKER|WAREHOUSE|SHED|WORKSHOP|GARAGE|VAULT|CUPBOARD|CLOSET|ATTIC|CELLAR|HOLD", "stack:boxes", "stack:crates", "shells:boxes" },
+        new[] { "WEST|SALOON|SHERIFF|CLOCK|TIME|RACE|TRACK|SPEED|SPRINT|HEDGEHOG|KART|ROBOT|MACHINE|ARCADE|LAB|SCIENCE|ELECTRIC|SERVER|IT DEPARTMENT|PHONE|DROID|FLUX|SWITCH", "reaction:QUICK DRAW", "gallery:cans", "whack:robots" },
+        new[] { "GYM|SPORT|BALL|TENNIS|CRICKET|BOXING|FOOTBALL|GOLF|BASKET|PING|TABLE TENNIS|GYMNAST|SKI|BOWL|SKITTLE|OLYMPIC|CHAMPION|TROPHY", "toss:basketballs", "bowling:skittles", "golf:" },
+        new[] { "VOLCANO|FIRE|HEAT|FURNACE|BOILER|LAVA|HOT|SPICY|DRAGON|NETHER|CHILLI|SUN", "lava:LAVA", "toss:snowballs" },
+        new[] { "SNOW|ICE|COLD|IGLOO|NORTH POLE|ALPS|FROZEN|HAIL|FROST|WINTER", "toss:snowballs", "lava:ICE WATER" },
+        new[] { "MAGIC|CARD|SHELL|TRICK|WIZARD|MYSTERY|SECRET|HIDDEN", "shells:cups", "pairs:cards" },
+    };
+    static readonly string[] MGameKinds = { "whack", "gallery", "toss", "simon", "shells", "lava", "pairs", "stack", "reaction", "bowling", "golf" };
+    static readonly Dictionary<string, int> mGameUse = new Dictionary<string, int>();
+
+    /// <summary>The game for a room (or null): its own if it has one, else the least-used kind among those that suit it.</summary>
+    static string GameFor(MRoom r)
+    {
+        string g;
+        if (MGames.TryGetValue(r.title, out g)) { Use(g); return g; }
+        var text = " " + r.title + " " + r.sub.ToUpperInvariant() + " " + r.style.ToUpperInvariant() + " ";
+        var options = new List<string>();
+        foreach (var rule in MGameRules)
+            if (rule[0].Split('|').Any(w => text.Contains(w))) options.AddRange(rule.Skip(1));
+        if (options.Count == 0) options = MGameKinds.Select(k => DefaultTheme(k)).ToList();
+        // the least-used kind among the room's options (ties go to the earlier, better-matching one)
+        g = options.OrderBy(o => mGameUse.ContainsKey(o.Split(':')[0]) ? mGameUse[o.Split(':')[0]] : 0).ThenBy(o => options.IndexOf(o)).First();
+        // ...but not if the room's options are all far more used than the rarest kind: then the rarest kind, themed simply
+        int lo = MGameKinds.Min(k => mGameUse.ContainsKey(k) ? mGameUse[k] : 0);
+        if ((mGameUse.ContainsKey(g.Split(':')[0]) ? mGameUse[g.Split(':')[0]] : 0) > lo + 12)
+            g = DefaultTheme(MGameKinds.First(k => (mGameUse.ContainsKey(k) ? mGameUse[k] : 0) == lo));
+        Use(g);
+        return g;
+    }
+
+    static void Use(string g) { var k = g.Split(':')[0]; mGameUse[k] = (mGameUse.ContainsKey(k) ? mGameUse[k] : 0) + 1; }
+
+    static string DefaultTheme(string kind)
+    {
+        switch (kind)
+        {
+            case "whack": return "whack:moles";
+            case "gallery": return "gallery:cans";
+            case "toss": return "toss:balls";
+            case "simon": return "simon:pads";
+            case "shells": return "shells:cups";
+            case "lava": return "lava:LAVA";
+            case "pairs": return "pairs:tiles";
+            case "stack": return "stack:boxes";
+            case "reaction": return "reaction:BEAT THE BELL";
+            case "bowling": return "bowling:skittles";
+            default: return "golf:";
+        }
+    }
 
     static readonly string[] PuzzleKinds = { "candles", "books", "busts", "levers", "clock", "chimes", "switches", "skull", "digits" };
     static readonly string[] ColourNames = { "red", "blue", "green", "gold", "purple", "pink" };
@@ -62,19 +127,32 @@ public static partial class FirCheckBuilder
         float sx = g * (hw - 1.1f);              // the strip's middle
         float z0 = -hd + 0.8f, z1 = hd - 0.3f;
         var wallN = V(-g, 0, 0);                 // the side wall faces into the room
-        string kind = game.Split(':')[0];
+        var bits = game.Split(':');
+        string kind = bits[0], theme = bits.Length > 1 ? bits[1] : "";
+        bool synced = bits.Length > 2 && bits[2] == "synced";
+        if (!synced) gPhys = gr;                 // local physics: each player's own, and asleep with the room
         TextMeshPro board = Board(gr, "Scoreboard", V(g * (hw - 0.12f), 2.7f, z0 + 1.3f), wallN, V2(1.8f, 0.8f), 0.18f, "");
         var src = Src(gr, V(sx, 1.2f, 0), null, false, 1f, 1f, 14f, false);
         mGamesBuilt.Add(r.title + ": " + game);
+        mGameSynced = synced;
         if (kind == "bowling") Bowling(gr, r, sx, z0, z1, g, hw, board, src);
-        else if (kind == "basketball" || kind == "football" || kind == "golf") GoalGame(gr, r, kind, sx, z0, z1, g, hw, hd, board, src);
-        else if (kind == "whack") Whack(gr, r, game.Split(':')[1], sx, hd, g, hw, board, src);
-        else if (kind == "simon") Simon(gr, r, sx, hd, g, hw, board, src);
-        else if (kind == "shells") Shells(gr, r, sx, hd, g, hw, board, src);
-        else if (kind == "lava") Lava(gr, r, sx, z0, z1, g, hw, board, src);
+        else if (kind == "toss" && theme == "basketballs") GoalGame(gr, r, "basketball", sx, z0, z1, g, hw, hd, board, src);
+        else if (kind == "football" || kind == "golf") GoalGame(gr, r, kind, sx, z0, z1, g, hw, hd, board, src);
+        else if (kind == "toss") Toss(gr, r, theme, sx, z0, z1, g, hw, hd, board, src);
+        else if (kind == "whack") Whack(gr, r, theme, sx, hd, g, hw, board, src);
+        else if (kind == "gallery") Gallery(gr, r, theme, sx, z0, z1, g, hw, hd, board, src);
+        else if (kind == "simon") Simon(gr, r, theme, sx, hd, g, hw, board, src);
+        else if (kind == "shells") Shells(gr, r, theme, sx, hd, g, hw, board, src);
+        else if (kind == "lava") Lava(gr, r, theme, sx, z0, z1, g, hw, board, src);
+        else if (kind == "pairs") Pairs(gr, r, theme, sx, hd, g, hw, board, src);
+        else if (kind == "stack") Stack(gr, r, theme, sx, z0, z1, g, hw, hd, board, src);
+        else if (kind == "reaction") Reaction(gr, r, theme, sx, hd, g, hw, board, src);
+        gPhys = null;
+        mGameSynced = false;
     }
 
     static Transform gPhys;
+    static bool mGameSynced;
 
     static Transform PhysicsBody(Transform parent, string name, Vector3 at, float mass, bool pickup, string interact, Collider[] cols = null)
     {
@@ -87,7 +165,7 @@ public static partial class FirCheckBuilder
         {
             var pk = go.AddComponent<VRCPickup>(); pk.InteractionText = interact; pk.proximity = 2f; pk.AutoHold = VRC.SDKBase.VRC_Pickup.AutoHoldMode.Yes;
         }
-        go.AddComponent<VRCObjectSync>();
+        if (mGameSynced) go.AddComponent<VRCObjectSync>();   // the five shared games; the rest are each player's own
         return go.transform;
     }
 
@@ -119,7 +197,7 @@ public static partial class FirCheckBuilder
                 Prim(PrimitiveType.Cylinder, "Pin stripe", p, V(0, 0.28f, 0), V(0.105f, 0.015f, 0.105f), M("GlowRed"));
                 pins.Add(p);
             }
-        game.pins = pins.ToArray(); game.pinSync = pins.Select(p => p.GetComponent<VRCObjectSync>()).ToArray();
+        game.pins = pins.ToArray(); game.pinSync = pins.Select(p => p.GetComponent<VRCObjectSync>()).ToArray(); game.pinBodies = pins.Select(p => p.GetComponent<Rigidbody>()).ToArray();
         // two balls on a rack at the near end
         var balls = new List<Transform>();
         Box(gr, "Ball rack", V(sx, 0.35f, z0 + 0.35f), V(0.9f, 0.7f, 0.4f), M("TrimDark"));
@@ -130,7 +208,7 @@ public static partial class FirCheckBuilder
             Prim(PrimitiveType.Sphere, "Ball", b, Vector3.zero, Vector3.one * 0.22f, M(k == 0 ? "Black" : "GemPurple"));
             balls.Add(b);
         }
-        game.balls = balls.ToArray(); game.ballSync = balls.Select(b => b.GetComponent<VRCObjectSync>()).ToArray();
+        game.balls = balls.ToArray(); game.ballSync = balls.Select(b => b.GetComponent<VRCObjectSync>()).ToArray(); game.ballBodies = balls.Select(b => b.GetComponent<Rigidbody>()).ToArray();
         GameButton(gr, "RESET PINS", V(g * (hw - 0.12f), 1.9f, z0 + 1.3f), V(-g, 0, 0), "RESET PINS", 90, 0, game);
     }
 
@@ -204,16 +282,25 @@ public static partial class FirCheckBuilder
             Box(gr, "Tee mat", V(sx, 0.014f, z0 + 0.6f), V(0.5f, 0.005f, 0.5f), M("TrimDark"), false);
         }
         game.goal = goal;
-        game.balls = balls.ToArray(); game.ballSync = balls.Select(b => b.GetComponent<VRCObjectSync>()).ToArray();
-        game.pins = new Transform[0]; game.pinSync = new VRCObjectSync[0];
+        game.balls = balls.ToArray(); game.ballSync = balls.Select(b => b.GetComponent<VRCObjectSync>()).ToArray(); game.ballBodies = balls.Select(b => b.GetComponent<Rigidbody>()).ToArray();
+        game.pins = new Transform[0]; game.pinSync = new VRCObjectSync[0]; game.pinBodies = new Rigidbody[0];
         GameButton(gr, "RETURN THE BALL", V(g * (hw - 0.12f), 1.9f, z0 + 1.3f), V(-g, 0, 0), "RETURN BALL", 90, 0, game);
     }
+
+    // whack-a-mole themes: what pops up, its colour, and what it wears
+    static readonly Dictionary<string, string[]> WhackThemes = new Dictionary<string, string[]>
+    {
+        { "gnomes", new[] { "GNOME", "BoneWhite", "HeroRed" } }, { "ghosts", new[] { "GHOST", "BoneWhite", "GlowGhost" } }, { "aliens", new[] { "ALIEN", "AlienGlow", "GlowGreen" } },
+        { "socks", new[] { "SOCK", "GemPink", "GiftBlue" } }, { "moles", new[] { "MOLE", "DoxieBrown", "BoneWhite" } }, { "fish", new[] { "FISH", "PoolBlue", "GlowOrange" } },
+        { "bats", new[] { "BAT", "Black", "GlowRed" } }, { "robots", new[] { "ROBOT", "Metal", "GlowGreen" } },
+    };
 
     static void Whack(Transform gr, MRoom r, string what, float sx, float hd, int g, float hw, TextMeshPro board, AudioSource src)
     {
         var at = V(sx, 0, hd - 2.4f);
         var game = Add<FirWhack>(gr.gameObject);
-        game.title = what == "gnome" ? "WHACK-A-GNOME" : what == "ghost" ? "WHACK-A-GHOST" : "WHACK-AN-ALIEN";
+        string[] th; if (!WhackThemes.TryGetValue(what, out th)) th = WhackThemes["moles"];
+        game.title = "WHACK-A-" + th[0];
         game.board = board; game.sfx = src; game.hitClip = Sfx("pop"); game.popClip = Sfx("note0"); game.endClip = Clip("ending");
         // a cabinet: a table top with six holes, the moles hidden just under it
         Box(gr, "Cabinet", at + V(0, 0.45f, 0), V(1.5f, 0.9f, 1.4f), M("HeroRed"));
@@ -226,11 +313,12 @@ public static partial class FirCheckBuilder
             var b = HB(gr, "Mole " + k, p, Vector3.back, V(0.26f, 0.3f, 0.26f), null, 71, k, "Whack it!", null);
             b.hunt = UB(game);
             var front = b.transform.Find("Front");
-            string body = what == "gnome" ? "HeroRed" : what == "ghost" ? "GlowGhost" : "AlienGlow";
-            Prim(PrimitiveType.Sphere, "Head", front, V(0, 0.02f, 0), V(0.24f, 0.26f, 0.24f), M(what == "alien" ? "AlienGlow" : "BoneWhite"));
-            if (what == "gnome") Prim(PrimitiveType.Capsule, "Hat", front, V(0, 0.2f, 0), V(0.18f, 0.12f, 0.18f), M(body));
-            if (what == "ghost") Prim(PrimitiveType.Sphere, "Sheet", front, V(0, -0.05f, 0), V(0.28f, 0.3f, 0.28f), M(body));
-            if (what == "alien") foreach (float s in new[] { -1f, 1f }) Prim(PrimitiveType.Cylinder, "Antenna", front, V(s * 0.06f, 0.18f, 0), V(0.02f, 0.06f, 0.02f), M("GlowGreen"));
+            Prim(PrimitiveType.Sphere, "Head", front, V(0, 0.02f, 0), V(0.24f, 0.26f, 0.24f), M(th[1]));
+            if (what == "gnomes") Prim(PrimitiveType.Capsule, "Hat", front, V(0, 0.2f, 0), V(0.18f, 0.12f, 0.18f), M(th[2]));
+            else if (what == "ghosts") Prim(PrimitiveType.Sphere, "Sheet", front, V(0, -0.05f, 0), V(0.28f, 0.3f, 0.28f), M(th[2]));
+            else if (what == "aliens" || what == "robots") foreach (float s in new[] { -1f, 1f }) Prim(PrimitiveType.Cylinder, "Antenna", front, V(s * 0.06f, 0.18f, 0), V(0.02f, 0.06f, 0.02f), M(th[2]));
+            else if (what == "bats") foreach (float s in new[] { -1f, 1f }) Prim(PrimitiveType.Cube, "Wing", front, V(s * 0.17f, 0.04f, 0), V(0.14f, 0.08f, 0.02f), M(th[1]));
+            else Prim(PrimitiveType.Cylinder, "Band", front, V(0, 0.1f, 0), V(0.25f, 0.03f, 0.25f), M(th[2]));
             foreach (float s in new[] { -1f, 1f }) Prim(PrimitiveType.Sphere, "Eye", front, V(s * 0.05f, 0.05f, -0.11f), V(0.05f, 0.05f, 0.02f), M("Black"));
             moles.Add(b.transform);
         }
@@ -238,11 +326,11 @@ public static partial class FirCheckBuilder
         GameButton(gr, "START", V(g * (hw - 0.12f), 1.9f, -hd + 2.1f), V(-g, 0, 0), "START", 70, 0, game);
     }
 
-    static void Simon(Transform gr, MRoom r, float sx, float hd, int g, float hw, TextMeshPro board, AudioSource src)
+    static void Simon(Transform gr, MRoom r, string theme, float sx, float hd, int g, float hw, TextMeshPro board, AudioSource src)
     {
         var at = V(sx, 0, hd - 2.6f);
         var game = Add<FirSimon>(gr.gameObject);
-        game.title = "COPY THE TUNE"; game.board = board; game.sfx = src; game.wrongClip = Clip("wrong");
+        game.title = "COPY THE TUNE" + (theme == "" || theme == "pads" ? "" : " (ON THE " + theme.ToUpperInvariant() + ")"); game.board = board; game.sfx = src; game.wrongClip = Clip("wrong");
         Box(gr, "Stand", at + V(0, 0.4f, 0), V(1.4f, 0.8f, 1.4f), M("Black"));
         var pads = new List<Transform>(); var notes = new List<AudioClip>();
         for (int k = 0; k < 4; k++)
@@ -256,11 +344,12 @@ public static partial class FirCheckBuilder
         GameButton(gr, "START", V(g * (hw - 0.12f), 1.9f, -hd + 2.1f), V(-g, 0, 0), "START", 73, 0, game);
     }
 
-    static void Shells(Transform gr, MRoom r, float sx, float hd, int g, float hw, TextMeshPro board, AudioSource src)
+    static void Shells(Transform gr, MRoom r, string theme, float sx, float hd, int g, float hw, TextMeshPro board, AudioSource src)
     {
         var at = V(sx, 0, hd - 2.6f);
         var game = Add<FirShells>(gr.gameObject);
-        game.title = "FIND THE BALL"; game.board = board; game.sfx = src; game.winClip = Sfx("ding"); game.loseClip = Clip("wrong"); game.shuffleClip = Clip("whoosh");
+        string cupMat = theme == "teacups" ? "Porcelain" : theme == "top hats" ? "Black" : theme == "boxes" ? "Cardboard" : "GiftGold";
+        game.title = "FIND THE BALL" + (theme == "" || theme == "cups" ? "" : " UNDER THE " + theme.ToUpperInvariant()); game.board = board; game.sfx = src; game.winClip = Sfx("ding"); game.loseClip = Clip("wrong"); game.shuffleClip = Clip("whoosh");
         Box(gr, "Table", at + V(0, 0.45f, 0), V(0.8f, 0.9f, 1.6f), M("CaneRed"));
         var table = Group(gr, "Cups", at + V(0, 0.92f, 0));
         table.localRotation = Quaternion.Euler(0, g > 0 ? -90f : 90f, 0);     // the row of cups runs along the table
@@ -270,8 +359,12 @@ public static partial class FirCheckBuilder
             var b = HB(table, "Cup " + (k + 1), V((k - 1) * 0.45f, 0.14f, 0), Vector3.back, V(0.24f, 0.28f, 0.24f), null, 74, k, "Is the ball under this cup?", null);
             b.hunt = UB(game);
             var front = b.transform.Find("Front");
-            Prim(PrimitiveType.Cylinder, "Cup", front, Vector3.zero, V(0.22f, 0.14f, 0.22f), M("GiftGold"));
-            Prim(PrimitiveType.Sphere, "Cup top", front, V(0, 0.14f, 0), V(0.12f, 0.06f, 0.12f), M("GiftGold"));
+            if (theme == "boxes") Prim(PrimitiveType.Cube, "Cup", front, V(0, 0.02f, 0), V(0.22f, 0.24f, 0.22f), M(cupMat));
+            else
+            {
+                Prim(PrimitiveType.Cylinder, "Cup", front, Vector3.zero, V(0.22f, 0.14f, 0.22f), M(cupMat));
+                Prim(theme == "top hats" ? PrimitiveType.Cylinder : PrimitiveType.Sphere, "Cup top", front, V(0, 0.14f, 0), theme == "top hats" ? V(0.32f, 0.01f, 0.32f) : V(0.12f, 0.06f, 0.12f), M(cupMat));
+            }
             cups.Add(b.transform);
         }
         var ball = Group(table, "Ball", V(0, 0.05f, 0));
@@ -280,18 +373,26 @@ public static partial class FirCheckBuilder
         GameButton(gr, "START", V(g * (hw - 0.12f), 1.9f, -hd + 2.1f), V(-g, 0, 0), "START", 75, 0, game);
     }
 
-    static void Lava(Transform gr, MRoom r, float sx, float z0, float z1, int g, float hw, TextMeshPro board, AudioSource src)
+    static void Lava(Transform gr, MRoom r, string theme, float sx, float z0, float z1, int g, float hw, TextMeshPro board, AudioSource src)
     {
         float la = z0 + 1.5f, lb = z1 - 1.3f;
-        Box(gr, "Lava", V(sx, 0.015f, (la + lb) / 2f), V(1.9f, 0.02f, lb - la), M("GlowOrange"), false);
-        for (int k = 0; k < 8; k++) DPrim(PrimitiveType.Sphere, "Lava bubble", gr, V(sx - 0.7f + (k * 0.37f) % 1.4f, 0.03f, la + 0.3f + k * (lb - la - 0.6f) / 8f), V(0.2f, 0.04f, 0.2f), M("GlowFlame"));
+        if (theme == "") theme = "LAVA";
+        string mat = theme == "SOUP" ? "CornYellow" : theme == "CUSTARD" ? "GlowYellow" : theme == "MUD" ? "Dirt" : theme == "SHARKS" ? "PoolBlue" : theme == "ICE WATER" ? "Glass" : "GlowOrange";
+        string bub = theme == "SHARKS" ? "Metal" : theme == "MUD" ? "DoxieBrown" : theme == "ICE WATER" ? "Snow" : theme == "LAVA" ? "GlowFlame" : "LabWhite";
+        Box(gr, "Lava", V(sx, 0.015f, (la + lb) / 2f), V(1.9f, 0.02f, lb - la), M(mat), false);
+        for (int k = 0; k < 8; k++)
+        {
+            var bp = V(sx - 0.7f + (k * 0.37f) % 1.4f, 0.03f, la + 0.3f + k * (lb - la - 0.6f) / 8f);
+            if (theme == "SHARKS") Box(gr, "Shark fin", bp + V(0, 0.15f, 0), V(0.04f, 0.3f, 0.25f), M(bub), false);
+            else DPrim(PrimitiveType.Sphere, "Lava bubble", gr, bp, V(0.2f, 0.04f, 0.2f), M(bub));
+        }
         // the trigger over the lava (the stones stand above it)
         var trig = new GameObject("Lava trigger");
         trig.transform.SetParent(gr, false);
         trig.transform.localPosition = V(sx, 0.12f, (la + lb) / 2f);
         var tc = trig.AddComponent<BoxCollider>(); tc.isTrigger = true; tc.size = V(1.9f, 0.24f, lb - la);
         var lava = Add<FirLava>(trig);
-        lava.title = "THE FLOOR IS LAVA"; lava.board = board; lava.sfx = src; lava.sizzleClip = Sfx("sizzle"); lava.finishClip = Clip("ending");
+        lava.title = theme == "SHARKS" ? "MIND THE SHARKS" : "THE FLOOR IS " + theme; lava.board = board; lava.sfx = src; lava.sizzleClip = Sfx("sizzle"); lava.finishClip = Clip("ending");
         lava.start = Marker(gr, "Lava start", V(sx, 0.05f, z0 + 0.6f), g > 0 ? 0f : 0f);
         // stepping stones, up and down, zig-zagging across
         int n = 7;
@@ -306,6 +407,153 @@ public static partial class FirCheckBuilder
         Box(gr, "Finish", V(sx, 0.3f, z1 - 0.6f), V(1.6f, 0.6f, 1.0f), M("GlowGold"));
         var bell = HB(gr, "Bell", V(sx, 1.25f, z1 - 0.3f), Vector3.back, V(0.3f, 0.3f, 0.12f), M("Brass"), 76, 0, "Ring the bell!", "<b>RING</b>", 0.08f, true);
         bell.hunt = UB(lava);
+    }
+
+    // toss themes: what you throw (material, shape, size), into what
+    static readonly Dictionary<string, string[]> TossThemes = new Dictionary<string, string[]>
+    {
+        { "socks", new[] { "SOCKS", "GemPink", "cap", "THE LAUNDRY BASKET", "LabWhite" } }, { "teabags", new[] { "TEABAGS", "DoxieBrown", "cube", "THE TEAPOT", "Porcelain" } },
+        { "fish", new[] { "FISH", "PoolBlue", "cap", "THE BUCKET", "Metal" } }, { "apples", new[] { "APPLES", "GlowRed", "sph", "THE BARREL", "DeskWood" } },
+        { "snowballs", new[] { "SNOWBALLS", "Snow", "sph", "THE BUCKET", "GiftBlue" } }, { "balls", new[] { "BALLS", "GlowOrange", "sph", "THE BUCKET", "HeroRed" } },
+    };
+
+    static void Toss(Transform gr, MRoom r, string theme, float sx, float z0, float z1, int g, float hw, float hd, TextMeshPro board, AudioSource src)
+    {
+        string[] th; if (!TossThemes.TryGetValue(theme, out th)) th = TossThemes["balls"];
+        var game = Add<FirBallGame>(gr.gameObject);
+        game.mode = 1; game.title = th[0] + " IN " + th[3]; game.board = board; game.sfx = src; game.scoreClip = Sfx("ding"); game.resetClip = Clip("whoosh");
+        // the target: an open tub on the floor at the far end (walls with colliders, so things land inside)
+        var tub = V(sx, 0, z1 - 1.2f);
+        float rad = 0.32f;
+        DPrim(PrimitiveType.Cylinder, "Tub", gr, tub + V(0, 0.25f, 0), V(rad * 2f + 0.04f, 0.25f, rad * 2f + 0.04f), M(th[4]));
+        for (int k = 0; k < 8; k++)
+        {
+            float a = k * Mathf.PI / 4f;
+            var w = Solid(gr, "Tub wall", tub + V(Mathf.Cos(a) * rad, 0.25f, Mathf.Sin(a) * rad), V(0.06f, 0.5f, 0.28f));
+            w.transform.localRotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0);
+        }
+        DPrim(PrimitiveType.Cylinder, "Tub inside", gr, tub + V(0, 0.49f, 0), V(rad * 2f - 0.06f, 0.005f, rad * 2f - 0.06f), M("Black"));
+        var goal = Group(gr, "Goal", tub + V(0, 0.22f, 0)); game.goal = goal; game.goalSize = V(rad * 1.6f, 0.42f, rad * 1.6f);
+        Box(gr, "Throw line", V(sx, 0.012f, z1 - 4.2f), V(1.6f, 0.005f, 0.06f), M("LabWhite"), false);
+        // three things to throw, on a little table by the line
+        Box(gr, "Toss table", V(sx, 0.4f, z1 - 4.8f), V(0.8f, 0.8f, 0.5f), M("TrimDark"));
+        var balls = new List<Transform>();
+        for (int k = 0; k < 3; k++)
+        {
+            var b = PhysicsBody(gr, th[0].ToLowerInvariant().TrimEnd('s'), V(sx + (k - 1) * 0.24f, 0.92f, z1 - 4.8f), 0.3f, true, "Pick it up and throw it in " + th[3].ToLowerInvariant());
+            if (th[2] == "cube") { b.gameObject.AddComponent<BoxCollider>().size = V(0.12f, 0.06f, 0.12f); Prim(PrimitiveType.Cube, "Thing", b, Vector3.zero, V(0.12f, 0.06f, 0.12f), M(th[1])); }
+            else if (th[2] == "cap") { var cc = b.gameObject.AddComponent<CapsuleCollider>(); cc.radius = 0.05f; cc.height = 0.22f; Prim(PrimitiveType.Capsule, "Thing", b, Vector3.zero, V(0.1f, 0.11f, 0.1f), M(th[1])); }
+            else { b.gameObject.AddComponent<SphereCollider>().radius = 0.08f; Prim(PrimitiveType.Sphere, "Thing", b, Vector3.zero, Vector3.one * 0.16f, M(th[1])); }
+            balls.Add(b);
+        }
+        game.balls = balls.ToArray(); game.ballSync = new VRCObjectSync[0]; game.ballBodies = balls.Select(b => b.GetComponent<Rigidbody>()).ToArray();
+        game.pins = new Transform[0]; game.pinSync = new VRCObjectSync[0]; game.pinBodies = new Rigidbody[0];
+        GameButton(gr, "PUT THEM BACK", V(g * (hw - 0.12f), 1.9f, z0 + 1.3f), V(-g, 0, 0), "PUT BACK", 90, 0, game);
+    }
+
+    static void Gallery(Transform gr, MRoom r, string theme, float sx, float z0, float z1, int g, float hw, float hd, TextMeshPro board, AudioSource src)
+    {
+        var game = Add<FirWhack>(gr.gameObject);
+        game.style = 1; game.slide = V(0, 0, 0.45f); game.roundTime = 30f;
+        game.title = theme == "aliens" ? "BLAST THE ALIENS" : theme == "ghosts" ? "SPOT THE GHOSTS" : theme == "ducks" ? "HOOK A DUCK" : "KNOCK THE CANS";
+        game.board = board; game.sfx = src; game.hitClip = Sfx("pop"); game.endClip = Clip("ending");
+        string mat = theme == "aliens" ? "AlienGlow" : theme == "ghosts" ? "GlowGhost" : theme == "ducks" ? "GlowYellow" : "Metal";
+        // a booth along the wall: a counter at the front, targets on a rail behind it
+        Box(gr, "Booth counter", V(sx - g * 0.45f, 0.5f, (z0 + z1) / 2f), V(0.3f, 1.0f, z1 - z0 - 2.2f), M("CaneRed"));
+        Box(gr, "Booth rail", V(sx + g * 0.3f, 1.05f, (z0 + z1) / 2f), V(0.06f, 0.06f, z1 - z0 - 2.4f), M("Brass"), false);
+        Box(gr, "Booth back", V(sx + g * 0.75f, 1.5f, (z0 + z1) / 2f), V(0.05f, 2.2f, z1 - z0 - 2.2f), M("NightSky"), false);
+        var targets = new List<Transform>();
+        int n = 5;
+        for (int k = 0; k < n; k++)
+        {
+            var at = V(sx + g * 0.3f, 1.3f, z0 + 1.6f + k * (z1 - z0 - 3.2f) / (n - 1));
+            var b = HB(gr, "Target " + (k + 1), at, V(-g, 0, 0), V(0.3f, 0.36f, 0.12f), null, 71, k, "Hit it!", null);
+            b.hunt = UB(game);
+            var fr = b.transform.Find("Front");
+            if (theme == "cans") { Prim(PrimitiveType.Cylinder, "Can", fr, Vector3.zero, V(0.18f, 0.14f, 0.18f), M(k % 2 == 0 ? "Metal" : "GlowRed")); }
+            else
+            {
+                Prim(PrimitiveType.Sphere, "Body", fr, Vector3.zero, V(0.3f, 0.3f, 0.12f), M(mat));
+                foreach (float e in new[] { -1f, 1f }) Prim(PrimitiveType.Sphere, "Eye", fr, V(e * 0.06f, 0.05f, -0.06f), V(0.06f, 0.06f, 0.02f), M("Black"));
+            }
+            targets.Add(b.transform);
+        }
+        game.moles = targets.ToArray();
+        GameButton(gr, "START", V(g * (hw - 0.12f), 1.9f, z0 + 0.4f), V(-g, 0, 0), "START", 70, 0, game);
+    }
+
+    static void Pairs(Transform gr, MRoom r, string theme, float sx, float hd, int g, float hw, TextMeshPro board, AudioSource src)
+    {
+        var at = V(sx, 0, hd - 2.8f);
+        var game = Add<FirPairs>(gr.gameObject);
+        game.title = theme == "socks" ? "MATCH THE SOCKS" : theme == "stamps" ? "MATCH THE STAMPS" : theme == "cards" ? "PAIRS" : "MATCH THE TILES";
+        game.board = board; game.sfx = src; game.flipClip = Clip("switch"); game.matchClip = Sfx("ding"); game.missClip = Sfx("pop"); game.doneClip = Clip("ending");
+        Box(gr, "Pairs table", at + V(0, 0.42f, 0), V(1.2f, 0.84f, 2.2f), M("GiftGreen"));
+        var covers = new List<GameObject>(); var syms = new List<GameObject>();
+        string[] symMat = { "GlowRed", "GiftBlue", "GlowGreen", "GlowGold" };
+        for (int i = 0; i < 8; i++)
+        {
+            var p = at + V(-0.27f + (i % 2) * 0.54f, 0.87f, -0.81f + (i / 2) * 0.54f);
+            var b = HB(gr, "Tile " + (i + 1), p, Vector3.up, V(0.44f, 0.44f, 0.04f), null, 79, i, "Turn it over", null);
+            b.hunt = UB(game);
+            var fr = b.transform.Find("Front");
+            var cover = Group(fr, "Back", Vector3.zero);
+            Prim(PrimitiveType.Cube, "Tile back", cover, Vector3.zero, V(0.42f, 0.42f, 0.03f), M("Board"));
+            Prim(PrimitiveType.Sphere, "Mark", cover, V(0, 0, -0.016f), V(0.12f, 0.12f, 0.01f), M("BoneWhite"));
+            covers.Add(cover.gameObject);
+            for (int sy = 0; sy < 4; sy++)
+            {
+                var face = Group(fr, "Face " + sy, Vector3.zero);
+                Prim(PrimitiveType.Cube, "Tile face", face, Vector3.zero, V(0.42f, 0.42f, 0.03f), M("LabWhite"));
+                if (theme == "socks") Prim(PrimitiveType.Capsule, "Sock", face, V(0, 0, -0.02f), V(0.12f, 0.15f, 0.02f), M(symMat[sy]));
+                else Prim(sy % 2 == 0 ? PrimitiveType.Sphere : PrimitiveType.Cube, "Symbol", face, V(0, 0, -0.02f), V(0.2f, 0.2f, 0.01f), M(symMat[sy]));
+                syms.Add(face.gameObject);
+            }
+        }
+        game.covers = covers.ToArray(); game.symbols = syms.ToArray();
+        GameButton(gr, "SHUFFLE", V(g * (hw - 0.12f), 1.9f, -hd + 2.1f), V(-g, 0, 0), "SHUFFLE", 81, 0, game);
+    }
+
+    static void Stack(Transform gr, MRoom r, string theme, float sx, float z0, float z1, int g, float hw, float hd, TextMeshPro board, AudioSource src)
+    {
+        var host = Group(gr, "Stack floor", V(sx, 0, 0));
+        var game = Add<FirStack>(host.gameObject);
+        string mat = theme == "plates" ? "Porcelain" : theme == "bricks" ? "Brick" : theme == "crates" ? "DeskWood" : theme == "planks" ? "DeskWood" : theme == "blocks" ? "GiftBlue" : "Cardboard";
+        game.title = "BUILD THE TALLEST TOWER (" + (theme == "" ? "boxes" : theme) + ")";
+        game.board = board; game.sfx = src; game.recordClip = Sfx("ding"); game.resetClip = Clip("whoosh");
+        Box(gr, "Build here", V(sx, 0.012f, 0), V(1.2f, 0.005f, 1.2f), M("GlowGold"), false);
+        Box(gr, "Block shelf", V(sx, 0.35f, z1 - 1.0f), V(1.4f, 0.7f, 0.6f), M("TrimDark"));
+        var blocks = new List<Transform>();
+        bool flat = theme == "plates", plank = theme == "planks";
+        var size = flat ? V(0.3f, 0.05f, 0.3f) : plank ? V(0.45f, 0.08f, 0.12f) : V(0.24f, 0.2f, 0.24f);
+        for (int k = 0; k < 8; k++)
+        {
+            var b = PhysicsBody(gr, "Block", V(sx - 0.45f + (k % 4) * 0.3f, 0.72f + size.y / 2f + (k / 4) * (size.y + 0.01f), z1 - 1.0f), 0.8f, true, "Pick it up and stack it");
+            b.gameObject.AddComponent<BoxCollider>().size = size;
+            if (flat) Prim(PrimitiveType.Cylinder, "Plate", b, Vector3.zero, V(0.3f, 0.025f, 0.3f), M(mat));
+            else Prim(PrimitiveType.Cube, "Block", b, Vector3.zero, size, M(k % 3 == 0 && theme == "blocks" ? "GlowRed" : mat));
+            blocks.Add(b);
+        }
+        game.blocks = blocks.ToArray(); game.bodies = blocks.Select(b => b.GetComponent<Rigidbody>()).ToArray();
+        game.pickups = blocks.Select(b => (VRC.SDKBase.VRC_Pickup)b.GetComponent<VRCPickup>()).ToArray(); game.blockHalf = size.y / 2f;
+        GameButton(gr, "PUT THEM BACK", V(g * (hw - 0.12f), 1.9f, z0 + 1.3f), V(-g, 0, 0), "PUT BACK", 82, 0, game);
+    }
+
+    static void Reaction(Transform gr, MRoom r, string theme, float sx, float hd, int g, float hw, TextMeshPro board, AudioSource src)
+    {
+        var at = V(sx, 0, hd - 2.6f);
+        var game = Add<FirReaction>(gr.gameObject);
+        game.title = theme == "" ? "QUICK DRAW" : theme;
+        game.board = board; game.sfx = src; game.goClip = Sfx("ding"); game.tooSoonClip = Clip("wrong"); game.doneClip = Clip("switch");
+        Box(gr, "Pedestal", at + V(0, 0.5f, 0), V(0.6f, 1.0f, 0.6f), M("Black"));
+        var lamp = at + V(0, 1.9f, 0);
+        DPrim(PrimitiveType.Sphere, "Lamp off", gr, lamp, Vector3.one * 0.3f, M("MansionIron"));
+        var red = Group(gr, "Red light", lamp); Prim(PrimitiveType.Sphere, "Red", red, Vector3.zero, Vector3.one * 0.32f, M("GlowRed"));
+        var green = Group(gr, "Green light", lamp); Prim(PrimitiveType.Sphere, "Green", green, Vector3.zero, Vector3.one * 0.32f, M("GlowGreen"));
+        DPrim(PrimitiveType.Cylinder, "Lamp post", gr, at + V(0, 1.4f, 0), V(0.05f, 0.4f, 0.05f), M("Metal"));
+        game.redLight = red.gameObject; game.greenLight = green.gameObject;
+        var b = HB(gr, "Big button", at + V(0, 1.05f, 0), Vector3.up, V(0.36f, 0.36f, 0.1f), M("GlowRed"), 77, 0, "Press! (then wait for green)", "<b>PRESS</b>", 0.09f, true);
+        b.hunt = UB(game);
     }
 
     // =================================================================== puzzles

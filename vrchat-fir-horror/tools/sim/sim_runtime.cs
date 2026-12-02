@@ -234,7 +234,7 @@ namespace UnityEngine {
   public class MeshCollider : Collider { internal override Vector3 LocalSize { get { return new Vector3(1, 0.01f, 1); } } }
   public enum RigidbodyInterpolation { None, Interpolate, Extrapolate }
   public enum CollisionDetectionMode { Discrete, Continuous, ContinuousDynamic, ContinuousSpeculative }
-  public class Rigidbody : Component { public Vector3 velocity; public float mass = 1; public bool useGravity = true, isKinematic; public RigidbodyInterpolation interpolation; public CollisionDetectionMode collisionDetectionMode; }
+  public class Rigidbody : Component { public Vector3 velocity, angularVelocity; public float mass = 1; public bool useGravity = true, isKinematic; public RigidbodyInterpolation interpolation; public CollisionDetectionMode collisionDetectionMode; }
   public enum QueryTriggerInteraction { UseGlobal, Ignore, Collide }
   public struct RaycastHit { public Vector3 point; public float distance; public Collider collider; }
   public static class Physics {

@@ -55,21 +55,28 @@ The house's rooms:
 
 ### Games
 
-Thirteen rooms have a game along one side:
+**Every room except the foyer has a game** along one side: 307 in all. Some rooms have a hand-picked game
+(bowling in the Bowling Alley, basketball on the courts, golf on the golf course, whack-a-gnome in the gnome room).
+The rest get one that fits the room's name, and the kinds are balanced so no one game takes over.
 
-| Game | Where | How it works |
+| Game | Rooms | How it works |
 |---|---|---|
-| Bowling | the Bowling Alley | Ten pins with real physics. Pick up a ball and roll it; the board counts the pins down. RESET PINS stands them up. |
-| Basketball | the Basketball Court, the Old Gym | A hoop on the back wall. Throw the ball through it; the board counts baskets. |
-| Penalty kick | the Football Changing Room | A goal at the far end; throw or drop-kick the ball in. |
-| Mini golf | the Golf Course | A putter and a ball on a green with a bump. Sink it and the ball comes back to the tee. |
-| Whack-a-mole | the Garden Gnome Collection (gnomes), the Pac-Man Room (ghosts), the Space Invaders Room (aliens) | Press START, then whack whatever pops up. Thirty seconds a round. |
-| Copy the tune | the Music Room, the Piano Room, the Disco | Four coloured pads play a tune. Play it back; it grows a note each round. |
-| The shell game | the Magic Club | Three cups shuffle; find the ball. |
-| The floor is lava | the Roblox Room | Stepping stones over lava. Touch the lava and you're back at the start; ring the bell at the end. |
+| Bowling | 21 | Ten pins with real physics. Roll a ball; the board counts the pins down. RESET PINS stands them up. |
+| Toss and goals | 51 | Throw balls (or socks, teabags, snowballs, fish...) into a tub, a hoop or a goal. Mini golf: sink the putt. |
+| Whack-a-mole | 30 | Press START, then whack whatever pops up (gnomes, ghosts, socks, bats, robots...). Thirty seconds a round. |
+| Shooting gallery | 31 | Targets slide along a rail; knock them down before time runs out. |
+| Copy the tune | 27 | Coloured pads play a tune. Play it back; it grows a note each round. |
+| The shell game | 29 | Three cups (or top hats, teacups...) shuffle; find the ball. |
+| The floor is lava | 29 | Stepping stones over lava, soup, mud, custard, ice water or sharks. Fall in and you're back at the start; ring the bell. |
+| Pairs | 30 | Flip two tiles at a time and match all the symbols. |
+| Tallest tower | 29 | Stack the blocks on the yellow spot; the board shows the height. PUT BACK returns them to the shelf. |
+| Quick draw | 30 | Wait for green, then slap the button. Too soon and it calls you out; the board keeps your best time. |
 
-* **Sharing:** the balls and pins are synced, so everyone sees the same game.
-* **Scores:** each player plays the button games for themselves.
+* **Sharing:** only the five big physics games (bowling, the courts, the goal and the golf green) are synced,
+  so everyone sees the same balls and pins. That's 19 synced objects in the whole world, which keeps Quest happy.
+* **Everything else is local:** each player plays their own round, with their own score. Balls in local games
+  reset for you alone.
+* **Quest:** a game's scripts only run while you're in its room, like everything else in the room.
 
 ### The secret rooms
 

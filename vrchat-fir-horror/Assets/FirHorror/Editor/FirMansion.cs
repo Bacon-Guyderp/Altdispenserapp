@@ -115,7 +115,7 @@ public static partial class FirCheckBuilder
 
     static bool BuildMansionInner(bool quiet)
     {
-        mLanding.Clear(); mCulled.Clear(); mCulledSplit.Clear(); mSecretsBuilt.Clear(); mTally = null; pendingSecrets.Clear(); pendingTally.Clear();
+        mLanding.Clear(); mCulled.Clear(); mCulledSplit.Clear(); mGameUse.Clear(); mGamesBuilt.Clear(); mPuzzleCount = 0; mSecretsBuilt.Clear(); mTally = null; pendingSecrets.Clear(); pendingTally.Clear();
         BakeTextures();
         var old = GameObject.Find("RattleboneManor");
         if (old != null) Undo.DestroyObjectImmediate(old);
@@ -153,6 +153,7 @@ public static partial class FirCheckBuilder
         RenderSettings.ambientLight = new Color(0.3f, 0.3f, 0.3f);
         int rooms = mLevels.Sum(l => l.north.Count(r => r.kind == 'R') + l.south.Count(r => r.kind == 'R'));
         int hosts = root.GetComponentsInChildren<FirRainbowSkeleton>(true).Length, gags = root.GetComponentsInChildren<FirGag>(true).Length;
+        report.Add("Games: " + mGamesBuilt.Count + " rooms have one (" + string.Join(", ", mGameUse.OrderByDescending(k => k.Value).Select(k => k.Key + " " + k.Value)) + ")");
         report.Insert(0, "Rattlebone Manor: " + mBuildings.Count + " buildings, " + mLevels.Count + " floors, " + rooms + " rooms and " + mSecretsBuilt.Count + " secret rooms; " + hosts + " skeletons (at least three in every room) and " + gags + " gags");
         AssetDatabase.SaveAssets();
         Selection.activeGameObject = root.gameObject;
@@ -433,7 +434,7 @@ public static partial class FirCheckBuilder
         bool secretRoom = r.kind != 'R';
         float sx = secretRoom ? w / 4f : w / 7f, sz = RoomD / 8f;
         Func<float, float, Vector3> P = (x, z) => V(x * sx, 0, z * sz);
-        string game; MGames.TryGetValue(r.title, out game);
+        string game = r.kind == 'R' && !foyer ? GameFor(r) : null;   // every room but the foyer and the secret rooms has a game
         int g = doorSide == 1 ? -1 : 1;                     // the games go along the side away from any secret door
         int gs = game != null ? g : 0;
 

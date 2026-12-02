@@ -11,6 +11,8 @@ public class FirWhack : UdonSharpBehaviour
 {
     public Transform[] moles;
     public float rise = 0.35f;
+    public int style;                 // 0 pop-up (whack-a-mole); 1 shooting gallery: the targets slide about and drop when hit
+    public Vector3 slide = new Vector3(0, 0, 0.5f);
     public float roundTime = 30f;
     public string title = "";
     public TextMeshPro board;
@@ -43,14 +45,15 @@ public class FirWhack : UdonSharpBehaviour
         if (argAction == 70)
         {
             playing = true; score = 0; endAt = Time.time + roundTime; nextPop = Time.time + 0.5f;
-            for (int i = 0; i < moles.Length; i++) Set(i, false);
+            for (int i = 0; i < moles.Length; i++) { if (style == 1) up[i] = true; else Set(i, false); }
             Show();
         }
         else if (argAction == 71 && playing)
         {
             int i = argValue;
             if (i < 0 || i >= moles.Length || !up[i]) return;
-            score++; Set(i, false);
+            score++;
+            if (style == 1) { up[i] = false; upUntil[i] = Time.time + 0.8f; } else Set(i, false);
             if (sfx != null && hitClip != null) sfx.PlayOneShot(hitClip, 0.9f);
             Show();
         }
@@ -68,6 +71,16 @@ public class FirWhack : UdonSharpBehaviour
             Show();
             return;
         }
+        if (style == 1)
+        {
+            for (int i = 0; i < moles.Length; i++)
+            {
+                if (!up[i] && Time.time > upUntil[i]) up[i] = true;
+                moles[i].localPosition = home[i] + slide * Mathf.Sin(Time.time * 1.6f + i * 1.7f) + (up[i] ? Vector3.zero : new Vector3(0, -0.45f, 0));
+            }
+            if (board != null && Time.frameCount % 15 == 0) Show();
+            return;
+        }
         for (int i = 0; i < moles.Length; i++) if (up[i] && Time.time > upUntil[i]) Set(i, false);
         if (Time.time > nextPop)
         {
@@ -78,7 +91,7 @@ public class FirWhack : UdonSharpBehaviour
         if (board != null && Time.frameCount % 15 == 0) Show();
     }
 
-    void Set(int i, bool on) { up[i] = on; moles[i].localPosition = home[i] + (on ? new Vector3(0, rise, 0) : Vector3.zero); }
+    void Set(int i, bool on) { up[i] = on; moles[i].localPosition = home[i] + (style == 1 ? Vector3.zero : (on ? new Vector3(0, rise, 0) : Vector3.zero)); }
 
     void Show()
     {
