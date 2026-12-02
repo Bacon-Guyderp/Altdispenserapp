@@ -15,6 +15,9 @@ public class FirSimon : UdonSharpBehaviour
     public AudioClip wrongClip;
     public string title = "";
     public TextMeshPro board;
+    public int startLength = 1;       // notes in the first tune
+    public float stepTime = 0.6f;     // how fast it plays them
+    public bool reverse;              // play it back BACKWARDS
 
     public int argAction;
     public int argValue;
@@ -44,7 +47,8 @@ public class FirSimon : UdonSharpBehaviour
         Init();
         if (argAction == 73)
         {
-            playing = true; length = 0; best = best;
+            playing = true; length = 0;
+            for (int k = 1; k < startLength; k++) seq[length++] = Random.Range(0, pads.Length);
             AddNote();
             return;
         }
@@ -52,7 +56,7 @@ public class FirSimon : UdonSharpBehaviour
         int i = argValue;
         if (i < 0 || i >= pads.Length) return;
         Light(i);
-        if (seq[pos] == i)
+        if (Expected(pos) == i)
         {
             pos++;
             if (pos >= length) { if (length > best) best = length; Show(); AddNote(); }
@@ -76,7 +80,7 @@ public class FirSimon : UdonSharpBehaviour
     {
         if (litPad >= 0 && Time.time > unlightAt) { pads[litPad].localPosition = home[litPad]; litPad = -1; }
         if (showing != 1 || Time.time < stepAt) return;
-        if (showIndex < length) { Light(seq[showIndex]); showIndex++; stepAt = Time.time + 0.6f; }
+        if (showIndex < length) { Light(seq[showIndex]); showIndex++; stepAt = Time.time + stepTime; }
         else { showing = 0; Show(); }
     }
 
@@ -93,11 +97,12 @@ public class FirSimon : UdonSharpBehaviour
         if (board == null) return;
         if (!playing) board.text = "<b>" + title + "</b>\n<size=80%>press START, listen, then play it back</size>\nbest: <color=#ffd040>" + best + " notes</color>";
         else if (showing == 1) board.text = "<b>" + title + "</b>\nlisten... (" + length + " notes)";
-        else board.text = "<b>" + title + "</b>\nyour turn! (" + length + " notes)";
+        else board.text = "<b>" + title + "</b>\nyour turn! (" + length + " notes" + (reverse ? ", backwards!" : "") + ")";
     }
 
     public bool YourTurn() { return playing && showing == 0; }
     public int Length() { return length; }
     public int NoteAt(int i) { return seq[i]; }
+    public int Expected(int i) { return reverse ? seq[length - 1 - i] : seq[i]; }
     public bool Playing() { return playing; }
 }

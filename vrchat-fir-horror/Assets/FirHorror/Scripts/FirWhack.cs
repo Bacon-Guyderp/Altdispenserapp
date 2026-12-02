@@ -13,6 +13,9 @@ public class FirWhack : UdonSharpBehaviour
     public float rise = 0.35f;
     public int style;                 // 0 pop-up (whack-a-mole); 1 shooting gallery: the targets slide about and drop when hit
     public Vector3 slide = new Vector3(0, 0, 0.5f);
+    public float slideSpeed = 1.6f;
+    public int[] points;              // per target: 1, a golden one 3, a bomb -2 (empty: 1 each)
+    public float upMin = 0.9f, upMax = 1.5f, gapMin = 0.35f, gapMax = 0.8f;
     public float roundTime = 30f;
     public string title = "";
     public TextMeshPro board;
@@ -52,7 +55,7 @@ public class FirWhack : UdonSharpBehaviour
         {
             int i = argValue;
             if (i < 0 || i >= moles.Length || !up[i]) return;
-            score++;
+            score += PointsOf(i);
             if (style == 1) { up[i] = false; upUntil[i] = Time.time + 0.8f; } else Set(i, false);
             if (sfx != null && hitClip != null) sfx.PlayOneShot(hitClip, 0.9f);
             Show();
@@ -76,7 +79,7 @@ public class FirWhack : UdonSharpBehaviour
             for (int i = 0; i < moles.Length; i++)
             {
                 if (!up[i] && Time.time > upUntil[i]) up[i] = true;
-                moles[i].localPosition = home[i] + slide * Mathf.Sin(Time.time * 1.6f + i * 1.7f) + (up[i] ? Vector3.zero : new Vector3(0, -0.45f, 0));
+                moles[i].localPosition = home[i] + slide * Mathf.Sin(Time.time * slideSpeed + i * 1.7f) + (up[i] ? Vector3.zero : new Vector3(0, -0.45f, 0));
             }
             if (board != null && Time.frameCount % 15 == 0) Show();
             return;
@@ -85,8 +88,8 @@ public class FirWhack : UdonSharpBehaviour
         if (Time.time > nextPop)
         {
             int i = Random.Range(0, moles.Length);
-            if (!up[i]) { Set(i, true); upUntil[i] = Time.time + Random.Range(0.9f, 1.5f); if (sfx != null && popClip != null) sfx.PlayOneShot(popClip, 0.5f); }
-            nextPop = Time.time + Random.Range(0.35f, 0.8f);
+            if (!up[i]) { Set(i, true); upUntil[i] = Time.time + Random.Range(upMin, upMax); if (sfx != null && popClip != null) sfx.PlayOneShot(popClip, 0.5f); }
+            nextPop = Time.time + Random.Range(gapMin, gapMax);
         }
         if (board != null && Time.frameCount % 15 == 0) Show();
     }
@@ -100,6 +103,7 @@ public class FirWhack : UdonSharpBehaviour
         else board.text = "<b>" + title + "</b>\n<size=80%>press START, then whack them!</size>\nlast: " + score + "   best: <color=#ffd040>" + best + "</color>";
     }
 
+    public int PointsOf(int i) { return points != null && i < points.Length ? points[i] : 1; }
     public bool IsUp(int i) { Init(); return up[i]; }
     public int Score() { return score; }
     public bool Playing() { return playing; }

@@ -3,16 +3,17 @@ using UdonSharp;
 using UnityEngine;
 
 /// <summary>
-/// The shell game: press START (FirHuntButton action 75) and the three cups shuffle; then press the cup you think
+/// The shell game: press START (FirHuntButton action 75) and the cups shuffle; then press the cup you think
 /// the ball is under (action 74, value = cup). Each player plays their own.
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public class FirShells : UdonSharpBehaviour
 {
-    public Transform[] cups;          // three
+    public Transform[] cups;
     public Transform ball;
     public float spacing = 0.45f;
     public int swaps = 7;
+    public float swapTime = 0.35f;
     public string title = "";
     public TextMeshPro board;
     public AudioSource sfx;
@@ -36,8 +37,9 @@ public class FirShells : UdonSharpBehaviour
     {
         if (inited) return;
         inited = true;
-        slotOf = new int[3]; for (int i = 0; i < 3; i++) slotOf[i] = i;
-        basePos = cups[1].localPosition;
+        int n = cups.Length;
+        slotOf = new int[n]; for (int i = 0; i < n; i++) slotOf[i] = i;
+        basePos = Vector3.zero; for (int i = 0; i < n; i++) basePos += cups[i].localPosition; basePos /= n;
         Place();
     }
 
@@ -46,7 +48,7 @@ public class FirShells : UdonSharpBehaviour
         Init();
         if (argAction == 75 && (phase == 0 || phase == 3))
         {
-            ballCup = Random.Range(0, 3);
+            ballCup = Random.Range(0, cups.Length);
             phase = 1; swapsLeft = swaps; NextSwap();
             if (ball != null) ball.gameObject.SetActive(false);
             Show("watch closely...");
@@ -64,7 +66,8 @@ public class FirShells : UdonSharpBehaviour
 
     void NextSwap()
     {
-        a = Random.Range(0, 3); b = (a + 1 + Random.Range(0, 2)) % 3;
+        int n = cups.Length;
+        a = Random.Range(0, n); b = (a + 1 + Random.Range(0, n - 1)) % n;
         t0 = Time.time;
         if (sfx != null && shuffleClip != null) sfx.PlayOneShot(shuffleClip, 0.4f);
     }
@@ -73,7 +76,7 @@ public class FirShells : UdonSharpBehaviour
     {
         if (phase == 3 && Time.time > revealUntil) { phase = 0; Place(); }
         if (phase != 1) return;
-        float k = Mathf.Clamp01((Time.time - t0) / 0.35f);
+        float k = Mathf.Clamp01((Time.time - t0) / swapTime);
         Vector3 pa = SlotPos(slotOf[a]), pb = SlotPos(slotOf[b]);
         float hop = Mathf.Sin(k * Mathf.PI) * 0.12f;
         cups[a].localPosition = Vector3.Lerp(pa, pb, k) + new Vector3(0, 0, hop);
@@ -87,9 +90,9 @@ public class FirShells : UdonSharpBehaviour
         }
     }
 
-    Vector3 SlotPos(int s) { return basePos + new Vector3((s - 1) * spacing, 0, 0); }
+    Vector3 SlotPos(int s) { return basePos + new Vector3((s - (cups.Length - 1) * 0.5f) * spacing, 0, 0); }
 
-    void Place() { for (int i = 0; i < 3; i++) cups[i].localPosition = SlotPos(slotOf[i]); }
+    void Place() { for (int i = 0; i < cups.Length; i++) cups[i].localPosition = SlotPos(slotOf[i]); }
 
     void Show(string msg)
     {

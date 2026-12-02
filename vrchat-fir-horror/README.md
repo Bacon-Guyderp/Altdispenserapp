@@ -55,22 +55,26 @@ The house's rooms:
 
 ### Games
 
-**Every room except the foyer has a game** along one side: 307 in all. Some rooms have a hand-picked game
-(bowling in the Bowling Alley, basketball on the courts, golf on the golf course, whack-a-gnome in the gnome room).
-The rest get one that fits the room's name, and the kinds are balanced so no one game takes over.
+**Every room except the foyer has a game, and no two rooms play the same one.** Each room's game is one of fifteen
+kinds, set up with its own mix of rules, and it has its own name. A plaque beside the scoreboard says how it's played.
+Some rooms have a hand-picked game (bowling in the Bowling Alley, basketball on the courts, the code breaker in the
+Library). The rest get a kind that fits the room's name, and the kinds are kept about even.
 
-| Game | Rooms | How it works |
-|---|---|---|
-| Bowling | 21 | Ten pins with real physics. Roll a ball; the board counts the pins down. RESET PINS stands them up. |
-| Toss and goals | 51 | Throw balls (or socks, teabags, snowballs, fish...) into a tub, a hoop or a goal. Mini golf: sink the putt. |
-| Whack-a-mole | 30 | Press START, then whack whatever pops up (gnomes, ghosts, socks, bats, robots...). Thirty seconds a round. |
-| Shooting gallery | 31 | Targets slide along a rail; knock them down before time runs out. |
-| Copy the tune | 27 | Coloured pads play a tune. Play it back; it grows a note each round. |
-| The shell game | 29 | Three cups (or top hats, teacups...) shuffle; find the ball. |
-| The floor is lava | 29 | Stepping stones over lava, soup, mud, custard, ice water or sharks. Fall in and you're back at the start; ring the bell. |
-| Pairs | 30 | Flip two tiles at a time and match all the symbols. |
-| Tallest tower | 29 | Stack the blocks on the yellow spot; the board shows the height. PUT BACK returns them to the shelf. |
-| Quick draw | 30 | Wait for green, then slap the button. Too soon and it calls you out; the board keeps your best time. |
+| Kind | What changes from room to room |
+|---|---|
+| Bowling / skittles | 3, 4, 5, 6, 9 or 10 pins in different set-ups, 1 to 3 balls, long or short lane, bumpers |
+| Toss | 1 to 3 targets (further ones score more), tubs, buckets on stools or hoops on poles, moving targets, 3 or 5 things to throw, short or long throw |
+| Hoops, penalties, mini golf | hoop height, line distance, a sliding hoop; goal width, a goalkeeper, long shots; six obstacle courses, three hole positions |
+| Whack-a-mole | 4 to 9 holes, slow to fast, 20 to 45-second rounds, bombs (-2), a golden one (+3) |
+| Shooting gallery | 3 to 7 targets, slide speed, round length, skeletons you mustn't hit |
+| Copy the tune | 3 to 6 pads, first tune 1 to 3 notes, tempo, play it back BACKWARDS |
+| Shell game | 3 to 6 cups, 5 to 12 swaps, shuffle speed |
+| The floor is lava | 5 to 9 stones, zig-zag, slalom, staircase or scattered, stones that slide, beat-the-clock courses |
+| Pairs | 6 to 16 tiles, flip-back time, a turn limit, a peek at the start |
+| Tower | 5 to 10 blocks, plates, planks, tall blocks or little cubes, a gold line to reach, big or small build spot |
+| Quick draw | 1 to 3 lamps (hit the green one's button), 1 to 5 rounds averaged, short or long wait, a yellow fake-out |
+| **New:** Lights out | 3x3 to 5x5 lamps; a press flips a plus, an X, or its row and column; edges that wrap; easy to hard |
+| **New:** Code breaker | 3 to 5 pegs, 3 to 7 colours (never fewer than pegs), 6 to 10 guesses, repeats or not. The board tells you how many are right and how many are close |
 
 * **Sharing:** only the five big physics games (bowling, the courts, the goal and the golf green) are synced,
   so everyone sees the same balls and pins. That's 19 synced objects in the whole world, which keeps Quest happy.

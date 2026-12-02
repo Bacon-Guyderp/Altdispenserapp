@@ -191,7 +191,7 @@ namespace UnityEngine {
     public static float Clamp(float v, float a, float b) { return v < a ? a : v > b ? b : v; } public static int Clamp(int v, int a, int b) { return v < a ? a : v > b ? b : v; }
     public static float Clamp01(float v) { return Clamp(v, 0, 1); } public static float Lerp(float a, float b, float t) { return a + (b - a) * Clamp01(t); }
     public static float Repeat(float t, float l) { return t - (float)Math.Floor(t / l) * l; } public static float Floor(float f) { return (float)Math.Floor(f); }
-    public static int FloorToInt(float f) { return (int)Math.Floor(f); } public static int RoundToInt(float f) { return (int)Math.Round(f); }
+    public static int FloorToInt(float f) { return (int)Math.Floor(f); } public static int RoundToInt(float f) { return (int)Math.Round(f); } public static float Round(float f) { return (float)Math.Round(f); }
     public static float MoveTowards(float a, float b, float d) { return Math.Abs(b - a) <= d ? b : a + Math.Sign(b - a) * d; }
     public static float SmoothStep(float a, float b, float t) { t = Clamp01(t); t = t * t * (3 - 2 * t); return a + (b - a) * t; }
     public static float PingPong(float t, float l) { t = Repeat(t, l * 2); return l - Math.Abs(t - l); }

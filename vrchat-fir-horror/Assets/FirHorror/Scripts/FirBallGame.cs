@@ -24,6 +24,11 @@ public class FirBallGame : UdonSharpBehaviour
     public Rigidbody[] pinBodies;
     public Transform goal;            // mode 1: the goal's box is +-goalSize/2 around it, in its own space
     public Vector3 goalSize = new Vector3(0.5f, 0.3f, 0.5f);
+    public Transform[] goals;         // mode 1, several targets (else just `goal`), each worth goalPoints
+    public int[] goalPoints;
+    public Transform[] movers;        // things that slide to and fro (a moving target, a goalkeeper)
+    public Vector3 moveAmp = new Vector3(0.4f, 0, 0);
+    public float moveSpeed = 0.8f;
     public bool respawnOnScore;       // golf: the ball goes back to the tee after it drops
     public TextMeshPro board;
     public AudioSource sfx;
@@ -32,7 +37,7 @@ public class FirBallGame : UdonSharpBehaviour
     public int argAction;
     public int argValue;
 
-    Vector3[] pinHome, ballHome;
+    Vector3[] pinHome, ballHome, moverHome;
     Quaternion[] pinRot, ballRot;
     int score, best, lastDown;
     float next, cool, respawnAt;
@@ -46,12 +51,18 @@ public class FirBallGame : UdonSharpBehaviour
         inited = true;
         pinHome = new Vector3[pins.Length]; pinRot = new Quaternion[pins.Length];
         for (int i = 0; i < pins.Length; i++) if (pins[i] != null) { pinHome[i] = pins[i].position; pinRot[i] = pins[i].rotation; }
+        if (movers == null) movers = new Transform[0];
+        moverHome = new Vector3[movers.Length];
+        for (int i = 0; i < movers.Length; i++) if (movers[i] != null) moverHome[i] = movers[i].localPosition;
+        if (goals == null || goals.Length == 0) { goals = new Transform[1]; goals[0] = goal; }
+        if (goalPoints == null || goalPoints.Length != goals.Length) { goalPoints = new int[goals.Length]; for (int i = 0; i < goals.Length; i++) goalPoints[i] = 1; }
         ballHome = new Vector3[balls.Length]; ballRot = new Quaternion[balls.Length];
         for (int i = 0; i < balls.Length; i++) if (balls[i] != null) { ballHome[i] = balls[i].position; ballRot[i] = balls[i].rotation; }
     }
 
     void Update()
     {
+        if (moverHome != null) for (int i = 0; i < movers.Length; i++) if (movers[i] != null) movers[i].localPosition = moverHome[i] + moveAmp * Mathf.Sin(Time.time * moveSpeed + i * 1.9f);
         if (Time.time < next) return;
         next = Time.time + 0.2f;
         Init();
@@ -67,14 +78,20 @@ public class FirBallGame : UdonSharpBehaviour
         else
         {
             if (respawnAt > 0f && Time.time > respawnAt) { respawnAt = 0f; SendBallsHome(); }
-            if (Time.time < cool || goal == null) return;
+            if (Time.time < cool) return;
             for (int b = 0; b < balls.Length; b++)
             {
                 if (balls[b] == null) continue;
-                Vector3 p = goal.InverseTransformPoint(balls[b].position);
-                if (Mathf.Abs(p.x) < goalSize.x * 0.5f && Mathf.Abs(p.y) < goalSize.y * 0.5f && Mathf.Abs(p.z) < goalSize.z * 0.5f)
+                int hit = -1;
+                for (int k = 0; k < goals.Length && hit < 0; k++)
                 {
-                    score++; if (score > best) best = score;
+                    if (goals[k] == null) continue;
+                    Vector3 p = goals[k].InverseTransformPoint(balls[b].position);
+                    if (Mathf.Abs(p.x) < goalSize.x * 0.5f && Mathf.Abs(p.y) < goalSize.y * 0.5f && Mathf.Abs(p.z) < goalSize.z * 0.5f) hit = k;
+                }
+                if (hit >= 0)
+                {
+                    score += goalPoints[hit]; if (score > best) best = score;
                     cool = Time.time + 1.5f;
                     Play(scoreClip); Show();
                     if (respawnOnScore) respawnAt = Time.time + 1.2f;

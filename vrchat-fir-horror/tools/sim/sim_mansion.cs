@@ -254,100 +254,145 @@ public static class SimMansion {
     Console.WriteLine("\n== The games");
     {
       var ballGames = All<FirBallGame>(A); var whacks = All<FirWhack>(A); var simons = All<FirSimon>(A); var shells = All<FirShells>(A); var lavas = All<FirLava>(A);
-      var reacts = All<FirReaction>(A); var pairs = All<FirPairs>(A); var stacks = All<FirStack>(A);
-      int total = ballGames.Count + whacks.Count + simons.Count + shells.Count + lavas.Count + reacts.Count + pairs.Count + stacks.Count;
+      var reacts = All<FirReaction>(A); var pairs = All<FirPairs>(A); var stacks = All<FirStack>(A); var lights = All<FirLightsOut>(A); var codes = All<FirCodeBreaker>(A);
+      int total = ballGames.Count + whacks.Count + simons.Count + shells.Count + lavas.Count + reacts.Count + pairs.Count + stacks.Count + lights.Count + codes.Count;
       var normal = frames.Where(f => !f.GetComponentsInChildren<TMPro.TextMeshPro>(true).Any(t => t.name == "Plaque text") && f.name != "THE FOYER").ToList();
       var noGame = normal.Where(f => f.Find("Game") == null).Select(f => f.name).ToList();
-      Check(total == 307 && noGame.Count == 0, "every room but the foyer has a game: " + total + " games (" + ballGames.Count(g => g.mode == 0) + " bowling, " + ballGames.Count(g => g.mode == 1) + " toss/goal, " + whacks.Count(w => w.style == 0) + " whack-a-mole, " + whacks.Count(w => w.style == 1) + " shooting gallery, " + simons.Count + " copy the tune, " + shells.Count + " shell game, " + lavas.Count + " floor is lava, " + pairs.Count + " pairs, " + stacks.Count + " tower, " + reacts.Count + " quick draw)" + (noGame.Count > 0 ? " | none in: " + string.Join(", ", noGame.Take(4)) : ""));
+      Check(total == 307 && noGame.Count == 0, "every room but the foyer has a game: " + total + " games (" + ballGames.Count(g => g.mode == 0) + " bowling, " + ballGames.Count(g => g.mode == 1) + " toss/goal, " + whacks.Count(w => w.style == 0) + " whack-a-mole, " + whacks.Count(w => w.style == 1) + " shooting gallery, " + simons.Count + " copy the tune, " + shells.Count + " shell game, " + lavas.Count + " floor is lava, " + pairs.Count + " pairs, " + stacks.Count + " tower, " + reacts.Count + " quick draw, " + lights.Count + " lights out, " + codes.Count + " code breaker)" + (noGame.Count > 0 ? " | none in: " + string.Join(", ", noGame.Take(4)) : ""));
+      // one of a kind: every game's rules (what the builder made, read back off the scripts) and name are different
+      var sigs = new List<string>();
+      foreach (var x in ballGames) sigs.Add(x.mode + "b|" + x.pins.Length + "|" + string.Join(",", x.pins.Select(q => (q.localPosition - x.pins[0].localPosition).ToString()).ToArray()) + "|" + x.balls.Length + "|" + (x.goals == null ? 0 : x.goals.Length) + "|" + x.goalSize + "|" + (x.movers == null ? 0 : x.movers.Length) + "|" + (x.goal != null ? x.goal.localPosition.y.ToString("0.00") : "") + "|" + string.Join(",", x.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Free throw line" || t.name == "Penalty spot" || t.name == "Throw line" || t.name == "Hole" || t.name == "Backstop").Select(t => t.name + "@" + t.localPosition.z.ToString("0.0") + "/" + Mathf.Abs(t.localPosition.x - x.transform.InverseTransformPoint(x.balls[0].position).x).ToString("0.0") + (t.localPosition.x > x.transform.InverseTransformPoint(x.balls[0].position).x + 0.05f ? "R" : t.localPosition.x < x.transform.InverseTransformPoint(x.balls[0].position).x - 0.05f ? "L" : "")).OrderBy(q => q).ToArray()) + "|" + string.Join(",", x.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Bumper" || t.name == "Slalom post" || t.name == "Wall" || t.name == "Ramp" || t.name == "Windmill block" || t.name == "Bump" || t.name == "Stool" || t.name == "Pole").Select(t => t.name).OrderBy(q => q).ToArray()));
+      foreach (var x in whacks) sigs.Add("w" + x.style + "|" + x.moles.Length + "|" + x.upMin + "|" + x.slideSpeed + "|" + x.roundTime + "|" + string.Join(",", x.points.Select(q => q.ToString()).ToArray()));
+      foreach (var x in simons) sigs.Add("s|" + x.pads.Length + "|" + x.startLength + "|" + x.stepTime + "|" + x.reverse);
+      foreach (var x in shells) sigs.Add("c|" + x.cups.Length + "|" + x.swaps + "|" + x.swapTime);
+      foreach (var x in lavas) sigs.Add("l|" + x.transform.parent.GetComponentsInChildren<Transform>(true).Count(t => t.name.EndsWith("Stone") || t.name == "Moving stone") + "|" + string.Join(",", x.transform.parent.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Stone").Select(t => t.localPosition.x.ToString("0.00") + "/" + t.localScale.y.ToString("0.00")).ToArray()) + "|" + x.movers.Length + "|" + x.timeLimit);
+      foreach (var x in pairs) sigs.Add("p|" + x.covers.Length + "|" + x.flipBack + "|" + (x.turnLimit > 0) + "|" + x.peek);
+      foreach (var x in stacks) sigs.Add("t|" + x.blocks.Length + "|" + x.blocks[0].GetComponent<BoxCollider>().size + "|" + x.target + "|" + x.zoneRadius);
+      foreach (var x in reacts) sigs.Add("r|" + x.greens.Length + "|" + x.rounds + "|" + x.waitMin + "|" + (x.yellow != null));
+      foreach (var x in lights) sigs.Add("o|" + x.size + "|" + x.pattern + "|" + x.wrap + "|" + x.scramble);
+      foreach (var x in codes) sigs.Add("k|" + x.slots + "|" + x.colours + "|" + x.guesses + "|" + x.repeats);
+      var dupSig = sigs.GroupBy(q => q).Where(q => q.Count() > 1).Select(q => q.Key).ToList();
+      var names = normal.Select(f => f.Find("Game")).Where(t => t != null).Select(t => t.GetComponentsInChildren<TMPro.TextMeshPro>(true).First(x => x.transform.parent.name == "Rules").text.Split('\n')[0]).ToList();
+      var dupName = names.GroupBy(q => q).Where(q => q.Count() > 1).Select(q => q.Key).ToList();
+      Check(sigs.Count == 307 && dupSig.Count == 0 && dupName.Count == 0 && names.Count == 307, "no two rooms play the same game: " + sigs.Distinct().Count() + " different rule sets and " + names.Distinct().Count() + " different names, each with its rules on a plaque" + (dupSig.Count > 0 ? " | same rules: " + string.Join(" / ", dupSig.Take(3)) : "") + (dupName.Count > 0 ? " | same name: " + string.Join(", ", dupName.Take(3)) : ""));
+      Console.WriteLine("  for example: " + string.Join(" | ", normal.Take(4).Select(f => f.name + ": " + f.Find("Game").GetComponentsInChildren<TMPro.TextMeshPro>(true).First(x => x.transform.parent.name == "Rules").text.Replace("\n", " ").Replace("<b>", "").Replace("</b>", "").Replace("<size=80%>", "").Replace("</size>", "")).ToArray()));
       var synced = root.GetComponentsInChildren<VRC.SDK3.Components.VRCObjectSync>(true).Length;
       Check(synced > 0 && synced <= 40, "only the five shared physics games are synced (" + synced + " synced objects); the rest are each player's own");
-      var gameKinds = new[] { ballGames.Count(g => g.mode == 0), ballGames.Count(g => g.mode == 1), whacks.Count(w => w.style == 0), whacks.Count(w => w.style == 1), simons.Count, shells.Count, lavas.Count, pairs.Count, stacks.Count, reacts.Count };
+      var gameKinds = new[] { ballGames.Count(g => g.mode == 0), ballGames.Count(g => g.mode == 1), whacks.Count(w => w.style == 0), whacks.Count(w => w.style == 1), simons.Count, shells.Count, lavas.Count, pairs.Count, stacks.Count, reacts.Count, lights.Count, codes.Count };
       Check(gameKinds.Min() >= 8, "the kinds are spread out: at least " + gameKinds.Min() + " of each");
       Func<UdonSharp.UdonSharpBehaviour, int, int, FirHuntButton> Btn = (gm, act, v) => hb.First(b => b.action == act && b.value == v && b.hunt != null && b.hunt.program == gm);
       // bowling: knock pins over, the board counts them; reset stands them up
       int bowlOk = 0;
-      foreach (var bowl in ballGames.Where(g => g.mode == 0)) for (int i = 0; i < 6; i++) bowl.pins[i].rotation = Quaternion.Euler(90f, 0, 0);
+      var bowls = ballGames.Where(g => g.mode == 0).ToList();
+      foreach (var bowl in bowls) for (int i = 0; i < Math.Min(3, bowl.pins.Length); i++) bowl.pins[i].rotation = Quaternion.Euler(90f, 0, 0);
       Sim.Run(0.6f);
-      var knocked = ballGames.Where(g => g.mode == 0).ToDictionary(g => g, g => g.Score());
-      foreach (var bowl in ballGames.Where(g => g.mode == 0)) Sim.Press(A, Btn(bowl, 90, 0));
+      var knocked = bowls.ToDictionary(g => g, g => g.Score());
+      foreach (var bowl in bowls) Sim.Press(A, Btn(bowl, 90, 0));
       Sim.Run(0.6f);
-      foreach (var bowl in ballGames.Where(g => g.mode == 0)) if (knocked[bowl] == 6 && bowl.PinsDown() == 0) bowlOk++;
-      Check(bowlOk == ballGames.Count(g => g.mode == 0), "bowling: knock over six pins and the board counts 6; reset stands them all up (" + bowlOk + ")");
-      // the goal games: a ball in the goal scores, and the button sends it home
+      foreach (var bowl in bowls) if (knocked[bowl] == 3 && bowl.PinsDown() == 0) bowlOk++;
+      Check(bowlOk == bowls.Count, "bowling (" + string.Join("/", bowls.Select(b => b.pins.Length).Distinct().OrderBy(n => n).Select(n => n.ToString()).ToArray()) + " pins): knock three over and the board counts 3; reset stands them all up (" + bowlOk + ")");
+      // the goal games: a ball in the goal scores (the far targets more), and the button sends it home
       int goalsOk = 0;
       var goalGames = ballGames.Where(g => g.mode == 1).ToList();
       var homes = goalGames.ToDictionary(g => g, g => g.balls[0].position);
-      foreach (var g in goalGames) g.balls[0].position = g.goal.position;
+      foreach (var g in goalGames) g.balls[0].position = g.goals[g.goals.Length - 1].position;
       Sim.Run(0.5f);
-      var scored = goalGames.ToDictionary(g => g, g => g.Score() == 1);
+      var scored = goalGames.ToDictionary(g => g, g => g.Score() == g.goals.Length);
       foreach (var g in goalGames) Sim.Press(A, Btn(g, 90, 0));
       Sim.Run(1.6f);
       foreach (var g in goalGames) if (scored[g] && Vector3.Distance(g.balls[0].position, homes[g]) < 0.01f) goalsOk++; else Console.WriteLine("  " + g.title + ": score " + g.Score());
-      Check(goalsOk == goalGames.Count, "toss it in, the hoops, the penalty kick and mini golf: in the goal scores, and the button brings it home (" + goalsOk + " of " + goalGames.Count + ")");
-      // whack-a-mole and the shooting gallery, all at once (short rounds)
-      foreach (var w in whacks) { w.roundTime = 4f; Sim.Press(A, Btn(w, 70, 0)); }
+      var movingGoals = goalGames.Where(g => g.movers.Length > 0).ToList();
+      var m0 = movingGoals.ToDictionary(g => g, g => g.movers[0].position); var mMax = movingGoals.ToDictionary(g => g, g => 0f);
+      for (int f = 0; f < 25; f++) { Sim.Run(0.1f); foreach (var g in movingGoals) mMax[g] = Mathf.Max(mMax[g], Vector3.Distance(g.movers[0].position, m0[g])); }
+      Check(goalsOk == goalGames.Count && movingGoals.All(g => mMax[g] > 0.1f), "toss, hoops, penalties and golf: in the goal scores (the furthest target is worth most), the button brings it home, and " + movingGoals.Count + " have a moving target or a goalkeeper (" + goalsOk + " of " + goalGames.Count + ")");
+      // whack-a-mole and the shooting gallery, all at once (short rounds): hit the good ones; one bomb costs 2
+      foreach (var w in whacks) { w.roundTime = 12f; Sim.Press(A, Btn(w, 70, 0)); }
       var hits = whacks.ToDictionary(w => w, w => 0);
-      for (int f = 0; f < 60; f++) { Sim.Step(); foreach (var w in whacks) if (hits[w] < 3) for (int i = 0; i < w.moles.Length; i++) if (w.IsUp(i)) { Sim.Press(A, Btn(w, 71, i)); hits[w]++; break; } }
+      for (int f = 0; f < 300 && whacks.Any(w => hits[w] < 3); f++) { Sim.Step(); foreach (var w in whacks) if (hits[w] < 3) for (int i = 0; i < w.moles.Length; i++) if (w.IsUp(i) && w.PointsOf(i) > 0) { Sim.Press(A, Btn(w, 71, i)); hits[w] += w.PointsOf(i) > 1 ? 3 : 1; break; } }
       var whackScored = whacks.ToDictionary(w => w, w => w.Score() >= 3);
-      Sim.Run(4.5f);
+      var bombers = whacks.Where(w => w.points.Any(q => q < 0)).ToList();
+      var before = bombers.ToDictionary(w => w, w => w.Score());
+      for (int f = 0; f < 200 && bombers.Any(w => before[w] == w.Score()); f++) { Sim.Step(); foreach (var w in bombers) if (before[w] == w.Score()) for (int i = 0; i < w.moles.Length; i++) if (w.IsUp(i) && w.PointsOf(i) < 0) { Sim.Press(A, Btn(w, 71, i)); break; } }
+      int bombOk = bombers.Count(w => w.Score() == before[w] - 2);
+      Sim.Run(12.5f);
       int whackOk = whacks.Count(w => whackScored[w] && !w.Playing());
-      Check(whackOk == whacks.Count, "whack-a-mole and the shooting galleries: things pop up or slide by, hitting scores, and the round ends (" + whackOk + " of " + whacks.Count + ")");
-      // copy the tune, all at once: two rounds right, then a wrong note
+      Check(whackOk == whacks.Count && bombOk == bombers.Count, "whack-a-mole and the shooting galleries: things pop up or slide by, hitting scores, the round ends; " + bombers.Count + " have bombs or skeletons that cost 2 (" + whackOk + " of " + whacks.Count + ", " + bombOk + " bombs)");
+      // copy the tune, all at once: two rounds right (backwards where it says so), then a wrong note
       foreach (var sm in simons) Sim.Press(A, Btn(sm, 73, 0));
       for (int round = 0; round < 2; round++)
       {
-        for (int f = 0; f < 200 && simons.Any(sm => !sm.YourTurn()); f++) Sim.Step();
-        foreach (var sm in simons) for (int i = 0; i < sm.Length(); i++) { Sim.Press(A, Btn(sm, 72, sm.NoteAt(i))); }
+        for (int f = 0; f < 600 && simons.Any(sm => !sm.YourTurn()); f++) Sim.Step();
+        foreach (var sm in simons) { int len = sm.Length(); for (int i = 0; i < len; i++) Sim.Press(A, Btn(sm, 72, sm.Expected(i))); }
         Sim.Step();
       }
-      for (int f = 0; f < 200 && simons.Any(sm => !sm.YourTurn()); f++) Sim.Step();
-      var grew = simons.ToDictionary(sm => sm, sm => sm.Length() == 3);
-      foreach (var sm in simons) Sim.Press(A, Btn(sm, 72, (sm.NoteAt(0) + 1) % 4));
+      for (int f = 0; f < 600 && simons.Any(sm => !sm.YourTurn()); f++) Sim.Step();
+      var grew = simons.ToDictionary(sm => sm, sm => sm.Length() == sm.startLength + 2);
+      foreach (var sm in simons) Sim.Press(A, Btn(sm, 72, (sm.Expected(0) + 1) % sm.pads.Length));
       Sim.Step();
       int simonOk = simons.Count(sm => grew[sm] && !sm.Playing());
-      Check(simonOk == simons.Count, "copy the tune: play it back right and it grows a note each time; a wrong note ends it (" + simonOk + " of " + simons.Count + ")");
+      Check(simonOk == simons.Count, "copy the tune (3 to 6 pads, " + simons.Count(sm => sm.reverse) + " backwards): play it back right and it grows a note each time; a wrong note ends it (" + simonOk + " of " + simons.Count + ")");
       // the shell games
       foreach (var sh in shells) Sim.Press(A, Btn(sh, 75, 0));
-      for (int f = 0; f < 600 && shells.Any(sh => !sh.Guessing()); f++) Sim.Step();
+      for (int f = 0; f < 3000 && shells.Any(sh => !sh.Guessing()); f++) Sim.Step();
       foreach (var sh in shells) Sim.Press(A, Btn(sh, 74, sh.BallCup()));
       Sim.Run(0.3f);
-      Check(shells.All(sh => sh.Streak() == 1), "the shell games: the cups shuffle, and picking the right one wins (" + shells.Count(sh => sh.Streak() == 1) + " of " + shells.Count + ")");
-      // the floor is lava (and soup, and sharks...)
+      Check(shells.All(sh => sh.Streak() == 1), "the shell games (3 to 6 cups): the cups shuffle, and picking the right one wins (" + shells.Count(sh => sh.Streak() == 1) + " of " + shells.Count + ")");
+      // the floor is lava (and soup, and sharks...): some against the clock
       int lavaOk = 0;
       foreach (var lv in lavas)
       {
         A.player.pos = lv.start.position + new Vector3(0, 0, 2f);
         Sim.Current = A; lv.OnPlayerTriggerEnter(A.player); Sim.Current = null;
         bool sent = Vector3.Distance(A.player.pos, lv.start.position) < 0.3f;
+        if (lv.timeLimit > 0f) Sim.Press(A, Btn(lv, 83, 0));
         Sim.Press(A, Btn(lv, 76, 0));
-        if (sent && lv.Falls() == 1 && lv.Finishes() == 1) lavaOk++;
+        if (sent && lv.Falls() == 1 && lv.Finishes() == 1 && (lv.timeLimit == 0f || lv.Wins() == 1)) lavaOk++;
       }
-      Check(lavaOk == lavas.Count, "the floor is lava (soup, mud, sharks...): touch it and you're back at the start; the bell counts your finish (" + lavaOk + " of " + lavas.Count + ")");
+      var movingLava = lavas.Where(l => l.movers.Length > 0).ToList();
+      var l0 = movingLava.ToDictionary(l => l, l => l.movers[0].position); var lMax = movingLava.ToDictionary(l => l, l => 0f);
+      for (int f = 0; f < 25; f++) { Sim.Run(0.1f); foreach (var l in movingLava) lMax[l] = Mathf.Max(lMax[l], Vector3.Distance(l.movers[0].position, l0[l])); }
+      Check(lavaOk == lavas.Count && movingLava.All(l => lMax[l] > 0.1f), "the floor is lava: touch it and you're back at the start; the bell counts your finish (" + lavas.Count(l => l.timeLimit > 0f) + " against the clock, " + movingLava.Count + " with moving stones) (" + lavaOk + " of " + lavas.Count + ")");
       // pairs: turn over the matching pairs
+      Sim.Run(3f);   // (the peeks)
       foreach (var pg in pairs)
       {
-        var bySym = Enumerable.Range(0, 8).GroupBy(i => pg.SymbolAt(i)).ToList();
-        // a miss first, then every pair
-        int a0 = bySym[0].First(), b0 = bySym[1].First();
-        Sim.Press(A, Btn(pg, 79, a0)); Sim.Press(A, Btn(pg, 79, b0));
+        var bySym = Enumerable.Range(0, pg.covers.Length).GroupBy(i => pg.SymbolAt(i)).ToList();
+        Sim.Press(A, Btn(pg, 79, bySym[0].First())); Sim.Press(A, Btn(pg, 79, bySym[1].First()));   // a miss first
       }
-      Sim.Run(1.2f);
-      foreach (var pg in pairs) foreach (var grp in Enumerable.Range(0, 8).GroupBy(i => pg.SymbolAt(i))) foreach (int i in grp) Sim.Press(A, Btn(pg, 79, i));
+      Sim.Run(1.6f);
+      foreach (var pg in pairs) foreach (var grp in Enumerable.Range(0, pg.covers.Length).GroupBy(i => pg.SymbolAt(i))) foreach (int i in grp) Sim.Press(A, Btn(pg, 79, i));
       Sim.Step();
-      Check(pairs.All(pg => pg.Done()), "pairs: a miss turns back over; matching all four pairs finishes (" + pairs.Count(pg => pg.Done()) + " of " + pairs.Count + ")");
-      // the towers: stack three blocks, the board measures it; put them back
+      Check(pairs.All(pg => pg.Done()), "pairs (6 to 16 tiles): a miss turns back over; matching every pair finishes (" + pairs.Count(pg => pg.Done()) + " of " + pairs.Count + ")");
+      // the towers: stack three blocks, the board measures it; the ones with a line: stack them all to reach it; put them back
       foreach (var st in stacks) for (int i = 0; i < 3; i++) st.blocks[i].position = st.transform.position + new Vector3(0, st.blockHalf + i * st.blockHalf * 2f, 0);
       Sim.Run(0.8f);
       var tall = stacks.ToDictionary(st => st, st => st.Height());
+      foreach (var st in stacks.Where(q => q.target > 0f)) for (int i = 0; i < st.blocks.Length; i++) st.blocks[i].position = st.transform.position + new Vector3(0, st.blockHalf + i * st.blockHalf * 2f, 0);
+      Sim.Run(0.8f);
+      int reachedOk = stacks.Count(st => st.target > 0f && st.Reached() == 1);
       foreach (var st in stacks) Sim.Press(A, Btn(st, 82, 0));
       Sim.Run(0.8f);
-      Check(stacks.All(st => Mathf.Abs(tall[st] - st.blockHalf * 6f) < 0.02f && st.Height() < 0.01f), "the towers: three blocks stacked measure three blocks high; PUT BACK returns them (" + stacks.Count + ")");
-      // quick draw: too soon, then a proper go
+      Check(stacks.All(st => Mathf.Abs(tall[st] - st.blockHalf * 6f) < 0.02f && st.Height() < 0.01f) && reachedOk == stacks.Count(st => st.target > 0f), "the towers: three blocks measure three blocks high; " + reachedOk + " with a gold line to reach; PUT BACK returns them (" + stacks.Count + ")");
+      // quick draw: too soon, then a proper go (every round, on the lamp that goes green)
       foreach (var rc in reacts) { Sim.Press(A, Btn(rc, 77, 0)); Sim.Press(A, Btn(rc, 77, 0)); Sim.Press(A, Btn(rc, 77, 0)); }
-      for (int f = 0; f < 120 && reacts.Any(rc => !rc.IsGo()); f++) Sim.Step();
-      Sim.Step(); Sim.Step();
-      foreach (var rc in reacts) Sim.Press(A, Btn(rc, 77, 0));
-      Check(reacts.All(rc => rc.TooSoon() == 1 && rc.LastMs() > 0), "quick draw: pressing before green is too soon; pressing on green times you (" + reacts.Count(rc => rc.LastMs() > 0) + " of " + reacts.Count + ")");
+      for (int f = 0; f < 4000 && reacts.Any(rc => rc.LastMs() == 0); f++)
+      {
+        Sim.Step();
+        foreach (var rc in reacts) if (rc.IsGo()) { Sim.Step(); Sim.Press(A, Btn(rc, 77, rc.Target())); }
+      }
+      Check(reacts.All(rc => rc.TooSoon() == 1 && rc.LastMs() > 0), "quick draw (1 to 3 lamps, up to 5 rounds): pressing before green is too soon; pressing the green one's button times you (" + reacts.Count(rc => rc.LastMs() > 0) + " of " + reacts.Count + ")");
+      // lights out: undo the scramble
+      foreach (var lo in lights) { Sim.Press(A, Btn(lo, 87, 0)); int on0 = Enumerable.Range(0, lo.Cells()).Count(i => lo.IsOn(i)); for (int k = 0; k < lo.scramble; k++) Sim.Press(A, Btn(lo, 86, lo.ScrambleCell(k))); }
+      Check(lights.All(lo => lo.Solved()) && lights.Count > 0, "lights out (3x3 to 5x5, plus, X and row-and-column): pressing the right lamps turns them all off (" + lights.Count(lo => lo.Solved()) + " of " + lights.Count + ")");
+      // code breaker: one wrong guess, then the code
+      foreach (var cb in codes)
+      {
+        Sim.Press(A, Btn(cb, 84, 0));   // (peg 1 to colour 1: right only if the code says so)
+        Sim.Press(A, Btn(cb, 85, 0));
+        for (int s = 0; s < cb.slots; s++) { int want = cb.CodeAt(s); for (int t = 0; t < 8 && cb.SlotColour(s) != want; t++) Sim.Press(A, Btn(cb, 84, s)); }
+        Sim.Press(A, Btn(cb, 85, 0));
+      }
+      Check(codes.All(cb => cb.Won() && cb.Tries() <= 2) && codes.Count > 0, "code breaker (3 to 5 pegs, 3 to 7 colours): set the pegs to the code and TRY IT cracks it (" + codes.Count(cb => cb.Won()) + " of " + codes.Count + ")");
     }
 
     Console.WriteLine("\n== The directories and the culler");

@@ -15,6 +15,7 @@ public class FirStack : UdonSharpBehaviour
     public VRC_Pickup[] pickups;
     public float blockHalf = 0.1f;
     public float zoneRadius = 0.75f;   // only blocks on the build spot count
+    public float target;               // > 0: a line to build up to
     public string title = "";
     public TextMeshPro board;
     public AudioSource sfx;
@@ -26,6 +27,8 @@ public class FirStack : UdonSharpBehaviour
     Vector3[] home;
     Quaternion[] homeRot;
     float floorY, next, height, best;
+    int reached;
+    bool over;
     bool inited;
 
     void Start() { Init(); Show(); }
@@ -57,6 +60,8 @@ public class FirStack : UdonSharpBehaviour
         if (Mathf.Abs(h - height) > 0.01f)
         {
             height = h;
+            if (target > 0f && height >= target && !over) { over = true; reached++; if (sfx != null && recordClip != null) sfx.PlayOneShot(recordClip, 0.9f); }
+            if (height < target * 0.5f) over = false;
             if (height > best + 0.05f) { best = height; if (sfx != null && recordClip != null && best > blockHalf * 3f) sfx.PlayOneShot(recordClip, 0.7f); }
             Show();
         }
@@ -72,14 +77,16 @@ public class FirStack : UdonSharpBehaviour
             if (bodies != null && i < bodies.Length && bodies[i] != null) bodies[i].velocity = Vector3.zero;
         }
         if (sfx != null && resetClip != null) sfx.PlayOneShot(resetClip, 0.7f);
-        height = 0f; Show();
+        height = 0f; over = false; Show();
     }
 
     void Show()
     {
         if (board == null) return;
-        board.text = "<b>" + title + "</b>\ntallest: <color=#ffd040>" + height.ToString("0.00") + " m</color>\n<size=70%>best: " + best.ToString("0.00") + " m</size>";
+        if (target > 0f) board.text = "<b>" + title + "</b>\n<color=#ffd040>" + height.ToString("0.00") + " of " + target.ToString("0.0") + " m</color>" + (height >= target ? "  <color=#70ff90>MADE IT!</color>" : "") + "\n<size=70%>made it " + reached + " times</size>";
+        else board.text = "<b>" + title + "</b>\ntallest: <color=#ffd040>" + height.ToString("0.00") + " m</color>\n<size=70%>best: " + best.ToString("0.00") + " m</size>";
     }
 
     public float Height() { return height; }
+    public int Reached() { return reached; }
 }

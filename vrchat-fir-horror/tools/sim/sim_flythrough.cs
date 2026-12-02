@@ -146,8 +146,8 @@ public static class SimFly {
     if (Environment.GetEnvironmentVariable("FLY_GAMES2") == "1") {   // one room of each new kind of game
       var picks = new List<Transform>();
       Func<Component, Transform> RoomOf = c => { var t = c.transform; while (t != null && t.Find("Contents") == null) t = t.parent; return t; };
-      picks.Add(RoomOf(All<FirPairs>(A).First())); picks.Add(RoomOf(All<FirStack>(A).First())); picks.Add(RoomOf(All<FirReaction>(A).First()));
-      picks.Add(RoomOf(All<FirWhack>(A).First(w => w.style == 1))); picks.Add(RoomOf(All<FirBallGame>(A).First(g => g.title.Contains(" IN ")))); picks.Add(RoomOf(All<FirLava>(A).First(l => l.title.Contains("SHARKS"))));
+      picks.Add(RoomOf(All<FirLightsOut>(A).First(l => l.size == 5))); picks.Add(RoomOf(All<FirCodeBreaker>(A).First(c => c.slots == 5))); picks.Add(RoomOf(All<FirWhack>(A).First(w => w.style == 0 && w.moles.Length == 9 && w.points.Any(q => q < 0))));
+      picks.Add(RoomOf(All<FirReaction>(A).First(r => r.greens.Length == 3))); picks.Add(RoomOf(All<FirBallGame>(A).First(g => g.goals != null && g.goals.Length == 3))); picks.Add(RoomOf(All<FirSimon>(A).First(m => m.pads.Length == 6)));
       foreach (var f in picks) { var gm = f.Find("Game"); var p = f.InverseTransformPoint(gm.GetComponentsInChildren<Transform>(true).Where(t => t.name.Contains("Scoreboard")).First().position); Cam(In(f, -p.x * 0.3f, 1.8f, -2.5f), f.TransformPoint(new Vector3(p.x * 0.75f, 1.0f, 1.5f)), 2.2f); }
       return;
     }

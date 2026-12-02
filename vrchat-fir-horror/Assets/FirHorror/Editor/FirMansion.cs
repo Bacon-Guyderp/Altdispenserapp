@@ -115,7 +115,7 @@ public static partial class FirCheckBuilder
 
     static bool BuildMansionInner(bool quiet)
     {
-        mLanding.Clear(); mCulled.Clear(); mCulledSplit.Clear(); mGameUse.Clear(); mGamesBuilt.Clear(); mPuzzleCount = 0; mSecretsBuilt.Clear(); mTally = null; pendingSecrets.Clear(); pendingTally.Clear();
+        mLanding.Clear(); mCulled.Clear(); mCulledSplit.Clear(); mGameUse.Clear(); mGamesBuilt.Clear(); mDesignOf.Clear(); mDesignSigs.Clear(); mDesignNames.Clear(); mPuzzleCount = 0; mSecretsBuilt.Clear(); mTally = null; pendingSecrets.Clear(); pendingTally.Clear();
         BakeTextures();
         var old = GameObject.Find("RattleboneManor");
         if (old != null) Undo.DestroyObjectImmediate(old);
@@ -153,6 +153,7 @@ public static partial class FirCheckBuilder
         RenderSettings.ambientLight = new Color(0.3f, 0.3f, 0.3f);
         int rooms = mLevels.Sum(l => l.north.Count(r => r.kind == 'R') + l.south.Count(r => r.kind == 'R'));
         int hosts = root.GetComponentsInChildren<FirRainbowSkeleton>(true).Length, gags = root.GetComponentsInChildren<FirGag>(true).Length;
+        report.Add("Games: every one different (" + mDesignSigs.Count + " rule sets, " + mDesignNames.Count + " names)");
         report.Add("Games: " + mGamesBuilt.Count + " rooms have one (" + string.Join(", ", mGameUse.OrderByDescending(k => k.Value).Select(k => k.Key + " " + k.Value)) + ")");
         report.Insert(0, "Rattlebone Manor: " + mBuildings.Count + " buildings, " + mLevels.Count + " floors, " + rooms + " rooms and " + mSecretsBuilt.Count + " secret rooms; " + hosts + " skeletons (at least three in every room) and " + gags + " gags");
         AssetDatabase.SaveAssets();
