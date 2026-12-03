@@ -138,6 +138,9 @@ public static partial class FirCheckBuilder
         }
         foreach (var b in mBuildings) { WestX = b.west; BuildDirectories(b); }
         WestX = mBuildings[0].west;
+        // faster running, and jumping on
+        var move = Add<FirMovement>(Group(root, "Player movement", Vector3.zero).gameObject);
+        report.Add("Movement: walk " + move.walkSpeed + ", run " + move.runSpeed + " m/s, jumping on (impulse " + move.jumpImpulse + ")");
         MansionOptimize(root);
 
         foreach (var b in root.GetComponentsInChildren<UdonSharpBehaviour>(true)) Sync(b);

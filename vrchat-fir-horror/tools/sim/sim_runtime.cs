@@ -324,6 +324,12 @@ namespace VRC.SDKBase {
     public Vector3 velocity;
     public void SetVelocity(Vector3 v) { if (!isLocal) Sim.Fail("SetVelocity on a remote player"); velocity = v; Sim.Log("velocity", displayName + " -> " + v); }
     public Vector3 GetVelocity() { return velocity; }
+    public float walkSpeed = 2f, runSpeed = 4f, strafeSpeed = 2f, jumpImpulse, gravityStrength = 1f;
+    public void SetWalkSpeed(float v) { if (!isLocal) Sim.Fail("SetWalkSpeed on a remote player"); walkSpeed = v; } public float GetWalkSpeed() { return walkSpeed; }
+    public void SetRunSpeed(float v) { if (!isLocal) Sim.Fail("SetRunSpeed on a remote player"); runSpeed = v; } public float GetRunSpeed() { return runSpeed; }
+    public void SetStrafeSpeed(float v) { if (!isLocal) Sim.Fail("SetStrafeSpeed on a remote player"); strafeSpeed = v; } public float GetStrafeSpeed() { return strafeSpeed; }
+    public void SetJumpImpulse(float v) { if (!isLocal) Sim.Fail("SetJumpImpulse on a remote player"); jumpImpulse = v; } public float GetJumpImpulse() { return jumpImpulse; }
+    public void SetGravityStrength(float v) { if (!isLocal) Sim.Fail("SetGravityStrength on a remote player"); gravityStrength = v; } public float GetGravityStrength() { return gravityStrength; }
     public Quaternion GetRotation() { return rot; }
     public void TeleportTo(Vector3 p, Quaternion r) {
       if (!isLocal) Sim.Fail("TeleportTo called on a remote player (VRChat ignores this)");
@@ -424,6 +430,7 @@ namespace UdonSharp {
     public virtual void OnOwnershipTransferred(VRC.SDKBase.VRCPlayerApi p) { }
     public virtual void OnPickup() { } public virtual void OnDrop() { } public virtual void OnPickupUseDown() { }
     public virtual void OnPlayerTriggerEnter(VRC.SDKBase.VRCPlayerApi p) { }
+    public virtual void OnPlayerJoined(VRC.SDKBase.VRCPlayerApi p) { }
   }
 }
 

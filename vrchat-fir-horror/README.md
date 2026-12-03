@@ -53,6 +53,13 @@ The house's rooms:
 | Upstairs | Master Bedroom, Nursery, Bathroom, Dressing Room, Linen Closet, Sewing Room, Sleepover Room | Guest Room, Twins' Room, Room of Mirrors, Clock Room, Snoring Room, Reading Nook, Phone Room |
 | The Attic | Trunk Room, Dollhouse Room, Costume Closet, Telescope Room, Model Train Room, Artist's Studio, Drafty Corner | Bat Loft, Box of Boxes, Old Toy Room, Maid's Quarters, Room Nobody Remembers, Storm Window, Attic Stairs Landing |
 
+### Moving about
+
+You run faster than in most VRChat worlds and you can jump. Running is 7 m/s (VRChat's default is 4), walking is
+3 m/s (default 2), and a jump lifts you about 0.8 m: onto the lava stepping stones, or over a bowling ball. To change
+the numbers, select **Player movement** in the scene and edit its FirMovement fields. They're set for each player
+on their own computer, so nothing about it is synced.
+
 ### Games
 
 **Every room except the foyer has a game, and no two rooms play the same one.** Each room's game is one of fifteen

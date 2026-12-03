@@ -251,6 +251,10 @@ public static class SimMansion {
     var secretFrames = frames.Where(f => f.GetComponentsInChildren<TMPro.TextMeshPro>(true).Any(t => t.name == "Plaque text")).ToList();
     Check(secretFrames.Count == 261, secretFrames.Count + " secret rooms, each with its own host and plaque");
 
+    Console.WriteLine("\n== Moving about");
+    Check(All<FirMovement>(A).Count == 1 && A.player.runSpeed == 7f && A.player.walkSpeed == 3f && A.player.jumpImpulse == 4f && B.player.runSpeed == 7f && B.player.jumpImpulse == 4f,
+          "everyone runs faster (run " + A.player.runSpeed + " m/s, walk " + A.player.walkSpeed + ", was 4 and 2) and can jump (impulse " + A.player.jumpImpulse + ")");
+
     Console.WriteLine("\n== The games");
     {
       var ballGames = All<FirBallGame>(A); var whacks = All<FirWhack>(A); var simons = All<FirSimon>(A); var shells = All<FirShells>(A); var lavas = All<FirLava>(A);
