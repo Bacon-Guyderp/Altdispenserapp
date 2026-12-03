@@ -1,0 +1,783 @@
+using TMPro;
+using UdonSharp;
+using UnityEngine;
+using VRC.SDKBase;
+
+/// <summary>
+/// One SCP that can breach: SCP-173, 096, 049, 106, 682, 939, 999 or 131 (set by <see cref="kind"/>).
+///
+/// Whoever owns this object simulates it (moves it, picks targets, runs its timers) and the
+/// state is shared with everyone. Each player checks for themselves whether it has caught
+/// them. Pressing it, shooting it or using a console runs its recontainment procedure.
+/// </summary>
+[UdonBehaviourSyncMode(BehaviourSyncMode.Continuous)]
+public class SCPEntity : UdonSharpBehaviour
+{
+    // kinds
+    public const int K173 = 0, K096 = 1, K049 = 2, K106 = 3, K682 = 4, K939 = 5, K999 = 6, K131 = 7;
+    // states
+    public const int CONTAINED = 0, BREACHED = 1, STUNNED = 2, ENRAGED = 3, LURED = 4, FOLLOWING = 5, TRIGGERED = 6;
+
+    public SCPFacility facility;
+    public SCPNav nav;
+    public string scpId = "173";
+    public int kind;
+    public string objectClass = "Euclid";
+    public string title = "";
+    public Vector3 homePos;
+    public float homeYaw;
+    public Vector3 cellMin, cellMax;        // the cell's floor area (world x/z)
+    public string homeZone = "LCZ";
+    public SCPDoor[] cellDoors;
+    public Transform visual;                // animated model
+    public Transform face;                  // SCP-096: the face you must not see; others: eye height
+    public TextMeshPro[] statusLabels;      // plaques and consoles
+    public AudioSource voice;               // scream / growl / scrape
+
+    [UdonSynced] public int state;
+    [UdonSynced] public Vector3 netPos;
+    [UdonSynced] public float netYaw;
+    [UdonSynced] public int targetId = -1;
+    [UdonSynced] public bool observed;
+    [UdonSynced] public int hp;
+    [UdonSynced] public int restraint;
+
+    // owner-only simulation
+    private float _stateEnd, _nextThink, _nextRepath, _nextDoorCheck, _stuckCheck, _nextStep, _regen;
+    private Vector3 _goal;
+    private bool _hasGoal, _goalIsWander;
+    private int[] _path;
+    private int _pathLen, _pathIdx;
+    private VRCPlayerApi[] _players;
+    private int _playerCount;
+    // local
+    private float _touchCooldown, _nextLabel, _animT;
+    private int _shownState = -1;
+    private Vector3 _visualBase;
+    private bool _init;
+
+    private const int LOS_MASK = 1;   // Default layer: walls, floors, doors
+
+    void Start()
+    {
+        _path = new int[256];
+        _players = new VRCPlayerApi[100];
+        if (visual != null) _visualBase = visual.localPosition;
+        if (Networking.IsOwner(gameObject))
+        {
+            state = CONTAINED;
+            hp = MaxHp();
+            transform.SetPositionAndRotation(homePos, Quaternion.Euler(0f, homeYaw, 0f));
+            netPos = homePos;
+            netYaw = homeYaw;
+        }
+        _init = true;
+    }
+
+    // ------------------------------------------------------------------ info
+
+    public int MaxHp()
+    {
+        if (kind == K049) return 4;
+        if (kind == K682) return 20;
+        if (kind == K939) return 6;
+        return 1;
+    }
+
+    public string Name() { return "SCP-" + scpId; }
+
+    public bool IsBreached() { return state != CONTAINED; }
+
+    public bool IsHostile() { return kind != K999 && kind != K131; }
+
+    public int ClassWeight()
+    {
+        if (objectClass == "Keter") return 3;
+        if (objectClass == "Euclid") return 2;
+        return 1;
+    }
+
+    public string StateText()
+    {
+        if (state == CONTAINED) return "<color=#5fe35f>CONTAINED</color>";
+        if (state == STUNNED)
+        {
+            if (kind == K049) return "<color=#ffd040>BREACHED - SEDATED</color>";
+            if (kind == K682) return "<color=#ffd040>BREACHED - INCAPACITATED</color>";
+            return "<color=#ffd040>BREACHED - STUNNED</color>";
+        }
+        if (state == ENRAGED || state == TRIGGERED) return "<color=#ff3030>BREACHED - ENRAGED</color>";
+        if (state == LURED) return "<color=#ffd040>BREACHED - LURED</color>";
+        if (state == FOLLOWING) return "<color=#ffd040>BREACHED - BEING ESCORTED</color>";
+        return "<color=#ff3030>BREACHED</color>";
+    }
+
+    // ------------------------------------------------------------------ breach / recontain (any player may call)
+
+    private void TakeOwner()
+    {
+        if (!Networking.IsOwner(gameObject)) Networking.SetOwner(Networking.LocalPlayer, gameObject);
+    }
+
+    public void Breach()
+    {
+        if (state != CONTAINED) return;
+        TakeOwner();
+        state = BREACHED;
+        hp = MaxHp();
+        restraint = 0;
+        targetId = -1;
+        _hasGoal = false;
+        _stateEnd = 0f;
+        OpenCell();
+        if (voice != null) voice.Play();
+        if (facility != null)
+            facility.Announce("<color=#ff3030>CONTAINMENT BREACH</color>: " + Name() + " (" + objectClass + ") has breached containment in the " + ZoneText() + ".");
+    }
+
+    public void AdminBreach() { Breach(); }
+
+    public void Recontain(string how)
+    {
+        TakeOwner();
+        state = CONTAINED;
+        hp = MaxHp();
+        restraint = 0;
+        targetId = -1;
+        observed = false;
+        _hasGoal = false;
+        transform.SetPositionAndRotation(homePos, Quaternion.Euler(0f, homeYaw, 0f));
+        netPos = homePos;
+        netYaw = homeYaw;
+        if (cellDoors != null)
+            for (int i = 0; i < cellDoors.Length; i++)
+                if (cellDoors[i] != null) cellDoors[i].SetOpen(false);
+        if (facility != null && how != "")
+            facility.Announce("<color=#5fe35f>RECONTAINED</color>: " + Name() + " " + how + ".");
+    }
+
+    public void AdminRecontain() { if (state != CONTAINED) Recontain(""); }
+
+    private void OpenCell()
+    {
+        if (cellDoors == null) return;
+        for (int i = 0; i < cellDoors.Length; i++)
+            if (cellDoors[i] != null) cellDoors[i].SetOpen(true);
+    }
+
+    private string ZoneText()
+    {
+        if (homeZone == "HCZ") return "Heavy Containment Zone";
+        if (homeZone == "LCZ") return "Light Containment Zone";
+        return homeZone;
+    }
+
+    private string Who()
+    {
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        return lp != null ? "by " + lp.displayName : "";
+    }
+
+    private SCPPlayer Me() { return facility != null ? facility.player : null; }
+
+    private void Tell(string msg)
+    {
+        SCPPlayer p = Me();
+        if (p != null) p.Show(msg);
+    }
+
+    // ------------------------------------------------------------------ recontainment procedures
+
+    public override void Interact()
+    {
+        SCPPlayer p = Me();
+        if (state == CONTAINED) { Tell("<b>" + Name() + "</b> (" + objectClass + ") - " + title + "\nContained."); return; }
+        switch (kind)
+        {
+            case K173:
+                TakeOwner();
+                observed = ComputeObserved();
+                if (!observed) { Tell("Nobody is looking at it!"); return; }
+                restraint++;
+                if (restraint >= 5) Recontain("was restrained and carried back to its cell " + Who());
+                else Tell("Restraining SCP-173... <b>" + restraint + " / 5</b>\nKeep your eyes on it!");
+                return;
+            case K096:
+                if (state == ENRAGED || state == TRIGGERED) { Tell("<color=#ff3030>It's far too dangerous right now.</color>"); return; }
+                if (p == null || p.HeldItem("bag") == null) { Tell("You need the <b>Head Bag</b> from SCP-096 Observation (or Containment Engineering)."); return; }
+                Recontain("was bagged and walked back to its cell " + Who());
+                return;
+            case K049:
+                if (state != STUNNED) { Tell("Sedate it first: hit it <b>" + hp + "</b> more times with a stun gun."); return; }
+                Recontain("was escorted back to its cell while sedated, " + Who());
+                return;
+            case K999:
+                if (p == null || p.HeldItem("candy") == null) { Tell("SCP-999 jiggles happily. Hold a piece of <b>candy</b> (SCP-999 Observation) and press it."); return; }
+                TakeOwner();
+                state = FOLLOWING;
+                targetId = Networking.LocalPlayer.playerId;
+                Tell("SCP-999 wants the candy! It follows you. Walk it back into its cell.");
+                return;
+            case K131:
+                TakeOwner();
+                state = FOLLOWING;
+                targetId = Networking.LocalPlayer.playerId;
+                Tell("SCP-131 blinks at you and follows you. Walk it back into its cell.");
+                return;
+            case K106:
+                Tell("Stun guns do nothing to SCP-106.\nGo to <b>SCP-106 Observation</b> (HCZ) and press <b>Broadcast Lure</b>, then <b>Seal Containment</b>.");
+                return;
+            case K682:
+                Tell("SCP-682: " + StateText() + "  Health " + hp + "/20\nWear it down with stun guns, then press <b>Acid Vat Recall</b> in SCP-682 Observation.");
+                return;
+            case K939:
+                Tell("SCP-939 hunts by sound. Lure it into its cell with a <b>Sound Decoy</b>, then press <b>Seal Cell</b> in SCP-939 Observation.");
+                return;
+        }
+    }
+
+    /// <summary>A stun-gun hit by the local player.</summary>
+    public void ShotBy(SCPPlayer p)
+    {
+        if (state == CONTAINED) return;
+        if (kind == K106) { Tell("The shot passes through SCP-106. No effect."); return; }
+        if (kind == K173 || kind == K096 || kind == K999 || kind == K131) { Tell("No effect on " + Name() + "."); return; }
+        if (state == STUNNED) { Tell(Name() + " is already down."); return; }
+        SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Owner, "NetHit");
+        int left = hp - 1;
+        if (kind == K049) Tell(left > 0 ? "Hit! SCP-049 sedation " + (4 - left) + " / 4" : "SCP-049 is sedated! Press <b>Escort</b> on it.");
+        else if (kind == K682) Tell(left > 0 ? "Hit! SCP-682 health " + left + " / 20" : "SCP-682 is down! Press <b>Acid Vat Recall</b> in its observation room.");
+        else if (kind == K939) Tell(left > 0 ? "Hit! SCP-939 " + left + " / 6" : "SCP-939 is stunned for a few seconds.");
+    }
+
+    public void NetHit()
+    {
+        if (state == CONTAINED || state == STUNNED) return;
+        if (kind != K049 && kind != K682 && kind != K939) return;
+        hp--;
+        if (hp <= 0)
+        {
+            hp = 0;
+            state = STUNNED;
+            _stateEnd = Time.time + (kind == K049 ? 30f : (kind == K682 ? 40f : 8f));
+            _hasGoal = false;
+        }
+    }
+
+    /// <summary>The 096 target / 049 victim reports in.</summary>
+    public void NetTargetDown()
+    {
+        if (kind == K096 && (state == ENRAGED || state == TRIGGERED)) { state = BREACHED; targetId = -1; _hasGoal = false; }
+    }
+
+    public void NetTouched() { _stateEnd = Time.time + 4f; }
+
+    // consoles
+    public void Lure()
+    {
+        if (kind != K106) return;
+        if (state == CONTAINED) { Tell("SCP-106 is contained."); return; }
+        TakeOwner();
+        state = LURED;
+        _stateEnd = 0f;
+        _hasGoal = false;
+        if (facility != null) facility.Announce("Lure procedure broadcast for SCP-106 " + Who() + ". Seal containment once it is in its cell!");
+    }
+
+    public void Seal()
+    {
+        if (kind != K106) return;
+        if (state == CONTAINED) { Tell("SCP-106 is already contained."); return; }
+        if (!InCell(transform.position)) { Tell("SCP-106 is not in its cell. " + (state == LURED ? "It's coming..." : "Broadcast the lure first.")); return; }
+        Recontain("was sealed in its cell " + Who());
+    }
+
+    public void AcidRecall()
+    {
+        if (kind != K682) return;
+        if (state == CONTAINED) { Tell("SCP-682 is contained."); return; }
+        if (state != STUNNED) { Tell("SCP-682 must be incapacitated first (health " + hp + "/20). Use stun guns."); return; }
+        Recontain("was dragged back into the acid vat " + Who());
+    }
+
+    public void SealCell()
+    {
+        if (kind != K939) return;
+        if (state == CONTAINED) { Tell("SCP-939 is contained."); return; }
+        if (!InCell(transform.position)) { Tell("SCP-939 is not inside its cell. Lure it in with a sound decoy."); return; }
+        Recontain("was sealed in its cell " + Who());
+    }
+
+    public bool InCell(Vector3 p)
+    {
+        return p.x > cellMin.x && p.x < cellMax.x && p.z > cellMin.z && p.z < cellMax.z;
+    }
+
+    // ------------------------------------------------------------------ per frame
+
+    void Update()
+    {
+        if (!_init) return;
+        if (Networking.IsOwner(gameObject))
+        {
+            OwnerTick();
+            netPos = transform.position;
+            netYaw = transform.eulerAngles.y;
+        }
+        else
+        {
+            if (kind == K173 || (netPos - transform.position).sqrMagnitude > 64f)
+                transform.SetPositionAndRotation(netPos, Quaternion.Euler(0f, netYaw, 0f));      // SCP-173 snaps, it never glides
+            else
+            {
+                float k = 1f - Mathf.Exp(-10f * Time.deltaTime);
+                transform.position = Vector3.Lerp(transform.position, netPos, k);
+                transform.rotation = Quaternion.Euler(0f, Mathf.LerpAngle(transform.eulerAngles.y, netYaw, k), 0f);
+            }
+        }
+        LocalChecks();
+        Animate();
+        if (Time.time > _nextLabel || _shownState != state)
+        {
+            _nextLabel = Time.time + 1f;
+            _shownState = state;
+            UpdateLabels();
+        }
+    }
+
+    private void UpdateLabels()
+    {
+        if (statusLabels == null) return;
+        string t = "<b>" + Name() + "</b>  <size=70%>" + objectClass + "</size>\n" + StateText();
+        if (state != CONTAINED && (kind == K049 || kind == K682 || kind == K939) && state != STUNNED)
+            t += "\n<size=70%>" + hp + " / " + MaxHp() + "</size>";
+        if (kind == K173 && state != CONTAINED) t += "\n<size=70%>restraint " + restraint + " / 5</size>";
+        for (int i = 0; i < statusLabels.Length; i++)
+            if (statusLabels[i] != null) statusLabels[i].text = t;
+    }
+
+    /// <summary>Each player checks whether this SCP has got *them*.</summary>
+    private void LocalChecks()
+    {
+        if (state == CONTAINED) return;
+        SCPPlayer p = Me();
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        if (p == null || lp == null || !p.CanBeHurt()) return;
+        Vector3 me = lp.GetPosition();
+        Vector3 d = me - transform.position;
+        d.y = 0f;
+        float dist = d.magnitude;
+        if (Mathf.Abs(me.y - transform.position.y) > 2.5f) return;
+        switch (kind)
+        {
+            case K173:
+                if (state == BREACHED && !observed && dist < 1.3f) p.Die("SCP-173 (neck snapped)");
+                break;
+            case K096:
+                if (state == ENRAGED && targetId == lp.playerId && dist < 1.6f)
+                {
+                    p.Die("SCP-096");
+                    SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Owner, "NetTargetDown");
+                }
+                break;
+            case K049:
+                if (state == BREACHED && dist < 1.3f && Time.time > _touchCooldown)
+                {
+                    _touchCooldown = Time.time + 8f;
+                    p.Infect();
+                    SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Owner, "NetTouched");
+                }
+                break;
+            case K106:
+                if ((state == BREACHED) && dist < 1.3f) p.SendToPocket();
+                break;
+            case K682:
+                if (state == BREACHED && dist < 2.4f) p.Die("SCP-682");
+                break;
+            case K939:
+                if (state == BREACHED && dist < 1.6f) p.Die("SCP-939");
+                break;
+            case K999:
+                if (dist < 1.5f && Time.time > _touchCooldown)
+                {
+                    _touchCooldown = Time.time + 15f;
+                    p.Show("SCP-999 hugs you. You can't stop laughing!\n<size=70%>(You feel happier.)</size>");
+                }
+                break;
+        }
+    }
+
+    private void Animate()
+    {
+        if (visual == null) return;
+        _animT += Time.deltaTime;
+        Vector3 pos = _visualBase;
+        Quaternion rot = Quaternion.identity;
+        bool moving = state != CONTAINED && state != STUNNED;
+        switch (kind)
+        {
+            case K096:
+                if (state == TRIGGERED) pos += new Vector3(Mathf.Sin(_animT * 61f), 0f, Mathf.Cos(_animT * 53f)) * 0.04f;
+                else if (state == CONTAINED) { pos.y -= 0.6f; rot = Quaternion.Euler(25f, 0f, 0f); }   // crouched in the corner
+                else if (moving) pos.y += Mathf.Abs(Mathf.Sin(_animT * (state == ENRAGED ? 14f : 4f))) * 0.08f;
+                break;
+            case K106:
+                if (state == CONTAINED) pos.y -= 1.7f;   // sunk into the floor up to its head
+                else pos.y += Mathf.Sin(_animT * 2f) * 0.03f;
+                break;
+            case K999:
+                float s = 1f + Mathf.Sin(_animT * 3f) * 0.08f;
+                visual.localScale = new Vector3(s, 2f - s, s);
+                break;
+            case K131:
+                pos.y += Mathf.Abs(Mathf.Sin(_animT * 7f)) * 0.12f;
+                break;
+            case K173:
+                break;
+            default:
+                if (state == STUNNED) rot = Quaternion.Euler(0f, 0f, 70f * (kind == K682 ? 0.4f : 1f));
+                else if (moving) pos.y += Mathf.Abs(Mathf.Sin(_animT * 6f)) * 0.05f;
+                break;
+        }
+        visual.localPosition = pos;
+        visual.localRotation = rot;
+    }
+
+    // ------------------------------------------------------------------ owner simulation
+
+    private void OwnerTick()
+    {
+        if (state == CONTAINED)
+        {
+            if (kind == K096 && Time.time > _nextThink)
+            {
+                _nextThink = Time.time + 0.25f;
+                int viewer = FindFaceViewer(12f);
+                if (viewer >= 0) { Breach(); Trigger(viewer); }
+            }
+            return;
+        }
+        if (_stateEnd == 0f && (state == STUNNED || state == TRIGGERED)) _stateEnd = Time.time + 10f;   // inherited without a timer
+
+        if (Time.time > _nextThink)
+        {
+            _nextThink = Time.time + 0.2f;
+            Think();
+        }
+        if (Time.time > _nextDoorCheck && kind != K106)
+        {
+            _nextDoorCheck = Time.time + 0.5f;
+            if (facility != null) facility.OpenDoorsNear(transform.position, 2.2f);
+        }
+        Move();
+    }
+
+    private void Trigger(int playerId)
+    {
+        state = TRIGGERED;
+        targetId = playerId;
+        _stateEnd = Time.time + 4f;
+        _hasGoal = false;
+        if (voice != null) voice.Play();
+        if (facility != null)
+        {
+            VRCPlayerApi t = VRCPlayerApi.GetPlayerById(playerId);
+            facility.Announce("<color=#ff3030>SCP-096 has been triggered</color>" + (t != null ? " by " + t.displayName : "") + ". Do not look at its face.");
+        }
+    }
+
+    private float _speed;
+    private bool _direct;
+
+    private void Think()
+    {
+        _playerCount = VRCPlayerApi.GetPlayerCount();
+        VRCPlayerApi.GetPlayers(_players);
+        _speed = 0f;
+        _direct = false;
+        Vector3 pos = transform.position;
+
+        switch (kind)
+        {
+            case K173:
+            {
+                observed = ComputeObserved();
+                if (restraint > 0 && !observed) restraint = 0;
+                if (observed) return;
+                VRCPlayerApi t = NearestPlayer(35f, false);
+                if (t != null) SetGoal(t.GetPosition(), false); else Wander();
+                _speed = 12f;
+                return;
+            }
+            case K096:
+            {
+                if (state == TRIGGERED)
+                {
+                    if (Time.time > _stateEnd) { state = ENRAGED; _stateEnd = Time.time + 90f; }
+                    return;
+                }
+                if (state == ENRAGED)
+                {
+                    VRCPlayerApi t = VRCPlayerApi.GetPlayerById(targetId);
+                    if (t == null || !t.IsValid() || Time.time > _stateEnd || InPocket(t.GetPosition())) { state = BREACHED; targetId = -1; return; }
+                    SetGoal(t.GetPosition(), false);
+                    _speed = 7.5f;
+                    return;
+                }
+                int viewer = FindFaceViewer(25f);
+                if (viewer >= 0) { Trigger(viewer); return; }
+                Wander();
+                _speed = 0.9f;
+                return;
+            }
+            case K049:
+            {
+                if (state == STUNNED) { if (Time.time > _stateEnd) { state = BREACHED; hp = MaxHp(); } return; }
+                if (Time.time < _stateEnd) return;   // just touched someone
+                VRCPlayerApi t = NearestPlayer(16f, true);
+                if (t != null) { SetGoal(t.GetPosition(), false); _speed = 3.1f; }
+                else { Wander(); _speed = 1.5f; }
+                return;
+            }
+            case K106:
+            {
+                _direct = true;
+                if (state == LURED)
+                {
+                    SetGoal(homePos, false);
+                    _speed = 3.2f;
+                    if (InCell(pos))
+                    {
+                        if (_stateEnd == 0f) _stateEnd = Time.time + 40f;
+                        else if (Time.time > _stateEnd) { state = BREACHED; _stateEnd = 0f; if (facility != null) facility.Announce("SCP-106 left its cell again. Lure it back and seal containment in time."); }
+                    }
+                    return;
+                }
+                VRCPlayerApi t = NearestPlayer(45f, false);
+                if (t != null) { SetGoal(t.GetPosition(), false); _speed = 1.7f; }
+                else { Wander(); _speed = 1.2f; }
+                return;
+            }
+            case K682:
+            {
+                if (state == STUNNED) { if (Time.time > _stateEnd) { state = BREACHED; hp = 10; if (facility != null) facility.Announce("SCP-682 is back on its feet!"); } return; }
+                if (Time.time > _regen) { _regen = Time.time + 3f; if (hp < 20) hp++; }
+                VRCPlayerApi t = NearestPlayer(22f, true);
+                if (t != null) { SetGoal(t.GetPosition(), false); _speed = 3.7f; }
+                else { Wander(); _speed = 1.8f; }
+                return;
+            }
+            case K939:
+            {
+                if (state == STUNNED) { if (Time.time > _stateEnd) { state = BREACHED; hp = MaxHp(); } return; }
+                SCPItem d = facility != null ? facility.LoudestDecoy(pos, 45f) : null;
+                if (d != null) { SetGoal(d.transform.position, false); _speed = 3.2f; return; }
+                VRCPlayerApi t = NoisyPlayer(26f);
+                if (t != null) { SetGoal(t.GetPosition(), false); _speed = 4.2f; }
+                else { Wander(); _speed = 1.4f; }
+                return;
+            }
+            case K999:
+            case K131:
+            {
+                bool is999 = kind == K999;
+                if (state == FOLLOWING)
+                {
+                    if (InCell(pos)) { Recontain(is999 ? "followed the candy back into its cell" : "followed its escort back into its cell"); return; }
+                    VRCPlayerApi f = VRCPlayerApi.GetPlayerById(targetId);
+                    if (f == null || !f.IsValid()) { state = BREACHED; targetId = -1; return; }
+                    Vector3 fp = f.GetPosition();
+                    if (Flat(fp - pos) > 1.8f) { SetGoal(fp, false); _speed = is999 ? 2.6f : 3.0f; }
+                    return;
+                }
+                VRCPlayerApi t = NearestPlayer(is999 ? 10f : 9f, true);
+                if (t != null && Flat(t.GetPosition() - pos) > (is999 ? 1.2f : 2.5f)) { SetGoal(t.GetPosition(), false); _speed = is999 ? 1.6f : 2.6f; }
+                else if (t == null) { Wander(); _speed = is999 ? 1.1f : 2.0f; }
+                return;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ senses
+
+    private bool InPocket(Vector3 p) { return p.x > 200f; }
+
+    private float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
+
+    private bool LineClear(Vector3 a, Vector3 b)
+    {
+        Vector3 d = b - a;
+        float len = d.magnitude;
+        if (len < 0.01f) return true;
+        return !Physics.Raycast(a, d / len, len, LOS_MASK, QueryTriggerInteraction.Ignore);
+    }
+
+    private VRCPlayerApi NearestPlayer(float range, bool needSight)
+    {
+        Vector3 eye = transform.position + Vector3.up * 1.4f;
+        VRCPlayerApi best = null;
+        float bestD = range;
+        for (int i = 0; i < _playerCount && i < _players.Length; i++)
+        {
+            VRCPlayerApi pl = _players[i];
+            if (pl == null || !pl.IsValid()) continue;
+            Vector3 pp = pl.GetPosition();
+            if (InPocket(pp) || Mathf.Abs(pp.y - transform.position.y) > 3f) continue;
+            float d = Flat(pp - transform.position);
+            if (d >= bestD) continue;
+            if (needSight && !LineClear(eye, pp + Vector3.up * 1.4f)) continue;
+            best = pl;
+            bestD = d;
+        }
+        return best;
+    }
+
+    /// <summary>SCP-939 hears players who run, or anyone very close.</summary>
+    private VRCPlayerApi NoisyPlayer(float range)
+    {
+        VRCPlayerApi best = null;
+        float bestD = range;
+        for (int i = 0; i < _playerCount && i < _players.Length; i++)
+        {
+            VRCPlayerApi pl = _players[i];
+            if (pl == null || !pl.IsValid()) continue;
+            Vector3 pp = pl.GetPosition();
+            if (InPocket(pp)) continue;
+            float d = Flat(pp - transform.position);
+            if (d >= bestD) continue;
+            Vector3 v = pl.GetVelocity();
+            v.y = 0f;
+            if (d > 3f && v.magnitude < 2.6f) continue;
+            best = pl;
+            bestD = d;
+        }
+        return best;
+    }
+
+    /// <summary>SCP-173: is anyone looking at it (with a clear line of sight)?</summary>
+    private bool ComputeObserved()
+    {
+        if (_players == null) _players = new VRCPlayerApi[100];
+        _playerCount = VRCPlayerApi.GetPlayerCount();
+        VRCPlayerApi.GetPlayers(_players);
+        Vector3 target = transform.position + Vector3.up * 1.2f;
+        for (int i = 0; i < _playerCount && i < _players.Length; i++)
+        {
+            VRCPlayerApi pl = _players[i];
+            if (pl == null || !pl.IsValid()) continue;
+            VRCPlayerApi.TrackingData head = pl.GetTrackingData(VRCPlayerApi.TrackingDataType.Head);
+            Vector3 to = target - head.position;
+            float dist = to.magnitude;
+            if (dist > 40f || dist < 0.01f) continue;
+            if (Vector3.Angle(head.rotation * Vector3.forward, to) > 55f) continue;
+            if (LineClear(head.position, target)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>SCP-096: a player whose eyes are on its face, and whose face it can see. -1 if none.</summary>
+    private int FindFaceViewer(float range)
+    {
+        if (_players == null) _players = new VRCPlayerApi[100];
+        _playerCount = VRCPlayerApi.GetPlayerCount();
+        VRCPlayerApi.GetPlayers(_players);
+        Transform f = face != null ? face : transform;
+        Vector3 fp = f.position;
+        Vector3 fwd = transform.forward;
+        for (int i = 0; i < _playerCount && i < _players.Length; i++)
+        {
+            VRCPlayerApi pl = _players[i];
+            if (pl == null || !pl.IsValid()) continue;
+            VRCPlayerApi.TrackingData head = pl.GetTrackingData(VRCPlayerApi.TrackingDataType.Head);
+            Vector3 to = fp - head.position;
+            float dist = to.magnitude;
+            if (dist > range || dist < 0.01f) continue;
+            if (Vector3.Angle(head.rotation * Vector3.forward, to) > 14f) continue;   // looking right at it
+            Vector3 back = -to;
+            back.y = 0f;
+            if (Vector3.Dot(fwd, back.normalized) < 0.35f) continue;                // and in front of its face
+            if (LineClear(head.position, fp)) return pl.playerId;
+        }
+        return -1;
+    }
+
+    // ------------------------------------------------------------------ movement
+
+    private void SetGoal(Vector3 g, bool wander)
+    {
+        g.y = 0f;
+        if (_hasGoal && !wander && (g - _goal).sqrMagnitude < 1f && !_goalIsWander) { _goal = g; return; }
+        _goal = g;
+        _hasGoal = true;
+        _goalIsWander = wander;
+        _nextRepath = 0f;
+    }
+
+    private void Wander()
+    {
+        if (_hasGoal && _goalIsWander && Flat(_goal - transform.position) > 1f && Time.time < _stuckCheck + 12f) return;
+        if (nav == null) return;
+        int n = nav.RandomNode(Random.value < 0.75f ? homeZone : "");
+        if (n < 0) return;
+        SetGoal(nav.NodePos(n), true);
+        _stuckCheck = Time.time;
+    }
+
+    private void Move()
+    {
+        if (!_hasGoal || _speed <= 0f) return;
+        Vector3 pos = transform.position;
+        Vector3 next = _goal;
+
+        if (!_direct && nav != null)
+        {
+            if (Time.time > _nextRepath)
+            {
+                _nextRepath = Time.time + 1f;
+                _pathIdx = 0;
+                _pathLen = 0;
+                Vector3 eye = Vector3.up * 1.0f;
+                if (Flat(_goal - pos) > 12f || !LineClear(pos + eye, _goal + eye))
+                    _pathLen = nav.FindPath(nav.NearestNode(pos), nav.NearestNode(_goal), _path);
+            }
+            while (_pathIdx < _pathLen && Flat(nav.NodePos(_path[_pathIdx]) - pos) < 0.35f) _pathIdx++;
+            if (_pathIdx < _pathLen)
+            {
+                // skip ahead when the goal itself is already in plain sight
+                next = nav.NodePos(_path[_pathIdx]);
+                if (_pathIdx == _pathLen - 1 && LineClear(pos + Vector3.up, _goal + Vector3.up)) next = _goal;
+            }
+        }
+
+        Vector3 to = next - pos;
+        to.y = 0f;
+        float dist = to.magnitude;
+        if (dist < 0.05f)
+        {
+            if (_goalIsWander && _pathIdx >= _pathLen) _hasGoal = false;
+            return;
+        }
+        Vector3 dir = to / dist;
+        if (kind == K173)
+        {
+            // jumps, so no one ever sees it slide
+            if (Time.time < _nextStep) return;
+            _nextStep = Time.time + 0.25f;
+            float step = Mathf.Min(dist, 3f);
+            transform.SetPositionAndRotation(pos + dir * step, Quaternion.LookRotation(dir));
+            return;
+        }
+        float stepLen = Mathf.Min(dist, _speed * Time.deltaTime);
+        transform.position = pos + dir * stepLen;
+        float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+        transform.rotation = Quaternion.Euler(0f, Mathf.MoveTowardsAngle(transform.eulerAngles.y, yaw, 360f * Time.deltaTime), 0f);
+    }
+
+    public override void OnOwnershipTransferred(VRCPlayerApi player)
+    {
+        _hasGoal = false;
+        _nextThink = 0f;
+        if (state == STUNNED || state == TRIGGERED || state == LURED) _stateEnd = 0f;
+        if (state == ENRAGED) _stateEnd = Time.time + 60f;
+    }
+}

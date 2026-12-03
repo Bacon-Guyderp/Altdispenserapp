@@ -1,0 +1,1356 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using TMPro;
+using UdonSharp;
+using UnityEditor;
+using UnityEngine;
+using VRC.SDK3.Components;
+using VRC.SDKBase;
+using Object = UnityEngine.Object;
+
+/// <summary>
+/// SCP Foundation > Build Facility. Builds the whole site into the open scene from
+/// Data/layout.json (made by tools/make_layout.py): every room, wall, door, checkpoint,
+/// observation window, ceiling light, prop, keycard, item, console, board, the SCPs
+/// themselves, the Class-D cell block, SCP-106's pocket dimension and the VRChat world
+/// descriptor. Re-run it any time; it replaces the previous "SCP Foundation" object.
+/// </summary>
+public static class SCPWorldBuilder
+{
+    public const string Root = "Assets/SCPFoundation";
+    const string Gen = Root + "/Generated";
+    const string RootName = "SCP Foundation";
+    const float WallT = 0.2f;
+    const int LayerEnvironment = 11;   // VRChat "Environment": blocks players, ignored by the SCPs' line of sight (glass)
+    const int LayerPickup = 13;
+
+    // ------------------------------------------------------------------ layout.json
+
+    [Serializable] public class Room { public string id, name, zone, style; public float x0, z0, x1, z1, h; }
+    [Serializable] public class Opening { public int id; public float x, z, width, height; public string kind, scp, name, axis; public int level, a, b; }
+    [Serializable] public class Btn { public string label, target, evt; public int level; }
+    [Serializable] public class Prop { public string type, text, item, scp; public float x, y, z, rot, w, h, d; public int level; public Btn[] buttons; }
+    [Serializable] public class Scp { public string id, cls, title, room, desc, proc, url; public int kind; public float x, z; public bool breach; }
+    [Serializable] public class Layout
+    {
+        public Room[] rooms; public Opening[] openings; public Prop[] props; public Scp[] scps;
+        public float[] navX, navZ; public int[] navRoom, navStart, navAdj;
+    }
+
+    // ------------------------------------------------------------------ build state
+
+    static Layout L;
+    static Transform root, env;
+    static Material fontMat, hudFontMat, lampMat, glassMat;
+    static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
+    static SCPFacility facility;
+    static SCPPlayer player;
+    static SCPNav nav;
+    static SCP914 scp914;
+    static readonly Dictionary<string, SCPEntity> entities = new Dictionary<string, SCPEntity>();
+    static readonly Dictionary<string, List<TextMeshPro>> scpLabels = new Dictionary<string, List<TextMeshPro>>();
+    static readonly List<SCPDoor> doors = new List<SCPDoor>();
+    static readonly List<SCPDoor> cellBlockDoors = new List<SCPDoor>();
+    static readonly List<SCPKeycard> cards = new List<SCPKeycard>();
+    static readonly List<SCPItem> items = new List<SCPItem>();
+    static readonly List<TextMeshPro> boards = new List<TextMeshPro>();
+    static readonly List<Transform> classDSpawns = new List<Transform>();
+    static readonly List<(SCPButton b, string target)> pendingButtons = new List<(SCPButton, string)>();
+    static Transform lobbySpawn, medicalSpawn, pocketArrive, pocketEscape;
+    static readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
+
+    [MenuItem("SCP Foundation/Build Facility", priority = 10)]
+    static void BuildMenu()
+    {
+        if (!Build(false)) return;
+        EditorUtility.DisplayDialog("SCP Foundation", "The facility is built. Save the scene, then Build & Test from the VRChat SDK panel.", "OK");
+    }
+
+    /// <summary>Builds the facility into the open scene. False if something it needs is missing.</summary>
+    public static bool Build(bool quiet)
+    {
+        if (TMP_Settings.defaultFontAsset == null)
+        {
+            EditorUtility.DisplayDialog("SCP Foundation", "Import TextMeshPro first:\nWindow > TextMeshPro > Import TMP Essential Resources", "OK");
+            return false;
+        }
+        if (!EnsureProgramAssets(out bool created)) return false;
+        if (created)
+        {
+            if (!quiet) EditorUtility.DisplayDialog("SCP Foundation", "UdonSharp is compiling the scripts for the first time. Wait for it to finish, then press Build Facility again.", "OK");
+            return false;
+        }
+        var json = AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "/Data/layout.json");
+        if (json == null) { EditorUtility.DisplayDialog("SCP Foundation", "Missing " + Root + "/Data/layout.json", "OK"); return false; }
+        L = JsonUtility.FromJson<Layout>(json.text);
+
+        if (!AssetDatabase.IsValidFolder(Gen)) AssetDatabase.CreateFolder(Root, "Generated");
+        Reset();
+        var old = GameObject.Find(RootName);
+        if (old != null) Object.DestroyImmediate(old);
+        root = new GameObject(RootName).transform;
+        env = Child(root, "Environment");
+
+        try
+        {
+            EditorUtility.DisplayProgressBar("SCP Foundation", "Materials", 0.05f);
+            MakeMaterials();
+            LoadClips();
+            EditorUtility.DisplayProgressBar("SCP Foundation", "Systems", 0.1f);
+            BuildSystems();
+            EditorUtility.DisplayProgressBar("SCP Foundation", "Rooms", 0.2f);
+            foreach (var r in L.rooms) BuildRoom(r);
+            EditorUtility.DisplayProgressBar("SCP Foundation", "Doors", 0.4f);
+            foreach (var o in L.openings) BuildOpening(o);
+            EditorUtility.DisplayProgressBar("SCP Foundation", "SCPs", 0.55f);
+            foreach (var s in L.scps) if (s.breach) BuildEntity(s);
+            EditorUtility.DisplayProgressBar("SCP Foundation", "Props", 0.7f);
+            foreach (var p in L.props) BuildProp(p);
+            EditorUtility.DisplayProgressBar("SCP Foundation", "Wiring", 0.9f);
+            Wire();
+            SetupScene();
+        }
+        finally { EditorUtility.ClearProgressBar(); }
+
+        MarkStatic(env);
+        foreach (var b in root.GetComponentsInChildren<UdonSharpBehaviour>(true)) Sync(b);
+        AssetDatabase.SaveAssets();
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(root.gameObject.scene);
+        Selection.activeGameObject = root.gameObject;
+        return true;
+    }
+
+    static void Reset()
+    {
+        mats.Clear(); entities.Clear(); scpLabels.Clear(); doors.Clear(); cellBlockDoors.Clear();
+        cards.Clear(); items.Clear(); boards.Clear(); classDSpawns.Clear(); pendingButtons.Clear(); clips.Clear();
+        cellDoorsByScp.Clear(); pocketExits.Clear();
+        facility = null; player = null; nav = null; scp914 = null; props = null; doorsRoot = null;
+        pdExitIndex = 0;
+        lobbySpawn = medicalSpawn = pocketArrive = pocketEscape = null;
+    }
+
+    // ------------------------------------------------------------------ materials, sounds
+
+    static Shader Surface => Shader.Find("SCP/Surface") ?? Shader.Find("Unlit/Color");
+    static Shader UnlitShader => Shader.Find("SCP/Unlit") ?? Shader.Find("Unlit/Color");
+
+    static Material Mat(string name, Color c, float grid = 0f, float gridStrength = 0.25f)
+    {
+        if (mats.TryGetValue(name, out var cached)) return cached;
+        var m = MakeMat(name, Surface, c);
+        if (m.HasProperty("_Grid")) m.SetFloat("_Grid", grid);
+        if (m.HasProperty("_GridStrength")) m.SetFloat("_GridStrength", gridStrength);
+        mats[name] = m;
+        return m;
+    }
+
+    static Material Unlit(string name, Color c, Texture tex = null)
+    {
+        if (mats.TryGetValue(name, out var cached)) return cached;
+        var m = MakeMat(name, UnlitShader, c);
+        if (tex != null) m.mainTexture = tex;
+        mats[name] = m;
+        return m;
+    }
+
+    static Material MakeMat(string name, Shader shader, Color c)
+    {
+        string path = Gen + "/" + name + ".mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        bool isNew = m == null;
+        if (isNew) m = new Material(shader);
+        m.shader = shader;
+        if (m.HasProperty("_Color")) m.SetColor("_Color", c);
+        m.enableInstancing = true;
+        if (isNew) AssetDatabase.CreateAsset(m, path);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    static void MakeMaterials()
+    {
+        lampMat = Unlit("Lamp", new Color(1f, 0.97f, 0.9f));
+        var glassShader = Shader.Find("SCP/Glass");
+        glassMat = MakeMat("Glass", glassShader != null ? glassShader : UnlitShader, new Color(0.6f, 0.8f, 0.9f, 0.18f));
+
+        string fontPath = Gen + "/Font.mat", hudPath = Gen + "/FontHUD.mat";
+        var font = TMP_Settings.defaultFontAsset;
+        fontMat = AssetDatabase.LoadAssetAtPath<Material>(fontPath);
+        if (fontMat == null) { fontMat = new Material(font.material); AssetDatabase.CreateAsset(fontMat, fontPath); }
+        fontMat.CopyPropertiesFromMaterial(font.material);
+        var mobile = Shader.Find("TextMeshPro/Mobile/Distance Field");
+        if (mobile != null) fontMat.shader = mobile;
+        EditorUtility.SetDirty(fontMat);
+        hudFontMat = AssetDatabase.LoadAssetAtPath<Material>(hudPath);
+        if (hudFontMat == null) { hudFontMat = new Material(font.material); AssetDatabase.CreateAsset(hudFontMat, hudPath); }
+        hudFontMat.CopyPropertiesFromMaterial(font.material);
+        var overlay = Shader.Find("TextMeshPro/Mobile/Distance Field Overlay") ?? Shader.Find("TextMeshPro/Distance Field Overlay");
+        if (overlay != null) hudFontMat.shader = overlay;
+        EditorUtility.SetDirty(hudFontMat);
+    }
+
+    struct Style { public Color floor, wall, ceil; public float floorGrid, wallGrid; }
+
+    static Style StyleOf(string s)
+    {
+        switch (s)
+        {
+            case "EZ":         return new Style { floor = C(0.55f, 0.5f, 0.42f), wall = C(0.82f, 0.78f, 0.68f), ceil = C(0.8f, 0.79f, 0.75f), floorGrid = 1f, wallGrid = 0f };
+            case "OFFICE":     return new Style { floor = C(0.3f, 0.34f, 0.43f), wall = C(0.86f, 0.84f, 0.78f), ceil = C(0.85f, 0.85f, 0.83f), floorGrid = 0.5f, wallGrid = 0f };
+            case "LCZ":        return new Style { floor = C(0.55f, 0.57f, 0.6f), wall = C(0.85f, 0.87f, 0.88f), ceil = C(0.75f, 0.76f, 0.78f), floorGrid = 1f, wallGrid = 2f };
+            case "HCZ":        return new Style { floor = C(0.24f, 0.24f, 0.26f), wall = C(0.45f, 0.46f, 0.48f), ceil = C(0.3f, 0.3f, 0.32f), floorGrid = 2f, wallGrid = 2f };
+            case "CELL":       return new Style { floor = C(0.45f, 0.45f, 0.46f), wall = C(0.6f, 0.6f, 0.62f), ceil = C(0.45f, 0.45f, 0.47f), floorGrid = 2f, wallGrid = 1f };
+            case "CELL106":    return new Style { floor = C(0.12f, 0.12f, 0.11f), wall = C(0.26f, 0.24f, 0.22f), ceil = C(0.18f, 0.17f, 0.16f), floorGrid = 2f, wallGrid = 1f };
+            case "SOFT":       return new Style { floor = C(0.7f, 0.75f, 0.82f), wall = C(0.92f, 0.9f, 0.95f), ceil = C(0.88f, 0.88f, 0.92f), floorGrid = 1f, wallGrid = 0f };
+            case "CHECKPOINT": return new Style { floor = C(0.33f, 0.33f, 0.36f), wall = C(0.78f, 0.64f, 0.14f), ceil = C(0.35f, 0.35f, 0.37f), floorGrid = 1f, wallGrid = 1f };
+            case "PRISON":     return new Style { floor = C(0.42f, 0.4f, 0.36f), wall = C(0.74f, 0.6f, 0.46f), ceil = C(0.5f, 0.48f, 0.45f), floorGrid = 2f, wallGrid = 0.5f };
+            case "DCELL":      return new Style { floor = C(0.4f, 0.4f, 0.4f), wall = C(0.64f, 0.6f, 0.55f), ceil = C(0.5f, 0.5f, 0.5f), floorGrid = 1f, wallGrid = 0.5f };
+            case "PD":         return new Style { floor = C(0.09f, 0.06f, 0.05f), wall = C(0.14f, 0.1f, 0.08f), ceil = C(0.05f, 0.04f, 0.04f), floorGrid = 3f, wallGrid = 3f };
+        }
+        return new Style { floor = C(0.5f, 0.5f, 0.5f), wall = C(0.8f, 0.8f, 0.8f), ceil = C(0.7f, 0.7f, 0.7f), floorGrid = 1f };
+    }
+
+    static Color C(float r, float g, float b) => new Color(r, g, b);
+
+    static void LoadClips()
+    {
+        foreach (var n in new[] { "siren", "door", "zap", "beep", "click", "machine", "scream", "growl", "death", "sting", "scrape", "laugh" })
+        {
+            var c = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/" + n + ".wav");
+            if (c != null) clips[n] = c;
+        }
+    }
+
+    static AudioSource Audio(GameObject go, string clip, float volume, float maxDist, bool loop = false, bool spatial = true)
+    {
+        var a = go.AddComponent<AudioSource>();
+        clips.TryGetValue(clip, out var c);
+        a.clip = c;
+        a.volume = volume;
+        a.loop = loop;
+        a.playOnAwake = false;
+        a.spatialBlend = spatial ? 1f : 0f;
+        a.rolloffMode = AudioRolloffMode.Linear;
+        a.minDistance = 1f;
+        a.maxDistance = maxDist;
+        a.dopplerLevel = 0f;
+        return a;
+    }
+
+    // ------------------------------------------------------------------ primitives
+
+    static Transform Child(Transform parent, string name)
+    {
+        var t = new GameObject(name).transform;
+        t.SetParent(parent, false);
+        return t;
+    }
+
+    static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 size, Material mat, bool collider = true)
+        => Prim(PrimitiveType.Cube, name, parent, pos, size, mat, collider);
+
+    static GameObject Prim(PrimitiveType type, string name, Transform parent, Vector3 pos, Vector3 scale, Material mat, bool collider)
+    {
+        var go = GameObject.CreatePrimitive(type);
+        go.name = name;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = pos;
+        go.transform.localScale = scale;
+        if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>());
+        var r = go.GetComponent<MeshRenderer>();
+        r.sharedMaterial = mat;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.receiveShadows = false;
+        r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+        r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+        return go;
+    }
+
+    static TextMeshPro Text(string name, Transform parent, Vector3 pos, Vector2 size, float fontMax, string text, Material mat = null)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        var t = go.AddComponent<TextMeshPro>();
+        t.rectTransform.sizeDelta = size;
+        go.transform.localPosition = pos;
+        t.fontSharedMaterial = mat ?? fontMat;
+        t.text = text;
+        t.alignment = TextAlignmentOptions.Center;
+        t.enableWordWrapping = true;
+        t.enableAutoSizing = true;
+        t.fontSizeMin = 0.05f;
+        t.fontSizeMax = fontMax;
+        t.richText = true;
+        t.color = Color.white;
+        return t;
+    }
+
+    /// <summary>A placed object: position on the floor plan, facing = the way you look at it.</summary>
+    static Transform Place(string name, Transform parent, float x, float y, float z, float rot)
+    {
+        var t = Child(parent, name);
+        t.position = new Vector3(x, y, z);
+        t.rotation = Quaternion.Euler(0f, rot, 0f);
+        return t;
+    }
+
+    static T Add<T>(GameObject go) where T : UdonSharpBehaviour
+    {
+        var b = go.AddComponent<T>();
+        Setup(b);
+        return b;
+    }
+
+    static void InteractText(UdonSharpBehaviour b, string text, float proximity = 3f)
+    {
+        var u = Backing(b);
+        if (u == null) return;
+        u.interactText = text;
+        u.proximity = proximity;
+    }
+
+    // ------------------------------------------------------------------ rooms
+
+    static void BuildRoom(Room r)
+    {
+        var st = StyleOf(r.style);
+        var t = Child(env, r.name);
+        float w = r.x1 - r.x0, d = r.z1 - r.z0;
+        var center = new Vector3((r.x0 + r.x1) / 2f, 0f, (r.z0 + r.z1) / 2f);
+        Box("Floor", t, center + new Vector3(0, -0.05f, 0), new Vector3(w, 0.1f, d), Mat(r.style + "Floor", st.floor, st.floorGrid, 0.3f));
+        Box("Ceiling", t, center + new Vector3(0, r.h + 0.05f, 0), new Vector3(w, 0.1f, d), Mat(r.style + "Ceiling", st.ceil, 1f, 0.15f));
+        var wallMat = Mat(r.style + "Wall", st.wall, st.wallGrid, 0.18f);
+        var trimMat = Mat(r.zone + "Trim", ZoneTrim(r.zone), 0f);
+
+        // four walls, each cut around the openings on it
+        Wall(t, r, "x", r.z0, r.x0, r.x1, +1, wallMat, trimMat);   // south edge, room is on +z
+        Wall(t, r, "x", r.z1, r.x0, r.x1, -1, wallMat, trimMat);   // north edge
+        Wall(t, r, "z", r.x0, r.z0, r.z1, +1, wallMat, trimMat);   // west edge, room is on +x
+        Wall(t, r, "z", r.x1, r.z0, r.z1, -1, wallMat, trimMat);   // east edge
+
+        // ceiling lights on a grid
+        if (r.zone != "PD")
+        {
+            int nx = Mathf.Max(1, Mathf.RoundToInt(w / 4f)), nz = Mathf.Max(1, Mathf.RoundToInt(d / 4f));
+            bool alongX = w >= d;
+            for (int i = 0; i < nx; i++)
+                for (int k = 0; k < nz; k++)
+                {
+                    float x = r.x0 + w * (i + 0.5f) / nx, z = r.z0 + d * (k + 0.5f) / nz;
+                    Box("Light", t, new Vector3(x, r.h - 0.03f, z), alongX ? new Vector3(1.4f, 0.05f, 0.3f) : new Vector3(0.3f, 0.05f, 1.4f), lampMat, false);
+                }
+        }
+        else
+        {
+            // the pocket dimension: dim red glow, rough "corroded" pillars
+            var glow = Unlit("PDGlow", new Color(0.35f, 0.05f, 0.03f));
+            for (int i = 0; i < 10; i++)
+            {
+                float a = i * Mathf.PI * 2f / 10f + 0.3f;
+                var p = center + new Vector3(Mathf.Sin(a) * 5.5f, 0, Mathf.Cos(a) * 5.5f);
+                Prim(PrimitiveType.Cylinder, "Pillar", t, p + Vector3.up * 3f, new Vector3(0.6f + 0.3f * (i % 3), 3f, 0.6f + 0.2f * (i % 2)), Mat("PDPillar", C(0.1f, 0.08f, 0.06f)), true);
+            }
+            Box("Glow", t, center + new Vector3(0, 0.01f, 0), new Vector3(3f, 0.02f, 3f), glow, false);
+        }
+    }
+
+    static Color ZoneTrim(string zone)
+    {
+        switch (zone)
+        {
+            case "EZ": return C(0.25f, 0.38f, 0.6f);
+            case "LCZ": return C(0.85f, 0.7f, 0.1f);
+            case "HCZ": return C(0.65f, 0.15f, 0.1f);
+            case "PRISON": return C(0.85f, 0.45f, 0.1f);
+        }
+        return C(0.2f, 0.2f, 0.2f);
+    }
+
+    /// <summary>One wall of a room along an edge. axis "x": the wall runs along x at z = at; "z": along z at x = at.
+    /// inward: which side the room is on (+1 = towards larger coordinates).</summary>
+    static void Wall(Transform parent, Room r, string axis, float at, float from, float to, int inward, Material mat, Material trim)
+    {
+        const float eps = 0.001f;
+        var ops = L.openings.Where(o => o.axis == axis && Mathf.Abs((axis == "x" ? o.z : o.x) - at) < eps &&
+                                        (axis == "x" ? o.x : o.z) > from - eps && (axis == "x" ? o.x : o.z) < to + eps)
+                            .OrderBy(o => axis == "x" ? o.x : o.z).ToList();
+        float h = r.h;
+        float offset = at + inward * WallT / 2f;
+        float cursor = from;
+        bool trimmed = r.zone != "PD" && r.style != "CELL106";
+        foreach (var o in ops)
+        {
+            float c = axis == "x" ? o.x : o.z, hw = o.width / 2f;
+            Seg(parent, r, axis, at, inward, offset, trimmed, mat, trim, cursor, c - hw, 0f, h);
+            if (o.kind == "window")
+            {
+                Seg(parent, r, axis, at, inward, offset, trimmed, mat, trim, c - hw, c + hw, 0f, 1.0f);
+                Seg(parent, r, axis, at, inward, offset, trimmed, mat, trim, c - hw, c + hw, 1.0f + o.height, h);
+            }
+            else Seg(parent, r, axis, at, inward, offset, trimmed, mat, trim, c - hw, c + hw, o.height, h);
+            cursor = c + hw;
+        }
+        Seg(parent, r, axis, at, inward, offset, trimmed, mat, trim, cursor, to, 0f, h);
+    }
+
+    static void Seg(Transform parent, Room r, string axis, float at, int inward, float offset, bool trimmed, Material mat, Material trim,
+                float a, float b, float y0, float y1)
+    {
+        if (b - a < 0.01f || y1 - y0 < 0.01f) return;
+        float mid = (a + b) / 2f, len = b - a;
+        var pos = axis == "x" ? new Vector3(mid, (y0 + y1) / 2f, offset) : new Vector3(offset, (y0 + y1) / 2f, mid);
+        var size = axis == "x" ? new Vector3(len, y1 - y0, WallT) : new Vector3(WallT, y1 - y0, len);
+        Box("Wall", parent, pos, size, mat);
+        if (trimmed && y0 < 0.01f)
+        {
+            // coloured zone stripe along the bottom of the wall
+            float ti = at + inward * (WallT + 0.01f);
+            var tp = axis == "x" ? new Vector3(mid, 0.12f, ti) : new Vector3(ti, 0.12f, mid);
+            var ts = axis == "x" ? new Vector3(len, 0.24f, 0.02f) : new Vector3(0.02f, 0.24f, len);
+            Box("Trim", parent, tp, ts, trim, false);
+        }
+    }
+
+
+    // ------------------------------------------------------------------ doors and windows
+
+    static void BuildOpening(Opening o)
+    {
+        if (o.kind == "arch") return;
+        if (doorsRoot == null) doorsRoot = Child(root, "Doors");
+        var parent = doorsRoot;
+        float yaw = o.axis == "x" ? 0f : 90f;
+        if (o.kind == "window")
+        {
+            var gw = Place("Window", env, o.x, 0, o.z, yaw);
+            var g = Box("Glass", gw, new Vector3(0, 1.0f + o.height / 2f, 0), new Vector3(o.width, o.height, 0.05f), glassMat);
+            g.layer = LayerEnvironment;
+            Box("Frame", gw, new Vector3(0, 1.0f, 0), new Vector3(o.width + 0.1f, 0.06f, 0.45f), Mat("Frame", C(0.25f, 0.25f, 0.27f)), false);
+            Box("Frame", gw, new Vector3(0, 1.0f + o.height, 0), new Vector3(o.width + 0.1f, 0.06f, 0.45f), Mat("Frame", C(0.25f, 0.25f, 0.27f)), false);
+            return;
+        }
+
+        string title = o.kind == "cell" ? "SCP-" + o.scp + " Cell Door" : (o.kind == "bars" ? o.name : (o.name == "" ? "Door" : o.name));
+        var t = Place(title, parent, o.x, 0, o.z, yaw);
+        var door = Add<SCPDoor>(t.gameObject);
+        door.facility = null;   // wired later
+        door.doorName = title;
+        door.kind = o.kind == "checkpoint" ? SCPDoor.KIND_CHECKPOINT : o.kind == "cell" ? SCPDoor.KIND_CELL : o.kind == "bars" ? SCPDoor.KIND_BARS : SCPDoor.KIND_DOOR;
+        door.level = o.level;
+        var trig = t.gameObject.AddComponent<BoxCollider>();
+        trig.isTrigger = true;
+        trig.size = new Vector3(o.width, o.height, 0.7f);
+        trig.center = new Vector3(0, o.height / 2f, 0);
+        InteractText(door, (door.kind == SCPDoor.KIND_BARS ? "Cell door" : "Open / close") + (o.level > 0 ? "  (Level " + o.level + ")" : ""));
+
+        Material panelMat;
+        switch (o.kind)
+        {
+            case "checkpoint": panelMat = Mat("DoorCheckpoint", C(0.78f, 0.62f, 0.1f), 0.5f, 0.35f); break;
+            case "cell": panelMat = Mat("DoorCell", C(0.32f, 0.33f, 0.35f), 0.5f, 0.3f); break;
+            case "bars": panelMat = Mat("Bars", C(0.2f, 0.2f, 0.22f)); break;
+            default: panelMat = Mat("DoorOffice", C(0.42f, 0.47f, 0.55f), 0f); break;
+        }
+        var panels = new List<Transform>();
+        var closed = new List<Vector3>();
+        var open = new List<Vector3>();
+        if (o.kind == "bars")
+        {
+            var p = Child(t, "Bars");
+            var col = p.gameObject.AddComponent<BoxCollider>();
+            col.size = new Vector3(o.width, o.height, 0.12f);
+            col.center = new Vector3(0, o.height / 2f, 0);
+            int n = Mathf.RoundToInt(o.width / 0.18f);
+            for (int i = 0; i <= n; i++)
+                Prim(PrimitiveType.Cylinder, "Bar", p, new Vector3(-o.width / 2f + o.width * i / n, o.height / 2f, 0), new Vector3(0.04f, o.height / 2f, 0.04f), panelMat, false);
+            Box("Rail", p, new Vector3(0, o.height - 0.05f, 0), new Vector3(o.width, 0.08f, 0.08f), panelMat, false);
+            Box("Rail", p, new Vector3(0, 1.0f, 0), new Vector3(o.width, 0.06f, 0.06f), panelMat, false);
+            AddPanel(p, door, panels, closed, open, Vector3.zero, new Vector3(o.width - 0.1f, 0, 0));
+        }
+        else
+        {
+            float thick = o.kind == "door" ? 0.1f : 0.22f;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var p = Child(t, s < 0 ? "Left" : "Right");
+                Box("Panel", p, new Vector3(0, o.height / 2f, 0), new Vector3(o.width / 2f, o.height, thick), panelMat);
+                if (o.kind != "door")
+                    Box("Stripe", p, new Vector3(0, o.height * 0.5f, 0), new Vector3(o.width / 2f + 0.001f, 0.12f, thick + 0.01f),
+                        Mat("DoorStripe", o.kind == "cell" ? C(0.7f, 0.1f, 0.08f) : C(0.1f, 0.1f, 0.1f)), false);
+                var c = new Vector3(s * o.width / 4f, 0, 0);
+                AddPanel(p, door, panels, closed, open, c, c + new Vector3(s * (o.width / 2f - 0.08f), 0, 0));
+            }
+        }
+        door.panels = panels.ToArray();
+        door.closedPos = closed.ToArray();
+        door.openPos = open.ToArray();
+        door.speed = o.kind == "door" ? 2.5f : 1.3f;
+
+        // keycard readers on both sides with a status light
+        var lights = new List<Renderer>();
+        var readerMat = Mat("Reader", C(0.15f, 0.15f, 0.17f));
+        for (int side = -1; side <= 1; side += 2)
+        {
+            var rd = Child(t, "Reader");
+            rd.localPosition = new Vector3(o.width / 2f + 0.3f, 1.3f, side * (WallT + 0.03f));
+            rd.localRotation = Quaternion.Euler(0, side < 0 ? 0f : 180f, 0);
+            Box("Body", rd, Vector3.zero, new Vector3(0.18f, 0.28f, 0.05f), readerMat, false);
+            lights.Add(Box("Light", rd, new Vector3(0, 0.09f, -0.03f), new Vector3(0.12f, 0.04f, 0.01f), Unlit("LightClosed", C(0.9f, 0.1f, 0.05f)), false).GetComponent<Renderer>());
+            var lt = Text("Level", rd, new Vector3(0, -0.04f, -0.03f), new Vector2(0.16f, 0.12f), 0.6f, o.level > 0 ? "L" + o.level : "--");
+            lt.color = o.level >= 4 ? new Color(1f, 0.4f, 0.3f) : Color.white;
+        }
+        door.lights = lights.ToArray();
+        door.lightOpen = Unlit("LightOpen", C(0.15f, 0.9f, 0.2f));
+        door.lightClosed = Unlit("LightClosed", C(0.9f, 0.1f, 0.05f));
+        door.lightLocked = Unlit("LightLocked", C(1f, 0.55f, 0f));
+        door.sound = Audio(t.gameObject, "door", 0.6f, 14f);
+        doors.Add(door);
+        if (o.kind == "bars") cellBlockDoors.Add(door);
+        if (o.kind == "cell")
+        {
+            if (!cellDoorsByScp.TryGetValue(o.scp, out var list)) cellDoorsByScp[o.scp] = list = new List<SCPDoor>();
+            list.Add(door);
+        }
+    }
+
+    static Transform doorsRoot;
+    static readonly Dictionary<string, List<SCPDoor>> cellDoorsByScp = new Dictionary<string, List<SCPDoor>>();
+
+    static void AddPanel(Transform p, SCPDoor door, List<Transform> panels, List<Vector3> closed, List<Vector3> open, Vector3 c, Vector3 o)
+    {
+        p.localPosition = c;
+        panels.Add(p);
+        closed.Add(c);
+        open.Add(o);
+        // pressing the panel itself works too
+        foreach (var col in p.GetComponentsInChildren<Collider>())
+        {
+            var b = Add<SCPButton>(col.gameObject);
+            b.target = door;
+            b.eventName = "Press";
+            InteractText(b, door.doorName + (door.level > 0 ? "  (Level " + door.level + ")" : ""));
+        }
+    }
+
+    // ------------------------------------------------------------------ the SCPs
+
+    static void BuildEntity(Scp s)
+    {
+        var room = L.rooms.First(r => r.id == s.room);
+        float yaw = HomeYaw(s.id);
+        var t = Place("SCP-" + s.id, root, s.x, 0, s.z, yaw);
+        var e = Add<SCPEntity>(t.gameObject);
+        e.scpId = s.id;
+        e.kind = s.kind;
+        e.objectClass = s.cls;
+        e.title = s.title;
+        e.homePos = new Vector3(s.x, 0, s.z);
+        e.homeYaw = yaw;
+        e.cellMin = new Vector3(room.x0 + 0.4f, 0, room.z0 + 0.4f);
+        e.cellMax = new Vector3(room.x1 - 0.4f, 0, room.z1 - 0.4f);
+        e.homeZone = room.zone;
+        var vis = Child(t, "Visual");
+        e.visual = vis;
+        e.face = BuildVisual(s.kind, vis, t);
+        if (s.kind == SCPEntity.K682)
+        {
+            var bc = t.gameObject.AddComponent<BoxCollider>();
+            bc.isTrigger = true;
+            bc.size = new Vector3(2.2f, 2.4f, 5.5f);
+            bc.center = new Vector3(0, 1.2f, 0.3f);
+        }
+        else
+        {
+            var cc = t.gameObject.AddComponent<CapsuleCollider>();
+            cc.isTrigger = true;
+            bool small = s.kind == SCPEntity.K999 || s.kind == SCPEntity.K131;
+            cc.radius = small ? 0.6f : 0.5f;
+            cc.height = small ? 1.2f : 2.3f;
+            cc.center = new Vector3(0, cc.height / 2f, 0);
+        }
+        string voice = s.kind == SCPEntity.K096 ? "scream" : s.kind == SCPEntity.K682 || s.kind == SCPEntity.K939 ? "growl"
+                     : s.kind == SCPEntity.K173 ? "scrape" : s.kind == SCPEntity.K106 ? "laugh" : "sting";
+        e.voice = Audio(t.gameObject, voice, s.kind == SCPEntity.K096 ? 1f : 0.8f, s.kind == SCPEntity.K096 ? 40f : 25f);
+        string it = s.kind == SCPEntity.K173 ? "Restrain (while someone watches it)" : s.kind == SCPEntity.K096 ? "Bag (hold the Head Bag)"
+                  : s.kind == SCPEntity.K049 ? "Escort (while sedated)" : s.kind == SCPEntity.K999 ? "Give Candy"
+                  : s.kind == SCPEntity.K131 ? "Call" : "Inspect";
+        InteractText(e, it, 2.5f);
+        entities[s.id] = e;
+    }
+
+    /// <summary>Which way each SCP faces in its cell. SCP-096 sits facing away from its observation window.</summary>
+    static float HomeYaw(string id)
+    {
+        switch (id)
+        {
+            case "173": return 90f;     // staring at the window
+            case "096": return -90f;    // back to the window
+            case "106": return 90f;
+            default: return -90f;       // east-side cells: facing the window
+        }
+    }
+
+    /// <summary>Builds an SCP's model out of primitives (+z = its front). Returns its face/eye point.</summary>
+    static Transform BuildVisual(int kind, Transform v, Transform rootT)
+    {
+        Transform face = null;
+        switch (kind)
+        {
+            case SCPEntity.K173:
+            {
+                var concrete = Mat("SCP173", C(0.62f, 0.6f, 0.54f), 0.15f, 0.12f);
+                var paint = Unlit("SCP173Paint", C(0.55f, 0.2f, 0.12f));
+                var paint2 = Unlit("SCP173Paint2", C(0.25f, 0.45f, 0.2f));
+                Prim(PrimitiveType.Capsule, "Body", v, new Vector3(0, 1.0f, 0), new Vector3(0.62f, 0.85f, 0.48f), concrete, false);
+                Prim(PrimitiveType.Sphere, "Head", v, new Vector3(0, 2.05f, 0.02f), new Vector3(0.46f, 0.5f, 0.44f), concrete, false);
+                Prim(PrimitiveType.Capsule, "ArmL", v, new Vector3(-0.38f, 1.25f, 0), new Vector3(0.16f, 0.45f, 0.16f), concrete, false);
+                Prim(PrimitiveType.Capsule, "ArmR", v, new Vector3(0.38f, 1.25f, 0), new Vector3(0.16f, 0.45f, 0.16f), concrete, false);
+                Box("EyeL", v, new Vector3(-0.1f, 2.1f, 0.22f), new Vector3(0.09f, 0.06f, 0.02f), paint, false);
+                Box("EyeR", v, new Vector3(0.1f, 2.1f, 0.22f), new Vector3(0.09f, 0.06f, 0.02f), paint, false);
+                Box("Mouth", v, new Vector3(0, 1.95f, 0.22f), new Vector3(0.2f, 0.04f, 0.02f), paint, false);
+                Box("Smear", v, new Vector3(0.1f, 1.2f, 0.25f), new Vector3(0.25f, 0.35f, 0.02f), paint2, false);
+                face = Child(rootT, "Eyes"); face.localPosition = new Vector3(0, 2.05f, 0.2f);
+                break;
+            }
+            case SCPEntity.K096:
+            {
+                var skin = Mat("SCP096", C(0.88f, 0.86f, 0.82f));
+                var black = Unlit("Black", C(0.02f, 0.02f, 0.02f));
+                Prim(PrimitiveType.Capsule, "Torso", v, new Vector3(0, 1.65f, 0), new Vector3(0.42f, 0.55f, 0.28f), skin, false);
+                Prim(PrimitiveType.Capsule, "LegL", v, new Vector3(-0.12f, 0.6f, 0), new Vector3(0.13f, 0.62f, 0.13f), skin, false);
+                Prim(PrimitiveType.Capsule, "LegR", v, new Vector3(0.12f, 0.6f, 0), new Vector3(0.13f, 0.62f, 0.13f), skin, false);
+                Prim(PrimitiveType.Capsule, "ArmL", v, new Vector3(-0.32f, 1.2f, 0.05f), new Vector3(0.1f, 0.85f, 0.1f), skin, false);
+                Prim(PrimitiveType.Capsule, "ArmR", v, new Vector3(0.32f, 1.2f, 0.05f), new Vector3(0.1f, 0.85f, 0.1f), skin, false);
+                Prim(PrimitiveType.Sphere, "Head", v, new Vector3(0, 2.4f, 0.04f), new Vector3(0.3f, 0.4f, 0.3f), skin, false);
+                Prim(PrimitiveType.Sphere, "EyeL", v, new Vector3(-0.07f, 2.48f, 0.17f), new Vector3(0.07f, 0.09f, 0.04f), black, false);
+                Prim(PrimitiveType.Sphere, "EyeR", v, new Vector3(0.07f, 2.48f, 0.17f), new Vector3(0.07f, 0.09f, 0.04f), black, false);
+                Box("Mouth", v, new Vector3(0, 2.3f, 0.17f), new Vector3(0.12f, 0.16f, 0.03f), black, false);
+                face = Child(rootT, "Face"); face.localPosition = new Vector3(0, 2.4f, 0.2f);
+                break;
+            }
+            case SCPEntity.K049:
+            {
+                var robe = Mat("SCP049Robe", C(0.08f, 0.08f, 0.09f));
+                var mask = Mat("SCP049Mask", C(0.85f, 0.82f, 0.72f));
+                var lens = Unlit("SCP049Lens", C(0.1f, 0.12f, 0.1f));
+                Prim(PrimitiveType.Capsule, "Robe", v, new Vector3(0, 0.95f, 0), new Vector3(0.65f, 0.95f, 0.5f), robe, false);
+                Prim(PrimitiveType.Sphere, "Hood", v, new Vector3(0, 1.85f, 0), new Vector3(0.38f, 0.4f, 0.38f), robe, false);
+                Prim(PrimitiveType.Sphere, "Mask", v, new Vector3(0, 1.85f, 0.1f), new Vector3(0.3f, 0.3f, 0.25f), mask, false);
+                var beak = Box("Beak", v, new Vector3(0, 1.76f, 0.33f), new Vector3(0.1f, 0.1f, 0.38f), mask, false);
+                beak.transform.localRotation = Quaternion.Euler(25f, 0, 0);
+                Prim(PrimitiveType.Sphere, "LensL", v, new Vector3(-0.07f, 1.9f, 0.22f), new Vector3(0.07f, 0.07f, 0.03f), lens, false);
+                Prim(PrimitiveType.Sphere, "LensR", v, new Vector3(0.07f, 1.9f, 0.22f), new Vector3(0.07f, 0.07f, 0.03f), lens, false);
+                Prim(PrimitiveType.Cylinder, "Brim", v, new Vector3(0, 2.07f, 0), new Vector3(0.6f, 0.01f, 0.6f), robe, false);
+                Prim(PrimitiveType.Cylinder, "Crown", v, new Vector3(0, 2.2f, 0), new Vector3(0.3f, 0.13f, 0.3f), robe, false);
+                Prim(PrimitiveType.Capsule, "ArmL", v, new Vector3(-0.35f, 1.15f, 0.1f), new Vector3(0.14f, 0.4f, 0.14f), robe, false);
+                Prim(PrimitiveType.Capsule, "ArmR", v, new Vector3(0.35f, 1.15f, 0.1f), new Vector3(0.14f, 0.4f, 0.14f), robe, false);
+                break;
+            }
+            case SCPEntity.K106:
+            {
+                var tar = Mat("SCP106", C(0.09f, 0.08f, 0.07f));
+                var eye = Unlit("SCP106Eye", C(0.6f, 0.55f, 0.4f));
+                Prim(PrimitiveType.Cylinder, "Corrosion", rootT, new Vector3(0, 0.012f, 0), new Vector3(1.6f, 0.01f, 1.6f), Unlit("SCP106Corrosion", C(0.03f, 0.025f, 0.02f)), false);
+                Prim(PrimitiveType.Capsule, "Torso", v, new Vector3(0, 1.35f, 0), new Vector3(0.48f, 0.55f, 0.32f), tar, false);
+                Prim(PrimitiveType.Capsule, "LegL", v, new Vector3(-0.13f, 0.45f, 0), new Vector3(0.16f, 0.48f, 0.16f), tar, false);
+                Prim(PrimitiveType.Capsule, "LegR", v, new Vector3(0.13f, 0.45f, 0), new Vector3(0.16f, 0.48f, 0.16f), tar, false);
+                Prim(PrimitiveType.Capsule, "ArmL", v, new Vector3(-0.34f, 1.25f, 0.12f), new Vector3(0.13f, 0.5f, 0.13f), tar, false);
+                Prim(PrimitiveType.Capsule, "ArmR", v, new Vector3(0.34f, 1.25f, 0.12f), new Vector3(0.13f, 0.5f, 0.13f), tar, false);
+                Prim(PrimitiveType.Sphere, "Head", v, new Vector3(0, 2.0f, 0.06f), new Vector3(0.3f, 0.34f, 0.3f), tar, false);
+                Prim(PrimitiveType.Sphere, "EyeL", v, new Vector3(-0.07f, 2.05f, 0.19f), new Vector3(0.05f, 0.04f, 0.02f), eye, false);
+                Prim(PrimitiveType.Sphere, "EyeR", v, new Vector3(0.07f, 2.05f, 0.19f), new Vector3(0.05f, 0.04f, 0.02f), eye, false);
+                break;
+            }
+            case SCPEntity.K682:
+            {
+                var hide = Mat("SCP682", C(0.27f, 0.3f, 0.17f), 0.3f, 0.2f);
+                var eye = Unlit("RedEye", C(1f, 0.2f, 0.05f));
+                var tooth = Mat("Tooth", C(0.85f, 0.82f, 0.7f));
+                Box("Body", v, new Vector3(0, 1.1f, 0), new Vector3(1.5f, 1.1f, 3.0f), hide, false);
+                Box("Neck", v, new Vector3(0, 1.3f, 1.7f), new Vector3(0.9f, 0.8f, 0.8f), hide, false);
+                Box("Head", v, new Vector3(0, 1.4f, 2.4f), new Vector3(1.0f, 0.7f, 1.0f), hide, false);
+                Box("Jaw", v, new Vector3(0, 1.0f, 2.45f), new Vector3(0.9f, 0.25f, 1.0f), hide, false);
+                for (int i = 0; i < 5; i++) Box("Tooth", v, new Vector3(-0.36f + 0.18f * i, 1.17f, 2.9f), new Vector3(0.06f, 0.14f, 0.06f), tooth, false);
+                Prim(PrimitiveType.Sphere, "EyeL", v, new Vector3(-0.42f, 1.55f, 2.6f), Vector3.one * 0.12f, eye, false);
+                Prim(PrimitiveType.Sphere, "EyeR", v, new Vector3(0.42f, 1.55f, 2.6f), Vector3.one * 0.12f, eye, false);
+                for (int i = 0; i < 4; i++)
+                    Box("Leg", v, new Vector3(i % 2 == 0 ? -0.75f : 0.75f, 0.35f, i < 2 ? 1.0f : -0.9f), new Vector3(0.35f, 0.75f, 0.4f), hide, false);
+                for (int i = 0; i < 4; i++)
+                    Box("Tail", v, new Vector3(0, 1.0f - 0.12f * i, -1.9f - 0.8f * i), new Vector3(0.8f - 0.17f * i, 0.6f - 0.12f * i, 0.9f), hide, false);
+                break;
+            }
+            case SCPEntity.K939:
+            {
+                var flesh = Mat("SCP939", C(0.62f, 0.09f, 0.07f), 0.2f, 0.15f);
+                var tooth = Mat("Tooth", C(0.85f, 0.82f, 0.7f));
+                Box("Body", v, new Vector3(0, 1.05f, -0.1f), new Vector3(0.7f, 0.65f, 1.8f), flesh, false);
+                Box("Head", v, new Vector3(0, 1.15f, 1.1f), new Vector3(0.55f, 0.45f, 0.7f), flesh, false);
+                Box("Jaw", v, new Vector3(0, 0.85f, 1.15f), new Vector3(0.5f, 0.15f, 0.7f), flesh, false);
+                for (int i = 0; i < 6; i++) Box("Tooth", v, new Vector3(-0.2f + 0.08f * i, 0.98f, 1.45f), new Vector3(0.04f, 0.12f, 0.04f), tooth, false);
+                for (int i = 0; i < 4; i++)
+                    Box("Leg", v, new Vector3(i % 2 == 0 ? -0.36f : 0.36f, 0.45f, i < 2 ? 0.55f : -0.7f), new Vector3(0.16f, 0.95f, 0.18f), flesh, false);
+                Box("Tail", v, new Vector3(0, 1.0f, -1.35f), new Vector3(0.18f, 0.18f, 0.9f), flesh, false);
+                break;
+            }
+            case SCPEntity.K999:
+            {
+                var goo = Unlit("SCP999", C(1f, 0.55f, 0.1f));
+                var goo2 = Mat("SCP999Shade", C(0.95f, 0.45f, 0.05f));
+                Prim(PrimitiveType.Sphere, "Blob", v, new Vector3(0, 0.38f, 0), new Vector3(1.1f, 0.76f, 1.1f), goo2, false);
+                Prim(PrimitiveType.Sphere, "Top", v, new Vector3(0, 0.62f, 0), new Vector3(0.7f, 0.45f, 0.7f), goo, false);
+                break;
+            }
+            case SCPEntity.K131:
+            {
+                var a = Mat("SCP131A", C(0.92f, 0.55f, 0.12f));
+                var b = Mat("SCP131B", C(0.95f, 0.85f, 0.2f));
+                var white = Unlit("EyeWhite", C(0.95f, 0.95f, 0.95f));
+                var black = Unlit("Black", C(0.02f, 0.02f, 0.02f));
+                for (int i = 0; i < 2; i++)
+                {
+                    float x = i == 0 ? -0.35f : 0.35f;
+                    Prim(PrimitiveType.Capsule, "Pod", v, new Vector3(x, 0.38f, 0), new Vector3(0.36f, 0.3f, 0.36f), i == 0 ? a : b, false);
+                    Prim(PrimitiveType.Sphere, "Eye", v, new Vector3(x, 0.45f, 0.15f), new Vector3(0.2f, 0.2f, 0.1f), white, false);
+                    Prim(PrimitiveType.Sphere, "Pupil", v, new Vector3(x, 0.45f, 0.2f), new Vector3(0.09f, 0.09f, 0.04f), black, false);
+                    Prim(PrimitiveType.Cylinder, "Wheel", v, new Vector3(x, 0.08f, 0), new Vector3(0.2f, 0.04f, 0.2f), Mat("Rubber", C(0.12f, 0.12f, 0.12f)), false)
+                        .transform.localRotation = Quaternion.Euler(0, 0, 90f);
+                }
+                break;
+            }
+        }
+        if (face == null) { face = Child(rootT, "Eyes"); face.localPosition = new Vector3(0, 1.8f, 0.2f); }
+        return face;
+    }
+
+    // ------------------------------------------------------------------ props
+
+    static Transform props;
+
+    static void BuildProp(Prop p)
+    {
+        if (props == null) props = Child(root, "Props");
+        var wood = Mat("Desk", C(0.45f, 0.33f, 0.22f));
+        var desk2 = Mat("DeskBody", C(0.35f, 0.37f, 0.4f));
+        var metal = Mat("Metal", C(0.45f, 0.47f, 0.5f));
+        switch (p.type)
+        {
+            case "spawn": lobbySpawn = Place("Spawn", root, p.x, 0, p.z, p.rot); return;
+            case "respawn": medicalSpawn = Place("Medical Respawn", root, p.x, 0, p.z, p.rot); return;
+            case "classd_spawn": classDSpawns.Add(Place("Class-D Spawn", root, p.x, 0, p.z, p.rot)); return;
+            case "pd_arrive": pocketArrive = Place("Pocket Arrival", root, p.x, 0, p.z, p.rot); return;
+            case "pd_escape": pocketEscape = Place("Pocket Escape", root, p.x, 0, p.z, p.rot); return;
+        }
+        bool dynamic = p.type == "keycard" || p.type == "item" || p.type == "console" || p.type == "status" || p.type == "plaque" ||
+                       p.type == "scp914" || p.type == "scp500" || p.type == "pd_exit";
+        var t = Place(p.type, dynamic ? props : env, p.x, 0, p.z, p.rot);
+        switch (p.type)
+        {
+            case "desk":
+            case "table":
+                Box("Top", t, new Vector3(0, 0.73f, 0), new Vector3(p.w, 0.05f, p.d), p.type == "desk" ? wood : Mat("Table", C(0.6f, 0.6f, 0.62f)));
+                Box("Body", t, new Vector3(0, 0.35f, 0), new Vector3(p.w - 0.1f, 0.7f, p.d - 0.1f), desk2);
+                if (p.type == "desk")
+                {
+                    Box("Monitor", t, new Vector3(0, 1.0f, 0.15f), new Vector3(0.5f, 0.32f, 0.04f), Mat("Plastic", C(0.1f, 0.1f, 0.11f)), false);
+                    Box("Screen", t, new Vector3(0, 1.0f, 0.128f), new Vector3(0.46f, 0.28f, 0.005f), Unlit("Screen", C(0.15f, 0.35f, 0.5f)), false);
+                    if (p.text != "") Text("Label", t, new Vector3(0, 0.45f, -p.d / 2f - 0.01f), new Vector2(p.w, 0.3f), 1.2f, p.text);
+                }
+                break;
+            case "chair":
+                Box("Seat", t, new Vector3(0, 0.45f, 0), new Vector3(0.48f, 0.08f, 0.48f), Mat("Chair", C(0.15f, 0.15f, 0.17f)));
+                Box("Back", t, new Vector3(0, 0.8f, -0.22f), new Vector3(0.48f, 0.6f, 0.06f), Mat("Chair", C(0.15f, 0.15f, 0.17f)), false);
+                Prim(PrimitiveType.Cylinder, "Post", t, new Vector3(0, 0.22f, 0), new Vector3(0.06f, 0.22f, 0.06f), metal, false);
+                break;
+            case "cabinet":
+                Box("Cabinet", t, new Vector3(0, 0.65f, 0), new Vector3(0.6f, 1.3f, 0.5f), Mat("Cabinet", C(0.5f, 0.52f, 0.5f), 0.33f, 0.3f));
+                break;
+            case "locker":
+                Box("Locker", t, new Vector3(0, 0.95f, 0), new Vector3(0.6f, 1.9f, 0.5f), Mat("Locker", C(0.3f, 0.38f, 0.45f), 0.3f, 0.2f));
+                break;
+            case "shelf":
+                Box("Shelf", t, new Vector3(0, 1.0f, 0), new Vector3(1.6f, 2.0f, 0.4f), Mat("Shelf", C(0.35f, 0.3f, 0.25f)));
+                for (int row = 0; row < 4; row++)
+                    Box("Files", t, new Vector3(0, 0.3f + 0.45f * row, -0.18f), new Vector3(1.4f, 0.3f, 0.06f),
+                        Mat("Files" + row % 3, row % 3 == 0 ? C(0.6f, 0.15f, 0.1f) : row % 3 == 1 ? C(0.2f, 0.3f, 0.55f) : C(0.75f, 0.7f, 0.55f), 0.06f, 0.4f), false);
+                break;
+            case "bed":
+                Box("Frame", t, new Vector3(0, 0.25f, 0), new Vector3(2.0f, 0.4f, 0.9f), metal);
+                Box("Mattress", t, new Vector3(0, 0.5f, 0), new Vector3(1.9f, 0.14f, 0.85f), Mat("Mattress", C(0.8f, 0.8f, 0.75f)), false);
+                Box("Pillow", t, new Vector3(0.75f, 0.62f, 0), new Vector3(0.35f, 0.1f, 0.6f), Mat("Pillow", C(0.95f, 0.95f, 0.95f)), false);
+                break;
+            case "bench":
+                Box("Seat", t, new Vector3(0, 0.45f, 0), new Vector3(p.w, 0.08f, 0.42f), wood);
+                Box("Legs", t, new Vector3(0, 0.21f, 0), new Vector3(p.w - 0.2f, 0.42f, 0.1f), metal, false);
+                break;
+            case "plant":
+                Prim(PrimitiveType.Cylinder, "Pot", t, new Vector3(0, 0.25f, 0), new Vector3(0.5f, 0.25f, 0.5f), Mat("Pot", C(0.5f, 0.3f, 0.2f)), true);
+                Prim(PrimitiveType.Sphere, "Leaves", t, new Vector3(0, 0.95f, 0), new Vector3(0.8f, 1.0f, 0.8f), Mat("Leaves", C(0.18f, 0.42f, 0.2f)), false);
+                break;
+            case "crate":
+                Box("Crate", t, new Vector3(0, 0.5f, 0), Vector3.one, Mat("Crate", C(0.5f, 0.38f, 0.22f), 0.25f, 0.35f));
+                break;
+            case "generator":
+                Box("Generator", t, new Vector3(0, 0.9f, 0), new Vector3(1.2f, 1.8f, 2.2f), Mat("Generator", C(0.55f, 0.48f, 0.15f), 0.4f, 0.25f));
+                Box("Light", t, new Vector3(0.61f, 1.5f, 0), new Vector3(0.02f, 0.1f, 0.3f), Unlit("LightOpen", C(0.15f, 0.9f, 0.2f)), false);
+                break;
+            case "sign":
+            {
+                t.position = new Vector3(p.x, p.y, p.z);
+                Box("Plate", t, new Vector3(0, 0, 0.01f), new Vector3(p.w, p.h, 0.02f), Mat("SignPlate", C(0.1f, 0.11f, 0.13f)), false);
+                Text("Text", t, new Vector3(0, 0, -0.005f), new Vector2(p.w * 0.95f, p.h * 0.85f), 3f, p.text);
+                break;
+            }
+            case "status":
+            {
+                t.position = new Vector3(p.x, p.y, p.z);
+                Box("Screen", t, new Vector3(0, 0, 0.01f), new Vector3(p.w, p.h, 0.03f), Unlit("StatusScreen", C(0.03f, 0.05f, 0.07f)), false);
+                var tx = Text("Status", t, new Vector3(0, 0, -0.01f), new Vector2(p.w * 0.92f, p.h * 0.9f), 2.0f, "SITE STATUS");
+                tx.alignment = TextAlignmentOptions.TopLeft;
+                boards.Add(tx);
+                break;
+            }
+            case "map":
+            {
+                t.position = new Vector3(p.x, p.y, p.z);
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Textures/FacilityMap.png");
+                float aspect = tex != null ? (float)tex.width / tex.height : 0.66f;
+                float mh = p.h - 0.4f, mw = Mathf.Min(p.w, mh * aspect);
+                mh = mw / aspect;
+                Box("Frame", t, new Vector3(0, 0, 0.015f), new Vector3(mw + 0.1f, mh + 0.5f, 0.03f), Mat("SignPlate", C(0.1f, 0.11f, 0.13f)), false);
+                Prim(PrimitiveType.Quad, "Map", t, new Vector3(0, -0.15f, -0.005f), new Vector3(mw, mh, 1), Unlit("FacilityMap", Color.white, tex), false);
+                Text("Title", t, new Vector3(0, mh / 2f + 0.05f, -0.01f), new Vector2(mw, 0.25f), 2f, "<b>SITE MAP</b>");
+                break;
+            }
+            case "credits":
+            {
+                t.position = new Vector3(p.x, p.y, p.z);
+                Box("Plate", t, new Vector3(0, 0, 0.01f), new Vector3(p.w, p.h, 0.02f), Mat("SignPlate", C(0.1f, 0.11f, 0.13f)), false);
+                var tx = Text("Credits", t, new Vector3(0, 0, -0.01f), new Vector2(p.w * 0.94f, p.h * 0.9f), 1.2f, CreditsText());
+                tx.alignment = TextAlignmentOptions.TopLeft;
+                break;
+            }
+            case "plaque":
+            {
+                t.position = new Vector3(p.x, p.y, p.z);
+                var s = L.scps.First(x => x.id == p.scp);
+                Box("Plate", t, new Vector3(0, 0, 0.01f), new Vector3(p.w, p.h, 0.02f), Mat("Plaque", C(0.9f, 0.9f, 0.87f)), false);
+                Box("Header", t, new Vector3(0, p.h / 2f - 0.15f, -0.001f), new Vector3(p.w, 0.3f, 0.005f), Unlit("Class" + s.cls, ClassColor(s.cls)), false);
+                var head = Text("Title", t, new Vector3(0, p.h / 2f - 0.15f, -0.01f), new Vector2(p.w * 0.9f, 0.26f), 1.5f, "<b>SCP-" + s.id + "</b>  " + s.cls.ToUpper());
+                var body = Text("Body", t, new Vector3(0, -0.12f, -0.01f), new Vector2(p.w * 0.9f, p.h - 0.5f), 0.9f,
+                    "<b>" + s.title + "</b>\n" + s.desc + "\n\n<b>Procedure:</b> " + s.proc);
+                body.color = new Color(0.1f, 0.1f, 0.1f);
+                body.alignment = TextAlignmentOptions.TopLeft;
+                break;
+            }
+            case "console": BuildConsole(t, p); break;
+            case "keycard": BuildKeycard(t, p); break;
+            case "item": BuildItem(t, p.item, p.y); break;
+            case "scp914": Build914(t); break;
+            case "scp500": Build500(t); break;
+            case "acidvat":
+            {
+                var wall = Mat("VatWall", C(0.35f, 0.37f, 0.35f), 1f, 0.3f);
+                float w = p.w, d = p.d, hh = 0.7f;
+                Box("WallS", t, new Vector3(0, hh / 2f, -d / 2f), new Vector3(w, hh, 0.3f), wall);
+                Box("WallN", t, new Vector3(0, hh / 2f, d / 2f), new Vector3(w, hh, 0.3f), wall);
+                Box("WallW", t, new Vector3(-w / 2f, hh / 2f, 0), new Vector3(0.3f, hh, d), wall);
+                Box("WallE", t, new Vector3(w / 2f, hh / 2f, 0), new Vector3(0.3f, hh, d), wall);
+                Box("Acid", t, new Vector3(0, 0.45f, 0), new Vector3(w - 0.3f, 0.02f, d - 0.3f), Unlit("Acid", C(0.35f, 0.75f, 0.15f)), false);
+                break;
+            }
+            case "pd_exit":
+            {
+                var frame = Mat("PDFrame", C(0.16f, 0.12f, 0.09f));
+                Box("PostL", t, new Vector3(-0.8f, 1.3f, 0), new Vector3(0.3f, 2.6f, 0.3f), frame);
+                Box("PostR", t, new Vector3(0.8f, 1.3f, 0), new Vector3(0.3f, 2.6f, 0.3f), frame);
+                Box("Top", t, new Vector3(0, 2.7f, 0), new Vector3(1.9f, 0.3f, 0.3f), frame);
+                Box("Void", t, new Vector3(0, 1.3f, 0.05f), new Vector3(1.3f, 2.5f, 0.02f), Unlit("PDVoid", C(0.01f, 0.01f, 0.01f)), false);
+                var trig = t.gameObject.AddComponent<BoxCollider>();
+                trig.isTrigger = true;
+                trig.size = new Vector3(1.3f, 2.4f, 0.6f);
+                trig.center = new Vector3(0, 1.2f, 0);
+                var ex = Add<SCPPocketExit>(t.gameObject);
+                ex.index = pdExitIndex++;
+                pocketExits.Add(ex);
+                InteractText(ex, "Step through");
+                break;
+            }
+            default:
+                Debug.LogWarning("SCP Foundation: unknown prop type " + p.type);
+                break;
+        }
+    }
+
+    static int pdExitIndex;
+    static readonly List<SCPPocketExit> pocketExits = new List<SCPPocketExit>();
+
+    static Color ClassColor(string cls) => cls == "Keter" ? C(0.7f, 0.08f, 0.06f) : cls == "Euclid" ? C(0.85f, 0.6f, 0.05f) : C(0.15f, 0.55f, 0.2f);
+
+    static void BuildConsole(Transform t, Prop p)
+    {
+        var buttons = p.buttons ?? new Btn[0];
+        bool scpScreen = p.scp != "";
+        int rows = (buttons.Length + 1) / 2;
+        float panelW = 1.6f, rowH = 0.2f;
+        float screenH = scpScreen ? 0.55f : 0f;
+        float panelH = 0.35f + screenH + rows * rowH + 0.1f;
+        var bodyMat = Mat("Console", C(0.2f, 0.22f, 0.25f), 0.25f, 0.2f);
+        Box("Base", t, new Vector3(0, 0.45f, 0.1f), new Vector3(panelW, 0.9f, 0.5f), bodyMat);
+        Box("Panel", t, new Vector3(0, 0.9f + panelH / 2f, 0.3f), new Vector3(panelW, panelH, 0.08f), bodyMat);
+        float top = 0.9f + panelH;
+        Text("Title", t, new Vector3(0, top - 0.17f, 0.25f), new Vector2(panelW - 0.1f, 0.25f), 1.4f, "<b>" + p.text + "</b>");
+        float y = top - 0.35f;
+        if (scpScreen)
+        {
+            Box("Screen", t, new Vector3(0, y - screenH / 2f, 0.255f), new Vector3(panelW - 0.1f, screenH - 0.05f, 0.01f), Unlit("StatusScreen", C(0.03f, 0.05f, 0.07f)), false);
+            var st = Text("Status", t, new Vector3(0, y - screenH / 2f, 0.245f), new Vector2(panelW - 0.2f, screenH - 0.1f), 1.2f, "SCP-" + p.scp);
+            RegisterLabel(p.scp, st);
+            y -= screenH;
+        }
+        var btnMat = Mat("Button", C(0.15f, 0.35f, 0.6f));
+        var redMat = Mat("ButtonRed", C(0.65f, 0.12f, 0.1f));
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            var b = buttons[i];
+            int row = i / 2, colIdx = i % 2;
+            bool alone = i == buttons.Length - 1 && buttons.Length % 2 == 1;
+            float x = alone ? 0f : (colIdx == 0 ? -0.39f : 0.39f);
+            float w = alone ? 1.5f : 0.74f;
+            var go = new GameObject("Button " + b.label);
+            go.transform.SetParent(t, false);
+            go.transform.localPosition = new Vector3(x, y - rowH * row - rowH / 2f, 0.23f);
+            go.AddComponent<BoxCollider>().size = new Vector3(w, rowH - 0.03f, 0.06f);
+            bool red = b.evt.Contains("Breach") || b.evt == "ToggleLockdown";
+            Box("Visual", go.transform, Vector3.zero, new Vector3(w, rowH - 0.03f, 0.05f), red ? redMat : btnMat, false);
+            Text("Label", go.transform, new Vector3(0, 0, -0.03f), new Vector2(w * 0.95f, rowH * 0.8f), 0.9f, b.label);
+            var sb = Add<SCPButton>(go);
+            sb.eventName = b.evt;
+            sb.click = Audio(go, "click", 0.5f, 6f);
+            pendingButtons.Add((sb, b.target));
+            InteractText(sb, b.label);
+        }
+        if (scpScreen)
+        {
+            var s = L.scps.First(x => x.id == p.scp);
+            var proc = Text("Procedure", t, new Vector3(0, 0.5f, -0.16f), new Vector2(panelW - 0.1f, 0.7f), 0.7f, "<b>Recontainment:</b> " + s.proc);
+            proc.alignment = TextAlignmentOptions.TopLeft;
+        }
+    }
+
+    static void RegisterLabel(string scp, TextMeshPro t)
+    {
+        if (!scpLabels.TryGetValue(scp, out var list)) scpLabels[scp] = list = new List<TextMeshPro>();
+        list.Add(t);
+    }
+
+    static GameObject MakePickup(Transform t, Vector3 colliderSize, Vector3 colliderCenter, string text)
+    {
+        var go = t.gameObject;
+        go.layer = LayerPickup;
+        var bc = go.AddComponent<BoxCollider>();
+        bc.size = colliderSize;
+        bc.center = colliderCenter;
+        var rb = go.AddComponent<Rigidbody>();
+        rb.mass = 0.3f;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
+        rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
+        var pk = go.AddComponent<VRCPickup>();
+        pk.AutoHold = VRC_Pickup.AutoHoldMode.Yes;
+        pk.InteractionText = text;
+        pk.UseText = "Use";
+        go.AddComponent<VRCObjectSync>();
+        foreach (Transform c in t.GetComponentsInChildren<Transform>(true)) c.gameObject.layer = LayerPickup;
+        return go;
+    }
+
+    static readonly Color[] CardColors =
+    {
+        C(0.3f, 0.3f, 0.3f), C(0.3f, 0.48f, 0.7f), C(0.75f, 0.58f, 0.05f), C(0.82f, 0.4f, 0.05f), C(0.7f, 0.1f, 0.08f), C(0.06f, 0.06f, 0.07f),
+    };
+
+    static void BuildKeycard(Transform t, Prop p)
+    {
+        t.position = new Vector3(p.x, p.y + 0.01f, p.z);
+        t.rotation = Quaternion.Euler(0, p.rot + UnityEngine.Random.Range(-15f, 15f), 0);
+        var body = Box("Card", t, Vector3.zero, new Vector3(0.12f, 0.006f, 0.08f), Mat("Card" + Mathf.Clamp(p.level, 0, 5), CardColors[Mathf.Clamp(p.level, 0, 5)]), false);
+        var stripe = Box("Stripe", t, new Vector3(0, 0.0035f, 0.022f), new Vector3(0.12f, 0.002f, 0.015f), Mat("CardStripe", C(0.9f, 0.9f, 0.9f)), false);
+        var top = Text("LabelTop", t, new Vector3(0, 0.0045f, -0.012f), new Vector2(0.11f, 0.04f), 0.5f, "LEVEL " + p.level);
+        top.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+        var bottom = Text("LabelBottom", t, new Vector3(0, -0.0045f, -0.012f), new Vector2(0.11f, 0.04f), 0.5f, "LEVEL " + p.level);
+        bottom.transform.localRotation = Quaternion.Euler(-90f, 180f, 0);
+        MakePickup(t, new Vector3(0.12f, 0.012f, 0.08f), Vector3.zero, "Keycard");
+        var k = Add<SCPKeycard>(t.gameObject);
+        k.homeLevel = p.level;
+        k.level = p.level;
+        k.body = body.GetComponent<Renderer>();
+        k.levelMaterials = Enumerable.Range(0, 6).Select(i => Mat("Card" + i, CardColors[i])).ToArray();
+        k.labels = new[] { top, bottom };
+        cards.Add(k);
+    }
+
+    static SCPItem BuildItem(Transform t, string type, float y)
+    {
+        t.position = new Vector3(t.position.x, y + 0.02f, t.position.z);
+        SCPItem it;
+        switch (type)
+        {
+            case "stungun":
+            {
+                var body = Mat("StunGun", C(0.18f, 0.18f, 0.2f));
+                var accent = Mat("StunAccent", C(0.95f, 0.75f, 0.1f));
+                Box("Body", t, new Vector3(0, 0.03f, 0), new Vector3(0.05f, 0.06f, 0.22f), body, false);
+                Box("Grip", t, new Vector3(0, -0.04f, -0.07f), new Vector3(0.04f, 0.1f, 0.05f), body, false).transform.localRotation = Quaternion.Euler(-15f, 0, 0);
+                Box("Stripe", t, new Vector3(0, 0.061f, 0), new Vector3(0.051f, 0.005f, 0.16f), accent, false);
+                Prim(PrimitiveType.Cylinder, "Barrel", t, new Vector3(0, 0.03f, 0.14f), new Vector3(0.03f, 0.03f, 0.03f), accent, false)
+                    .transform.localRotation = Quaternion.Euler(90f, 0, 0);
+                MakePickup(t, new Vector3(0.06f, 0.16f, 0.26f), new Vector3(0, 0, 0.01f), "Stun gun");
+                it = Add<SCPItem>(t.gameObject);
+                var muzzle = Child(t, "Muzzle");
+                muzzle.localPosition = new Vector3(0, 0.03f, 0.17f);
+                it.muzzle = muzzle;
+                var beamGo = new GameObject("Beam");
+                beamGo.transform.SetParent(t, false);
+                var lr = beamGo.AddComponent<LineRenderer>();
+                lr.sharedMaterial = Unlit("Beam", C(0.4f, 0.9f, 1f));
+                lr.useWorldSpace = true;
+                lr.positionCount = 2;
+                lr.startWidth = lr.endWidth = 0.025f;
+                lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                lr.receiveShadows = false;
+                lr.enabled = false;
+                it.beam = lr;
+                it.sound = Audio(t.gameObject, "zap", 0.6f, 15f);
+                break;
+            }
+            case "bag":
+                Prim(PrimitiveType.Sphere, "Bag", t, new Vector3(0, 0.12f, 0), new Vector3(0.3f, 0.24f, 0.3f), Mat("Burlap", C(0.55f, 0.45f, 0.3f), 0.03f, 0.3f), false);
+                Prim(PrimitiveType.Cylinder, "Cord", t, new Vector3(0, 0.02f, 0), new Vector3(0.22f, 0.01f, 0.22f), Mat("Cord", C(0.3f, 0.22f, 0.15f)), false);
+                MakePickup(t, new Vector3(0.3f, 0.24f, 0.3f), new Vector3(0, 0.12f, 0), "Head bag (SCP-096)");
+                it = Add<SCPItem>(t.gameObject);
+                break;
+            case "candy":
+                Prim(PrimitiveType.Sphere, "Candy", t, new Vector3(0, 0.04f, 0), Vector3.one * 0.07f, Unlit("Candy", C(1f, 0.35f, 0.6f)), false);
+                Prim(PrimitiveType.Sphere, "WrapL", t, new Vector3(-0.05f, 0.04f, 0), new Vector3(0.04f, 0.05f, 0.05f), Mat("Wrapper", C(0.95f, 0.95f, 0.5f)), false);
+                Prim(PrimitiveType.Sphere, "WrapR", t, new Vector3(0.05f, 0.04f, 0), new Vector3(0.04f, 0.05f, 0.05f), Mat("Wrapper", C(0.95f, 0.95f, 0.5f)), false);
+                MakePickup(t, new Vector3(0.15f, 0.08f, 0.08f), new Vector3(0, 0.04f, 0), "Candy (SCP-999)");
+                it = Add<SCPItem>(t.gameObject);
+                break;
+            case "decoy":
+            {
+                Box("Box", t, new Vector3(0, 0.06f, 0), new Vector3(0.12f, 0.12f, 0.12f), Mat("Decoy", C(0.25f, 0.3f, 0.25f)), false);
+                Prim(PrimitiveType.Cylinder, "Speaker", t, new Vector3(0, 0.06f, 0.061f), new Vector3(0.08f, 0.005f, 0.08f), Mat("Plastic", C(0.1f, 0.1f, 0.11f)), false)
+                    .transform.localRotation = Quaternion.Euler(90f, 0, 0);
+                var ind = Box("Indicator", t, new Vector3(0, 0.125f, 0), new Vector3(0.04f, 0.015f, 0.04f), Unlit("DecoyOff", C(0.15f, 0.05f, 0.05f)), false);
+                Text("Label", t, new Vector3(0, 0.06f, -0.062f), new Vector2(0.11f, 0.05f), 0.4f, "DECOY");
+                MakePickup(t, new Vector3(0.12f, 0.13f, 0.12f), new Vector3(0, 0.06f, 0), "Sound decoy (SCP-939)");
+                it = Add<SCPItem>(t.gameObject);
+                it.indicator = ind.GetComponent<Renderer>();
+                it.indicatorOn = Unlit("DecoyOn", C(1f, 0.15f, 0.1f));
+                it.indicatorOff = Unlit("DecoyOff", C(0.15f, 0.05f, 0.05f));
+                it.sound = Audio(t.gameObject, "beep", 1f, 30f);
+                break;
+            }
+            case "pill":
+                Prim(PrimitiveType.Capsule, "Pill", t, new Vector3(0, 0.02f, 0), new Vector3(0.025f, 0.02f, 0.025f), Unlit("Pill", C(0.85f, 0.08f, 0.08f)), false)
+                    .transform.localRotation = Quaternion.Euler(0, 0, 90f);
+                MakePickup(t, new Vector3(0.06f, 0.04f, 0.04f), new Vector3(0, 0.02f, 0), "SCP-500 pill");
+                it = Add<SCPItem>(t.gameObject);
+                break;
+            default:
+                Debug.LogWarning("SCP Foundation: unknown item " + type);
+                return null;
+        }
+        it.itemType = type;
+        items.Add(it);
+        return it;
+    }
+
+    static void Build914(Transform t)
+    {
+        var brass = Mat("914Brass", C(0.6f, 0.45f, 0.2f), 0.5f, 0.25f);
+        var iron = Mat("914Iron", C(0.25f, 0.24f, 0.22f), 0.5f, 0.2f);
+        var gearMat = Mat("914Gear", C(0.7f, 0.55f, 0.25f));
+        var go = t.gameObject;
+        Box("Body", t, new Vector3(0, 1.9f, 0.4f), new Vector3(6f, 3.8f, 1.6f), iron);
+        var gears = new List<Transform>();
+        for (int i = 0; i < 7; i++)
+        {
+            float gx = -2.4f + 0.8f * i, gy = 2.2f + 0.6f * Mathf.Sin(i * 1.7f);
+            var g = Prim(PrimitiveType.Cylinder, "Gear", t, new Vector3(gx, gy, -0.42f), new Vector3(0.7f + 0.2f * (i % 3), 0.04f, 0.7f + 0.2f * (i % 3)), gearMat, false).transform;
+            g.localRotation = Quaternion.Euler(90f, 0, 0);
+            for (int k = 0; k < 6; k++)
+            {
+                var tooth = Box("Tooth", g, new Vector3(Mathf.Sin(k * Mathf.PI / 3f) * 0.55f, 0, Mathf.Cos(k * Mathf.PI / 3f) * 0.55f), new Vector3(0.12f, 1f, 0.12f), gearMat, false);
+                tooth.transform.localRotation = Quaternion.Euler(0, k * 60f, 0);
+            }
+            gears.Add(g);
+        }
+        Text("Name", t, new Vector3(0, 3.55f, -0.41f), new Vector2(4f, 0.4f), 3f, "<b>SCP-914</b>");
+        Vector3 intakeC = new Vector3(-4.6f, 0, 0.4f), outputC = new Vector3(4.6f, 0, 0.4f);
+        foreach (var booth in new[] { (intakeC, "INTAKE"), (outputC, "OUTPUT") })
+        {
+            Vector3 c = booth.Item1;
+            string label = booth.Item2;
+            Box("Floor", t, c + new Vector3(0, 0.05f, 0), new Vector3(2.0f, 0.1f, 2.0f), iron);
+            Box("Back", t, c + new Vector3(0, 1.3f, 1.0f), new Vector3(2.0f, 2.6f, 0.15f), brass);
+            Box("SideL", t, c + new Vector3(-1.0f, 1.3f, 0), new Vector3(0.15f, 2.6f, 2.0f), brass);
+            Box("SideR", t, c + new Vector3(1.0f, 1.3f, 0), new Vector3(0.15f, 2.6f, 2.0f), brass);
+            Box("Roof", t, c + new Vector3(0, 2.65f, 0), new Vector3(2.15f, 0.1f, 2.15f), brass);
+            Box("Sign", t, c + new Vector3(0, 2.95f, -0.9f), new Vector3(1.6f, 0.4f, 0.05f), Mat("SignPlate", C(0.1f, 0.11f, 0.13f)), false);
+            Text("Label", t, c + new Vector3(0, 2.95f, -0.93f), new Vector2(1.5f, 0.35f), 2f, label);
+        }
+        var s = Add<SCP914>(go);
+        scp914 = s;
+        var wc = t.TransformPoint(intakeC);
+        s.intakeMin = new Vector3(wc.x - 0.9f, -0.5f, wc.z - 0.9f);
+        s.intakeMax = new Vector3(wc.x + 0.9f, 2.5f, wc.z + 0.9f);
+        var outT = Child(t, "Output");
+        outT.localPosition = outputC + new Vector3(0, 0.6f, 0);
+        s.output = outT;
+        s.gears = gears.ToArray();
+        s.sound = Audio(go, "machine", 0.9f, 30f);
+
+        // control panel: dial and buttons
+        var panel = Child(t, "Controls");
+        panel.localPosition = new Vector3(0, 0, -1.4f);
+        Box("Stand", panel, new Vector3(0, 0.55f, 0), new Vector3(1.8f, 1.1f, 0.5f), iron);
+        Box("Face", panel, new Vector3(0, 1.45f, 0.1f), new Vector3(1.8f, 0.8f, 0.1f), brass);
+        Text("Settings", panel, new Vector3(0, 1.75f, 0.04f), new Vector2(1.7f, 0.15f), 0.6f, "ROUGH   COARSE   1:1   FINE   VERY FINE");
+        var dial = Prim(PrimitiveType.Cylinder, "Dial", panel, new Vector3(0, 1.45f, 0.04f), new Vector3(0.35f, 0.02f, 0.35f), iron, false).transform;
+        dial.localRotation = Quaternion.Euler(90f, 0, 0);
+        var needlePivot = Child(panel, "Needle");
+        needlePivot.localPosition = new Vector3(0, 1.45f, 0.02f);
+        Box("Pointer", needlePivot, new Vector3(0, 0.12f, 0), new Vector3(0.03f, 0.24f, 0.01f), Unlit("Needle", C(0.9f, 0.1f, 0.05f)), false);
+        s.dialNeedle = needlePivot;
+        s.dialLabel = Text("Setting", panel, new Vector3(0, 1.2f, 0.04f), new Vector2(1f, 0.15f), 0.9f, "1:1");
+        var btn = Mat("Button", C(0.15f, 0.35f, 0.6f));
+        foreach (var ctl in new[] { ("<", "DialLeft", -0.65f), (">", "DialRight", 0.65f), ("REFINE", "Run", 0f) })
+        {
+            string label = ctl.Item1, evt = ctl.Item2;
+            float x = ctl.Item3;
+            var b = new GameObject("Button " + evt);
+            b.transform.SetParent(panel, false);
+            b.transform.localPosition = evt == "Run" ? new Vector3(0, 0.95f, 0.02f) : new Vector3(x, 1.45f, 0.02f);
+            var size = evt == "Run" ? new Vector3(0.6f, 0.16f, 0.06f) : new Vector3(0.25f, 0.25f, 0.06f);
+            b.AddComponent<BoxCollider>().size = size;
+            Box("Visual", b.transform, Vector3.zero, size, evt == "Run" ? Mat("ButtonRed", C(0.65f, 0.12f, 0.1f)) : btn, false);
+            Text("Label", b.transform, new Vector3(0, 0, -0.035f), new Vector2(size.x * 0.9f, size.y * 0.8f), 1f, label);
+            var sb = Add<SCPButton>(b);
+            sb.target = s;
+            sb.eventName = evt;
+            sb.click = Audio(b, "click", 0.5f, 6f);
+            InteractText(sb, evt == "Run" ? "Refine" : (evt == "DialLeft" ? "Turn dial left" : "Turn dial right"));
+        }
+    }
+
+    static void Build500(Transform t)
+    {
+        Prim(PrimitiveType.Cylinder, "Pedestal", t, new Vector3(0, 0.5f, 0), new Vector3(0.6f, 0.5f, 0.6f), Mat("Pedestal", C(0.75f, 0.75f, 0.78f)), true);
+        Prim(PrimitiveType.Cylinder, "Jar", t, new Vector3(0.12f, 1.1f, 0.1f), new Vector3(0.16f, 0.1f, 0.16f), glassMat, false);
+        Prim(PrimitiveType.Cylinder, "Lid", t, new Vector3(0.12f, 1.21f, 0.1f), new Vector3(0.17f, 0.012f, 0.17f), Mat("Lid", C(0.8f, 0.1f, 0.1f)), false);
+        for (int i = 0; i < 6; i++)
+            Prim(PrimitiveType.Capsule, "Pill", t, new Vector3(0.08f + 0.02f * i, 1.03f, 0.08f + 0.01f * (i % 3)), new Vector3(0.025f, 0.02f, 0.025f), Unlit("Pill", C(0.85f, 0.08f, 0.08f)), false);
+        var pt = Place("SCP-500 Pill", props, t.position.x - 0.12f, 0, t.position.z - 0.08f, 0);
+        BuildItem(pt, "pill", 1.0f);
+    }
+
+    static string CreditsText()
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.Append("<b>SCP FOUNDATION - SITE-19 (fan-made)</b>\n<size=70%>");
+        sb.Append("Report as staff or Class-D at the console. Grab a keycard at reception. SCPs breach at random; ");
+        sb.Append("follow the procedure on each SCP's plaque to recontain it. Running gets you heard by SCP-939. Don't look at SCP-096's face.\n\n");
+        sb.Append("Based on the SCP Foundation (scpwiki.com), licensed CC BY-SA 3.0:\n");
+        foreach (var s in L.scps) sb.Append("SCP-" + s.id + " \"" + s.title + "\"  " + s.url + "\n");
+        sb.Append("Authors of each article are listed on its page. This world and its derived content are shared under CC BY-SA 3.0.");
+        sb.Append("</size>");
+        return sb.ToString();
+    }
+
+    // ------------------------------------------------------------------ systems
+
+    static void BuildSystems()
+    {
+        var sys = Child(root, "Systems");
+        var fgo = Child(sys, "Facility").gameObject;
+        facility = Add<SCPFacility>(fgo);
+        facility.lampMaterial = lampMat;
+        facility.siren = Audio(fgo, "siren", 0.25f, 10f, true, false);
+
+        nav = Add<SCPNav>(Child(sys, "Nav").gameObject);
+        nav.roomX0 = L.rooms.Select(r => r.x0).ToArray();
+        nav.roomZ0 = L.rooms.Select(r => r.z0).ToArray();
+        nav.roomX1 = L.rooms.Select(r => r.x1).ToArray();
+        nav.roomZ1 = L.rooms.Select(r => r.z1).ToArray();
+        nav.roomName = L.rooms.Select(r => r.name).ToArray();
+        nav.roomZone = L.rooms.Select(r => r.zone).ToArray();
+        nav.nodeX = L.navX;
+        nav.nodeZ = L.navZ;
+        nav.nodeRoom = L.navRoom;
+        nav.adjStart = L.navStart;
+        nav.adj = L.navAdj;
+
+        var pgo = Child(sys, "Local Player").gameObject;
+        player = Add<SCPPlayer>(pgo);
+        player.nav = nav;
+        player.deathSound = Audio(pgo, "death", 0.7f, 5f, false, false);
+        player.stingSound = Audio(pgo, "sting", 0.7f, 5f, false, false);
+        var hud = Child(pgo.transform, "HUD");
+        player.hud = hud;
+        player.hudText = Text("Message", hud, Vector3.zero, new Vector2(0.55f, 0.22f), 0.16f, "", hudFontMat);
+        player.hudStatus = Text("Status", hud, new Vector3(0, -0.14f, 0), new Vector2(0.55f, 0.05f), 0.12f, "", hudFontMat);
+        foreach (var tx in new[] { player.hudText, player.hudStatus })
+        {
+            tx.fontSizeMin = 0.01f;
+            tx.outlineWidth = 0.2f;
+        }
+        hud.gameObject.SetActive(false);
+    }
+
+    static void Wire()
+    {
+        facility.player = player;
+        facility.entities = entities.Values.OrderBy(e => e.scpId).ToArray();
+        facility.doors = doors.ToArray();
+        facility.cellBlockDoors = cellBlockDoors.ToArray();
+        facility.cards = cards.ToArray();
+        facility.items = items.ToArray();
+        facility.boards = boards.ToArray();
+        player.facility = facility;
+        player.lobbySpawn = lobbySpawn;
+        player.medicalSpawn = medicalSpawn;
+        player.classDSpawns = classDSpawns.ToArray();
+        player.pocketArrive = pocketArrive;
+        player.pocketEscape = pocketEscape;
+        foreach (var d in doors) d.facility = facility;
+        foreach (var c in cards) c.facility = facility;
+        foreach (var i in items) i.facility = facility;
+        foreach (var x in pocketExits) x.player = player;
+        if (scp914 != null) scp914.facility = facility;
+        foreach (var kv in entities)
+        {
+            var e = kv.Value;
+            e.facility = facility;
+            e.nav = nav;
+            e.cellDoors = cellDoorsByScp.TryGetValue(kv.Key, out var cd) ? cd.ToArray() : new SCPDoor[0];
+            e.statusLabels = scpLabels.TryGetValue(kv.Key, out var labels) ? labels.ToArray() : new TextMeshPro[0];
+        }
+        foreach (var pb in pendingButtons)
+        {
+            SCPButton b = pb.Item1;
+            string target = pb.Item2;
+            if (target == "facility" || target == "prison") b.target = facility;
+            else if (target == "player") b.target = player;
+            else if (target.StartsWith("scp:") && entities.TryGetValue(target.Substring(4), out var e)) b.target = e;
+            else Debug.LogWarning("SCP Foundation: button target not found: " + target);
+        }
+    }
+
+    static void SetupScene()
+    {
+        var desc = Object.FindObjectOfType<VRCSceneDescriptor>();
+        if (desc == null) desc = new GameObject("VRCWorld").AddComponent<VRCSceneDescriptor>();
+        desc.spawns = new[] { lobbySpawn };
+        desc.RespawnHeightY = -30f;
+        var camGo = new GameObject("ReferenceCamera");
+        camGo.transform.SetParent(root, false);
+        var cam = camGo.AddComponent<Camera>();
+        cam.nearClipPlane = 0.02f;
+        cam.farClipPlane = 220f;
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = new Color(0.02f, 0.02f, 0.025f);
+        cam.enabled = false;
+        desc.ReferenceCamera = camGo;
+        EditorUtility.SetDirty(desc);
+
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.Linear;
+        RenderSettings.fogColor = new Color(0.04f, 0.04f, 0.045f);
+        RenderSettings.fogStartDistance = 25f;
+        RenderSettings.fogEndDistance = 90f;
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.6f, 0.6f, 0.6f);
+        RenderSettings.skybox = null;
+        foreach (var l in Object.FindObjectsOfType<Light>()) if (l.type == LightType.Directional) l.enabled = false;
+    }
+
+    static void MarkStatic(Transform t)
+    {
+        foreach (var tr in t.GetComponentsInChildren<Transform>(true))
+            GameObjectUtility.SetStaticEditorFlags(tr.gameObject, StaticEditorFlags.BatchingStatic);
+    }
+
+    // ------------------------------------------------------------------ UdonSharp glue (reflection keeps this working across U# versions)
+
+    internal static readonly string[] Scripts = { "SCPFacility", "SCPEntity", "SCPDoor", "SCPKeycard", "SCPItem", "SCPPlayer",
+                                                  "SCPNav", "SCPButton", "SCP914", "SCPPocketExit" };
+
+    /// <summary>Makes the U# program asset for each script. created = true when any were new (they compile first).</summary>
+    internal static bool EnsureProgramAssets(out bool created)
+    {
+        created = false;
+        foreach (var s in Scripts)
+        {
+            string asset = Root + "/Scripts/" + s + ".asset";
+            if (AssetDatabase.LoadAssetAtPath<UdonSharpProgramAsset>(asset) != null) continue;
+            var script = AssetDatabase.LoadAssetAtPath<MonoScript>(Root + "/Scripts/" + s + ".cs");
+            if (script == null) { Debug.LogError("SCP Foundation: missing script " + s); return false; }
+            var pa = ScriptableObject.CreateInstance<UdonSharpProgramAsset>();
+            pa.sourceCsScript = script;
+            AssetDatabase.CreateAsset(pa, asset);
+            created = true;
+        }
+        if (created)
+        {
+            AssetDatabase.SaveAssets();
+            var m = typeof(UdonSharpProgramAsset).GetMethod("CompileAllCsPrograms", BindingFlags.Public | BindingFlags.Static);
+            if (m != null) m.Invoke(null, m.GetParameters().Select(p => p.ParameterType == typeof(bool) ? (object)true : p.DefaultValue).ToArray());
+        }
+        return true;
+    }
+
+    static Type EditorUtil => FindAnyType("UdonSharpEditor.UdonSharpEditorUtility");
+
+    static Type FindAnyType(string full) => AppDomain.CurrentDomain.GetAssemblies()
+        .Select(a => a.GetType(full)).FirstOrDefault(t => t != null);
+
+    static void Setup(UdonSharpBehaviour b)
+    {
+        var m = EditorUtil?.GetMethods(BindingFlags.Public | BindingFlags.Static).FirstOrDefault(x => x.Name == "RunBehaviourSetup");
+        if (m == null) return;
+        var ps = m.GetParameters();
+        var args = new object[ps.Length];
+        args[0] = b;
+        for (int i = 1; i < ps.Length; i++) args[i] = ps[i].HasDefaultValue ? ps[i].DefaultValue : null;
+        m.Invoke(null, args);
+    }
+
+    static VRC.Udon.UdonBehaviour Backing(UdonSharpBehaviour b)
+    {
+        var m = EditorUtil?.GetMethod("GetBackingUdonBehaviour", BindingFlags.Public | BindingFlags.Static);
+        return m?.Invoke(null, new object[] { b }) as VRC.Udon.UdonBehaviour;
+    }
+
+    static void Sync(UdonSharpBehaviour b)
+    {
+        var m = EditorUtil?.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .FirstOrDefault(x => x.Name == "CopyProxyToUdon" && x.GetParameters().Length >= 1);
+        if (m != null)
+        {
+            var ps = m.GetParameters();
+            var args = new object[ps.Length];
+            args[0] = b;
+            for (int i = 1; i < ps.Length; i++) args[i] = ps[i].HasDefaultValue ? ps[i].DefaultValue : null;
+            m.Invoke(null, args);
+        }
+        EditorUtility.SetDirty(b);
+        var u = Backing(b);
+        if (u != null) EditorUtility.SetDirty(u);
+    }
+}
+#endif
