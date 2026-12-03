@@ -24,7 +24,7 @@ using VRC.SDK3.Components;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public class SCPObject : UdonSharpBehaviour
 {
-    public const int DISPENSER = 1, COMPEL = 2, HEAL = 3, TRACKER = 4, AI = 5, TV = 6, POD = 7, FORGET = 8, FEED = 9, DISPLAY = 10, READ = 11, CHAIR = 12;
+    public const int DISPENSER = 1, COMPEL = 2, HEAL = 3, TRACKER = 4, AI = 5, TV = 6, POD = 7, FORGET = 8, FEED = 9, DISPLAY = 10, READ = 11, CHAIR = 12, RESET = 13, REWRITE = 14, CALM = 15;
 
     public SCPFacility facility;
     public string scpId = "";
@@ -99,6 +99,26 @@ public class SCPObject : UdonSharpBehaviour
                 p.ShowFor(Head() + Line() + "\n<size=70%>(Look again? Press again to keep watching.)</size>", 6f);
                 return;
             case READ: ReadBook(p); return;
+            case RESET:      // SCP-2000
+                if (Time.time < _armedUntil) { p.Show(Head() + "SCP-2000 is still cycling. Wait " + Mathf.CeilToInt(_armedUntil - Time.time) + " s."); return; }
+                _armedUntil = Time.time + 120f;
+                if (facility != null) facility.RecontainAll();
+                p.ShowFor(Head() + Line() + "\n<color=#80c0ff>The site is restored. Every SCP is back in its cell, as if nothing had happened.</color>", 7f);
+                return;
+            case REWRITE:    // SCP-1968
+            {
+                if (Time.time < _armedUntil) { p.Show(Head() + "The torus is still bent. Wait " + Mathf.CeilToInt(_armedUntil - Time.time) + " s."); return; }
+                string who = facility != null ? facility.RewriteOne() : "";
+                if (who == "") { p.ShowFor(Head() + "You turn the torus over. Nothing needs rewriting: every SCP is contained.", 5f); return; }
+                _armedUntil = Time.time + 60f;
+                p.ShowFor(Head() + Line() + "\n<color=#c0a0ff>" + who + " never breached. It has always been in its cell.</color>", 7f);
+                return;
+            }
+            case CALM:       // SCP-122
+                p.Protect(30f);
+                p.Heal();
+                p.ShowFor(Head() + Line() + "\n<color=#ffe080>For 30 seconds, nothing can hurt you.</color>", 6f);
+                return;
             case CHAIR:
                 p.HealHp();
                 p.ShowFor(Head() + Line() + "\n<color=#60ff60>You feel completely rested. Your wounds are gone.</color>", 6f);
@@ -298,7 +318,7 @@ public class SCPObject : UdonSharpBehaviour
                 _compel += 0.25f;
                 p.StartEffect("slow", 1f);
                 if (_compel >= 6f) { _compel = 0f; p.Die(deathCause); return; }
-                p.ShowFor("<color=#ff6060>You feel compelled to finish the composition...</color>\n<b>" + Mathf.CeilToInt(6f - _compel) + "</b>  <size=70%>Walk away!</size>", 1f);
+                p.ShowFor("<color=#ff6060>" + (scpId == "140" ? "You feel compelled to write in it, in your own blood..." : "You feel compelled to finish the composition...") + "</color>\n<b>" + Mathf.CeilToInt(6f - _compel) + "</b>  <size=70%>Walk away!</size>", 1f);
             }
             else _compel = 0f;
         }

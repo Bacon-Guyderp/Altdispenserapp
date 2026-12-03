@@ -106,6 +106,24 @@ public class SCPFacility : UdonSharpBehaviour
         Announce("Friendly fire is now <b>" + (friendlyFire ? "ON" : "OFF") + "</b>" + (friendlyFire ? ": guns can hurt people." : ": guns only affect SCPs."));
     }
 
+    /// <summary>SCP-1968: history is rewritten so one breach never happened (Apollyon first, then Keter). Returns its name, or "".</summary>
+    public string RewriteOne()
+    {
+        if (entities == null) return "";
+        SCPEntity best = null;
+        int bestW = -1;
+        for (int i = 0; i < entities.Length; i++)
+        {
+            SCPEntity e = entities[i];
+            if (e == null || !e.IsBreached()) continue;
+            int w = e.objectClass == "Apollyon" ? 10 : e.ClassWeight();
+            if (w > bestW) { bestW = w; best = e; }
+        }
+        if (best == null) return "";
+        best.Recontain("never breached: SCP-1968 rewrote history");
+        return best.Name();
+    }
+
     public void RecontainAll()
     {
         if (entities != null)

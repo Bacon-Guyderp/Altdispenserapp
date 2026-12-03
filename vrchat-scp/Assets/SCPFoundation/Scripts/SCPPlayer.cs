@@ -132,6 +132,8 @@ public class SCPPlayer : UdonSharpBehaviour
         if (z == "EZ") return "Entrance Zone";
         if (z == "LCZ") return "Light Containment Zone";
         if (z == "HCZ") return "Heavy Containment Zone";
+        if (z == "SHCZ") return "<color=#ff4040>Super Heavy Containment Zone</color>";
+        if (z == "UHCZ") return "<color=#c060ff>Ultra Heavy Containment Zone</color>";
         if (z == "PRISON") return "Class-D Containment Zone";
         if (z == "PD" || z == "D1499") return "???";
         return z;
@@ -165,6 +167,12 @@ public class SCPPlayer : UdonSharpBehaviour
         if (health <= 0) { Die(cause); return; }
         if (stingSound != null && amount >= 10) stingSound.Play();
         if (Time.time > _msgUntil - 4f) ShowFor("<color=#ff5050>-" + amount + " HP</color>  <size=70%>(" + cause + ")</size>", 1.2f);
+    }
+
+    /// <summary>SCP-122: nothing can hurt you for a while.</summary>
+    public void Protect(float seconds)
+    {
+        if (Time.time + seconds > _safeUntil) _safeUntil = Time.time + seconds;
     }
 
     public void HealHp()

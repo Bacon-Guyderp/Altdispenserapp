@@ -230,6 +230,8 @@ public static class SCPWorldBuilder
             case "GYM":        return new Style { floor = C(0.62f, 0.45f, 0.26f), wall = C(0.78f, 0.72f, 0.62f), ceil = C(0.6f, 0.6f, 0.6f), floorGrid = 0.25f, wallGrid = 0.5f };
             case "CAFE":       return new Style { floor = C(0.75f, 0.74f, 0.7f), wall = C(0.84f, 0.78f, 0.62f), ceil = C(0.82f, 0.82f, 0.8f), floorGrid = 0.5f, wallGrid = 0f };
             case "D1499":      return new Style { floor = C(0.1f, 0.1f, 0.12f), wall = C(0.05f, 0.05f, 0.07f), ceil = C(0.18f, 0.02f, 0.02f), floorGrid = 4f, wallGrid = 0f };
+            case "SHCZ":       return new Style { floor = C(0.16f, 0.15f, 0.15f), wall = C(0.32f, 0.3f, 0.3f), ceil = C(0.2f, 0.19f, 0.19f), floorGrid = 2f, wallGrid = 1f };
+            case "UHCZ":       return new Style { floor = C(0.1f, 0.09f, 0.13f), wall = C(0.22f, 0.2f, 0.28f), ceil = C(0.12f, 0.11f, 0.15f), floorGrid = 2f, wallGrid = 1f };
             case "PD":         return new Style { floor = C(0.09f, 0.06f, 0.05f), wall = C(0.14f, 0.1f, 0.08f), ceil = C(0.05f, 0.04f, 0.04f), floorGrid = 3f, wallGrid = 3f };
         }
         return new Style { floor = C(0.5f, 0.5f, 0.5f), wall = C(0.8f, 0.8f, 0.8f), ceil = C(0.7f, 0.7f, 0.7f), floorGrid = 1f };
@@ -387,6 +389,8 @@ public static class SCPWorldBuilder
             case "LCZ": return C(0.85f, 0.7f, 0.1f);
             case "HCZ": return C(0.65f, 0.15f, 0.1f);
             case "PRISON": return C(0.85f, 0.45f, 0.1f);
+            case "SHCZ": return C(0.9f, 0.05f, 0.05f);
+            case "UHCZ": return C(0.55f, 0.2f, 0.85f);
         }
         return C(0.2f, 0.2f, 0.2f);
     }
@@ -1137,7 +1141,8 @@ public static class SCPWorldBuilder
     static int pdExitIndex;
     static readonly List<SCPPocketExit> pocketExits = new List<SCPPocketExit>();
 
-    static Color ClassColor(string cls) => cls == "Keter" ? C(0.7f, 0.08f, 0.06f) : cls == "Euclid" ? C(0.85f, 0.6f, 0.05f) : C(0.15f, 0.55f, 0.2f);
+    static Color ClassColor(string cls) => cls == "Apollyon" ? C(0.25f, 0.02f, 0.02f) : cls == "Thaumiel" ? C(0.35f, 0.15f, 0.55f) :
+                                           cls == "Keter" ? C(0.7f, 0.08f, 0.06f) : cls == "Euclid" ? C(0.85f, 0.6f, 0.05f) : C(0.15f, 0.55f, 0.2f);
 
     static void BuildConsole(Transform t, Prop p)
     {

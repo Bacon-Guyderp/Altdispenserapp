@@ -334,6 +334,25 @@ for k in range(5):
     wing_cell(f"hnw_w{k}", "HCZ", -12, 158 + 10 * k, -2, 168 + 10 * k, "E", 4.2)
 for k in range(5):
     wing_cell(f"hnw_e{k}", "HCZ", 2, 158 + 10 * k, 12, 168 + 10 * k, "W", 4.2)
+# Super Heavy Containment Zone: past Checkpoint C (Level 4) at the end of the HCZ North Wing. The worst Keters.
+room("shcz_chk", "Checkpoint HCZ / SHCZ", "SHCZ", -4, 208, 4, 214, h=3.6, style="CHECKPOINT")
+opening(0, 208, "checkpoint", width=2.4, level=4, name="Checkpoint C")
+opening(0, 214, "checkpoint", width=2.4, level=4, name="Checkpoint C")
+room("shcz", "Super Heavy Containment Corridor", "SHCZ", -2, 214, 2, 258, h=5.0)
+for k in range(4):
+    wing_cell(f"sh_w{k}", "SHCZ", -14, 216 + 10 * k, -2, 226 + 10 * k, "E", 5.0)
+for k in range(4):
+    wing_cell(f"sh_e{k}", "SHCZ", 2, 216 + 10 * k, 14, 226 + 10 * k, "W", 5.0)
+# Ultra Heavy Containment Zone: past Checkpoint D (Level 5). Apollyon and Thaumiel.
+room("uhcz_chk", "Checkpoint SHCZ / UHCZ", "UHCZ", -4, 258, 4, 264, h=3.6, style="CHECKPOINT")
+opening(0, 258, "checkpoint", width=2.4, level=5, name="Checkpoint D")
+opening(0, 264, "checkpoint", width=2.4, level=5, name="Checkpoint D")
+room("uhcz", "Ultra Heavy Containment Corridor", "UHCZ", -2, 264, 2, 300, h=5.5)
+for k in range(4):
+    wing_cell(f"uh_w{k}", "UHCZ", -14, 264 + 9 * k, -2, 273 + 9 * k, "E", 5.0)
+for k in range(4):
+    wing_cell(f"uh_e{k}", "UHCZ", 2, 264 + 9 * k, 14, 273 + 9 * k, "W", 5.0)
+
 # the LCZ East Wing's southbound leg continues (8 more Safe / Euclid chambers)
 for k in range(5, 9):
     wing_cell(f"lew_w{k}", "LCZ", 55, 81 - 9 * k, 64, 90 - 9 * k, "E", 3.6)
@@ -395,7 +414,7 @@ for sid, kind, cls, title, cell, (ox, oz), breach, desc, proc in SCP_INFO:
 
 KGEN, KOBJ = 10, 11
 AI = dict(hunt=0, statue=1, friend=2, flee=3)
-RECON = dict(subdue=0, follow=1, restrain=2, catch=3)
+RECON = dict(subdue=0, follow=1, restrain=2, catch=3, none=4)     # none: Apollyon, only a Thaumiel SCP stops it
 
 
 def part(shape, pos, scale, col, m=0, rot=(0, 0, 0), tag=""):
@@ -859,9 +878,116 @@ MODELS["2845"] = [Cp((0, 1.2, 0), (0.6, 1.0, 0.6), "#0c0c0e", rot=(90, 0, 0)), S
                  + [Sp((dx, 1.8 + dy, 1.08), (0.05, 0.05, 0.03), "#f0f0f0", m=1) for dx, dy in ((-0.1, 0), (0.1, 0), (0, 0.1), (-0.06, -0.1), (0.06, -0.1), (0, -0.02))]
 MODELS["017"] = humanoid("#000000", "#000000", 0.7) + [Cy((0, 0.01, 0), (1.6, 0.01, 1.6), "#000000")]
 
+# ---- Super Heavy Containment: the most dangerous Keters
+NEW_SCPS += [
+    ("1000", "Keter", "Bigfoot", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        lethal=True, hp=12, chase=3.6, wander=1.6, sense=28, voice="growl", death="SCP-1000"),
+     "A nocturnal, highly intelligent species of ape. They hate humanity, and every human who sees one is in danger.",
+     "Fast and strong. 12 hits (rifles and shotguns help), then press <b>Escort</b> while it is subdued."),
+    ("1440", "Keter", "The Old Man from Nowhere", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        lethal=True, regen=True, hp=10, chase=1.5, wander=0.8, sense=30, voice="scrape", death="SCP-1440 (everything near him falls apart)"),
+     "An elderly man. Anything connected to humanity that he stays near for long is destroyed: buildings, towns, people.",
+     "Slow, but he heals and never stops coming. 10 hits, then press <b>Escort</b> while he is down."),
+    ("2521", "Keter", "(its title is not written down)", dict(kind=KGEN, ai="hunt", recon="restrain", press="Restrain (keep watching it)",
+        lethal=True, chase=3.0, wander=1.4, sense=20, voice="scrape", death="SCP-2521 (it took you)"),
+     "An entity documented only in pictures. It takes anyone who writes or speaks about it, along with the words.",
+     "Bullets do nothing. Don't talk about it. Keep it in sight and press <b>Restrain</b> 3 times."),
+    ("1983", "Keter", "Doorway to Nowhere", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        lethal=True, hp=8, chase=3.2, wander=1.2, sense=22, voice="growl", death="SCP-1983 (it took your heart)"),
+     "A farmhouse doorway into a shifting dimension. Shadow creatures from beyond it take human hearts.",
+     "A creature from beyond the doorway is loose. 8 hits, then press <b>Escort</b> while it is subdued."),
+    ("2317", "Keter", "A Door to Another World", dict(kind=KOBJ, press="Look at the door", death="SCP-2317 (you stepped through)", lines=[
+        "A wooden door in a frame, standing on its own. Through the gaps you see a salt flat under a white sky.",
+        "You hear chains through the door. Something very large is moving on the other side."]),
+     "A wooden door and frame that opens onto a salt flat, where something enormous is held by chains.",
+     "Does not breach. Never step through the door."),
+    ("1548", "Keter", "The Star, the Hateful", dict(kind=KOBJ, press="Watch the solar feed", death="SCP-1548 (it noticed you)", lines=[
+        "The telescope feed shows the Sun's south pole. Something there is drawing a symbol. It is directed at you.",
+        "The feed fills with static shaped like a face. You feel hated, personally."]),
+     "Recurring symbols at the Sun's south pole, and something out there that hates humanity with a burning passion.",
+     "Never watch its feed twice in a row."),
+    ("140", "Keter", "An Incomplete Chronicle", dict(kind=KOBJ, press="Look at the book", death="SCP-140 (you wrote yourself into the Daevas' history)", lines=[
+        "\"A Chronicle of the Daevas.\" The last page ends mid-sentence. You feel the urge to finish it."]),
+     "A book, \"A Chronicle of the Daevas\". Any blood or ink that touches it adds to the history, and the history comes true.",
+     "Keep away from it: stand next to it too long and you're compelled to write in it."),
+    ("2718", "Keter", "What Happens After", dict(kind=KOBJ, press="Read the file", death="SCP-2718 (you learned what happens after)", lines=[
+        "COGNITOHAZARD WARNING. The first page says: \"Stop reading.\"",
+        "You read one sentence about what happens after death. You wish you hadn't."]),
+     "A cognitohazardous file about what happens after death. The file itself is the danger.",
+     "Never read it twice in a row."),
+]
+# ---- Ultra Heavy Containment: Apollyon (cannot be contained) and Thaumiel (used to contain everything else)
+NEW_SCPS += [
+    ("4891", "Apollyon", "A Great Pestilence", dict(kind=KGEN, ai="hunt", recon="none", press="Inspect",
+        lethal=True, infects=True, chase=2.6, wander=1.4, sense=22, voice="sting",
+        touch="The flies are on you. You're infected."),
+     "A species of coffin fly that spreads from host to host on contact, and through anyone who so much as sees one.",
+     "Cannot be contained. Its touch infects (take <b>SCP-500</b> within 45 s). Undo the breach with <b>SCP-1968</b> or reset the site with <b>SCP-2000</b>."),
+    ("3999", "Apollyon", "I Am At The Center of Everything That Happens To Me", dict(kind=KGEN, ai="hunt", recon="none", press="Inspect",
+        lethal=True, chase=3.0, wander=1.4, sense=24, voice="laugh", death="SCP-3999 (it happened to you)"),
+     "It can't be documented consistently: every attempt turns into a story about the researcher assigned to it.",
+     "Cannot be contained. Undo the breach with <b>SCP-1968</b> or reset the site with <b>SCP-2000</b>."),
+    ("4005", "Apollyon", "The Holy and Heavenly City of Fabled China", dict(kind=KOBJ, press="Look into the lamp",
+        death="SCP-4005 (you went on the pilgrimage)", lines=[
+        "Deep inside the lit lamp is a city of gold and jade. A road leads to it. You want very much to walk it."]),
+     "An unbreakable glass lamp. Anyone who looks into it while it's lit sees a city, sets out on a pilgrimage to it, and is never seen again.",
+     "Look once at most. Look twice and you go on the pilgrimage."),
+    ("2000", "Thaumiel", "Deus Ex Machina", dict(kind=KOBJ, press="Initiate reset", lines=[
+        "Somewhere far below Yellowstone, machines wake up and begin rebuilding the world as it was.",
+        "The reset protocol runs. For a moment, everyone in the site remembers a different day."]),
+     "A hidden installation built to rebuild human civilization after an extinction event.",
+     "Press it to <b>reset the site</b>: every breached SCP, Apollyon included, is back in its cell. Needs 2 minutes to cycle."),
+    ("1968", "Thaumiel", "Global Retrocausality Torus", dict(kind=KOBJ, press="Turn the torus", lines=[
+        "The bronze torus bends in your hands. You remember things differently now."]),
+     "A bronze torus that rewrites history when it is deformed. Everyone's memories change to match.",
+     "Press it to <b>rewrite history</b>: the worst breach (Apollyon first) never happened. Needs 1 minute to unbend."),
+    ("179", "Thaumiel", "Sauelsuesor", dict(kind=KOBJ, press="Watch the solar feed", lines=[]),
+     "A colossal woman sitting near the Sun. She points at threats approaching the Earth.",
+     "Watch her feed: she points out every breached SCP in the site."),
+    ("122", "Thaumiel", "no more monsters", dict(kind=KOBJ, press="Switch on the night light", lines=[
+        "A little star-shaped night light glows. Everything feels safe. The monsters can't come in."]),
+     "A star-shaped plastic night light. While it's on near a child, nothing within 20 km is frightening, and nothing frightening can get in.",
+     "Switch it on: for 30 seconds nothing can hurt you, and it calms whatever is wrong with you."),
+    ("3000", "Thaumiel", "Anantashesha", dict(kind=KOBJ, press="Take a dose of Y-909", lines=[
+        "You take a small dose of Y-909, the compound harvested from the serpent. Your head clears."]),
+     "A vast serpent-like entity in the Bay of Bengal. A compound harvested from it, Y-909, is used as the Foundation's strongest amnestic.",
+     "Take a dose: it cures infections and anything else wrong with you. Don't look at the serpent itself for long."),
+]
+
+MODELS["1000"] = humanoid("#4a3424", "#5a402a", 1.2, EYES(1.98 * 1.2, 0.33, col="#ffcc40", dx=0.09, size=0.05))
+MODELS["1440"] = humanoid("#c8b8a0", "#6a6a6a", 0.9, [Cy((0.35, 0.6, 0.1), (0.04, 0.6, 0.04), "#5a4030")])
+MODELS["2521"] = [Cp((0, 1.3, 0), (0.5, 0.9, 0.35), "#050505"), Sp((0, 2.15, 0), (0.35, 0.35, 0.35), "#050505")] + [
+    Cp((0.35 * sx, 1.4 + 0.25 * k, 0.05), (0.08, 0.45, 0.08), "#050505", rot=(0, 0, sx * (30 + 20 * k))) for sx in (-1, 1) for k in range(3)]
+MODELS["1983"] = [Cp((0, 1.2, 0), (0.55, 1.0, 0.4), "#0a0a10", m=2), Sp((0, 2.05, 0), (0.4, 0.45, 0.4), "#0a0a10", m=2)] \
+                 + EYES(2.05, 0.19, col="#ffffff", dx=0.1, size=0.05)
+MODELS["2317"] = [B((-0.55, 1.15, 0), (0.12, 2.3, 0.15), "#5a3e26"), B((0.55, 1.15, 0), (0.12, 2.3, 0.15), "#5a3e26"),
+                  B((0, 2.35, 0), (1.22, 0.12, 0.15), "#5a3e26"), B((0, 1.12, -0.02), (0.98, 2.24, 0.05), "#6b4a2c"),
+                  Sp((0.38, 1.1, 0.04), (0.06, 0.06, 0.04), "#c9a227")]
+MODELS["1548"] = [B((0, 0.55, 0), (1.2, 1.1, 0.6), "#2a2d33"), B((0, 1.45, 0.05), (1.1, 0.7, 0.08), "#111111"),
+                  B((0, 1.45, 0.1), (0.95, 0.55, 0.01), "#ff8a20", m=1), Sp((0, 1.45, 0.11), (0.3, 0.3, 0.02), "#fff0a0", m=1)]
+MODELS["140"] = [B((0, 0.55, 0), (0.5, 1.1, 0.4), "#3a2618"), B((0, 1.13, 0.02), (0.44, 0.07, 0.34), "#5a1010", rot=(-15, 0, 0)),
+                 B((0, 1.17, 0.02), (0.4, 0.01, 0.31), "#e8dcc0", rot=(-15, 0, 0))]
+MODELS["2718"] = [B((0, 0.6, 0), (0.6, 1.2, 0.6), "#5a5d63"), B((0, 1.22, 0), (0.32, 0.03, 0.24), "#e8e0c8"),
+                  B((0, 1.24, 0), (0.24, 0.005, 0.08), "#c01010", m=1)]
+MODELS["4891"] = [Sp((0.4 * (i % 3 - 1) + 0.07 * (i % 2), 0.9 + 0.35 * (i // 3) + 0.05 * (i % 2), 0.3 * ((i * 7) % 3 - 1)),
+                     (0.08, 0.08, 0.08), "#1a1a12") for i in range(15)] + [Sp((0, 1.3, 0), (0.9, 1.1, 0.9), "#202018", m=2)]
+MODELS["3999"] = humanoid("#d0d0d0", "#1a1a1a", 1.0, [B((0, 2.0, 0.2), (0.5, 0.05, 0.05), "#ff2020", m=1),
+                                                       Sp((0, 1.3, 0.3), (0.3, 0.3, 0.05), "#ff2020", m=1)])
+MODELS["4005"] = pedestal(1.0, 0.5) + [Sp((0, 1.2, 0), (0.3, 0.35, 0.3), "#cfe8f0", m=2), Sp((0, 1.2, 0), (0.12, 0.12, 0.12), "#ffd070", m=1),
+                                       Cy((0, 1.42, 0), (0.08, 0.06, 0.08), "#c9a227")]
+MODELS["2000"] = [B((0, 0.6, 0), (2.0, 1.2, 0.8), "#2a2d33"), B((0, 1.6, -0.3), (2.0, 0.8, 0.2), "#1e2126"),
+                  B((0, 1.6, -0.19), (1.8, 0.6, 0.01), "#2060c0", m=1), B((0.6, 1.22, 0.15), (0.3, 0.04, 0.2), "#c01010", m=1)]
+MODELS["1968"] = pedestal(1.0, 0.5) + [Cy((0, 1.04, 0), (0.3, 0.04, 0.3), "#b07a30"), Cy((0, 1.05, 0), (0.15, 0.045, 0.15), "#1a1a1a")]
+MODELS["179"] = [B((0, 0.55, 0), (1.4, 1.1, 0.6), "#2a2d33"), B((0, 1.5, 0.05), (1.3, 0.8, 0.08), "#111111"),
+                 B((0, 1.5, 0.1), (1.15, 0.65, 0.01), "#ffb030", m=1), Cp((0.25, 1.5, 0.11), (0.08, 0.22, 0.02), "#3a2010")]
+MODELS["122"] = [B((0, 0.4, 0), (0.6, 0.8, 0.5), "#c8b89a"), Sp((0, 0.92, 0), (0.25, 0.25, 0.08), "#ffe680", m=1)]
+MODELS["3000"] = [B((0, 0.5, 0), (3.0, 1.0, 1.6), "#20303a"), B((0, 1.6, 0), (3.0, 1.2, 1.6), "#3a6a80", m=2),
+                  Cp((0, 1.5, 0), (0.35, 1.4, 0.35), "#2a3a30", rot=(0, 0, 90)), Sp((1.25, 1.55, 0), (0.45, 0.4, 0.4), "#2a3a30")]
+
 # ------------------------------------------------------------------ what each in-cell SCP actually does
 # omode: 1 dispenser, 2 compel, 3 heal, 4 tracker, 5 AI, 6 TV, 7 pod, 8 forget, 9 camera feed, 10 display (the SCP is an item)
-OM = dict(dispenser=1, compel=2, heal=3, tracker=4, ai=5, tv=6, pod=7, forget=8, feed=9, display=10, read=11, chair=12)
+OM = dict(dispenser=1, compel=2, heal=3, tracker=4, ai=5, tv=6, pod=7, forget=8, feed=9, display=10, read=11, chair=12,
+          reset=13, rewrite=14, calm=15)
 
 
 def stock(item, label="", effect="", shape="", color="", tag="", level=0, type_="item"):
@@ -919,6 +1045,16 @@ OBJ_FUNC = {
     "207": dict(omode="dispenser", tray=(0, 0.62, 0.42), press="Take a bottle", pool=[
         stock("food", "a bottle of SCP-207 cola", "boost", "can", "#2a120a") for _ in range(3)]),
     "1025": dict(omode="read", press="Read a page"),
+    "2317": dict(omode="pod", hazard=(0, 0, 0.15), hrange=0.55),
+    "1548": dict(omode="feed"),
+    "140": dict(omode="compel", hazard=(0, 0, 0), hrange=2.0),
+    "2718": dict(omode="feed"),
+    "4005": dict(omode="feed"),
+    "2000": dict(omode="reset"),
+    "1968": dict(omode="rewrite"),
+    "179": dict(omode="tracker"),
+    "122": dict(omode="calm"),
+    "3000": dict(omode="heal"),
     "1609": dict(omode="chair", press="Sit down"),
 }
 OBJ_PROC = {
@@ -962,12 +1098,17 @@ WING_ORDER = ["294", "1162", "261", "458", "330", "529",          # LCZ, north
               "1048", "2006", "055", "002",                       # HCZ, south
               "019", "008", "610", "247", "811",                  # HCZ North Wing, west
               "280", "1013", "4666", "2845", "017",               # HCZ North Wing, east
+              "1000", "1440", "2521", "1983",                     # SHCZ, west
+              "2317", "1548", "140", "2718",                      # SHCZ, east
+              "4891", "3999", "4005", "2000",                     # UHCZ, west
+              "1968", "179", "122", "3000",                       # UHCZ, east
               "268", "207", "1499", "148", "1025",                # LCZ, southbound leg (continued)
               "1609", "513", "018"]
-assert len(WING_ORDER) == len(wing_cells) == len(NEW_SCPS) == 48
+assert len(WING_ORDER) == len(wing_cells) == len(NEW_SCPS) == 64
 FACE_YAW = {"S": 180, "N": 0, "E": 90, "W": -90}      # an SCP faces its cell door
 WING_LEVEL = {("LCZ", "Safe"): 1, ("LCZ", "Euclid"): 2, ("LCZ", "Keter"): 3,
-              ("HCZ", "Safe"): 3, ("HCZ", "Euclid"): 3, ("HCZ", "Keter"): 4}
+              ("HCZ", "Safe"): 3, ("HCZ", "Euclid"): 3, ("HCZ", "Keter"): 4,
+              ("SHCZ", "Keter"): 4, ("UHCZ", "Apollyon"): 5, ("UHCZ", "Thaumiel"): 5}
 
 new_info = {n[0]: n for n in NEW_SCPS}
 for sid, (cid, side, x0, z0, x1, z1, zone) in zip(WING_ORDER, wing_cells):
@@ -1079,7 +1220,7 @@ office_desks("archives", 1, cards=(1,))
 props[:] = [p for p in props if p["item"] != "pill_info"]
 
 # Site Director's console (Administration, level 3 door).
-prop("console", -13.2, 18, W, text="SITE DIRECTOR CONTROL", buttons=[
+prop("console", -13.2, 20.1, W, text="SITE DIRECTOR CONTROL", buttons=[
     btn("Breach: random SCP", "facility", "BreachRandom"),
     btn("Random breaches on/off", "facility", "ToggleRandom"),
     btn("Facility lockdown on/off", "facility", "ToggleLockdown"),
@@ -1088,7 +1229,7 @@ prop("console", -13.2, 18, W, text="SITE DIRECTOR CONTROL", buttons=[
     btn("Friendly fire on/off", "facility", "ToggleFriendlyFire"),
 ]) 
 # Breach testing: one button per SCP that can breach (a wide console next to the Site Director's)
-prop("console", -13.2, 15.65, W, w=2.9, text="BREACH TESTING", buttons=[
+prop("console", -13.2, 16.25, W, w=4.3, text="BREACH TESTING", buttons=[
     btn(f"Breach SCP-{s}", f"scp:{s}", "AdminBreach") for s in BREACHABLE])
 prop("status", -8, 21.7, N, w=4.5, h=2.6, y=1.9)
 prop("status", 6, 21.7, N, w=4.5, h=2.6, y=1.9)          # Security
@@ -1234,6 +1375,22 @@ prop("ammo", 1.5, 163.0, W)
 prop("table", -1.4, 163.0, W, w=1.6, d=0.7)
 prop("gun", -1.4, 162.6, W, item="smg", y=0.79)
 prop("item", -1.4, 163.4, W, item="medkit", y=0.79)
+
+# Super Heavy / Ultra Heavy Containment: checkpoint signs and the last gear before them
+prop("sign", 0, 207.75, N, w=4.4, h=0.55, y=3.4, text="<color=#ff4040><b>SUPER HEAVY CONTAINMENT</b></color>  -  Level 4")
+prop("sign", 0, 214.25, S, w=3.4, h=0.45, y=3.2, text="HCZ NORTH WING")
+prop("sign", 0, 257.75, N, w=4.4, h=0.55, y=3.4, text="<color=#c060ff><b>ULTRA HEAVY CONTAINMENT</b></color>  -  Level 5")
+prop("sign", 0, 264.25, S, w=3.4, h=0.45, y=3.2, text="SUPER HEAVY CONTAINMENT")
+prop("sign", 0, 299.75, N, w=3.6, h=0.6, y=3.6, text="<b>APOLLYON</b> cannot be contained.\n<size=70%>Use the <b>THAUMIEL</b> SCPs: 1968 and 2000.</size>")
+for cz in (211.0, 261.0):
+    prop("table", -3.0, cz, W, w=2.4, d=0.8)
+    prop("ammo", 3.3, cz, E)
+prop("gun", -3.0, 210.3, W, item="rifle", y=0.79)
+prop("gun", -3.0, 211.0, W, item="shotgun", y=0.79)
+prop("item", -3.0, 211.7, W, item="pill", y=0.79)
+prop("item", -3.0, 260.3, W, item="medkit", y=0.79)
+prop("item", -3.0, 261.0, W, item="pill", y=0.79)
+prop("item", -3.0, 261.7, W, item="pill", y=0.79)
 
 # SCP-1499-1: a dark plain, huge black buildings, tall figures that watch you
 prop("mask_arrive", 332, -9, N)
@@ -1533,7 +1690,7 @@ with open(os.path.join(ASSETS, "Data", "layout.json"), "w") as f:
 from PIL import Image, ImageDraw, ImageFont
 
 ZONE_COL = {"EZ": (214, 196, 150), "LCZ": (205, 210, 214), "HCZ": (150, 150, 160), "PRISON": (222, 160, 90),
-            "PD": (40, 30, 30), "D1499": (30, 30, 40)}
+            "PD": (40, 30, 30), "D1499": (30, 30, 40), "SHCZ": (110, 100, 100), "UHCZ": (95, 85, 115)}
 DOOR_COL = {"door": (60, 120, 200), "checkpoint": (220, 160, 0), "cell": (220, 40, 40), "bars": (120, 70, 20),
             "arch": None, "window": (120, 200, 230)}
 
@@ -1574,7 +1731,8 @@ def draw_plan(path, scale, labels, size=None):
         d.rectangle([a, b], fill=col if col else ZONE_COL[rooms[o["a"]]["zone"]])
     for s in scps:
         x, y = P(s["x"], s["z"])
-        col = {"Safe": (40, 170, 60), "Euclid": (230, 170, 0), "Keter": (200, 20, 20)}[s["cls"]]
+        col = {"Safe": (40, 170, 60), "Euclid": (230, 170, 0), "Keter": (200, 20, 20), "Apollyon": (20, 20, 20),
+               "Thaumiel": (140, 60, 220)}[s["cls"]]
         rr = scale * 1.2
         d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=col, outline=(0, 0, 0))
         if labels or True:
@@ -1610,7 +1768,7 @@ def draw_plan(path, scale, labels, size=None):
             d.multiline_text((x, y), "\n".join(lines), fill=col, font=f, anchor="mm", align="center")
     ft = font(int(scale * 2.2))
     for txt, (x, z) in {"ENTRANCE\nZONE": (0, -5), "LIGHT\nCONTAINMENT": (36, 62),
-                        "HEAVY\nCONTAINMENT": (-35, 128), "CLASS-D\nCONTAINMENT ZONE": (-75, 95)}.items():
+                        "HEAVY\nCONTAINMENT": (-35, 128), "SUPER HEAVY\nCONTAINMENT": (-32, 236), "ULTRA HEAVY\nCONTAINMENT": (-32, 282), "CLASS-D\nCONTAINMENT ZONE": (-75, 95)}.items():
         d.multiline_text(P(x, z), txt, fill=(235, 235, 235), font=ft, anchor="mm", align="center")
     if size:
         canvas = Image.new("RGB", size, (24, 26, 30))

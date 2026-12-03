@@ -21,7 +21,7 @@ public class SCPEntity : UdonSharpBehaviour
     // generic SCPs: how they move...
     public const int AI_HUNT = 0, AI_STATUE = 1, AI_FRIEND = 2, AI_FLEE = 3;
     // ...and how they are recontained
-    public const int R_SUBDUE = 0, R_FOLLOW = 1, R_RESTRAIN = 2, R_CATCH = 3;
+    public const int R_SUBDUE = 0, R_FOLLOW = 1, R_RESTRAIN = 2, R_CATCH = 3, R_NONE = 4;   // R_NONE: Apollyon, only a Thaumiel SCP stops it
     // states
     public const int CONTAINED = 0, BREACHED = 1, STUNNED = 2, ENRAGED = 3, LURED = 4, FOLLOWING = 5, TRIGGERED = 6;
 
@@ -115,6 +115,7 @@ public class SCPEntity : UdonSharpBehaviour
 
     public int ClassWeight()
     {
+        if (objectClass == "Apollyon") return 1;    // rare, thankfully
         if (objectClass == "Keter") return 3;
         if (objectClass == "Euclid") return 2;
         return 1;
@@ -192,6 +193,8 @@ public class SCPEntity : UdonSharpBehaviour
     private string ZoneText()
     {
         if (homeZone == "HCZ") return "Heavy Containment Zone";
+        if (homeZone == "SHCZ") return "Super Heavy Containment Zone";
+        if (homeZone == "UHCZ") return "Ultra Heavy Containment Zone";
         if (homeZone == "LCZ") return "Light Containment Zone";
         if (homeZone == "EZ") return "Entrance Zone";
         return homeZone;
@@ -270,6 +273,9 @@ public class SCPEntity : UdonSharpBehaviour
     {
         switch (reconMode)
         {
+            case R_NONE:
+                Tell("<b>" + Name() + "</b> is <color=#ff3030>Apollyon</color> class: it cannot be contained by hand.\nUse a Thaumiel SCP in the Ultra Heavy Containment Zone: <b>SCP-1968</b> rewrites history to undo its breach, <b>SCP-2000</b> resets the whole site.");
+                return;
             case R_SUBDUE:
                 if (state != STUNNED) { Tell("Subdue it first: hit it <b>" + hp + "</b> more times with " + WeaponName(weapon) + "."); return; }
                 Recontain("was subdued and escorted back to its cell " + Who());
