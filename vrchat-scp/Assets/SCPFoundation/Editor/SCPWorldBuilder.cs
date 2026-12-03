@@ -69,10 +69,11 @@ public static class SCPWorldBuilder
     static readonly List<SCPItem> items = new List<SCPItem>();
     static readonly List<SCPObject> objects = new List<SCPObject>();
     static readonly List<SCPItem> cameras = new List<SCPItem>();
+    static readonly List<SCPGun> guns = new List<SCPGun>();
     static readonly List<TextMeshPro> boards = new List<TextMeshPro>();
     static readonly List<Transform> classDSpawns = new List<Transform>();
     static readonly List<(SCPButton b, string target)> pendingButtons = new List<(SCPButton, string)>();
-    static Transform lobbySpawn, medicalSpawn, pocketArrive, pocketEscape;
+    static Transform lobbySpawn, medicalSpawn, pocketArrive, pocketEscape, maskArrive;
     static readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
 
     [MenuItem("SCP Foundation/Build Facility", priority = 10)]
@@ -143,11 +144,11 @@ public static class SCPWorldBuilder
     static void Reset()
     {
         mats.Clear(); entities.Clear(); scpLabels.Clear(); doors.Clear(); cellBlockDoors.Clear();
-        cards.Clear(); items.Clear(); objects.Clear(); cameras.Clear(); boards.Clear(); classDSpawns.Clear(); pendingButtons.Clear(); clips.Clear();
+        cards.Clear(); items.Clear(); objects.Clear(); cameras.Clear(); guns.Clear(); boards.Clear(); classDSpawns.Clear(); pendingButtons.Clear(); clips.Clear();
         cellDoorsByScp.Clear(); pocketExits.Clear();
         facility = null; player = null; nav = null; scp914 = null; props = null; doorsRoot = null;
         pdExitIndex = 0;
-        lobbySpawn = medicalSpawn = pocketArrive = pocketEscape = null;
+        lobbySpawn = medicalSpawn = pocketArrive = pocketEscape = maskArrive = null;
     }
 
     // ------------------------------------------------------------------ materials, sounds
@@ -228,6 +229,7 @@ public static class SCPWorldBuilder
             case "DCELL":      return new Style { floor = C(0.4f, 0.4f, 0.4f), wall = C(0.64f, 0.6f, 0.55f), ceil = C(0.5f, 0.5f, 0.5f), floorGrid = 1f, wallGrid = 0.5f };
             case "GYM":        return new Style { floor = C(0.62f, 0.45f, 0.26f), wall = C(0.78f, 0.72f, 0.62f), ceil = C(0.6f, 0.6f, 0.6f), floorGrid = 0.25f, wallGrid = 0.5f };
             case "CAFE":       return new Style { floor = C(0.75f, 0.74f, 0.7f), wall = C(0.84f, 0.78f, 0.62f), ceil = C(0.82f, 0.82f, 0.8f), floorGrid = 0.5f, wallGrid = 0f };
+            case "D1499":      return new Style { floor = C(0.1f, 0.1f, 0.12f), wall = C(0.05f, 0.05f, 0.07f), ceil = C(0.18f, 0.02f, 0.02f), floorGrid = 4f, wallGrid = 0f };
             case "PD":         return new Style { floor = C(0.09f, 0.06f, 0.05f), wall = C(0.14f, 0.1f, 0.08f), ceil = C(0.05f, 0.04f, 0.04f), floorGrid = 3f, wallGrid = 3f };
         }
         return new Style { floor = C(0.5f, 0.5f, 0.5f), wall = C(0.8f, 0.8f, 0.8f), ceil = C(0.7f, 0.7f, 0.7f), floorGrid = 1f };
@@ -914,9 +916,10 @@ public static class SCPWorldBuilder
             case "classd_spawn": classDSpawns.Add(Place("Class-D Spawn", root, p.x, 0, p.z, p.rot)); return;
             case "pd_arrive": pocketArrive = Place("Pocket Arrival", root, p.x, 0, p.z, p.rot); return;
             case "pd_escape": pocketEscape = Place("Pocket Escape", root, p.x, 0, p.z, p.rot); return;
+            case "mask_arrive": maskArrive = Place("SCP-1499 Arrival", root, p.x, 0, p.z, p.rot); return;
         }
         bool dynamic = p.type == "keycard" || p.type == "item" || p.type == "console" || p.type == "status" || p.type == "plaque" || p.type == "scpstatus" ||
-                       p.type == "scp914" || p.type == "scp500" || p.type == "pd_exit";
+                       p.type == "scp914" || p.type == "scp500" || p.type == "pd_exit" || p.type == "gun" || p.type == "ammo";
         var t = Place(p.type, dynamic ? props : env, p.x, p.y, p.z, p.rot);
         switch (p.type)
         {
@@ -1079,6 +1082,21 @@ public static class SCPWorldBuilder
             case "console": BuildConsole(t, p); break;
             case "keycard": BuildKeycard(t, p); break;
             case "item": BuildItem(t, p.item, p.y, p); break;
+            case "gun": BuildGun(t, p.item, p.y); break;
+            case "ammo": BuildAmmo(t); break;
+            case "figure":      // SCP-1499-1: tall, thin, black figures
+            {
+                var black = Mat("Figure1499", C(0.02f, 0.02f, 0.03f));
+                float h = p.h > 0f ? p.h : 2.6f;
+                Prim(PrimitiveType.Capsule, "Body", t, new Vector3(0, h * 0.42f, 0), new Vector3(0.45f, h * 0.42f, 0.35f), black, true);
+                Prim(PrimitiveType.Sphere, "Head", t, new Vector3(0, h * 0.9f, 0), new Vector3(0.32f, 0.38f, 0.32f), black, false);
+                Prim(PrimitiveType.Capsule, "ArmL", t, new Vector3(-0.32f, h * 0.55f, 0), new Vector3(0.1f, h * 0.28f, 0.1f), black, false);
+                Prim(PrimitiveType.Capsule, "ArmR", t, new Vector3(0.32f, h * 0.55f, 0), new Vector3(0.1f, h * 0.28f, 0.1f), black, false);
+                break;
+            }
+            case "monolith":    // SCP-1499-1's huge black buildings
+                Box("Monolith", t, new Vector3(0, p.h / 2f, 0), new Vector3(p.w, p.h, p.d), Mat("Monolith", C(0.03f, 0.03f, 0.04f)));
+                break;
             case "scp914": Build914(t); break;
             case "scp500": Build500(t); break;
             case "acidvat":
@@ -1390,6 +1408,71 @@ public static class SCPWorldBuilder
                 MakePickup(t, new Vector3(0.06f, 0.03f, 0.06f), new Vector3(0, 0.01f, 0), "SCP-714 (jaded ring)");
                 it = Add<SCPItem>(t.gameObject);
                 break;
+            case "medkit":
+            {
+                Box("Case", t, new Vector3(0, 0.06f, 0), new Vector3(0.24f, 0.12f, 0.16f), Mat("Medkit", C(0.92f, 0.92f, 0.9f)), false);
+                var red = Unlit("MedCross", C(0.85f, 0.08f, 0.08f));
+                Box("CrossA", t, new Vector3(0, 0.121f, 0), new Vector3(0.1f, 0.004f, 0.03f), red, false);
+                Box("CrossB", t, new Vector3(0, 0.121f, 0), new Vector3(0.03f, 0.004f, 0.1f), red, false);
+                MakePickup(t, new Vector3(0.24f, 0.13f, 0.16f), new Vector3(0, 0.06f, 0), "Medkit");
+                it = Add<SCPItem>(t.gameObject);
+                it.sound = Audio(t.gameObject, "click", 0.6f, 8f);
+                break;
+            }
+            case "cap":
+            {
+                var m = Mat("Cap268", C(0.28f, 0.22f, 0.18f));
+                Prim(PrimitiveType.Sphere, "Crown", t, new Vector3(0, 0.05f, 0), new Vector3(0.2f, 0.12f, 0.22f), m, false);
+                Box("Brim", t, new Vector3(0, 0.02f, 0.12f), new Vector3(0.2f, 0.01f, 0.08f), m, false);
+                MakePickup(t, new Vector3(0.22f, 0.1f, 0.3f), new Vector3(0, 0.04f, 0.04f), "SCP-268 (Cap of Neglect)");
+                it = Add<SCPItem>(t.gameObject);
+                break;
+            }
+            case "ball":
+            {
+                Prim(PrimitiveType.Sphere, "Ball", t, new Vector3(0, 0.05f, 0), Vector3.one * 0.1f, Unlit("Ball018", C(1f, 0.15f, 0.15f)), false);
+                MakePickup(t, Vector3.one * 0.1f, new Vector3(0, 0.05f, 0), "SCP-018 (Super Ball)");
+                Object.DestroyImmediate(t.GetComponent<BoxCollider>());
+                var sc = t.gameObject.AddComponent<SphereCollider>();
+                sc.radius = 0.05f;
+                sc.center = new Vector3(0, 0.05f, 0);
+                var bounce = new PhysicMaterial("SuperBall") { bounciness = 1f, dynamicFriction = 0.05f, staticFriction = 0.05f,
+                                                              bounceCombine = PhysicMaterialCombine.Maximum, frictionCombine = PhysicMaterialCombine.Minimum };
+                sc.sharedMaterial = bounce;
+                it = Add<SCPItem>(t.gameObject);
+                it.sound = Audio(t.gameObject, "click", 0.8f, 20f);
+                break;
+            }
+            case "mask":
+            {
+                var m = Mat("GasMask", C(0.2f, 0.22f, 0.2f));
+                Prim(PrimitiveType.Sphere, "Face", t, new Vector3(0, 0.07f, 0), new Vector3(0.18f, 0.14f, 0.2f), m, false);
+                var lens = Mat("Lens", C(0.35f, 0.4f, 0.45f));
+                Prim(PrimitiveType.Cylinder, "LensL", t, new Vector3(-0.045f, 0.1f, 0.09f), new Vector3(0.05f, 0.01f, 0.05f), lens, false).transform.localRotation = Quaternion.Euler(90f, 0, 0);
+                Prim(PrimitiveType.Cylinder, "LensR", t, new Vector3(0.045f, 0.1f, 0.09f), new Vector3(0.05f, 0.01f, 0.05f), lens, false).transform.localRotation = Quaternion.Euler(90f, 0, 0);
+                Prim(PrimitiveType.Cylinder, "Filter", t, new Vector3(0, 0.03f, 0.11f), new Vector3(0.07f, 0.03f, 0.07f), m, false).transform.localRotation = Quaternion.Euler(90f, 0, 0);
+                MakePickup(t, new Vector3(0.18f, 0.16f, 0.24f), new Vector3(0, 0.07f, 0.02f), "SCP-1499 (gas mask)");
+                it = Add<SCPItem>(t.gameObject);
+                break;
+            }
+            case "telekill":
+            {
+                var m = Mat("Telekill", C(0.5f, 0.52f, 0.55f), 0.1f, 0.15f);
+                Prim(PrimitiveType.Sphere, "Helmet", t, new Vector3(0, 0.06f, 0), new Vector3(0.22f, 0.14f, 0.26f), m, false);
+                MakePickup(t, new Vector3(0.22f, 0.12f, 0.26f), new Vector3(0, 0.06f, 0), "SCP-148 (Telekill helmet)");
+                it = Add<SCPItem>(t.gameObject);
+                break;
+            }
+            case "cowbell":
+            {
+                var m = Mat("Cowbell", C(0.42f, 0.32f, 0.2f));
+                Box("Bell", t, new Vector3(0, 0.07f, 0), new Vector3(0.1f, 0.14f, 0.08f), m, false);
+                Prim(PrimitiveType.Cylinder, "Loop", t, new Vector3(0, 0.15f, 0), new Vector3(0.05f, 0.01f, 0.05f), m, false);
+                MakePickup(t, new Vector3(0.1f, 0.17f, 0.08f), new Vector3(0, 0.08f, 0), "SCP-513 (a cowbell)");
+                it = Add<SCPItem>(t.gameObject);
+                it.sound = Audio(t.gameObject, "beep", 0.8f, 25f);
+                break;
+            }
             case "bag":
                 Prim(PrimitiveType.Sphere, "Bag", t, new Vector3(0, 0.12f, 0), new Vector3(0.3f, 0.24f, 0.3f), Mat("Burlap", C(0.55f, 0.45f, 0.3f), 0.03f, 0.3f), false);
                 Prim(PrimitiveType.Cylinder, "Cord", t, new Vector3(0, 0.02f, 0), new Vector3(0.22f, 0.01f, 0.22f), Mat("Cord", C(0.3f, 0.22f, 0.15f)), false);
@@ -1436,6 +1519,102 @@ public static class SCPWorldBuilder
         }
         items.Add(it);
         return it;
+    }
+
+    // ------------------------------------------------------------------ guns
+
+    static void BuildGun(Transform t, string kind, float y)
+    {
+        t.position = new Vector3(t.position.x, y + 0.04f, t.position.z);
+        var dark = Mat("GunMetal", C(0.12f, 0.12f, 0.13f));
+        var grip = Mat("GunGrip", C(0.2f, 0.18f, 0.16f));
+        string name; int dmg, hits, mag, res, pellets = 1; float delay, reload, spread, len, range = 60f; bool auto = false; string snd = "shot";
+        switch (kind)
+        {
+            case "smg": name = "SMG"; dmg = 12; hits = 1; mag = 30; res = 120; delay = 0.09f; reload = 1.8f; spread = 2f; len = 0.38f; auto = true; break;
+            case "rifle": name = "Assault rifle"; dmg = 25; hits = 2; mag = 30; res = 90; delay = 0.12f; reload = 2.2f; spread = 1f; len = 0.75f; auto = true; snd = "heavyshot"; break;
+            case "shotgun": name = "Shotgun"; dmg = 12; hits = 3; mag = 6; res = 24; pellets = 8; delay = 0.8f; reload = 2.6f; spread = 6f; len = 0.8f; range = 30f; snd = "heavyshot"; break;
+            default: name = "Pistol"; dmg = 20; hits = 1; mag = 12; res = 48; delay = 0.2f; reload = 1.5f; spread = 0.8f; len = 0.2f; break;
+        }
+        // model: +z is the barrel
+        Box("Receiver", t, new Vector3(0, 0.04f, len * 0.35f - 0.05f), new Vector3(0.045f, 0.07f, len * 0.7f), dark, false);
+        Prim(PrimitiveType.Cylinder, "Barrel", t, new Vector3(0, 0.055f, len * 0.75f - 0.05f), new Vector3(0.025f, len * 0.2f, 0.025f), dark, false)
+            .transform.localRotation = Quaternion.Euler(90f, 0, 0);
+        Box("Grip", t, new Vector3(0, -0.04f, 0), new Vector3(0.04f, 0.11f, 0.05f), grip, false).transform.localRotation = Quaternion.Euler(-15f, 0, 0);
+        if (kind != "pistol") Box("Mag", t, new Vector3(0, -0.04f, 0.1f), new Vector3(0.03f, kind == "shotgun" ? 0.03f : 0.12f, 0.05f), dark, false);
+        if (kind == "rifle" || kind == "shotgun") Box("Stock", t, new Vector3(0, 0.02f, -0.15f), new Vector3(0.04f, 0.08f, 0.2f), grip, false);
+        if (kind == "shotgun") Box("Pump", t, new Vector3(0, 0.02f, len * 0.5f), new Vector3(0.05f, 0.04f, 0.15f), grip, false);
+        float zMin = kind == "rifle" || kind == "shotgun" ? -0.25f : -0.04f, zMax = len * 0.95f;
+        MakePickup(t, new Vector3(0.06f, 0.18f, zMax - zMin), new Vector3(0, 0.01f, (zMin + zMax) / 2f), name);
+        var pk = t.GetComponent<VRCPickup>();
+        pk.orientation = VRC_Pickup.PickupOrientation.Gun;
+        pk.AutoHold = VRC_Pickup.AutoHoldMode.Yes;
+        var gripPoint = Child(t, "GunGrip");
+        gripPoint.localPosition = new Vector3(0, -0.03f, 0);
+        pk.ExactGun = gripPoint;
+        var rb = t.GetComponent<Rigidbody>();
+        rb.mass = 1.2f;
+        var g = Add<SCPGun>(t.gameObject);
+        g.gunName = name; g.damage = dmg; g.scpHits = hits; g.magSize = mag; g.reserveMax = res; g.ammo = mag; g.reserve = res;
+        g.fireDelay = delay; g.reloadTime = reload; g.spread = spread; g.pellets = pellets; g.automatic = auto; g.range = range;
+        var muzzle = Child(t, "Muzzle");
+        muzzle.localPosition = new Vector3(0, 0.055f, zMax + 0.02f);
+        g.muzzle = muzzle;
+        var tracerMat = Unlit("Tracer", C(1f, 0.85f, 0.45f));
+        var tracers = new LineRenderer[pellets];
+        for (int i = 0; i < pellets; i++)
+        {
+            var go = new GameObject("Tracer");
+            go.transform.SetParent(t, false);
+            var lr = go.AddComponent<LineRenderer>();
+            lr.sharedMaterial = tracerMat;
+            lr.useWorldSpace = true;
+            lr.positionCount = 2;
+            lr.startWidth = 0.012f;
+            lr.endWidth = 0.006f;
+            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lr.receiveShadows = false;
+            lr.enabled = false;
+            tracers[i] = lr;
+        }
+        g.tracers = tracers;
+        var flash = Prim(PrimitiveType.Sphere, "Flash", muzzle, Vector3.zero, Vector3.one * 0.08f, Unlit("MuzzleFlash", C(1f, 0.8f, 0.3f)), false);
+        var light = flash.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = new Color(1f, 0.75f, 0.4f);
+        light.range = 4f;
+        light.intensity = 2f;
+        flash.SetActive(false);
+        g.flash = flash;
+        g.shotSound = Audio(t.gameObject, snd, 0.9f, 60f);
+        g.reloadSound = Audio(t.gameObject, "reload", 0.6f, 10f);
+        g.drySound = Audio(t.gameObject, "dry", 0.6f, 8f);
+        var txt = Text("Ammo", t, new Vector3(0.03f, 0.06f, 0f), new Vector2(0.08f, 0.03f), 0.25f, mag + " / " + res);
+        txt.transform.localRotation = Quaternion.Euler(0, -90f, 0);
+        g.ammoText = txt;
+        var netGo = new GameObject("Net");
+        netGo.transform.SetParent(t, false);
+        var net = Add<SCPGunNet>(netGo);
+        net.gun = g;
+        g.net = net;
+        guns.Add(g);
+    }
+
+    static void BuildAmmo(Transform t)
+    {
+        var green = Mat("AmmoCrate", C(0.25f, 0.3f, 0.2f), 0.25f, 0.3f);
+        Box("Crate", t, new Vector3(0, 0.3f, 0), new Vector3(1.0f, 0.6f, 0.6f), green);
+        Box("Lid", t, new Vector3(0, 0.62f, 0), new Vector3(1.02f, 0.04f, 0.62f), Mat("GunMetal", C(0.12f, 0.12f, 0.13f)));
+        Text("Label", t, new Vector3(0, 0.35f, 0.31f), new Vector2(0.9f, 0.3f), 1.2f, "<b>AMMO</b>").transform.localRotation = Quaternion.Euler(0, 180f, 0);
+        var go = new GameObject("Refill");
+        go.transform.SetParent(t, false);
+        go.transform.localPosition = new Vector3(0, 0.66f, 0);
+        go.AddComponent<BoxCollider>().size = new Vector3(1.0f, 0.1f, 0.6f);
+        var sb = Add<SCPButton>(go);
+        sb.eventName = "RefillAmmo";
+        sb.click = Audio(go, "reload", 0.5f, 6f);
+        pendingButtons.Add((sb, "player"));
+        InteractText(sb, "Refill the gun in your hand");
     }
 
     static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpper(s[0]) + s.Substring(1);
@@ -1593,6 +1772,10 @@ public static class SCPWorldBuilder
         facility.cellBlockDoors = cellBlockDoors.ToArray();
         facility.cards = cards.ToArray();
         facility.items = items.ToArray();
+        facility.guns = guns.ToArray();
+        facility.cap = items.FirstOrDefault(i => i.itemType == "cap");
+        foreach (var g in guns) { g.facility = facility; g.net.facility = facility; }
+        player.maskArrive = maskArrive;
         facility.boards = boards.ToArray();
         player.facility = facility;
         player.lobbySpawn = lobbySpawn;
@@ -1669,7 +1852,7 @@ public static class SCPWorldBuilder
     // ------------------------------------------------------------------ UdonSharp glue (reflection keeps this working across U# versions)
 
     internal static readonly string[] Scripts = { "SCPFacility", "SCPEntity", "SCPDoor", "SCPKeycard", "SCPItem", "SCPPlayer",
-                                                  "SCPNav", "SCPButton", "SCP914", "SCPPocketExit", "SCPObject" };
+                                                  "SCPNav", "SCPButton", "SCP914", "SCPPocketExit", "SCPObject", "SCPGun", "SCPGunNet" };
 
     /// <summary>Makes the U# program asset for each script. created = true when any were new (they compile first).</summary>
     internal static bool EnsureProgramAssets(out bool created)

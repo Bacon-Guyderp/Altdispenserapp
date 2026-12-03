@@ -140,6 +140,26 @@ def main():
     s = (tone(48 + 6 * np.sin(2 * np.pi * 0.7 * x), x) + lowpass(noise(len(x)), 60) * 3) * pulses
     save("laugh", s * env(len(x), 0.2, 0.6), 0.8)
 
+    # guns (their own random stream, so the sounds above don't change)
+    g = np.random.default_rng(207)
+    x = t(0.35)
+    crack = g.uniform(-1, 1, len(x)) * np.exp(-x * 30)
+    thump = tone(110 * np.exp(-x * 6), x) * np.exp(-x * 18)
+    save("shot", lowpass(crack, 2) * 0.8 + thump * 0.7, 0.85)
+    x = t(0.6)
+    crack = g.uniform(-1, 1, len(x)) * np.exp(-x * 14)
+    thump = tone(70 * np.exp(-x * 4), x) * np.exp(-x * 9)
+    save("heavyshot", lowpass(crack, 4) * 0.8 + thump, 0.9)
+    x = t(0.7)
+    r = np.zeros(len(x))
+    for at, f in ((0.05, 900), (0.45, 1300)):
+        i, n = int(SR * at), int(SR * 0.08)
+        cx = t(0.08)
+        r[i:i + n] += lowpass(g.uniform(-1, 1, n), 2) * np.exp(-cx * 60) + tone(f, cx) * np.exp(-cx * 80) * 0.6
+    save("reload", r, 0.6)
+    x = t(0.08)
+    save("dry", tone(2000, x) * np.exp(-x * 120) + lowpass(g.uniform(-1, 1, len(x)), 2) * np.exp(-x * 150) * 0.5, 0.5)
+
     names = sorted(os.listdir(OUT))
     print("wrote", ", ".join(names), f"({sum(os.path.getsize(os.path.join(OUT, n)) for n in names) / 1e6:.1f} MB)")
 

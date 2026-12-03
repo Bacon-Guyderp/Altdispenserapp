@@ -20,6 +20,7 @@ public class SCPPlayer : UdonSharpBehaviour
     public Transform lobbySpawn, medicalSpawn;
     public Transform[] classDSpawns;
     public Transform pocketArrive, pocketEscape;
+    public Transform maskArrive;        // SCP-1499-1, where SCP-1499's gas mask takes you
     public AudioSource deathSound, stingSound;
 
     [HideInInspector] public bool classD;
@@ -28,8 +29,13 @@ public class SCPPlayer : UdonSharpBehaviour
     [HideInInspector] public bool infected;
     [HideInInspector] public bool inPocket;
     [HideInInspector] public int pocketGoodExit;
+    [HideInInspector] public int health = 100;     // guns (and SCP-207) hurt; SCPs still kill outright
+    [HideInInspector] public bool inMask;
 
     private float _msgUntil, _infectEnd, _safeUntil, _nextZoneCheck, _pillCooldown;
+    private float _lastHurt, _nextRegen, _maskEnd, _hauntEnd, _nextHaunt;
+    private Vector3 _maskReturn;
+    private Quaternion _maskReturnRot;
     private string _zone = "";
     private int _lastDeathFrame;
 
@@ -78,6 +84,21 @@ public class SCPPlayer : UdonSharpBehaviour
         }
         if (inPocket) status = "<color=#c08060>SCP-106's pocket dimension: pick an exit</color>";
         UpdateEffects(lp);
+        UpdateHealth();
+        if (inMask)
+        {
+            if (Time.time > _maskEnd) LeaveMask();
+            else if (status == "") status = "<color=#9090c0>SCP-1499-1: back in " + Mathf.CeilToInt(_maskEnd - Time.time) + " s (or use the mask again)</color>";
+        }
+        if (Time.time < _hauntEnd && Time.time > _nextHaunt)
+        {
+            _nextHaunt = Time.time + Random.Range(6f, 12f);
+            string[] h = new string[] { "Something tall is standing at the edge of your vision.", "You hear a cowbell. Nobody is ringing it.",
+                                        "It's in the corner of the room. Don't look.", "It's standing over you. It doesn't move." };
+            ShowFor("<color=#b090b0>" + h[Random.Range(0, h.Length)] + "</color>", 3f);
+            StartEffect("slow", 4f);
+        }
+        if (health < 100) status = "<color=" + (health < 35 ? "#ff5050" : "#ffd040") + ">HP " + health + "</color>" + (status != "" ? "   " + status : "");
         if (status == "" && _effect != "") status = EffectText() + "  " + Mathf.CeilToInt(_effectEnd - Time.time) + " s";
         else if (status == "" && _ring) status = "<color=#7fd39a>SCP-714: drowsy, but protected from infection</color>";
         if (hudStatus != null && hudStatus.text != status) hudStatus.text = status;
@@ -111,7 +132,7 @@ public class SCPPlayer : UdonSharpBehaviour
         if (z == "LCZ") return "Light Containment Zone";
         if (z == "HCZ") return "Heavy Containment Zone";
         if (z == "PRISON") return "Class-D Containment Zone";
-        if (z == "PD") return "???";
+        if (z == "PD" || z == "D1499") return "???";
         return z;
     }
 
@@ -126,8 +147,86 @@ public class SCPPlayer : UdonSharpBehaviour
         else if (effect == "slow") { StartEffect("slow", 20f); msg += "\n<color=#c0a080>Your legs feel like lead.</color>"; }
         else if (effect == "sleep") { Sleep(5f); msg += "\n<color=#a0a0ff>You suddenly feel very sleepy...</color>"; }
         else if (effect == "cure") { Heal(); msg += "\n<color=#60ff60>You feel completely healthy.</color>"; }
+        else if (effect == "boost") { StartEffect("boost", 30f); msg += "\n<color=#ff9040>Your heart pounds. You're incredibly fast... and it hurts.</color>"; }
         else msg += "\nIt's warm and comforting.";
         ShowFor(msg, 5f);
+        if (effect == "boost") Damage(15, "SCP-207");
+    }
+
+    // ------------------------------------------------------------------ health (guns)
+
+    /// <summary>Damage from a gun (or SCP-207). At 0 HP you die.</summary>
+    public void Damage(int amount, string cause)
+    {
+        if (!CanBeHurt() || amount <= 0) return;
+        health -= amount;
+        _lastHurt = Time.time;
+        if (health <= 0) { Die(cause); return; }
+        if (stingSound != null && amount >= 10) stingSound.Play();
+        if (Time.time > _msgUntil - 4f) ShowFor("<color=#ff5050>-" + amount + " HP</color>  <size=70%>(" + cause + ")</size>", 1.2f);
+    }
+
+    public void HealHp()
+    {
+        health = 100;
+        Heal();
+    }
+
+    private void UpdateHealth()
+    {
+        if (health >= 100 || Time.time - _lastHurt < 8f || Time.time < _nextRegen) return;
+        _nextRegen = Time.time + 0.5f;
+        health++;
+    }
+
+    /// <summary>Ammo crate: refills the guns in your hands.</summary>
+    public void RefillAmmo()
+    {
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        int n = 0;
+        for (int h = 0; h < 2; h++)
+        {
+            VRC_Pickup pk = lp.GetPickupInHand(h == 0 ? VRC_Pickup.PickupHand.Left : VRC_Pickup.PickupHand.Right);
+            if (pk == null) continue;
+            SCPGun g = pk.GetComponent<SCPGun>();
+            if (g == null) continue;
+            g.Refill();
+            n++;
+        }
+        Show(n > 0 ? "Ammo refilled." : "Hold a gun and press the ammo crate to refill it.");
+    }
+
+    /// <summary>Is your mind shielded (SCP-148, the Telekill helmet, in your hands)?</summary>
+    public bool Shielded() { return HeldItem("telekill") != null; }
+
+    // ------------------------------------------------------------------ SCP-1499 and SCP-513
+
+    public void UseMask()
+    {
+        if (inMask) { LeaveMask(); return; }
+        if (maskArrive == null || inPocket) return;
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        _maskReturn = lp.GetPosition();
+        _maskReturnRot = lp.GetRotation();
+        inMask = true;
+        _maskEnd = Time.time + 30f;
+        lp.TeleportTo(maskArrive.position, maskArrive.rotation);
+        ShowFor("You put on SCP-1499. The facility is gone.\nA dark plain, huge black buildings, and tall figures that turn to look at you.", 6f);
+    }
+
+    public void LeaveMask()
+    {
+        if (!inMask) return;
+        inMask = false;
+        Networking.LocalPlayer.TeleportTo(_maskReturn, _maskReturnRot);
+        Show("You take off SCP-1499. You're back where you were.");
+    }
+
+    public void Haunt()
+    {
+        _hauntEnd = Time.time + 60f;
+        _nextHaunt = Time.time + 3f;
+        ShowFor("The cowbell rings with a dull, hollow clank.\n<color=#b090b0>You have the feeling you're being watched.</color>", 5f);
     }
 
     public void StartEffect(string effect, float seconds)
@@ -154,6 +253,7 @@ public class SCPPlayer : UdonSharpBehaviour
         if (_effect == "speed") return "<color=#ffd040>Wired: faster running</color>";
         if (_effect == "jump") return "<color=#80d0ff>Light on your feet: higher jumps</color>";
         if (_effect == "slow") return "<color=#c0a080>Shaken: slowed down</color>";
+        if (_effect == "boost") return "<color=#ff9040>SCP-207: very fast</color>";
         return "";
     }
 
@@ -165,7 +265,7 @@ public class SCPPlayer : UdonSharpBehaviour
             _nextRingCheck = Time.time + 0.5f;
             _ring = HeldItem("ring") != null;
         }
-        float move = _effect == "speed" ? 1.6f : (_effect == "slow" ? 0.5f : 1f);
+        float move = _effect == "speed" ? 1.6f : (_effect == "boost" ? 2.1f : (_effect == "slow" ? 0.5f : 1f));
         if (_ring) move *= 0.6f;
         float jump = _effect == "jump" ? 2f : 1f;
         if (move != _appliedMove)
@@ -272,7 +372,7 @@ public class SCPPlayer : UdonSharpBehaviour
 
     public bool CanBeHurt()
     {
-        return Time.time > _safeUntil && !inPocket;
+        return Time.time > _safeUntil && !inPocket && !inMask;
     }
 
     public void Die(string cause)
@@ -284,6 +384,9 @@ public class SCPPlayer : UdonSharpBehaviour
         inPocket = false;
         _effect = "";
         _sleepEnd = 0f;
+        _hauntEnd = 0f;
+        health = 100;
+        inMask = false;
         Transform t = classD ? ClassDSpawn() : medicalSpawn;
         if (t != null) Networking.LocalPlayer.TeleportTo(t.position, t.rotation);
         if (deathSound != null) deathSound.Play();

@@ -18,6 +18,12 @@ using VRC.SDK3.Components;
 ///   camera   SCP-978: photograph someone to see what they want most. Never near SCP-895.
 ///   bell     SCP-662: ring it and Mr. Deeds opens the nearest door for you (or brings you tea)
 ///   ring     SCP-714: while you hold it you are drowsy (slower) but immune to SCP-049's Pestilence
+///   medkit   pull the trigger to heal to full HP
+///   cap      SCP-268: while you hold it, SCPs ignore you
+///   ball     SCP-018: throw it. It speeds up on every bounce, and hurts anyone it hits fast
+///   mask     SCP-1499: pull the trigger to put it on (and again to take it off)
+///   telekill SCP-148: hold it and SCP-012, 055, 895 and 1981 can't touch your mind
+///   cowbell  SCP-513: ringing it gets you haunted for a minute
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.Continuous)]
 public class SCPItem : UdonSharpBehaviour
@@ -69,6 +75,23 @@ public class SCPItem : UdonSharpBehaviour
         {
             if (p != null) p.Show("SCP-714 makes you drowsy while you hold it, but SCP-049 can't infect you.");
         }
+        else if (itemType == "medkit")
+        {
+            if (p != null) { p.HealHp(); p.Show("<color=#60ff60>Medkit used: you're back to full health.</color>"); }
+            if (sound != null) sound.Play();
+            ResetHome();
+        }
+        else if (itemType == "mask") { if (p != null) p.UseMask(); }
+        else if (itemType == "cowbell")
+        {
+            if (Time.time < _nextUse) return;
+            _nextUse = Time.time + 3f;
+            if (sound != null) sound.Play();
+            if (p != null) p.Haunt();
+        }
+        else if (itemType == "cap") { if (p != null) p.Show("Nobody seems to notice you. Not even the SCPs."); }
+        else if (itemType == "telekill") { if (p != null) p.Show("The alloy is cold. Your thoughts feel very quiet."); }
+        else if (itemType == "ball") { if (p != null) p.Show("Throw it, then get out of the way."); }
         else if (itemType == "junk")
         {
             if (p != null) p.Show(label);
@@ -96,6 +119,12 @@ public class SCPItem : UdonSharpBehaviour
         else if (itemType == "camera") p.Show("<b>SCP-978</b>, the desire camera.\nPoint it at someone and pull the trigger (click).");
         else if (itemType == "bell") p.Show("<b>SCP-662</b>, the butler's bell.\nPull the trigger (click) to ring for Mr. Deeds.");
         else if (itemType == "ring") p.Show("<b>SCP-714</b>, the jaded ring.\nWhile you hold it you're drowsy and slow, but immune to SCP-049.");
+        else if (itemType == "medkit") p.Show("<b>Medkit</b>\nPull the trigger (click) to heal to full HP.");
+        else if (itemType == "cap") p.Show("<b>SCP-268</b>, the Cap of Neglect.\nWhile you hold it, SCPs (and other people) don't notice you.");
+        else if (itemType == "ball") p.Show("<b>SCP-018</b>, the Super Ball.\nEvery bounce makes it faster. <color=#ff6060>Do not throw it hard.</color>");
+        else if (itemType == "mask") p.Show("<b>SCP-1499</b>, the gas mask.\nPull the trigger (click) to put it on.");
+        else if (itemType == "telekill") p.Show("<b>SCP-148</b>, the Telekill alloy.\nWhile you hold it, mind-affecting SCPs (012, 055, 895, 1981) can't affect you.");
+        else if (itemType == "cowbell") p.Show("<b>SCP-513</b>, a cowbell.\nDon't ring it.");
     }
 
     private void Fire(SCPPlayer p)
@@ -141,7 +170,7 @@ public class SCPItem : UdonSharpBehaviour
         if (p == null || Time.time < _nextUse) return;
         _nextUse = Time.time + 2f;
         if (sound != null) sound.Play();
-        if (hazard != null && Vector3.Distance(transform.position, hazard.position) < 12f)
+        if (hazard != null && Vector3.Distance(transform.position, hazard.position) < 12f && !p.Shielded())
         {
             p.Die("SCP-895 (it disrupted the photo, and you)");
             return;
@@ -191,9 +220,45 @@ public class SCPItem : UdonSharpBehaviour
         if (rb != null) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
     }
 
+    // ------------------------------------------------------------------ SCP-018
+
+    private Vector3 _lastPos;
+    private float _speed, _nextBounceHurt;
+
+    void OnCollisionEnter(Collision c)
+    {
+        if (itemType != "ball" || !Networking.IsOwner(gameObject) || IsHeld()) return;
+        Rigidbody rb = (Rigidbody)GetComponent(typeof(Rigidbody));
+        if (rb == null) return;
+        float v = rb.velocity.magnitude;
+        if (v < 1.5f) return;                               // rolling to a stop
+        float nv = Mathf.Min(v * 1.25f, 25f);
+        rb.velocity = rb.velocity * (nv / v);
+        if (sound != null && v > 3f) sound.Play();
+    }
+
+    private void BallUpdate()
+    {
+        float dt = Time.deltaTime;
+        if (dt <= 0f) return;
+        Vector3 pos = transform.position;
+        _speed = Mathf.Lerp(_speed, (pos - _lastPos).magnitude / dt, 0.5f);
+        _lastPos = pos;
+        if (_speed < 12f || IsHeld() || Time.time < _nextBounceHurt) return;
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        SCPPlayer p = facility != null ? facility.player : null;
+        if (lp == null || p == null) return;
+        Vector3 feet = lp.GetPosition();
+        Vector3 q = new Vector3(feet.x, Mathf.Clamp(pos.y, feet.y, feet.y + 1.8f), feet.z);
+        if ((q - pos).magnitude > 0.5f) return;
+        _nextBounceHurt = Time.time + 0.5f;
+        p.Damage(Mathf.RoundToInt(_speed * 1.5f), "SCP-018");
+    }
+
     void Update()
     {
         if (beam != null && beam.enabled && Time.time > _beamOff) beam.enabled = false;
+        if (itemType == "ball") { BallUpdate(); return; }
         if (itemType != "decoy") return;
         if (active && Networking.IsOwner(gameObject) && _activeUntil > 0f && Time.time > _activeUntil) { active = false; _activeUntil = 0f; }
         if (active && _activeUntil == 0f && Networking.IsOwner(gameObject)) _activeUntil = Time.time + 10f;   // inherited a running decoy

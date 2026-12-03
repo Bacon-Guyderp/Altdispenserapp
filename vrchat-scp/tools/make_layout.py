@@ -327,9 +327,21 @@ for k in range(5):
 for k in range(4):
     wing_cell(f"hew_s{k}", "HCZ", 22 + 10 * k, 130, 32 + 10 * k, 140, "N", 4.2)
 
+# HCZ North Wing: behind a Level 3 door at the back of the HCZ Security Post (10 chambers).
+room("hcz_nw", "HCZ North Wing", "HCZ", -2, 158, 2, 208, h=4.5)
+opening(0, 158, "door", width=2.4, level=3, name="HCZ North Wing")
+for k in range(5):
+    wing_cell(f"hnw_w{k}", "HCZ", -12, 158 + 10 * k, -2, 168 + 10 * k, "E", 4.2)
+for k in range(5):
+    wing_cell(f"hnw_e{k}", "HCZ", 2, 158 + 10 * k, 12, 168 + 10 * k, "W", 4.2)
+
 # ------------------------------------------------------------------ SCP-106's pocket dimension (no doors: you leave through the exits)
 
 room("pocket", "Pocket Dimension", "PD", 290, -12, 314, 12, h=6.0, style="PD")
+FAR = ("PD", "D1499")     # not part of the site: no nav nodes, not on the map
+
+# ------------------------------------------------------------------ SCP-1499-1: where SCP-1499's gas mask takes you
+room("d1499", "SCP-1499-1", "D1499", 320, -12, 344, 12, h=14.0, style="D1499")
 
 # ------------------------------------------------------------------ the SCPs
 
@@ -717,9 +729,73 @@ NEW_SCPS = [
 ]
 
 
+# ---- HCZ North Wing (10 more)
+NEW_SCPS += [
+    ("019", "Keter", "The Monster Pot", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        lethal=True, hp=6, chase=2.6, wander=1.2, sense=14, voice="growl", death="SCP-019-2 (a creature from the pot)"),
+     "A large clay vase. At irregular intervals, hostile creatures (SCP-019-2) crawl out of it and attack anything nearby.",
+     "Wear the creature down with a stun gun or firearm (6 hits), then press <b>Escort</b> while it is subdued."),
+    ("280", "Euclid", "Eyes in the Dark", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        lethal=True, hp=8, chase=3.4, wander=1.0, sense=18, voice="growl", death="SCP-280 (it came out of the dark)"),
+     "A shadow with two glowing eyes. It lives in darkness, grows bigger and stronger the darker it gets, and attacks anyone nearby.",
+     "Wear it down with stun guns or firearms (8 hits), then press <b>Escort</b> while it is subdued."),
+    ("268", "Safe", "Cap of Neglect", dict(kind=KOBJ, press="Look at the pedestal", lines=[
+        "A tweed flat cap. You keep forgetting it's there."]),
+     "A tweed flat cap. Whoever wears it is ignored: nobody notices them, remembers them or reacts to them.",
+     "Take it from the pedestal: while you hold it, SCPs ignore you. Return it when done."),
+    ("207", "Safe", "Cola Bottles", dict(kind=KOBJ, press="Take a bottle", lines=[
+        "A glass bottle of cola, ice cold. It's very, very good.",
+        "The crate always seems to have one bottle more than you remember."]),
+     "A crate of cola bottles. Drinking one gives you huge energy and speed, but it damages the body, and people who keep drinking it die.",
+     "Take a bottle and drink it (trigger): you're very fast for 30 s, but it costs 15 HP each time."),
+    ("018", "Euclid", "Super Ball", dict(kind=KOBJ, press="Look at the pedestal", lines=[
+        "A red rubber super ball. It's perfectly still. For now."]),
+     "A red super ball that gains energy every time it hits something. Thrown hard, it bounces faster and faster until it is lethal.",
+     "Handle gently. If you throw it, it speeds up on every bounce and hurts anyone it hits. Catch it to stop it."),
+    ("1499", "Euclid", "Gas Mask", dict(kind=KOBJ, press="Look at the pedestal", lines=[
+        "A Soviet GP-5 gas mask. The filter is cold."]),
+     "An old gas mask. Whoever puts it on is taken to another place (SCP-1499-1): a dark plain of huge black buildings and tall figures.",
+     "Take it and pull the trigger to put it on. Take it off (trigger again) or wait 30 s to come back."),
+    ("148", "Euclid", "Telekill Alloy", dict(kind=KOBJ, press="Look at the pedestal", lines=[
+        "A helmet of dull grey metal. Your thoughts go quiet next to it."]),
+     "A metal alloy that blocks telepathy and other mental effects. A helmet is made of it.",
+     "Hold the helmet and SCP-012, SCP-055, SCP-895 and SCP-1981 can't get into your head."),
+    ("1025", "Safe", "Encyclopedia of Diseases", dict(kind=KOBJ, press="Read a page", lines=[]),
+     "A medical encyclopedia. Anyone who reads an entry starts to suffer from the disease it describes.",
+     "Don't read it. If you do, you catch whatever disease you read about (most are bad)."),
+    ("1609", "Euclid", "The Remains of a Chair", dict(kind=KOBJ, press="Sit down", lines=[
+        "You sit on the pile of splinters. It feels like the most comfortable chair in the world.",
+        "The splinters shift to hold you. You've never felt so rested."]),
+     "The splintered remains of a wooden chair. It is friendly and helpful while treated well, and lethal when attacked.",
+     "Sit on it to heal completely. <b>Never</b> attack it: it teleports into the attacker."),
+    ("513", "Euclid", "A Cowbell", dict(kind=KOBJ, press="Look at the pedestal", lines=[
+        "A rusty cowbell. Don't ring it."]),
+     "A rusty cowbell. Anyone who hears it ring is haunted by a tall, thin entity that stands just out of sight.",
+     "Do not ring it. If you do, you're haunted for a minute: slowed and scared."),
+]
+
+MODELS["019"] = [Sp((0, 0.4, 0), (0.9, 0.55, 1.1), "#5a1a14"), Sp((0, 0.65, 0.45), (0.45, 0.4, 0.45), "#6b231b"),
+                 Cp((-0.35, 0.25, 0.3), (0.12, 0.3, 0.12), "#4a1410", rot=(40, 0, 0)), Cp((0.35, 0.25, 0.3), (0.12, 0.3, 0.12), "#4a1410", rot=(40, 0, 0)),
+                 Cp((-0.35, 0.25, -0.3), (0.12, 0.3, 0.12), "#4a1410", rot=(-40, 0, 0)), Cp((0.35, 0.25, -0.3), (0.12, 0.3, 0.12), "#4a1410", rot=(-40, 0, 0))] \
+                + EYES(0.72, 0.66, col="#ffe14a", dx=0.12, size=0.07)
+MODELS["280"] = [Cp((0, 1.2, 0), (0.7, 1.0, 0.5), "#030304"), Sp((0, 2.1, 0), (0.6, 0.5, 0.5), "#030304")] \
+                + EYES(2.15, 0.24, col="#f4f4ff", dx=0.13, size=0.09)
+MODELS["268"] = pedestal(1.0, 0.5)
+MODELS["207"] = [B((0, 0.3, 0), (0.8, 0.6, 0.6), "#8a6a3a")] + [
+    Cy((-0.28 + 0.14 * i, 0.72, -0.15 + 0.15 * (i % 2)), (0.06, 0.12, 0.06), "#2a120a") for i in range(5)]
+MODELS["018"] = pedestal(1.0, 0.5)
+MODELS["1499"] = pedestal(1.0, 0.5)
+MODELS["148"] = pedestal(1.0, 0.5)
+MODELS["513"] = pedestal(1.0, 0.5)
+MODELS["1025"] = [B((0, 0.55, 0), (0.5, 1.1, 0.4), "#4a3423"), B((0, 1.13, 0.02), (0.42, 0.06, 0.32), "#2a4a7a", rot=(-15, 0, 0)),
+                  B((0, 1.165, 0.02), (0.38, 0.01, 0.29), "#efe8d6", rot=(-15, 0, 0))]
+MODELS["1609"] = [B((-0.2, 0.05, 0.1), (0.6, 0.06, 0.08), "#7a5634", rot=(0, 25, 0)), B((0.15, 0.05, -0.1), (0.5, 0.06, 0.08), "#6b4a2c", rot=(0, -40, 0)),
+                  B((0, 0.12, 0), (0.45, 0.06, 0.4), "#8a6440", rot=(8, 15, 5)), B((0.25, 0.08, 0.2), (0.08, 0.06, 0.5), "#6b4a2c", rot=(0, 60, 0)),
+                  B((-0.25, 0.1, -0.2), (0.07, 0.07, 0.45), "#7a5634", rot=(10, -20, 0)), Cy((0.1, 0.2, 0.05), (0.06, 0.2, 0.06), "#6b4a2c", rot=(70, 10, 0))]
+
 # ------------------------------------------------------------------ what each in-cell SCP actually does
 # omode: 1 dispenser, 2 compel, 3 heal, 4 tracker, 5 AI, 6 TV, 7 pod, 8 forget, 9 camera feed, 10 display (the SCP is an item)
-OM = dict(dispenser=1, compel=2, heal=3, tracker=4, ai=5, tv=6, pod=7, forget=8, feed=9, display=10)
+OM = dict(dispenser=1, compel=2, heal=3, tracker=4, ai=5, tv=6, pod=7, forget=8, feed=9, display=10, read=11, chair=12)
 
 
 def stock(item, label="", effect="", shape="", color="", tag="", level=0, type_="item"):
@@ -769,6 +845,15 @@ OBJ_FUNC = {
     "978": dict(omode="display", press="Look at the pedestal", pickup=stock("camera")),
     "662": dict(omode="display", press="Look at the pedestal", pickup=stock("bell")),
     "714": dict(omode="display", press="Look at the pedestal", pickup=stock("ring")),
+    "268": dict(omode="display", press="Look at the pedestal", pickup=stock("cap")),
+    "018": dict(omode="display", press="Look at the pedestal", pickup=stock("ball")),
+    "1499": dict(omode="display", press="Look at the pedestal", pickup=stock("mask")),
+    "148": dict(omode="display", press="Look at the pedestal", pickup=stock("telekill")),
+    "513": dict(omode="display", press="Look at the pedestal", pickup=stock("cowbell")),
+    "207": dict(omode="dispenser", tray=(0, 0.62, 0.42), press="Take a bottle", pool=[
+        stock("food", "a bottle of SCP-207 cola", "boost", "can", "#2a120a") for _ in range(3)]),
+    "1025": dict(omode="read", press="Read a page"),
+    "1609": dict(omode="chair", press="Sit down"),
 }
 OBJ_PROC = {
     "294": "Use the console: <b>Coffee</b> (run faster), <b>Cola</b> (jump higher), <b>Hot chocolate</b> (cures you) or <b>Surprise me</b>. Pull the trigger to drink.",
@@ -790,7 +875,7 @@ OBJ_PROC = {
     "662": "Take the bell and ring it (trigger): Mr. Deeds opens the nearest door for you, except containment cells. Nowhere near a door? He brings tea.",
     "714": "Take the ring: while you hold it you are drowsy and slower, but SCP-049 can't infect you.",
 }
-PICKUP_Y = {"005": 1.02, "978": 1.02, "662": 0.92, "714": 1.02}
+PICKUP_Y = {"005": 1.02, "978": 1.02, "662": 0.92, "714": 1.02, "268": 1.02, "018": 1.02, "1499": 1.02, "148": 1.02, "513": 1.02}
 
 # models: the display SCPs are the items themselves now, so their pedestals are empty
 MODELS["005"] = pedestal(1.0, 0.5)
@@ -808,8 +893,10 @@ WING_ORDER = ["294", "1162", "261", "458", "330", "529",          # LCZ, north
               "012", "079", "426", "1981", "895",                 # LCZ, southbound leg (west and east cells in turn)
               "714", "066", "053", "650", "372",                  # LCZ, southbound leg (continued)
               "035", "076", "3199", "457", "966",                 # HCZ, north
-              "1048", "2006", "055", "002"]                       # HCZ, south
-assert len(WING_ORDER) == len(wing_cells) == len(NEW_SCPS) == 30
+              "1048", "2006", "055", "002",                       # HCZ, south
+              "019", "268", "1499", "1025", "513",                # HCZ North Wing, west
+              "280", "207", "018", "148", "1609"]                 # HCZ North Wing, east
+assert len(WING_ORDER) == len(wing_cells) == len(NEW_SCPS) == 40
 FACE_YAW = {"S": 180, "N": 0, "E": 90, "W": -90}      # an SCP faces its cell door
 WING_LEVEL = {("LCZ", "Safe"): 1, ("LCZ", "Euclid"): 2, ("LCZ", "Keter"): 3,
               ("HCZ", "Safe"): 3, ("HCZ", "Euclid"): 3, ("HCZ", "Keter"): 4}
@@ -930,6 +1017,7 @@ prop("console", -13.2, 18, W, text="SITE DIRECTOR CONTROL", buttons=[
     btn("Facility lockdown on/off", "facility", "ToggleLockdown"),
     btn("Emergency recontain all", "facility", "RecontainAll"),
     btn("Reset keycards & items", "facility", "ResetItems"),
+    btn("Friendly fire on/off", "facility", "ToggleFriendlyFire"),
 ]) 
 # Breach testing: one button per SCP that can breach (a wide console next to the Site Director's)
 prop("console", -13.2, 15.65, W, w=2.9, text="BREACH TESTING", buttons=[
@@ -943,10 +1031,17 @@ for k in range(4):
 prop("table", 12, 15.0, S, w=3.6, d=0.8)
 prop("locker", 13.6, 19.5, E)
 prop("locker", 13.6, 20.5, E)
+# firearms: pistols, an SMG and a shotgun, and an ammo crate
+prop("table", 11.4, 21.0, S, w=2.2, d=0.8)
+for k, g in enumerate(("pistol", "pistol", "smg", "shotgun")):
+    prop("gun", 10.6 + 0.55 * k, 21.25, S, item=g, y=0.79)
+prop("ammo", 13.4, 17.0, W)
 prop("bed", -13, 31, W)
 prop("bed", -13, 33.5, W)
 prop("bed", -13, 36, W)
 prop("sign", -8, 30.3, S, w=4, h=0.6, y=2.6, text="Medical Bay (respawn point)")
+for k in range(3):                                   # medkits on the medical table
+    prop("item", -8.6 + 0.6 * k, 31.2, N, item="medkit", y=0.79)
 prop("shelf", 13.6, 41, E)
 prop("shelf", 13.6, 43, E)
 prop("shelf", 13.6, 45, E)
@@ -1024,6 +1119,7 @@ prop("table", 61.3, 142, E, w=3.0, d=0.8)
 for k, it in enumerate(("extinguisher", "extinguisher", "stungun", "stungun")):
     prop("item", 61.3, 140.95 + 0.7 * k, E, item=it, y=0.79)
 prop("sign", 61.75, 142, E, w=3.0, h=0.45, y=2.4, text="EQUIPMENT  <size=70%>extinguishers: SCP-457</size>")
+prop("ammo", 59.0, 140.7, N)
 prop("plant", 66, 45, N)
 
 # SCP-914 and SCP-500 rooms
@@ -1047,7 +1143,7 @@ for z in (84, 88):
 prop("keycard", 8.8, 84, N, level=1, y=1.02)
 
 # HCZ security post
-prop("status", 0, 157.7, N, w=4.5, h=2.6, y=2.0)
+prop("status", -3.6, 157.7, N, w=2.2, h=1.4, y=2.4)
 prop("table", -3.5, 156.8, N, w=3.0, d=0.8)
 for k in range(3):
     prop("item", -4.3 + 0.8 * k, 156.8, N, item="stungun", y=0.79)
@@ -1055,6 +1151,28 @@ prop("item", 3.5, 156.8, N, item="decoy", y=0.79)
 prop("table", 3.5, 156.8, N, w=1.6, d=0.8)
 prop("generator", 4.5, 152.5, E)
 prop("generator", -4.5, 152.5, W)
+# HCZ weapons rack: rifles and a shotgun, ammo and medkits
+prop("table", -3.5, 154.9, N, w=2.4, d=1.0)
+for k, g in enumerate(("rifle", "rifle", "shotgun")):
+    prop("gun", -4.3 + 0.7 * k, 154.75, N, item=g, y=0.79)
+prop("ammo", 4.8, 155.6, E)
+prop("item", 2.95, 156.8, N, item="medkit", y=0.79)
+prop("sign", -3.5, 150.25, S, w=3.0, h=0.45, y=3.2, text="WEAPONS  <size=70%>R / aim down to reload</size>")
+
+# HCZ North Wing
+prop("sign", 0, 157.75, N, w=3.6, h=0.5, y=3.3, text="<b>HCZ NORTH WING</b>  <size=70%>Level 3</size>")
+prop("sign", 0, 158.25, S, w=3.4, h=0.45, y=3.5, text="HCZ SECURITY POST")
+prop("ammo", 1.5, 163.0, W)
+prop("table", -1.4, 163.0, W, w=1.6, d=0.7)
+prop("gun", -1.4, 162.6, W, item="smg", y=0.79)
+prop("item", -1.4, 163.4, W, item="medkit", y=0.79)
+
+# SCP-1499-1: a dark plain, huge black buildings, tall figures that watch you
+prop("mask_arrive", 332, -9, N)
+for x, z, w, h, d in ((324, 6, 3.0, 12.0, 3.0), (340, 3, 4.0, 13.5, 2.5), (330, 10, 2.0, 10.0, 2.0), (343, -6, 1.5, 9.0, 4.0), (321, -5, 1.6, 11.0, 2.4)):
+    prop("monolith", x, z, N, w=w, h=h, d=d)
+for x, z, rot in ((329, 2, 200), (336, 6, 160), (325, -2, 120), (340, -4, 230), (333, 9, 180)):
+    prop("figure", x, z, rot, h=2.8)
 
 # Class-D Containment Zone props (map pixel coordinates through mx / mz).
 def mprop(type_, px, py, rot=0, **kw):
@@ -1110,6 +1228,10 @@ for k in range(3):
 for k in range(4):
     mprop("locker", 55, 300 + 10 * k, W)
 mprop("counter", 133, 335, E, w=8.0)
+mprop("table", 80, 320, N, w=2.6, d=1.0)
+for k, g in enumerate(("rifle", "pistol", "pistol")):
+    mprop("gun", 70 + 10 * k, 322, N, item=g, y=0.79)
+mprop("ammo", 60, 350, W)
 
 # Gym
 mprop("sign", 233, 218.5, N, w=4, h=0.8, y=4.4, text="<b>GYM</b>")
@@ -1267,7 +1389,7 @@ edges = set()
 
 def walkable(r):
     """SCPs walk the ground floor only (upstairs rooms and the pocket dimension have no nodes)."""
-    return r["zone"] != "PD" and r["y"] < 0.5
+    return r["zone"] not in FAR and r["y"] < 0.5
 
 
 def add_node(x, z, ri):
@@ -1343,7 +1465,7 @@ with open(os.path.join(ASSETS, "Data", "layout.json"), "w") as f:
 from PIL import Image, ImageDraw, ImageFont
 
 ZONE_COL = {"EZ": (214, 196, 150), "LCZ": (205, 210, 214), "HCZ": (150, 150, 160), "PRISON": (222, 160, 90),
-            "PD": (40, 30, 30)}
+            "PD": (40, 30, 30), "D1499": (30, 30, 40)}
 DOOR_COL = {"door": (60, 120, 200), "checkpoint": (220, 160, 0), "cell": (220, 40, 40), "bars": (120, 70, 20),
             "arch": None, "window": (120, 200, 230)}
 
@@ -1358,15 +1480,15 @@ def font(size):
 
 
 def draw_plan(path, scale, labels, size=None):
-    xs = [r["x0"] for r in rooms if r["zone"] != "PD"] + [r["x1"] for r in rooms if r["zone"] != "PD"]
-    zs = [r["z0"] for r in rooms if r["zone"] != "PD"] + [r["z1"] for r in rooms if r["zone"] != "PD"]
+    xs = [r["x0"] for r in rooms if r["zone"] not in FAR] + [r["x1"] for r in rooms if r["zone"] not in FAR]
+    zs = [r["z0"] for r in rooms if r["zone"] not in FAR] + [r["z1"] for r in rooms if r["zone"] not in FAR]
     minx, maxx, minz, maxz = min(xs) - 4, max(xs) + 4, min(zs) - 4, max(zs) + 4
     W_, H_ = int((maxx - minx) * scale), int((maxz - minz) * scale)
     img = Image.new("RGB", (W_, H_), (24, 26, 30))
     d = ImageDraw.Draw(img)
     P = lambda x, z: ((x - minx) * scale, (maxz - z) * scale)
     for r in rooms:
-        if r["zone"] == "PD" or r["y"] > 0.5:
+        if r["zone"] in FAR or r["y"] > 0.5:
             continue
         a, b = P(r["x0"], r["z1"]), P(r["x1"], r["z0"])
         d.rectangle([a, b], fill=ZONE_COL[r["zone"]], outline=(30, 30, 30), width=max(1, int(scale / 5)))
@@ -1394,7 +1516,7 @@ def draw_plan(path, scale, labels, size=None):
         f = font(int(scale * 0.9))
         labelled = set()
         for r in sorted(rooms, key=lambda r: -(r["x1"] - r["x0"]) * (r["z1"] - r["z0"])):
-            if r["zone"] == "PD" or "cell" in r["id"] or "solitary" in r["id"] or r["name"] in labelled:
+            if r["zone"] in FAR or "cell" in r["id"] or "solitary" in r["id"] or r["name"] in labelled:
                 continue
             labelled.add(r["name"])
             cx, cz = (r["x0"] + r["x1"]) / 2, (r["z0"] + r["z1"]) / 2

@@ -296,6 +296,27 @@ public class SCPEntity : UdonSharpBehaviour
     /// <summary>A stun-gun hit by the local player.</summary>
     public void ShotBy(SCPPlayer p) { ShotWith(p, "stungun"); }
 
+    /// <summary>A bullet hit (hits = how hard the gun hits). Guns wear down the same SCPs a stun gun does.</summary>
+    public void ShotByGun(SCPPlayer p, int hits)
+    {
+        if (state == CONTAINED) return;
+        bool works = (kind == KGEN && reconMode == R_SUBDUE && weapon == "stungun") || kind == K049 || kind == K682 || kind == K939;
+        if (!works)
+        {
+            if (kind == K106) Tell("The bullets pass through SCP-106 and leave black stains behind.");
+            else if (kind == KGEN && weapon == "extinguisher") Tell("The bullets melt in " + Name() + "'s flames. Use a fire extinguisher.");
+            else Tell("Bullets have no effect on " + Name() + ".");
+            return;
+        }
+        if (state == STUNNED) { Tell(Name() + " is already down."); return; }
+        if (hits >= 1) SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Owner, "NetHit");
+        if (hits >= 2) SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Owner, "NetHit");
+        if (hits >= 3) SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Owner, "NetHit");
+        int left = hp - hits;
+        if (left < 0) left = 0;
+        Tell(left > 0 ? "Hit! " + Name() + " " + left + " left" : Name() + " is down!" + (kind == K682 ? " Press <b>Acid Vat Recall</b>." : (kind == K939 ? "" : " Press <b>Escort</b> on it.")));
+    }
+
     /// <summary>A hit from a stun gun or fire extinguisher, fired by the local player.</summary>
     public void ShotWith(SCPPlayer p, string w)
     {
@@ -773,6 +794,14 @@ public class SCPEntity : UdonSharpBehaviour
         return !Physics.Raycast(a, d / len, len, LOS_MASK, QueryTriggerInteraction.Ignore);
     }
 
+    /// <summary>SCP-268: whoever holds the Cap of Neglect goes unnoticed.</summary>
+    private bool Hidden(VRCPlayerApi pl)
+    {
+        if (facility == null || facility.cap == null) return false;
+        VRC_Pickup pk = (VRC_Pickup)facility.cap.GetComponent(typeof(VRC_Pickup));
+        return pk != null && pk.IsHeld && pk.currentPlayer == pl;
+    }
+
     private VRCPlayerApi NearestPlayer(float range, bool needSight)
     {
         Vector3 eye = transform.position + Vector3.up * 1.4f;
@@ -781,7 +810,7 @@ public class SCPEntity : UdonSharpBehaviour
         for (int i = 0; i < _playerCount && i < _players.Length; i++)
         {
             VRCPlayerApi pl = _players[i];
-            if (pl == null || !pl.IsValid()) continue;
+            if (pl == null || !pl.IsValid() || Hidden(pl)) continue;
             Vector3 pp = pl.GetPosition();
             if (InPocket(pp) || Mathf.Abs(pp.y - transform.position.y) > 3f) continue;
             float d = Flat(pp - transform.position);
@@ -801,7 +830,7 @@ public class SCPEntity : UdonSharpBehaviour
         for (int i = 0; i < _playerCount && i < _players.Length; i++)
         {
             VRCPlayerApi pl = _players[i];
-            if (pl == null || !pl.IsValid()) continue;
+            if (pl == null || !pl.IsValid() || Hidden(pl)) continue;
             Vector3 pp = pl.GetPosition();
             if (InPocket(pp)) continue;
             float d = Flat(pp - transform.position);
@@ -848,7 +877,7 @@ public class SCPEntity : UdonSharpBehaviour
         for (int i = 0; i < _playerCount && i < _players.Length; i++)
         {
             VRCPlayerApi pl = _players[i];
-            if (pl == null || !pl.IsValid()) continue;
+            if (pl == null || !pl.IsValid() || Hidden(pl)) continue;
             VRCPlayerApi.TrackingData head = pl.GetTrackingData(VRCPlayerApi.TrackingDataType.Head);
             Vector3 to = fp - head.position;
             float dist = to.magnitude;

@@ -16,6 +16,8 @@ public class SCPFacility : UdonSharpBehaviour
     public SCPDoor[] cellBlockDoors;     // Class-D cells
     public SCPKeycard[] cards;
     public SCPItem[] items;
+    public SCPGun[] guns;
+    public SCPItem cap;                  // SCP-268: SCPs ignore whoever holds it
     public TextMeshPro[] boards;
     public Material lampMaterial;        // every ceiling light shares it: white normally, pulsing red in a breach
     public Color lampNormal = new Color(1f, 0.97f, 0.9f), lampAlarm = new Color(1f, 0.1f, 0.05f);
@@ -25,6 +27,7 @@ public class SCPFacility : UdonSharpBehaviour
 
     [UdonSynced] public bool randomBreaches = true;
     [UdonSynced] public bool lockdown;
+    [UdonSynced] public bool friendlyFire = true;   // can guns hurt other players?
     [UdonSynced] public string announcement = "All SCPs are contained. Have a productive shift.";
     [UdonSynced] public int announceSeq;
 
@@ -96,6 +99,13 @@ public class SCPFacility : UdonSharpBehaviour
                           : "Lockdown lifted. Checkpoints are open to normal clearance again.");
     }
 
+    public void ToggleFriendlyFire()
+    {
+        TakeOwner();
+        friendlyFire = !friendlyFire;
+        Announce("Friendly fire is now <b>" + (friendlyFire ? "ON" : "OFF") + "</b>" + (friendlyFire ? ": guns can hurt people." : ": guns only affect SCPs."));
+    }
+
     public void RecontainAll()
     {
         if (entities != null)
@@ -109,6 +119,7 @@ public class SCPFacility : UdonSharpBehaviour
     {
         if (cards != null) for (int i = 0; i < cards.Length; i++) if (cards[i] != null) cards[i].ResetHome();
         if (items != null) for (int i = 0; i < items.Length; i++) if (items[i] != null) items[i].ResetHome();
+        if (guns != null) for (int i = 0; i < guns.Length; i++) if (guns[i] != null) guns[i].ResetHome();
         if (player != null) player.Show("Keycards and equipment returned to their desks (except ones being held).");
     }
 

@@ -24,7 +24,7 @@ using VRC.SDK3.Components;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public class SCPObject : UdonSharpBehaviour
 {
-    public const int DISPENSER = 1, COMPEL = 2, HEAL = 3, TRACKER = 4, AI = 5, TV = 6, POD = 7, FORGET = 8, FEED = 9, DISPLAY = 10;
+    public const int DISPENSER = 1, COMPEL = 2, HEAL = 3, TRACKER = 4, AI = 5, TV = 6, POD = 7, FORGET = 8, FEED = 9, DISPLAY = 10, READ = 11, CHAIR = 12;
 
     public SCPFacility facility;
     public string scpId = "";
@@ -98,8 +98,37 @@ public class SCPObject : UdonSharpBehaviour
                 _armedUntil = Time.time + 10f;
                 p.ShowFor(Head() + Line() + "\n<size=70%>(Look again? Press again to keep watching.)</size>", 6f);
                 return;
+            case READ: ReadBook(p); return;
+            case CHAIR:
+                p.HealHp();
+                p.ShowFor(Head() + Line() + "\n<color=#60ff60>You feel completely rested. Your wounds are gone.</color>", 6f);
+                return;
             default: p.ShowFor(Head() + Line(), 6f); return;
         }
+    }
+
+    /// <summary>Someone shot at it with a gun.</summary>
+    public void Shot(SCPPlayer p)
+    {
+        if (p == null) return;
+        if (mode == CHAIR)
+        {
+            p.Die("SCP-1609 (it does not like being attacked)");
+            return;
+        }
+        p.Show("The bullet ricochets off SCP-" + scpId + ". Shooting SCPs in their cells is a write-up.");
+    }
+
+    /// <summary>SCP-1025: you catch whatever disease you read about.</summary>
+    private void ReadBook(SCPPlayer p)
+    {
+        float r = Random.value;
+        string h = Head() + "You open it to a random page and read about ";
+        if (r < 0.3f) { p.StartEffect("slow", 40f); p.ShowFor(h + "<b>chronic fatigue</b>.\n<color=#c0a080>Your legs feel like lead.</color>", 6f); }
+        else if (r < 0.5f) { p.Sleep(8f); p.ShowFor(h + "<b>narcolepsy</b>.\n<color=#c0a080>You can't keep your eyes open...</color>", 6f); }
+        else if (r < 0.65f) { p.Infect(); p.ShowFor(h + "<b>\"the Pestilence\"</b>. The entry is handwritten.\n<color=#ff6060>You feel feverish. Find SCP-500.</color>", 6f); }
+        else if (r < 0.8f) { p.ShowFor(h + "<b>appendicitis</b>.\n<color=#ff6060>A stabbing pain in your side.</color>", 6f); p.Damage(30, "SCP-1025 (appendicitis)"); }
+        else p.ShowFor(h + "<b>the common cold</b>.\nYou sneeze. That's it. Lucky.", 6f);
     }
 
     // ------------------------------------------------------------------ dispensers
@@ -229,6 +258,7 @@ public class SCPObject : UdonSharpBehaviour
 
     private void Forget(SCPPlayer p)
     {
+        if (p.Shielded()) { p.ShowFor(Head() + "You look at it, and you remember it. SCP-148 keeps your mind your own.\nIt's a... no. Better not to say.", 6f); return; }
         VRCPlayerApi lp = Networking.LocalPlayer;
         for (int h = 0; h < 2; h++)
         {
@@ -257,7 +287,9 @@ public class SCPObject : UdonSharpBehaviour
         if (p == null || lp == null || !p.CanBeHurt()) { _compel = 0f; return; }
         Vector3 me = lp.GetPosition();
 
-        if (mode == COMPEL && hazard != null)
+        bool shielded = p.Shielded();
+        if (mode == COMPEL && hazard != null && shielded) _compel = 0f;
+        else if (mode == COMPEL && hazard != null)
         {
             Vector3 d = hazard.position - me;
             d.y = 0f;
@@ -278,7 +310,7 @@ public class SCPObject : UdonSharpBehaviour
         }
         else if (mode == TV && _playing && !_shaken && screen != null)
         {
-            if (Vector3.Distance(screen.transform.position, me) < 5f && Time.time - _playStart > 15f)
+            if (Vector3.Distance(screen.transform.position, me) < 5f && Time.time - _playStart > 15f && !shielded)
             {
                 _shaken = true;
                 p.StartEffect("slow", 20f);

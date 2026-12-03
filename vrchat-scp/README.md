@@ -1,8 +1,9 @@
 # SCP Foundation: Site-19, a VRChat world
 
 A playable SCP Foundation facility for VRChat (PC and Quest). It has department offices, Light and
-Heavy Containment, a full Class-D Containment Zone, and **40 official SCPs**. Twenty of them can **breach**,
-and players **recontain them by hand** with each SCP's own procedure.
+Heavy Containment, a full Class-D Containment Zone, and **50 official SCPs**. Twenty-two of them can **breach**,
+and players **recontain them by hand** with each SCP's own procedure. There's also a working **gun system**
+(pistols, SMGs, assault rifles and shotguns) with health, ammo and reloading.
 
 ![Floor plan](layout.png)
 
@@ -15,8 +16,9 @@ and players **recontain them by hand** with each SCP's own procedure.
 | **Light Containment Zone** | SCP-173, SCP-999, SCP-131, SCP-049, SCP-914, SCP-500 and a storage room. The **LCZ East Wing** (an L-shaped corridor off the main hallway) holds 21 more Safe and Euclid SCPs. |
 | **Class-D Containment Zone** | Behind a Level 2 gate off the Light Containment corridor. An access hall between two break rooms (BR-1, BR-2) opens into a tall lobby. **Stairs** lead up to the **CDC Viewing Room**, which looks down on the lobby through a long window and holds the cell-block console. Also: the CDC Armory hallway and Level 3 armory (stun guns), a gym, an open courtyard with **Cell Blocks A and B** (12 barred cells) on either side, a lounge, a cafeteria, a blackmarket dealer, an evacuation shelter, an item dealer, and, behind a Level 3 airlock, the **Class-E cells** and **solitary confinement**. |
 | **Checkpoint B** | Level 3 gates into Heavy Containment. |
-| **Heavy Containment Zone** | SCP-096, SCP-106, SCP-682 (in its acid vat) and SCP-939, plus a security post with gear. The **HCZ East Wing** (Level 3 door) holds 9 more, mostly Keter, with fire extinguishers and stun guns at the far end. |
+| **Heavy Containment Zone** | SCP-096, SCP-106, SCP-682 (in its acid vat) and SCP-939, plus a security post with gear and a weapons rack. The **HCZ East Wing** (Level 3 door) holds 9 more, mostly Keter, with fire extinguishers and stun guns at the far end. The **HCZ North Wing** (Level 3 door at the back of the security post) holds 10 more. |
 | **Pocket dimension** | Where SCP-106 takes its victims. |
+| **SCP-1499-1** | Where SCP-1499's gas mask takes you: a dark plain with huge black buildings and tall figures. |
 
 Each SCP chamber has an **observation room** with a window into the cell, a plaque (class,
 description and procedure) and a console showing the SCP's live status.
@@ -36,13 +38,13 @@ description and procedure) and a console showing the SCP's live status.
 | **SCP-914** "The Clockwork" | Safe | Doesn't breach. | Put keycards in **Intake**, set the dial (Rough / Coarse / 1:1 / Fine / Very Fine) and press **Refine**. Fine upgrades a card by one level. |
 | **SCP-500** "Panacea" | Safe | Doesn't breach. | Take a pill (pull the trigger while holding it) to cure SCP-049's Pestilence. |
 
-### The east wings: 30 more SCPs
+### The east and north wings: 40 more SCPs
 
-Two new wings hold 30 more SCPs, from classics to obscure ones. Each chamber is a cell with a
+Three wings hold 40 more SCPs, from classics to obscure ones. Each chamber is a cell with a
 window and door on the corridor, a plaque with its description and procedure, and, for the
 ones that can breach, a live status screen above the plaque.
 
-**SCPs that can breach (12).** They follow the same breach rules as the others.
+**SCPs that can breach (14).** They follow the same breach rules as the others.
 
 | SCP | Class | Wing | When it breaches | How to recontain it |
 |---|---|---|---|---|
@@ -58,8 +60,10 @@ ones that can breach, a live status screen above the plaque.
 | **SCP-966** "Sleep Killer" | Euclid | HCZ | Hunts anyone it sees; its touch kills. | Hard to see: look for the shimmer. Stun it 4 times, then press **Escort** while it is subdued. |
 | **SCP-1048** "Builder Bear" | Keter | HCZ | Runs away from people. Harmless. | It runs away from people. Corner it and press **Grab it**: it is caught and returned to its cell. |
 | **SCP-2006** "Too Spooky" | Keter | HCZ | Wanders up to people. Harmless. | It isn't hostile, just very excited. Press **Promise it a scary movie**: it follows you. Walk it back into its cell. |
+| **SCP-019** "The Monster Pot" | Keter | HCZ North | A creature from the pot hunts anyone it sees; its touch kills. | 6 hits from stun guns or firearms, then press **Escort** while it is subdued. |
+| **SCP-280** "Eyes in the Dark" | Euclid | HCZ North | A fast shadow with glowing eyes; hunts anyone it sees, and its touch kills. | 8 hits from stun guns or firearms, then press **Escort** while it is subdued. |
 
-**SCPs that stay in their cells (18).** Each one works. Some hand out real items, some are
+**SCPs that stay in their cells (26).** Each one works. Some hand out real items, some are
 items you can carry, and some are traps. Open the cell (each has its own keycard level) and press it.
 
 | SCP | Class | Wing | What it does |
@@ -82,12 +86,35 @@ items you can carry, and some are traps. Open the cell (each has its own keycard
 | **SCP-714** "The Jaded Ring" | Safe | LCZ | Take the ring: while you hold it you are drowsy and slower, but SCP-049 can't infect you. |
 | **SCP-055** "[unknown]" | Keter | HCZ | Press it and you forget: you drop whatever you hold and find yourself back in the corridor. |
 | **SCP-002** "The 'Living' Room" | Euclid | HCZ | Never step through its door. |
+| **SCP-268** "Cap of Neglect" | Safe | HCZ North | Take the cap: while you hold it, SCPs ignore you completely. |
+| **SCP-207** "Cola Bottles" | Safe | HCZ North | Take a bottle and drink it: you're twice as fast for 30 s, but each bottle costs 15 HP. |
+| **SCP-018** "Super Ball" | Euclid | HCZ North | Throw it and it speeds up on every bounce (up to 25 m/s). Fast, it hurts anyone it hits. Catch it to stop it. |
+| **SCP-1499** "Gas Mask" | Euclid | HCZ North | Take it and pull the trigger to put it on: you're taken to SCP-1499-1 for 30 s (trigger again to come back early). SCPs can't reach you there. |
+| **SCP-148** "Telekill Alloy" | Euclid | HCZ North | Hold the helmet and SCP-012, SCP-055, SCP-895 (and SCP-978 near it) and SCP-1981 can't affect your mind. |
+| **SCP-1025** "Encyclopedia of Diseases" | Safe | HCZ North | Read a page and catch the disease: fatigue (slowed), narcolepsy (sleep), the Pestilence, appendicitis (-30 HP), or, if you're lucky, a cold. |
+| **SCP-1609** "The Remains of a Chair" | Euclid | HCZ North | Sit on it to heal to full HP. **Shoot it and it kills you.** |
+| **SCP-513** "A Cowbell" | Euclid | HCZ North | Take it, but don't ring it: you're haunted for a minute (slowed, and something keeps appearing just out of sight). |
 
 **Food and drinks** (SCP-294, 261, 458, 426): pull the trigger to consume. Effects last about
 45 s: coffee, soda and pizza make you **run faster**; cola, chips and toast make you **jump higher**;
 hot chocolate and the rice ball **cure** you (including SCP-049's Pestilence); one of SCP-261's
 cans puts you to **sleep** for a few seconds. Dispensers restock themselves: eaten food goes back
 in the machine, and **Reset keycards & items** returns everything.
+
+## Guns
+
+| Gun | Fire | Magazine / reserve | Damage (people) | Hits on an SCP | Where |
+|---|---|---|---|---|---|
+| Pistol | semi-auto | 12 / 48 | 20 | 1 | Security Armory, CDC Armory |
+| SMG | automatic | 30 / 120 | 12 | 1 | Security Armory, HCZ North Wing |
+| Assault rifle | automatic | 30 / 90 | 25 | 2 | HCZ Security Post, CDC Armory |
+| Shotgun | semi-auto, 8 pellets | 6 / 24 | 12 per pellet | 3 | Security Armory, HCZ Security Post |
+
+* **Fire:** pull the trigger (click on desktop). Hold it for automatic guns. Tracers, muzzle flash and sound are seen and heard by everyone.
+* **Reload:** press **R** on desktop, or in VR point the gun at the floor and pull the trigger. An empty gun reloads by itself when you pull the trigger.
+* **Ammo crates** (Security Armory, CDC Armory, HCZ Security Post, both HCZ wings): hold a gun and press the crate to refill its reserve. The ammo count is on the side of each gun.
+* **SCPs:** bullets wear down the same SCPs a stun gun does (SCP-049, 682, 939, 035, 076, 3199, 966, 019, 280), and bigger guns count as more hits. They do nothing to SCP-106, 173, 096, 999, 131, the friendly ones, or SCP-457 (use an extinguisher). Shooting a contained SCP is wasted ammo, and shooting SCP-1609 is fatal.
+* **People:** you have **100 HP** (shown in your view when hurt) and get it back slowly after 8 s without damage. **Medkits** (Medical, HCZ Security Post, HCZ North Wing) heal you fully, and so does SCP-1609. SCPs still kill with one touch. Each player works out whether a shot hit them, against their own body, so there's no lag for the victim. The Site Director console has **Friendly fire on/off**: when it's off, guns only affect SCPs.
 
 **Breaches:** while random breaches are on, every 4–8 minutes one contained SCP breaches (the
 first one comes 2–4 minutes after the instance opens). Keter SCPs are three times as likely as
@@ -113,7 +140,7 @@ locked down.
 | CDC Armory, Class-E airlock, Class-E and solitary cells | 3 |
 | Checkpoint B, SCP-096 | 3 |
 | East-wing cells | Safe 1, Euclid 2 (LCZ) / 3 (HCZ), Keter 3 (LCZ) / 4 (HCZ); SCP-005 4 |
-| HCZ East Wing door | 3 |
+| HCZ East and North Wing doors | 3 |
 | Keter chambers and HCZ cells | 4 |
 | Any checkpoint during lockdown | 5 |
 
@@ -125,8 +152,8 @@ SCP-914 can upgrade cards. Very Fine might also turn yours to scrap.
   and respawn, in a locked cell. Also mutes the siren or hides messages, for you only.
 * **Site Director console** (Administration, Level 3): random breaches on/off, breach a random
   SCP, facility **lockdown** (checkpoints seal and even SCPs can't break through, except 106),
-  emergency recontain-all, and reset keycards and items. Next to it, the **Breach Testing**
-  console breaches any one of the 20 mobile SCPs.
+  emergency recontain-all, reset keycards, items and guns, and **friendly fire** on/off. Next to it, the
+  **Breach Testing** console breaches any one of the 22 mobile SCPs.
 * **Site status boards** show how many mobile SCPs are contained and list the ones that are out.
 * **Cell block console** (CDC Viewing Room, upstairs): open or close all Class-D cells.
 
@@ -168,12 +195,13 @@ walking graph.
 
 | Piece | File |
 |---|---|
-| SCP behaviour, breach and recontainment (all 20 that can breach; the east-wing ones are data-driven: how they move and how they're recontained come from `make_layout.py`) | `Assets/SCPFoundation/Scripts/SCPEntity.cs` |
+| SCP behaviour, breach and recontainment (all 22 that can breach; the east-wing ones are data-driven: how they move and how they're recontained come from `make_layout.py`) | `Assets/SCPFoundation/Scripts/SCPEntity.cs` |
 | SCPs that stay in their cells: dispensers, traps, healer, tracker, SCP-079, the tape... | `Scripts/SCPObject.cs` |
 | Random breaches, lockdown, siren and red lights, status boards, announcements | `Scripts/SCPFacility.cs` |
-| You: role, dying, Pestilence, pocket dimension, message display, food/drink effects, SCP-714 | `Scripts/SCPPlayer.cs` |
+| You: role, health, dying, Pestilence, pocket dimension, SCP-1499, SCP-513's haunting, message display, food/drink effects, SCP-714 | `Scripts/SCPPlayer.cs` |
+| Guns: firing, reloading, ammo, hits on SCPs (`SCPGun.cs`); sending each shot to everyone and working out hits on players (`SCPGunNet.cs`) | `Scripts/SCPGun.cs`, `Scripts/SCPGunNet.cs` |
 | Doors, checkpoints, cell doors and bars | `Scripts/SCPDoor.cs` |
-| Keycards / equipment (stun gun, fire extinguisher, head bag, candy, decoy, SCP-500 pill, food, SCP-005/978/662/714) | `Scripts/SCPKeycard.cs`, `Scripts/SCPItem.cs` |
+| Keycards / equipment (stun gun, fire extinguisher, head bag, candy, decoy, SCP-500 pill, medkit, food, SCP-005/978/662/714/268/018/1499/148/513) | `Scripts/SCPKeycard.cs`, `Scripts/SCPItem.cs` |
 | SCP-914 | `Scripts/SCP914.cs` |
 | Walking graph and path finding | `Scripts/SCPNav.cs` |
 | Scene builder / one-click setup | `Assets/SCPFoundation/Editor/` |
@@ -181,14 +209,14 @@ walking graph.
 ### Multiplayer
 Everything is synced. Whoever owns an SCP simulates it: they move it, pick its targets and run its
 timers, and the state goes out to everyone. Ownership moves to whoever interacts with it. Each
-player checks for themselves whether an SCP has caught them. Doors, keycard levels, decoys and
-SCP-914's dial are synced too. Late joiners get the current state.
+player checks for themselves whether an SCP has caught them. Doors, keycard levels, decoys,
+SCP-914's dial, guns and their ammo, and every shot are synced too. Late joiners get the current state.
 
 ## Credits and license
 
 Based on the **SCP Foundation** (https://scpwiki.com). Its content is licensed under
 **CC BY-SA 3.0**, and so is this world's SCP-derived content. Articles used:
-[SCP-002](https://scp-wiki.wikidot.com/scp-002), [SCP-005](https://scp-wiki.wikidot.com/scp-005), [SCP-012](https://scp-wiki.wikidot.com/scp-012), [SCP-035](https://scp-wiki.wikidot.com/scp-035), [SCP-049](https://scp-wiki.wikidot.com/scp-049), [SCP-053](https://scp-wiki.wikidot.com/scp-053), [SCP-055](https://scp-wiki.wikidot.com/scp-055), [SCP-066](https://scp-wiki.wikidot.com/scp-066), [SCP-076](https://scp-wiki.wikidot.com/scp-076), [SCP-079](https://scp-wiki.wikidot.com/scp-079), [SCP-085](https://scp-wiki.wikidot.com/scp-085), [SCP-096](https://scp-wiki.wikidot.com/scp-096), [SCP-106](https://scp-wiki.wikidot.com/scp-106), [SCP-131](https://scp-wiki.wikidot.com/scp-131), [SCP-173](https://scp-wiki.wikidot.com/scp-173), [SCP-261](https://scp-wiki.wikidot.com/scp-261), [SCP-294](https://scp-wiki.wikidot.com/scp-294), [SCP-330](https://scp-wiki.wikidot.com/scp-330), [SCP-372](https://scp-wiki.wikidot.com/scp-372), [SCP-426](https://scp-wiki.wikidot.com/scp-426), [SCP-457](https://scp-wiki.wikidot.com/scp-457), [SCP-458](https://scp-wiki.wikidot.com/scp-458), [SCP-500](https://scp-wiki.wikidot.com/scp-500), [SCP-529](https://scp-wiki.wikidot.com/scp-529), [SCP-650](https://scp-wiki.wikidot.com/scp-650), [SCP-662](https://scp-wiki.wikidot.com/scp-662), [SCP-682](https://scp-wiki.wikidot.com/scp-682), [SCP-714](https://scp-wiki.wikidot.com/scp-714), [SCP-895](https://scp-wiki.wikidot.com/scp-895), [SCP-914](https://scp-wiki.wikidot.com/scp-914), [SCP-939](https://scp-wiki.wikidot.com/scp-939), [SCP-966](https://scp-wiki.wikidot.com/scp-966), [SCP-978](https://scp-wiki.wikidot.com/scp-978), [SCP-999](https://scp-wiki.wikidot.com/scp-999), [SCP-1048](https://scp-wiki.wikidot.com/scp-1048), [SCP-1162](https://scp-wiki.wikidot.com/scp-1162), [SCP-1981](https://scp-wiki.wikidot.com/scp-1981), [SCP-2006](https://scp-wiki.wikidot.com/scp-2006), [SCP-2295](https://scp-wiki.wikidot.com/scp-2295), [SCP-3199](https://scp-wiki.wikidot.com/scp-3199).
+[SCP-002](https://scp-wiki.wikidot.com/scp-002), [SCP-005](https://scp-wiki.wikidot.com/scp-005), [SCP-012](https://scp-wiki.wikidot.com/scp-012), [SCP-018](https://scp-wiki.wikidot.com/scp-018), [SCP-019](https://scp-wiki.wikidot.com/scp-019), [SCP-035](https://scp-wiki.wikidot.com/scp-035), [SCP-049](https://scp-wiki.wikidot.com/scp-049), [SCP-053](https://scp-wiki.wikidot.com/scp-053), [SCP-055](https://scp-wiki.wikidot.com/scp-055), [SCP-066](https://scp-wiki.wikidot.com/scp-066), [SCP-076](https://scp-wiki.wikidot.com/scp-076), [SCP-079](https://scp-wiki.wikidot.com/scp-079), [SCP-085](https://scp-wiki.wikidot.com/scp-085), [SCP-096](https://scp-wiki.wikidot.com/scp-096), [SCP-106](https://scp-wiki.wikidot.com/scp-106), [SCP-131](https://scp-wiki.wikidot.com/scp-131), [SCP-148](https://scp-wiki.wikidot.com/scp-148), [SCP-173](https://scp-wiki.wikidot.com/scp-173), [SCP-207](https://scp-wiki.wikidot.com/scp-207), [SCP-261](https://scp-wiki.wikidot.com/scp-261), [SCP-268](https://scp-wiki.wikidot.com/scp-268), [SCP-280](https://scp-wiki.wikidot.com/scp-280), [SCP-294](https://scp-wiki.wikidot.com/scp-294), [SCP-330](https://scp-wiki.wikidot.com/scp-330), [SCP-372](https://scp-wiki.wikidot.com/scp-372), [SCP-426](https://scp-wiki.wikidot.com/scp-426), [SCP-457](https://scp-wiki.wikidot.com/scp-457), [SCP-458](https://scp-wiki.wikidot.com/scp-458), [SCP-500](https://scp-wiki.wikidot.com/scp-500), [SCP-513](https://scp-wiki.wikidot.com/scp-513), [SCP-529](https://scp-wiki.wikidot.com/scp-529), [SCP-650](https://scp-wiki.wikidot.com/scp-650), [SCP-662](https://scp-wiki.wikidot.com/scp-662), [SCP-682](https://scp-wiki.wikidot.com/scp-682), [SCP-714](https://scp-wiki.wikidot.com/scp-714), [SCP-895](https://scp-wiki.wikidot.com/scp-895), [SCP-914](https://scp-wiki.wikidot.com/scp-914), [SCP-939](https://scp-wiki.wikidot.com/scp-939), [SCP-966](https://scp-wiki.wikidot.com/scp-966), [SCP-978](https://scp-wiki.wikidot.com/scp-978), [SCP-999](https://scp-wiki.wikidot.com/scp-999), [SCP-1025](https://scp-wiki.wikidot.com/scp-1025), [SCP-1048](https://scp-wiki.wikidot.com/scp-1048), [SCP-1162](https://scp-wiki.wikidot.com/scp-1162), [SCP-1499](https://scp-wiki.wikidot.com/scp-1499), [SCP-1609](https://scp-wiki.wikidot.com/scp-1609), [SCP-1981](https://scp-wiki.wikidot.com/scp-1981), [SCP-2006](https://scp-wiki.wikidot.com/scp-2006), [SCP-2295](https://scp-wiki.wikidot.com/scp-2295), [SCP-3199](https://scp-wiki.wikidot.com/scp-3199).
 Each article's authors are listed on its page. The credits board in the lobby shows the same
 attribution.
 
