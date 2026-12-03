@@ -32,6 +32,7 @@ public class SCPPlayer : UdonSharpBehaviour
     [HideInInspector] public int health = 100;     // guns (and SCP-207) hurt; SCPs still kill outright
     [HideInInspector] public bool inMask;
 
+    private string _infectCause = "the Pestilence (SCP-049)";
     private float _msgUntil, _infectEnd, _safeUntil, _nextZoneCheck, _pillCooldown;
     private float _lastHurt, _nextRegen, _maskEnd, _hauntEnd, _nextHaunt;
     private Vector3 _maskReturn;
@@ -79,7 +80,7 @@ public class SCPPlayer : UdonSharpBehaviour
         if (infected)
         {
             float left = _infectEnd - Time.time;
-            if (left <= 0f) { infected = false; Die("the Pestilence (SCP-049)"); }
+            if (left <= 0f) { infected = false; Die(_infectCause); }
             else status = "<color=#ff6060>INFECTED: take an SCP-500 pill  " + Mathf.CeilToInt(left) + " s</color>";
         }
         if (inPocket) status = "<color=#c08060>SCP-106's pocket dimension: pick an exit</color>";
@@ -394,9 +395,21 @@ public class SCPPlayer : UdonSharpBehaviour
                 (classD ? "Back to your cell, D-class." : "You wake up in the Medical Department.") + "</size>", 6f);
     }
 
+    /// <summary>An infection from a breached SCP (SCP-008, SCP-610): fatal in 45 s unless SCP-500 cures it.</summary>
+    public void InfectWith(string scp, string text)
+    {
+        if (infected || !CanBeHurt()) return;
+        infected = true;
+        _infectCause = scp + " infection";
+        _infectEnd = Time.time + 45f;
+        if (stingSound != null) stingSound.Play();
+        ShowFor("<color=#ff6060>" + text + "</color>\nTake an <b>SCP-500</b> pill (LCZ) within 45 seconds!", 7f);
+    }
+
     public void Infect()
     {
         if (infected || !CanBeHurt()) return;
+        _infectCause = "the Pestilence (SCP-049)";
         if (HeldItem("ring") != null) { Show("SCP-049 touches you, but nothing happens.\n<color=#7fd39a>SCP-714 protects you from the Pestilence.</color>"); return; }
         infected = true;
         _infectEnd = Time.time + 45f;

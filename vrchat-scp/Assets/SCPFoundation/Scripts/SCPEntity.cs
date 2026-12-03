@@ -44,6 +44,7 @@ public class SCPEntity : UdonSharpBehaviour
     // generic SCPs (kind KGEN)
     public int aiMode, reconMode;
     public bool lethal;                     // touching it kills (otherwise touchText is shown)
+    public bool infects;                    // lethal, but by infection: you have 45 s to find SCP-500
     public bool regenerates;
     public bool needsSight = true;          // hunters: only chase players they can see
     public int genHp = 1;                   // hits needed to subdue it
@@ -492,7 +493,8 @@ public class SCPEntity : UdonSharpBehaviour
                 break;
             case KGEN:
                 if (state != BREACHED || (aiMode == AI_STATUE && observed) || dist >= touchRange) break;
-                if (lethal) p.Die(deathCause != "" ? deathCause : Name());
+                if (lethal && infects) p.InfectWith(Name(), touchText != "" ? touchText : Name() + " touched you. You're infected.");
+                else if (lethal) p.Die(deathCause != "" ? deathCause : Name());
                 else if (touchText != "" && Time.time > _touchCooldown)
                 {
                     _touchCooldown = Time.time + 12f;

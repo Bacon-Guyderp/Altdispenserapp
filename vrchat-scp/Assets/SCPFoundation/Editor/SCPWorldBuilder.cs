@@ -40,7 +40,7 @@ public static class SCPWorldBuilder
         public string id, cls, title, room, desc, proc, url; public int kind; public float x, z, yaw; public bool breach;
         // east-wing SCPs: model, and behaviour (generic SCPEntity) or lines (SCPObject)
         public Part[] model; public string press, weapon, touchText, death, followText, voice; public string[] lines;
-        public int mode, ai, recon, hp; public bool lethal, regen, sight; public float chase, wander, sense, touchRange;
+        public int mode, ai, recon, hp; public bool lethal, regen, sight, infects; public float chase, wander, sense, touchRange;
         // in-cell SCPs (SCPObject): what they do
         public int omode, maxTakes; public bool swap; public float hrange; public float[] tray, hazard, outside;
         public Prop[] pool; public Prop pickup;
@@ -593,6 +593,7 @@ public static class SCPWorldBuilder
             e.aiMode = s.ai;
             e.reconMode = s.recon;
             e.lethal = s.lethal;
+            e.infects = s.infects;
             e.regenerates = s.regen;
             e.needsSight = s.sight;
             e.genHp = s.hp;

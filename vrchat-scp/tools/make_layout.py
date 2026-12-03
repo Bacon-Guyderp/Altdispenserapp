@@ -310,7 +310,7 @@ def wing_cell(rid, zone, x0, z0, x1, z1, side, h):
 
 room("lcz_ew", "LCZ East Wing", "LCZ", 2, 90, 68, 94, h=4.0)
 opening(2, 92, "arch", width=4)
-room("lcz_ew2", "LCZ East Wing", "LCZ", 64, 44, 68, 90, h=4.0)
+room("lcz_ew2", "LCZ East Wing", "LCZ", 64, 8, 68, 90, h=4.0)
 opening(66, 90, "arch", width=4)
 for k in range(6):                       # north of the corridor (door on the cell's south wall)
     wing_cell(f"lew_n{k}", "LCZ", 6 + 9 * k, 94, 15 + 9 * k, 102, "S", 3.6)
@@ -334,6 +334,10 @@ for k in range(5):
     wing_cell(f"hnw_w{k}", "HCZ", -12, 158 + 10 * k, -2, 168 + 10 * k, "E", 4.2)
 for k in range(5):
     wing_cell(f"hnw_e{k}", "HCZ", 2, 158 + 10 * k, 12, 168 + 10 * k, "W", 4.2)
+# the LCZ East Wing's southbound leg continues (8 more Safe / Euclid chambers)
+for k in range(5, 9):
+    wing_cell(f"lew_w{k}", "LCZ", 55, 81 - 9 * k, 64, 90 - 9 * k, "E", 3.6)
+    wing_cell(f"lew_e{k}", "LCZ", 68, 81 - 9 * k, 77, 90 - 9 * k, "W", 3.6)
 
 # ------------------------------------------------------------------ SCP-106's pocket dimension (no doors: you leave through the exits)
 
@@ -793,6 +797,68 @@ MODELS["1609"] = [B((-0.2, 0.05, 0.1), (0.6, 0.06, 0.08), "#7a5634", rot=(0, 25,
                   B((0, 0.12, 0), (0.45, 0.06, 0.4), "#8a6440", rot=(8, 15, 5)), B((0.25, 0.08, 0.2), (0.08, 0.06, 0.5), "#6b4a2c", rot=(0, 60, 0)),
                   B((-0.25, 0.1, -0.2), (0.07, 0.07, 0.45), "#7a5634", rot=(10, -20, 0)), Cy((0.1, 0.2, 0.05), (0.06, 0.2, 0.06), "#6b4a2c", rot=(70, 10, 0))]
 
+# ---- HCZ North Wing: the dangerous ones
+NEW_SCPS += [
+    ("008", "Keter", "Zombie Plague", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        lethal=True, infects=True, hp=5, chase=2.3, wander=1.0, sense=16, voice="growl",
+        touch="An SCP-008 host bit you. The infection is spreading."),
+     "A prion that kills its host and reanimates the body as an aggressive, rotting creature. The thing that breaches is one of its hosts.",
+     "Its bite infects you: take <b>SCP-500</b> within 45 s. Wear the host down (5 hits), then press <b>Escort</b> while it is subdued."),
+    ("610", "Keter", "The Flesh that Hates", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        lethal=True, infects=True, hp=8, chase=2.0, wander=0.8, sense=14, voice="growl",
+        touch="SCP-610 touched you. Your skin is starting to crawl."),
+     "A disease of the flesh that spreads by touch and turns living tissue into a growing, hostile mass.",
+     "Its touch infects you: take <b>SCP-500</b> within 45 s. Burn it down with 8 hits, then press <b>Escort</b>."),
+    ("247", "Euclid", "A \"Kitten\"", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        lethal=True, hp=4, chase=4.4, wander=2.0, sense=20, voice="growl", death="SCP-247 (it wanted to play)"),
+     "A full-grown tiger that believes it is a kitten. It plays with people the way a kitten plays with a toy mouse.",
+     "It's the fastest thing in the site: don't run, shoot. 4 hits, then press <b>Escort</b> while it is subdued."),
+    ("811", "Euclid", "Swamp Woman", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        lethal=True, hp=6, chase=2.1, wander=1.0, sense=14, voice="scrape", death="SCP-811 (dissolved)"),
+     "A woman with green skin who secretes an acidic sludge. Anything she touches is dissolved and absorbed.",
+     "Never let her touch you. 6 hits, then press <b>Escort</b> while she is subdued."),
+    ("1013", "Euclid", "Cockatrice", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        lethal=True, hp=3, chase=3.2, wander=1.6, sense=18, voice="sting", death="SCP-1013 (petrified)"),
+     "A small hen-like creature with a lizard's tail. Whatever it fixes its eyes on, and touches, turns to stone.",
+     "Small and quick. 3 hits, then press <b>Escort</b> while it is subdued."),
+    ("4666", "Keter", "The Yule Man", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        lethal=True, regen=True, hp=14, chase=3.6, wander=1.6, sense=24, voice="laugh", death="SCP-4666 (\"The Yule Man\")"),
+     "A tall, gaunt figure in a coat of fur that comes in winter and takes children (and anyone else) away in its sack.",
+     "It heals between hits. 14 hits with rifles or shotguns, then press <b>Escort</b> while it is down. Never alone."),
+    ("2845", "Keter", "The Deer", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        lethal=True, regen=True, hp=20, chase=2.8, wander=1.2, sense=22, voice="scrape", death="SCP-2845 (\"The Deer\")"),
+     "A god in the shape of a black deer with too many eyes. It is held by a binding ritual, and wants very badly to be free.",
+     "It heals between hits. 20 hits, then press <b>Escort</b> while it is down: the binding has to be redone at once."),
+    ("017", "Keter", "Shadow Person", dict(kind=KGEN, ai="hunt", recon="restrain", press="Restrain (keep light on it)",
+        lethal=True, chase=2.6, wander=1.2, sense=16, voice="scrape", death="SCP-017 (consumed by its shadow)"),
+     "A short humanoid made of shadow. Anything that its shadow falls on is consumed, and it only moves where there's darkness.",
+     "Bullets go straight through it. Keep it in sight (in the light) and press <b>Restrain</b> 3 times."),
+]
+
+MODELS["008"] = humanoid("#8a9a6a", "#4a5244", 0.95, EYES(1.98 * 0.95, 0.27, col="#d8e0a0", dx=0.08, size=0.05))
+MODELS["610"] = [Sp((0, 0.6, 0), (1.2, 1.0, 1.0), "#8a3a3a"), Sp((0.3, 1.1, 0.1), (0.7, 0.7, 0.6), "#a04848"),
+                 Sp((-0.35, 0.9, -0.2), (0.6, 0.6, 0.6), "#7a2e30"), Cp((0.5, 0.3, 0.4), (0.15, 0.35, 0.15), "#a04848", rot=(30, 0, -30))]
+MODELS["247"] = [Cp((0, 0.75, 0), (0.55, 0.85, 0.55), "#e08a2a", rot=(90, 0, 0)), Sp((0, 0.95, 0.85), (0.45, 0.42, 0.45), "#e08a2a"),
+                 Cp((-0.2, 0.35, 0.5), (0.14, 0.35, 0.14), "#e08a2a"), Cp((0.2, 0.35, 0.5), (0.14, 0.35, 0.14), "#e08a2a"),
+                 Cp((-0.2, 0.35, -0.5), (0.14, 0.35, 0.14), "#e08a2a"), Cp((0.2, 0.35, -0.5), (0.14, 0.35, 0.14), "#e08a2a"),
+                 B((0, 1.0, 0), (0.56, 0.06, 1.2), "#1a1a1a"), Cp((0, 0.9, -0.95), (0.07, 0.4, 0.07), "#e08a2a", rot=(60, 0, 0))] \
+                + EYES(1.02, 1.05, col="#c8f060", dx=0.1, size=0.06)
+MODELS["811"] = humanoid("#4f7a3a", "#3c5a2c", 0.92, [Sp((0, 0.05, 0), (0.9, 0.06, 0.9), "#4a6a2a")])
+MODELS["1013"] = [Sp((0, 0.4, 0), (0.45, 0.4, 0.6), "#c8b27a"), Sp((0, 0.75, 0.25), (0.25, 0.25, 0.25), "#c8b27a"),
+                  B((0, 0.75, 0.42), (0.06, 0.05, 0.12), "#e0a030"), B((0, 0.95, 0.22), (0.04, 0.12, 0.15), "#c02020"),
+                  Cp((0, 0.35, -0.55), (0.1, 0.4, 0.1), "#5a7a3a", rot=(70, 0, 0)),
+                  Cy((-0.1, 0.1, 0), (0.04, 0.12, 0.04), "#e0a030"), Cy((0.1, 0.1, 0), (0.04, 0.12, 0.04), "#e0a030")] \
+                 + EYES(0.8, 0.36, col="#ff2020", dx=0.07, size=0.05)
+MODELS["4666"] = humanoid("#d8d0c0", "#2a1e16", 1.25, [B((0, 2.45, 0), (0.3, 0.35, 0.3), "#2a1e16"),
+                                                        Sp((0.45, 1.3, -0.25), (0.6, 0.8, 0.5), "#6a5a40")]) \
+                 + EYES(1.98 * 1.25, 0.33, col="#ffd060", dx=0.09, size=0.06)
+MODELS["2845"] = [Cp((0, 1.2, 0), (0.6, 1.0, 0.6), "#0c0c0e", rot=(90, 0, 0)), Sp((0, 1.75, 0.85), (0.35, 0.4, 0.5), "#0c0c0e"),
+                  Cp((-0.25, 0.55, 0.55), (0.1, 0.55, 0.1), "#0c0c0e"), Cp((0.25, 0.55, 0.55), (0.1, 0.55, 0.1), "#0c0c0e"),
+                  Cp((-0.25, 0.55, -0.55), (0.1, 0.55, 0.1), "#0c0c0e"), Cp((0.25, 0.55, -0.55), (0.1, 0.55, 0.1), "#0c0c0e"),
+                  Cy((-0.2, 2.25, 0.8), (0.04, 0.4, 0.04), "#2a2a2a", rot=(0, 0, 25)), Cy((0.2, 2.25, 0.8), (0.04, 0.4, 0.04), "#2a2a2a", rot=(0, 0, -25))] \
+                 + [Sp((dx, 1.8 + dy, 1.08), (0.05, 0.05, 0.03), "#f0f0f0", m=1) for dx, dy in ((-0.1, 0), (0.1, 0), (0, 0.1), (-0.06, -0.1), (0.06, -0.1), (0, -0.02))]
+MODELS["017"] = humanoid("#000000", "#000000", 0.7) + [Cy((0, 0.01, 0), (1.6, 0.01, 1.6), "#000000")]
+
 # ------------------------------------------------------------------ what each in-cell SCP actually does
 # omode: 1 dispenser, 2 compel, 3 heal, 4 tracker, 5 AI, 6 TV, 7 pod, 8 forget, 9 camera feed, 10 display (the SCP is an item)
 OM = dict(dispenser=1, compel=2, heal=3, tracker=4, ai=5, tv=6, pod=7, forget=8, feed=9, display=10, read=11, chair=12)
@@ -894,9 +960,11 @@ WING_ORDER = ["294", "1162", "261", "458", "330", "529",          # LCZ, north
               "714", "066", "053", "650", "372",                  # LCZ, southbound leg (continued)
               "035", "076", "3199", "457", "966",                 # HCZ, north
               "1048", "2006", "055", "002",                       # HCZ, south
-              "019", "268", "1499", "1025", "513",                # HCZ North Wing, west
-              "280", "207", "018", "148", "1609"]                 # HCZ North Wing, east
-assert len(WING_ORDER) == len(wing_cells) == len(NEW_SCPS) == 40
+              "019", "008", "610", "247", "811",                  # HCZ North Wing, west
+              "280", "1013", "4666", "2845", "017",               # HCZ North Wing, east
+              "268", "207", "1499", "148", "1025",                # LCZ, southbound leg (continued)
+              "1609", "513", "018"]
+assert len(WING_ORDER) == len(wing_cells) == len(NEW_SCPS) == 48
 FACE_YAW = {"S": 180, "N": 0, "E": 90, "W": -90}      # an SCP faces its cell door
 WING_LEVEL = {("LCZ", "Safe"): 1, ("LCZ", "Euclid"): 2, ("LCZ", "Keter"): 3,
               ("HCZ", "Safe"): 3, ("HCZ", "Euclid"): 3, ("HCZ", "Keter"): 4}
@@ -911,7 +979,7 @@ for sid, (cid, side, x0, z0, x1, z1, zone) in zip(WING_ORDER, wing_cells):
              breach=beh["kind"] == KGEN, desc=desc, proc=proc, url=WIKI + "scp-" + sid,
              model=MODELS[sid], press=beh.get("press", ""), lines=beh.get("lines", []), mode=beh.get("mode", 0),
              ai=AI.get(beh.get("ai", "hunt")), recon=RECON.get(beh.get("recon", "subdue")),
-             lethal=beh.get("lethal", False), regen=beh.get("regen", False), hp=beh.get("hp", 1),
+             lethal=beh.get("lethal", False), infects=beh.get("infects", False), regen=beh.get("regen", False), hp=beh.get("hp", 1),
              chase=beh.get("chase", 3.0), wander=beh.get("wander", 1.4), sense=beh.get("sense", 15.0),
              touchRange=beh.get("touch_range", 1.3), sight=True, weapon=beh.get("weapon", "stungun"),
              touchText=beh.get("touch", ""), death=beh.get("death", ""), followText=beh.get("follow", ""),
@@ -1120,7 +1188,7 @@ for k, it in enumerate(("extinguisher", "extinguisher", "stungun", "stungun")):
     prop("item", 61.3, 140.95 + 0.7 * k, E, item=it, y=0.79)
 prop("sign", 61.75, 142, E, w=3.0, h=0.45, y=2.4, text="EQUIPMENT  <size=70%>extinguishers: SCP-457</size>")
 prop("ammo", 59.0, 140.7, N)
-prop("plant", 66, 45, N)
+prop("plant", 66, 9.2, N)
 
 # SCP-914 and SCP-500 rooms
 prop("scp914", -11, 72.5, N)
