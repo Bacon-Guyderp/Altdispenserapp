@@ -143,6 +143,13 @@ public static class SimFly {
     var all = root.GetComponentsInChildren<Transform>(true);
     Func<string, Transform> F = n => all.First(t => t.name == n && t.Find("Contents") != null);
     Func<Transform, float, float, float, Vector3> In = (f, x, y, z) => f.TransformPoint(new Vector3(x, y, z));
+    if (Environment.GetEnvironmentVariable("FLY_BACK") == "1") {   // the buttons at the end of the corridors
+      var bk = All<FirTeleport>(A).Where(t => t.name.StartsWith("Back to the stairs")).ToList();
+      foreach (var t in new[] { bk.First(q => q.name.Contains("GROUND")), bk.First(q => !q.name.Contains("GROUND")) }) {
+        var p = t.transform.position; Cam(p + new Vector3(4.5f, 0.3f, 0.6f), p + new Vector3(0, 0.3f, 0), 2.2f);
+      }
+      return;
+    }
     if (Environment.GetEnvironmentVariable("FLY_GAMES2") == "1") {   // one room of each new kind of game
       var picks = new List<Transform>();
       Func<Component, Transform> RoomOf = c => { var t = c.transform; while (t != null && t.Find("Contents") == null) t = t.parent; return t; };

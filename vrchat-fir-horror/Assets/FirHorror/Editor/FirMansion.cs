@@ -1059,6 +1059,15 @@ public static partial class FirCheckBuilder
         foreach (var l in bld.levels) if (l.landing != null) dests.Add(new KeyValuePair<string, Transform>(l.title, l.landing));
         // on every landing (on the tower's south wall) and in the foyer (on its front wall, beside the door)
         foreach (var l in bld.levels) MDirectory(bld.root, "Directory " + l.title, V(28.5f, l.y, -3.68f), Vector3.forward, dests);
+        // at the far (west) end of every corridor: a button back to the start of it, by the stairs
+        foreach (var l in bld.levels)
+        {
+            if (l.landing == null) continue;
+            bool garden = Mathf.Abs(l.y) < 0.01f;   // (beside the garden door, which is in the middle of the wall)
+            var tb = TeleportButton(bld.root, "BACK TO THE STAIRS", V(bld.west + 0.14f, l.y + 1.35f, garden ? -1.4f : 0f), Vector3.right, l.landing, garden ? V(0.85f, 0.32f, 0.08f) : V(1.4f, 0.3f, 0.08f));
+            tb.name = "Back to the stairs " + l.title;
+            Text("Back help", tb.transform, V(0, 0.3f, -0.045f), Quaternion.identity, V2(garden ? 0.85f : 1.4f, 0.2f), 0.09f, "end of the hall: back to the start").color = Color.white;
+        }
         var foyer = bld.levels.SelectMany(lv => lv.south).FirstOrDefault(r => r.title == "THE FOYER");
         if (foyer != null && foyer.frame != null)
         {

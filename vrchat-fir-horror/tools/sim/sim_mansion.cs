@@ -409,6 +409,19 @@ public static class SimMansion {
       Sim.Press(A, t); Sim.Run(0.6f);
       Check(Vector3.Distance(A.player.pos, t.destination.position) < 0.3f, "the directory sends Alice to " + name);
     }
+    // the button at the end of every corridor takes you back to its start, by the stairs
+    var backs = All<FirTeleport>(A).Where(t => t.name.StartsWith("Back to the stairs")).ToList();
+    int backOk = 0;
+    foreach (var t in backs)
+    {
+      A.player.pos = t.transform.position + new Vector3(1.2f, -1.3f, 0);
+      Sim.Press(A, t); Sim.Run(0.6f);
+      bool sameFloor = Mathf.Abs(t.destination.position.y - (t.transform.position.y - 1.35f)) < 0.3f;
+      bool farEnd = t.destination.position.x - t.transform.position.x > 20f;
+      if (Vector3.Distance(A.player.pos, t.destination.position) < 0.3f && sameFloor && farEnd) backOk++;
+    }
+    Check(backs.Count == 25 && backOk == backs.Count, "every corridor (" + backs.Count + ") has a button at its far end that takes you back to its start by the stairs, on the same floor (" + backOk + " work)");
+    A.player.pos = spawn; Sim.Run(0.5f);
     if (cuA != null) {
       int areas = cuA.ax0.Length;
       Func<int> Awake = () => { int n = 0; for (int a = 0; a < areas; a++) if (cuA.IsAwake(a)) n++; return n; };

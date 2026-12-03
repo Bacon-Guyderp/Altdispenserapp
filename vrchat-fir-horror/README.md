@@ -60,6 +60,10 @@ You run faster than in most VRChat worlds and you can jump. Running is 7 m/s (VR
 the numbers, select **Player movement** in the scene and edit its FirMovement fields. They're set for each player
 on their own computer, so nothing about it is synced.
 
+At the far end of every corridor (all 25 floors), a gold **BACK TO THE STAIRS** button on the end wall takes you
+straight back to the start of that corridor, on the landing by the stairs and the directory. On ground floors it's
+beside the garden door.
+
 ### Games
 
 **Every room except the foyer has a game, and no two rooms play the same one.** Each room's game is one of fifteen
