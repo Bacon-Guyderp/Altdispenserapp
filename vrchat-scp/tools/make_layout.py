@@ -27,18 +27,19 @@ room_index = {}
 
 # ------------------------------------------------------------------ helpers
 
-def room(rid, name, zone, x0, z0, x1, z1, h=3.2, style=None):
-    r = dict(id=rid, name=name, zone=zone, x0=x0, z0=z0, x1=x1, z1=z1, h=h, style=style or zone)
+def room(rid, name, zone, x0, z0, x1, z1, h=3.2, style=None, y=0.0):
+    """A rectangular room. y = floor height (0 = ground floor; upper floors are reached by stairs)."""
+    r = dict(id=rid, name=name, zone=zone, x0=x0, z0=z0, x1=x1, z1=z1, h=h, y=y, style=style or zone)
     room_index[rid] = len(rooms)
     rooms.append(r)
     return r
 
 
-def opening(x, z, kind="door", width=1.6, level=0, scp="", name="", height=0.0):
+def opening(x, z, kind="door", width=1.6, level=0, scp="", name="", height=0.0, y=0.0):
     """kind: arch | door | checkpoint | cell | bars | window. level: keycard level needed (0 = none)."""
     if height == 0.0:
         height = {"window": 1.2, "arch": 2.9, "checkpoint": 2.8, "cell": 2.8}.get(kind, 2.4)
-    o = dict(id=len(openings), x=x, z=z, kind=kind, width=width, height=height, level=level,
+    o = dict(id=len(openings), x=x, z=z, y=y, kind=kind, width=width, height=height, level=level,
              scp=scp, name=name, axis="", a=-1, b=-1)
     openings.append(o)
     return o
@@ -131,34 +132,136 @@ opening(8, 79, "window", width=2.4)
 room("lcz_storage", "LCZ Storage", "LCZ", 2, 82, 10, 90)
 opening(2, 86, "door", level=1, name="Storage")
 
-room("prison_hall_link", "Class-D Wing Corridor", "LCZ", -30, 86, -2, 90, h=3.4)
+room("prison_hall_link", "Class-D Zone Corridor", "LCZ", -52, 86, -2, 90, h=3.4)
 opening(-2, 88, "arch", width=4)
 
 room("lcz_checkpoint", "Checkpoint LCZ / HCZ", "LCZ", -4, 96, 4, 102, h=3.6, style="CHECKPOINT")
 opening(0, 96, "checkpoint", width=2.4, level=3, name="Checkpoint B")
 opening(0, 102, "checkpoint", width=2.4, level=3, name="Checkpoint B")
 
-# ------------------------------------------------------------------ Class-D containment (prison)
+# ------------------------------------------------------------------ Class-D Containment Zone
+# Traced from the "Class-D Containment Zone" floor plan: 1 pixel of that map = 0.1 m, map north = world north.
+# Diagonal walls (the lobby's corners, the octagonal courtyard, the item dealer bend) are squared off.
 
-room("prison", "Class-D Cell Block", "PRISON", -54, 84, -30, 92, h=4.0)
-opening(-30, 88, "checkpoint", width=2.4, level=2, name="Cell Block Gate")
+MS, MX0, MZ0 = 0.1, -96.0, 89.5        # scale, world x at map x 0, world z at map y 0
+
+
+def mx(px):
+    return round(MX0 + px * MS, 3)
+
+
+def mz(py):
+    return round(MZ0 - py * MS, 3)
+
+
+def mroom(rid, name, px0, py0, px1, py1, **kw):
+    kw.setdefault("style", "PRISON")
+    return room(rid, name, "PRISON", mx(px0), mz(py1), mx(px1), mz(py0), **kw)
+
+
+def mopen(px, py, kind="door", **kw):
+    return opening(mx(px), mz(py), kind, **kw)
+
+
+UPPER = 4.0     # the CDC Viewing Room's floor height
+
+# Entry from the facility, lobby, break rooms
+mroom("cdz_access", "Access Hall", 467, 35, 490, 92, h=3.4, style="CHECKPOINT")
+mopen(478.5, 35, "checkpoint", width=2.0, level=2, name="Class-D Zone Gate")
+mopen(478.5, 92, "door", width=1.6, name="Access Hall")
+mroom("cdz_br1", "BR-1", 397, 35, 452, 92, h=3.2, style="OFFICE")
+mopen(424.5, 92, "door", width=1.4, name="BR-1")
+mroom("cdz_br2", "BR-2", 505, 35, 560, 92, h=3.2, style="OFFICE")
+mopen(532.5, 92, "door", width=1.4, name="BR-2")
+mroom("cdz_lobby_n", "Lobby", 378, 92, 578, 175, h=3.7)
+mroom("cdz_lobby", "Lobby", 328, 175, 630, 298, h=8.0)
+mopen(478, 175, "arch", width=18, height=3.4)
+
+# CDC Viewing Room: upstairs, overlooking the lobby through a long window
+mroom("cdz_viewing", "CDC Viewing Room", 378, 35, 578, 175, h=3.4, style="OFFICE", y=UPPER)
+mopen(478, 175, "window", width=16, height=1.5, y=UPPER)
+mroom("cdz_stairs", "Stairs", 307, 57, 378, 137, h=UPPER + 3.6, style="CHECKPOINT")
+mopen(378, 67, "door", level=2, name="CDC Viewing Room", y=UPPER)
+mopen(378, 110, "door", level=2, name="Stairs")
+
+# CDC Armory Hallway, armory, gym gate
+mroom("cdz_cdc_hall", "CDC Armory Hallway", 52, 137, 378, 157, h=3.2, style="OFFICE")
+mopen(355, 137, "door", level=2, name="Stairs (CDC Viewing Room)")
+mopen(378, 147, "arch", width=2.0, height=2.6)
+mroom("cdz_cdc_hall2", "CDC Armory Hallway", 52, 157, 75, 283, h=3.2, style="OFFICE")
+mopen(63.5, 157, "arch", width=2.3, height=2.6)
+mroom("cdz_gym_gate", "Gym Gate", 75, 222, 138, 246, h=3.2, style="CHECKPOINT")
+mopen(75, 234, "door", level=2, name="Gym Gate")
+mopen(138, 234, "door", level=2, name="Gym Gate")
+mroom("cdz_armory", "CDC Armory", 52, 283, 100, 388, h=3.2, style="OFFICE")
+mopen(63.5, 283, "door", level=3, name="CDC Armory")
+mroom("cdz_armory2", "CDC Armory Counter", 100, 283, 138, 388, h=3.2, style="OFFICE")
+mopen(100, 335, "door", level=3, name="Armory")
+mopen(138, 335, "door", level=3, name="Armory Counter")
+
+# Gym and courtyard
+mroom("cdz_gym", "Gym", 138, 218, 328, 410, h=6.0, style="GYM")
+mopen(328, 262, "arch", width=4.0, height=3.2)
+mroom("cdz_gym_s", "Gym", 248, 410, 325, 488, h=4.0, style="GYM")
+mopen(286.5, 410, "arch", width=7.6, height=3.6)
+mroom("cdz_court", "Courtyard", 193, 488, 380, 675, h=7.0)
+mopen(286.5, 488, "arch", width=7.6, height=3.6)
+
+# Cell blocks either side of the courtyard: 6 cells each, 3 above and 3 below the walkway
+mroom("cdz_cbw", "Cell Block A", 80, 543, 193, 620, h=4.0)
+mopen(193, 581.5, "door", width=2.0, name="Cell Block A")
+mroom("cdz_cbe", "Cell Block B", 380, 543, 496, 620, h=4.0)
+mopen(380, 581.5, "door", width=2.0, name="Cell Block B")
 cells = []
-for i in range(5):
-    x0 = -54 + 4 * i
-    cid = f"dcell_n{i + 1}"
-    room(cid, f"Class-D Cell {i + 1}", "PRISON", x0, 92, x0 + 4, 98, h=3.0, style="DCELL")
-    opening(x0 + 2, 92, "bars", width=1.6, level=2, name=f"Cell {i + 1}")
-    cells.append(cid)
-    cid = f"dcell_s{i + 1}"
-    room(cid, f"Class-D Cell {i + 6}", "PRISON", x0, 78, x0 + 4, 84, h=3.0, style="DCELL")
-    opening(x0 + 2, 84, "bars", width=1.6, level=2, name=f"Cell {i + 6}")
-    cells.append(cid)
-room("guard", "Guard Booth", "PRISON", -34, 92, -30, 98, h=3.0, style="OFFICE")
-opening(-32, 92, "door", level=2, name="Guard Booth")
-room("intake", "Class-D Intake", "PRISON", -34, 78, -30, 84, h=3.0, style="OFFICE")
-opening(-32, 84, "door", level=0, name="Intake")
-room("mess", "Class-D Mess Hall & Yard", "PRISON", -70, 80, -54, 96, h=5.0)
-opening(-54, 88, "arch", width=4)
+for block, xs in (("A", (89, 119, 149, 179)), ("B", (395, 425, 455, 485))):
+    for k in range(3):
+        for row, (py0, py1, door_py) in enumerate(((515, 543, 543), (620, 648, 620))):
+            n = len([c for c in cells if c.startswith("cdz_cell" + block)]) + 1
+            cid = f"cdz_cell{block}{n}"
+            mroom(cid, f"Cell {block}-{n}", xs[k], py0, xs[k + 1], py1, h=3.0, style="DCELL")
+            mopen((xs[k] + xs[k + 1]) / 2, door_py, "bars", width=1.6, level=2, name=f"Cell {block}-{n}")
+            cells.append(cid)
+
+# Lounge, cafeteria
+mroom("cdz_lounge", "Lounge", 392, 298, 563, 380, h=3.4)
+mopen(477.5, 298, "arch", width=12, height=3.2)
+mroom("cdz_caf_hall", "Cafeteria Hallway", 563, 328, 630, 488, h=3.2)
+mopen(563, 354, "door", name="Cafeteria Hallway")
+mroom("cdz_cafeteria", "Cafeteria", 577, 488, 745, 745, h=5.0, style="CAFE")
+mopen(604, 488, "door", width=2.0, name="Cafeteria")
+
+# South hallways, blackmarket dealer, evacuation shelter, item dealer
+mroom("cdz_court_exit", "South Hallway", 268, 675, 308, 704, h=3.4)
+mopen(288, 675, "door", width=2.4, name="Courtyard")
+mroom("cdz_south", "South Hallway", 268, 704, 577, 745, h=3.4)
+mopen(288, 704, "arch", width=3.8, height=3.0)
+mopen(577, 724.5, "door", width=2.4, name="Cafeteria")
+mroom("cdz_blackmarket", "Blackmarket Dealer", 410, 676, 452, 704, h=3.0, style="DCELL")
+mopen(431, 704, "door", width=1.4, name="Blackmarket Dealer")
+mroom("cdz_south2", "South Hallway", 410, 745, 452, 808, h=3.4)
+mopen(431, 745, "arch", width=3.8, height=3.0)
+mroom("cdz_lower", "Lower Hallway", 300, 808, 610, 850, h=3.4)
+mopen(431, 808, "arch", width=3.8, height=3.0)
+mroom("cdz_evac", "Evacuation Shelter", 215, 803, 300, 857, h=3.4, style="CHECKPOINT")
+mopen(300, 829, "door", width=2.4, name="Evacuation Shelter")
+mroom("cdz_items", "Item Dealer", 563, 850, 645, 1000, h=3.4)
+mopen(586.5, 850, "arch", width=4.0, height=3.0)
+
+# Class-E cells and solitary confinement, behind an airlock
+mroom("cdz_airlock", "Class-E Airlock", 563, 1000, 610, 1045, h=3.2, style="CHECKPOINT")
+mopen(586.5, 1000, "door", width=2.0, level=3, name="Class-E Airlock")
+mopen(586.5, 1045, "door", width=2.0, level=3, name="Class-E Cells")
+mroom("cdz_classe", "Class-E Cells", 563, 1045, 777, 1140, h=3.6, style="DCELL")
+ecells = []
+for k, (x0, x1) in enumerate(((571, 603), (627, 660), (682, 714), (737, 770))):
+    cid = f"cdz_ecell{k + 1}"
+    mroom(cid, f"Class-E Cell {k + 1}", x0, 1140, x1, 1172, h=3.0, style="DCELL")
+    mopen((x0 + x1) / 2, 1140, "bars", width=1.6, level=3, name=f"Class-E Cell {k + 1}")
+    ecells.append(cid)
+for k, (y0, y1) in enumerate(((1050, 1072), (1080, 1102), (1110, 1134))):
+    cid = f"cdz_solitary{k + 1}"
+    mroom(cid, f"Solitary Confinement {k + 1}", 777, y0, 812, y1, h=3.0, style="DCELL")
+    mopen(777, (y0 + y1) / 2, "bars", width=1.4, level=3, name=f"Solitary {k + 1}")
 
 # ------------------------------------------------------------------ Heavy Containment Zone
 
@@ -394,30 +497,136 @@ prop("table", 3.5, 156.8, N, w=1.6, d=0.8)
 prop("generator", 4.5, 152.5, E)
 prop("generator", -4.5, 152.5, W)
 
-# Prison: Class-D cells, guard booth console, mess hall.
-for cid in cells:
-    r = rooms[room_index[cid]]
-    north = r["z0"] >= 92
-    prop("bed", r["x0"] + 0.6, (r["z1"] - 1.4) if north else (r["z0"] + 1.4), E)
-    prop("classd_spawn", (r["x0"] + r["x1"]) / 2 + 0.6, (r["z0"] + r["z1"]) / 2, S if north else N)
-prop("console", -32, 97.3, N, text="CELL BLOCK CONTROL", buttons=[
+# Class-D Containment Zone props (map pixel coordinates through mx / mz).
+def mprop(type_, px, py, rot=0, **kw):
+    return prop(type_, mx(px), mz(py), rot, **kw)
+
+
+prop("sign", -48.15, 86.3, S, w=4.6, h=0.5, y=3.05, text="CLASS-D CONTAINMENT ZONE  -  Level 2")
+mprop("sign", 478.5, 92.5, N, w=2.6, h=0.4, y=3.1, text="Access Hall")
+mprop("sign", 424.5, 92.5, N, w=1.6, h=0.4, y=2.9, text="<b>BR-1</b>")
+mprop("sign", 532.5, 92.5, N, w=1.6, h=0.4, y=2.9, text="<b>BR-2</b>")
+for bx in (424.5, 532.5):
+    mprop("table", bx, 55, N, w=3.0, d=1.0)
+    mprop("bench", bx, 47, N, w=3.0)
+    mprop("bench", bx, 63, S, w=3.0)
+
+# Lobby: pillars, benches, status board, big sign
+mprop("pillar", 420, 237, N, w=1.0, h=8.0)
+mprop("pillar", 536, 237, N, w=1.0, h=8.0)
+mprop("sign", 630, 236, E, w=9.0, h=1.2, y=6.4, text="<b>CLASS-D CONTAINMENT ZONE</b>")
+mprop("status", 630, 236, E, w=4.0, h=2.6, y=2.2)
+mprop("bench", 478, 140, N, w=4.0)
+mprop("bench", 478, 270, N, w=4.0)
+mprop("plant", 340, 285, N)
+mprop("plant", 618, 285, N)
+
+# Stairs up to the CDC Viewing Room (the landing is at the top, along the north wall)
+mprop("stairs", 321, 137, N, w=2.8, d=6.0, h=UPPER)
+mprop("platform", 342.5, 67, N, w=7.1, d=2.0, y=UPPER)
+mprop("railing", 356.5, 77, N, w=4.3, y=UPPER)
+mprop("railing", 335.3, 107, W, w=6.0, y=0.0, h=UPPER)          # along the open side of the steps, rising north
+mprop("sign", 356, 137.5, N, w=2.4, h=0.4, y=2.7, text="CDC Viewing Room  ^")
+mprop("sign", 250, 137.5, N, w=4.0, h=0.4, y=2.6, text="CDC Armory Hallway      CDCVR  >>>")
+
+# CDC Viewing Room (upstairs): cell block control, status board, benches facing the window
+mprop("console", 440, 163, S, y=UPPER, text="CELL BLOCK CONTROL", buttons=[
     btn("Open all cells", "prison", "OpenCells"),
     btn("Close all cells", "prison", "CloseCells"),
 ])
-prop("status", -30.3, 95, E, w=2.6, h=1.6, y=1.8)
-prop("sign", -42, 91.75, N, w=8, h=0.6, y=3.4, text="CLASS-D PERSONNEL  -  CELL BLOCK D")
-prop("sign", -30.25, 88, E, w=3, h=0.5, y=3.0, text="Class-D Cell Block  -  Level 2")
+mprop("status", 478, 35, N, w=4.5, h=2.4, y=UPPER + 1.8)
+mprop("sign", 378, 100, W, w=4.0, h=0.5, y=UPPER + 2.7, text="<b>CDC VIEWING ROOM</b>")
+mprop("pillar", 420, 100, N, w=0.8, h=3.4, y=UPPER)
+mprop("pillar", 536, 100, N, w=0.8, h=3.4, y=UPPER)
+mprop("bench", 520, 150, S, w=4.0, y=UPPER)
+mprop("desk", 560, 60, E, w=1.6, d=0.8, y=UPPER)
+mprop("chair", 552, 60, E, y=UPPER)
+mprop("keycard", 562, 60, E, level=2, y=UPPER + 0.79)
+
+# CDC Armory
+mprop("sign", 63.5, 283.5, N, w=2.2, h=0.4, y=2.7, text="CDC ARMORY")
+mprop("table", 76, 375, S, w=3.6, d=0.8)
 for k in range(3):
-    prop("table", -66 + 5 * k, 86, N, w=3.2, d=1.0)
-    prop("bench", -66 + 5 * k, 84.9, N, w=3.0)
-    prop("bench", -66 + 5 * k, 87.1, S, w=3.0)
-prop("table", -66, 93, N, w=4, d=0.8)
-prop("crate", -69, 81, N)
-prop("crate", -69, 82.2, N)
-prop("bench", -60, 93.8, N, w=3.0)
-prop("sign", -62, 95.75, N, w=6, h=0.8, y=3.5, text="MESS HALL")
-prop("locker", -33.6, 79, W)
-prop("locker", -33.6, 80, W)
+    mprop("item", 66 + 10 * k, 375, S, item="stungun", y=0.79)
+for k in range(4):
+    mprop("locker", 55, 300 + 10 * k, W)
+mprop("counter", 133, 335, E, w=8.0)
+
+# Gym
+mprop("sign", 233, 218.5, N, w=4, h=0.8, y=4.4, text="<b>GYM</b>")
+mprop("pillar", 240, 273, N, w=1.0, h=6.0)
+mprop("pillar", 240, 396, N, w=1.0, h=6.0)
+for k in range(3):
+    mprop("mat", 170 + 40 * k, 330, N, w=3.0, d=2.0)
+mprop("bench", 300, 240, W, w=3.0)
+mprop("bench", 300, 320, W, w=3.0)
+mprop("crate", 160, 400, N)
+mprop("crate", 172, 400, N)
+
+# Courtyard
+mprop("pillar", 288, 582, N, w=1.2, h=7.0)
+for k, (px, py, rot) in enumerate(((240, 582, E), (336, 582, W), (288, 530, S), (288, 634, N))):
+    mprop("bench", px, py, rot, w=3.0)
+for px, py in ((205, 500), (368, 500), (205, 663), (368, 663)):
+    mprop("plant", px, py, N)
+mprop("sign", 193, 581.5, W, w=3.0, h=0.5, y=2.9, text="Cell Block A")
+mprop("sign", 380, 581.5, E, w=3.0, h=0.5, y=2.9, text="Cell Block B")
+
+# Class-D cells: a bed and a spawn point each
+for cid in cells:
+    r = rooms[room_index[cid]]
+    top = r["z0"] > mz(581.5)          # cells above the walkway (north)
+    prop("bed", r["x0"] + 1.2, (r["z1"] - 0.65) if top else (r["z0"] + 0.65), N)
+    prop("classd_spawn", (r["x0"] + r["x1"]) / 2, (r["z0"] + r["z1"]) / 2 + (-0.5 if top else 0.5), S if top else N)
+mprop("sign", 136.5, 543.5, N, w=4.0, h=0.5, y=3.4, text="CELL BLOCK A")
+mprop("sign", 438, 543.5, N, w=4.0, h=0.5, y=3.4, text="CELL BLOCK B")
+
+# Lounge
+mprop("couch", 430, 372, N, w=3.0)
+mprop("couch", 525, 372, N, w=3.0)
+mprop("table", 430, 355, N, w=1.8, d=0.8)
+mprop("table", 525, 355, N, w=1.8, d=0.8)
+mprop("plant", 555, 306, N)
+
+# Cafeteria
+mprop("sign", 661, 488.5, N, w=5.0, h=0.8, y=4.0, text="<b>CAFETERIA</b>")
+mprop("counter", 735, 616, E, w=16.0)
+for i in range(3):
+    for k in range(3):
+        px, py = 615 + 45 * i, 550 + 65 * k
+        mprop("table", px, py, N, w=3.0, d=1.0)
+        mprop("bench", px, py - 10, S, w=3.0)
+        mprop("bench", px, py + 10, N, w=3.0)
+
+# Blackmarket dealer: contraband on the counter
+mprop("sign", 431, 704.5, S, w=3.0, h=0.4, y=2.6, text="Blackmarket Dealer")
+mprop("counter", 431, 684, N, w=3.6)
+mprop("keycard", 424, 684, N, level=1, y=1.12)
+mprop("item", 438, 684, N, item="candy", y=1.12)
+mprop("crate", 415, 680, N)
+
+# Evacuation shelter
+mprop("sign", 300, 829, W, w=3.2, h=0.5, y=2.8, text="EVACUATION SHELTER")
+for k in range(3):
+    mprop("bench", 225 + 0 * k, 815 + 15 * k, E, w=1.2)
+for px, py in ((285, 810), (285, 850), (273, 850)):
+    mprop("crate", px, py, N)
+
+# Item dealer
+mprop("sign", 586.5, 850.5, S, w=3.0, h=0.5, y=2.7, text="Item Dealer")
+mprop("counter", 630, 925, E, w=6.0)
+mprop("shelf", 641, 900, E)
+mprop("shelf", 641, 950, E)
+mprop("item", 625, 915, E, item="decoy", y=1.12)
+mprop("item", 625, 935, E, item="candy", y=1.12)
+
+# Class-E cells and solitary confinement
+mprop("sign", 586.5, 1000.5, S, w=3.0, h=0.5, y=2.7, text="CLASS-E CELLS  -  Level 3")
+mprop("sign", 670, 1045.5, N, w=5.0, h=0.5, y=3.0, text="<b>CLASS-E CELLS</b>")
+mprop("sign", 777, 1092, E, w=4.0, h=0.5, y=3.0, text="Solitary Confinement")
+for cid in ecells:
+    r = rooms[room_index[cid]]
+    prop("bed", r["x0"] + 1.2, r["z0"] + 0.65, N)
 
 # Pocket dimension: arrival point and its exits (one of them leads out, the rest kill).
 prop("pd_arrive", 302, 0, N)
@@ -437,7 +646,8 @@ def snap_to_wall(p):
     a = math.radians(p["rot"])
     vx, vz = round(math.sin(a), 6), round(math.cos(a), 6)          # the way the viewer looks
     qx, qz = p["x"] - vx * 0.6, p["z"] - vz * 0.6                    # a spot on the viewer's side
-    r = next((r for r in rooms if r["x0"] <= qx <= r["x1"] and r["z0"] <= qz <= r["z1"]), None)
+    r = next((r for r in rooms if r["x0"] <= qx <= r["x1"] and r["z0"] <= qz <= r["z1"]
+              and r["y"] <= p["y"] <= r["y"] + r["h"]), None)
     if r is None:
         raise SystemExit(f"LAYOUT ERROR: wall prop {p['type']} at {p['x']},{p['z']} has no room in front of it")
     gap = WALL_T + 0.02
@@ -462,6 +672,8 @@ EPS = 1e-6
 for o in openings:
     found = []
     for i, r in enumerate(rooms):
+        if not r["y"] - EPS <= o["y"] < r["y"] + r["h"] - 0.1:
+            continue
         on_x_wall = abs(o["x"] - r["x0"]) < EPS or abs(o["x"] - r["x1"]) < EPS   # wall runs along z
         on_z_wall = abs(o["z"] - r["z0"]) < EPS or abs(o["z"] - r["z1"]) < EPS   # wall runs along x
         half = o["width"] / 2
@@ -484,13 +696,19 @@ for o in openings:
 for i in range(len(rooms)):
     for j in range(i + 1, len(rooms)):
         a, b = rooms[i], rooms[j]
-        if a["x0"] < b["x1"] - EPS and b["x0"] < a["x1"] - EPS and a["z0"] < b["z1"] - EPS and b["z0"] < a["z1"] - EPS:
+        if a["x0"] < b["x1"] - EPS and b["x0"] < a["x1"] - EPS and a["z0"] < b["z1"] - EPS and b["z0"] < a["z1"] - EPS \
+                and a["y"] < b["y"] + b["h"] - EPS and b["y"] < a["y"] + a["h"] - EPS:
             fail(f"rooms overlap: {a['id']} / {b['id']}")
 
 # Nav nodes: the room centre, plus one node 1 m inside the room in front of each passable opening.
 # Rooms are convex rectangles, so every pair of nodes in one room can be joined by a straight line.
 nodes, node_room, room_nodes = [], [], {i: [] for i in range(len(rooms))}
 edges = set()
+
+
+def walkable(r):
+    """SCPs walk the ground floor only (upstairs rooms and the pocket dimension have no nodes)."""
+    return r["zone"] != "PD" and r["y"] < 0.5
 
 
 def add_node(x, z, ri):
@@ -501,10 +719,10 @@ def add_node(x, z, ri):
 
 
 for i, r in enumerate(rooms):
-    if r["zone"] != "PD":
+    if walkable(r):
         add_node((r["x0"] + r["x1"]) / 2, (r["z0"] + r["z1"]) / 2, i)
 for o in openings:
-    if o["kind"] == "window":
+    if o["kind"] == "window" or o["y"] > 0.5 or not (walkable(rooms[o["a"]]) and walkable(rooms[o["b"]])):
         continue
     pair = []
     for ri in (o["a"], o["b"]):
@@ -547,7 +765,7 @@ adj_start.append(len(adj_flat))
 for p in props:
     if p["type"] in ("pd_exit", "pd_arrive", "pd_escape"):
         continue
-    inside = [r for r in rooms if r["x0"] <= p["x"] <= r["x1"] and r["z0"] <= p["z"] <= r["z1"]]
+    inside = [r for r in rooms if r["x0"] <= p["x"] <= r["x1"] and r["z0"] <= p["z"] <= r["z1"] and r["y"] - 0.1 <= p["y"] <= r["y"] + r["h"]]
     if not inside:
         fail(f"prop outside every room: {p['type']} at {p['x']},{p['z']}")
 for s in scps:
@@ -589,10 +807,14 @@ def draw_plan(path, scale, labels, size=None):
     d = ImageDraw.Draw(img)
     P = lambda x, z: ((x - minx) * scale, (maxz - z) * scale)
     for r in rooms:
-        if r["zone"] == "PD":
+        if r["zone"] == "PD" or r["y"] > 0.5:
             continue
         a, b = P(r["x0"], r["z1"]), P(r["x1"], r["z0"])
         d.rectangle([a, b], fill=ZONE_COL[r["zone"]], outline=(30, 30, 30), width=max(1, int(scale / 5)))
+    for r in rooms:     # upstairs rooms: outlined over the ground floor
+        if r["y"] > 0.5:
+            a, b = P(r["x0"], r["z1"]), P(r["x1"], r["z0"])
+            d.rectangle([a, b], outline=(40, 90, 200), width=max(2, int(scale / 3)))
     for o in openings:
         col = DOOR_COL[o["kind"]]
         hw = o["width"] / 2
@@ -611,9 +833,11 @@ def draw_plan(path, scale, labels, size=None):
             d.text((x, y - rr - 2), "SCP-" + s["id"], fill=(10, 10, 10), font=f, anchor="md")
     if labels:
         f = font(int(scale * 0.9))
-        for r in rooms:
-            if r["zone"] == "PD" or r["id"].startswith("dcell"):
+        labelled = set()
+        for r in sorted(rooms, key=lambda r: -(r["x1"] - r["x0"]) * (r["z1"] - r["z0"])):
+            if r["zone"] == "PD" or "cell" in r["id"] or "solitary" in r["id"] or r["name"] in labelled:
                 continue
+            labelled.add(r["name"])
             cx, cz = (r["x0"] + r["x1"]) / 2, (r["z0"] + r["z1"]) / 2
             name = r["name"].replace("Containment Cell", "Cell").replace(" Observation", " Obs.")
             words, lines, cur = name.split(), [], ""
@@ -629,13 +853,16 @@ def draw_plan(path, scale, labels, size=None):
             x, y = P(cx, cz)
             if any(s["room"] == r["id"] for s in scps):
                 y += scale * 2.2
-            d.multiline_text((x, y), "\n".join(lines), fill=(20, 20, 20), font=f, anchor="mm", align="center")
-        x, y = P(-42, 99.5)
-        d.text((x, y), "Class-D cells", fill=(240, 240, 240), font=f, anchor="mm")
-    ft = font(int(scale * 2.4))
-    for txt, (x, z) in {"ENTRANCE ZONE": (-26, 30), "LIGHT CONTAINMENT": (-38, 64),
-                        "HEAVY CONTAINMENT": (-40, 128), "CLASS-D WING": (-56, 104)}.items():
-        d.text(P(x, z), txt, fill=(235, 235, 235), font=ft, anchor="mm")
+            col = (20, 20, 20)
+            if r["y"] > 0.5:       # upstairs: label near the top, in blue
+                lines.append("(upstairs)")
+                y = P(cx, r["z0"] + 4.0)[1]
+                col = (30, 70, 190)
+            d.multiline_text((x, y), "\n".join(lines), fill=col, font=f, anchor="mm", align="center")
+    ft = font(int(scale * 2.2))
+    for txt, (x, z) in {"ENTRANCE\nZONE": (0, -5), "LIGHT\nCONTAINMENT": (21, 93),
+                        "HEAVY\nCONTAINMENT": (-35, 128), "CLASS-D\nCONTAINMENT ZONE": (-75, 95)}.items():
+        d.multiline_text(P(x, z), txt, fill=(235, 235, 235), font=ft, anchor="mm", align="center")
     if size:
         canvas = Image.new("RGB", size, (24, 26, 30))
         img.thumbnail(size, Image.LANCZOS)

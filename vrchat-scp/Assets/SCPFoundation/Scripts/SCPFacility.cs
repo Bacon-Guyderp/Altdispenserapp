@@ -159,6 +159,7 @@ public class SCPFacility : UdonSharpBehaviour
             if (d == null || d.isOpen || d.kind == SCPDoor.KIND_BARS) continue;
             if (lockdown && d.kind == SCPDoor.KIND_CHECKPOINT) continue;
             Vector3 c = d.Center();
+            if (Mathf.Abs(c.y - p.y) > 2f) continue;      // a door on another floor
             c.y = p.y;
             if (Vector3.Distance(c, p) < range)
                 d.SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Owner, "NetForceOpen");

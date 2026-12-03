@@ -10,7 +10,7 @@ using UnityEngine;
 public class SCPNav : UdonSharpBehaviour
 {
     // rooms
-    public float[] roomX0, roomZ0, roomX1, roomZ1;
+    public float[] roomX0, roomZ0, roomX1, roomZ1, roomY0, roomY1;
     public string[] roomName, roomZone;
     // nodes
     public float[] nodeX, nodeZ;
@@ -33,13 +33,18 @@ public class SCPNav : UdonSharpBehaviour
 
     public Vector3 NodePos(int i) { return new Vector3(nodeX[i], 0f, nodeZ[i]); }
 
-    /// <summary>Index of the room containing p, or -1.</summary>
+    /// <summary>Index of the room containing p, or -1. Where floors are stacked, the highest one p stands on.</summary>
     public int RoomAt(Vector3 p)
     {
         if (roomX0 == null) return -1;
+        int best = -1;
         for (int i = 0; i < roomX0.Length; i++)
-            if (p.x >= roomX0[i] && p.x <= roomX1[i] && p.z >= roomZ0[i] && p.z <= roomZ1[i]) return i;
-        return -1;
+        {
+            if (p.x < roomX0[i] || p.x > roomX1[i] || p.z < roomZ0[i] || p.z > roomZ1[i]) continue;
+            if (roomY0 != null && (p.y < roomY0[i] - 0.6f || p.y > roomY1[i])) continue;
+            if (best < 0 || (roomY0 != null && roomY0[i] > roomY0[best])) best = i;
+        }
+        return best;
     }
 
     public string RoomName(int room) { return room < 0 ? "" : roomName[room]; }

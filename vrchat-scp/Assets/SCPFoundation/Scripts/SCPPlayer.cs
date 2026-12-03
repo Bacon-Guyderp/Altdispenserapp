@@ -92,7 +92,7 @@ public class SCPPlayer : UdonSharpBehaviour
         if (z == "EZ") return "Entrance Zone";
         if (z == "LCZ") return "Light Containment Zone";
         if (z == "HCZ") return "Heavy Containment Zone";
-        if (z == "PRISON") return "Class-D Wing";
+        if (z == "PRISON") return "Class-D Containment Zone";
         if (z == "PD") return "???";
         return z;
     }

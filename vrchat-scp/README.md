@@ -1,7 +1,7 @@
 # SCP Foundation: Site-19, a VRChat world
 
 A playable SCP Foundation facility for VRChat (PC and Quest). It has department offices, Light and
-Heavy Containment, a Class-D cell block, and ten official SCPs. Eight of them can **breach**,
+Heavy Containment, a full Class-D Containment Zone, and ten official SCPs. Eight of them can **breach**,
 and players **recontain them by hand** with each SCP's own procedure.
 
 ![Floor plan](layout.png)
@@ -13,7 +13,7 @@ and players **recontain them by hand** with each SCP's own procedure.
 | **Entrance Zone** (spawn) | Lobby with the personnel console, site status board, site map and credits, plus a hallway of **department offices**: Administration / Site Director, Research, Medical (respawn point), Ethics Committee, Security (with a Level 3 Armory), Mobile Task Force Command, Containment Engineering and Archives / RAISA. |
 | **Checkpoint A** | Level 1 gates into Light Containment. |
 | **Light Containment Zone** | SCP-173, SCP-999, SCP-131, SCP-049, SCP-914, SCP-500 and a storage room. |
-| **Class-D Wing** | Cell block with 10 cells behind barred doors, a guard booth with the cell-block console, an intake room and a mess hall/yard. Behind a Level 2 gate. |
+| **Class-D Containment Zone** | Behind a Level 2 gate off the Light Containment corridor. An access hall between two break rooms (BR-1, BR-2) opens into a tall lobby. **Stairs** lead up to the **CDC Viewing Room**, which looks down on the lobby through a long window and holds the cell-block console. Also: the CDC Armory hallway and Level 3 armory (stun guns), a gym, an open courtyard with **Cell Blocks A and B** (12 barred cells) on either side, a lounge, a cafeteria, a blackmarket dealer, an evacuation shelter, an item dealer, and, behind a Level 3 airlock, the **Class-E cells** and **solitary confinement**. |
 | **Checkpoint B** | Level 3 gates into Heavy Containment. |
 | **Heavy Containment Zone** | SCP-096, SCP-106, SCP-682 (in its acid vat) and SCP-939, plus a security post with gear. |
 | **Pocket dimension** | Where SCP-106 takes its victims. |
@@ -56,7 +56,8 @@ locked down.
 |---|---|
 | Offices | open (Administration 3, Armory 3) |
 | Checkpoint A, Light Containment chambers | 1–3 |
-| Class-D gate, cells, guard booth | 2 |
+| Class-D gate, Class-D cells, stairs to the viewing room | 2 |
+| CDC Armory, Class-E airlock, Class-E and solitary cells | 3 |
 | Checkpoint B, SCP-096 | 3 |
 | Keter chambers and HCZ cells | 4 |
 | Any checkpoint during lockdown | 5 |
@@ -70,7 +71,7 @@ SCP-914 can upgrade cards. Very Fine might also turn yours to scrap.
 * **Site Director console** (Administration, Level 3): random breaches on/off, breach a random
   SCP or any specific one, facility **lockdown** (checkpoints seal and even SCPs can't break
   through, except 106), emergency recontain-all, and reset keycards and items.
-* **Cell block console** (guard booth): open or close all Class-D cells.
+* **Cell block console** (CDC Viewing Room, upstairs): open or close all Class-D cells.
 
 ## Setup
 

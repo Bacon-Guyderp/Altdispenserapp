@@ -30,8 +30,8 @@ public static class SCPWorldBuilder
 
     // ------------------------------------------------------------------ layout.json
 
-    [Serializable] public class Room { public string id, name, zone, style; public float x0, z0, x1, z1, h; }
-    [Serializable] public class Opening { public int id; public float x, z, width, height; public string kind, scp, name, axis; public int level, a, b; }
+    [Serializable] public class Room { public string id, name, zone, style; public float x0, z0, x1, z1, h, y; }
+    [Serializable] public class Opening { public int id; public float x, y, z, width, height; public string kind, scp, name, axis; public int level, a, b; }
     [Serializable] public class Btn { public string label, target, evt; public int level; }
     [Serializable] public class Prop { public string type, text, item, scp; public float x, y, z, rot, w, h, d; public int level; public Btn[] buttons; }
     [Serializable] public class Scp { public string id, cls, title, room, desc, proc, url; public int kind; public float x, z; public bool breach; }
@@ -210,6 +210,8 @@ public static class SCPWorldBuilder
             case "CHECKPOINT": return new Style { floor = C(0.33f, 0.33f, 0.36f), wall = C(0.78f, 0.64f, 0.14f), ceil = C(0.35f, 0.35f, 0.37f), floorGrid = 1f, wallGrid = 1f };
             case "PRISON":     return new Style { floor = C(0.42f, 0.4f, 0.36f), wall = C(0.74f, 0.6f, 0.46f), ceil = C(0.5f, 0.48f, 0.45f), floorGrid = 2f, wallGrid = 0.5f };
             case "DCELL":      return new Style { floor = C(0.4f, 0.4f, 0.4f), wall = C(0.64f, 0.6f, 0.55f), ceil = C(0.5f, 0.5f, 0.5f), floorGrid = 1f, wallGrid = 0.5f };
+            case "GYM":        return new Style { floor = C(0.62f, 0.45f, 0.26f), wall = C(0.78f, 0.72f, 0.62f), ceil = C(0.6f, 0.6f, 0.6f), floorGrid = 0.25f, wallGrid = 0.5f };
+            case "CAFE":       return new Style { floor = C(0.75f, 0.74f, 0.7f), wall = C(0.84f, 0.78f, 0.62f), ceil = C(0.82f, 0.82f, 0.8f), floorGrid = 0.5f, wallGrid = 0f };
             case "PD":         return new Style { floor = C(0.09f, 0.06f, 0.05f), wall = C(0.14f, 0.1f, 0.08f), ceil = C(0.05f, 0.04f, 0.04f), floorGrid = 3f, wallGrid = 3f };
         }
         return new Style { floor = C(0.5f, 0.5f, 0.5f), wall = C(0.8f, 0.8f, 0.8f), ceil = C(0.7f, 0.7f, 0.7f), floorGrid = 1f };
@@ -321,7 +323,7 @@ public static class SCPWorldBuilder
         var st = StyleOf(r.style);
         var t = Child(env, r.name);
         float w = r.x1 - r.x0, d = r.z1 - r.z0;
-        var center = new Vector3((r.x0 + r.x1) / 2f, 0f, (r.z0 + r.z1) / 2f);
+        var center = new Vector3((r.x0 + r.x1) / 2f, r.y, (r.z0 + r.z1) / 2f);
         Box("Floor", t, center + new Vector3(0, -0.05f, 0), new Vector3(w, 0.1f, d), Mat(r.style + "Floor", st.floor, st.floorGrid, 0.3f));
         Box("Ceiling", t, center + new Vector3(0, r.h + 0.05f, 0), new Vector3(w, 0.1f, d), Mat(r.style + "Ceiling", st.ceil, 1f, 0.15f));
         var wallMat = Mat(r.style + "Wall", st.wall, st.wallGrid, 0.18f);
@@ -342,7 +344,7 @@ public static class SCPWorldBuilder
                 for (int k = 0; k < nz; k++)
                 {
                     float x = r.x0 + w * (i + 0.5f) / nx, z = r.z0 + d * (k + 0.5f) / nz;
-                    Box("Light", t, new Vector3(x, r.h - 0.03f, z), alongX ? new Vector3(1.4f, 0.05f, 0.3f) : new Vector3(0.3f, 0.05f, 1.4f), lampMat, false);
+                    Box("Light", t, new Vector3(x, r.y + r.h - 0.03f, z), alongX ? new Vector3(1.4f, 0.05f, 0.3f) : new Vector3(0.3f, 0.05f, 1.4f), lampMat, false);
                 }
         }
         else
@@ -372,50 +374,58 @@ public static class SCPWorldBuilder
     }
 
     /// <summary>One wall of a room along an edge. axis "x": the wall runs along x at z = at; "z": along z at x = at.
-    /// inward: which side the room is on (+1 = towards larger coordinates).</summary>
+    /// inward: which side the room is on (+1 = towards larger coordinates). Openings on the edge are cut out
+    /// at their own heights, so one wall can have a ground-floor doorway and an upstairs window above it.</summary>
     static void Wall(Transform parent, Room r, string axis, float at, float from, float to, int inward, Material mat, Material trim)
     {
         const float eps = 0.001f;
+        float y0 = r.y, y1 = r.y + r.h;
         var ops = L.openings.Where(o => o.axis == axis && Mathf.Abs((axis == "x" ? o.z : o.x) - at) < eps &&
                                         (axis == "x" ? o.x : o.z) > from - eps && (axis == "x" ? o.x : o.z) < to + eps)
-                            .OrderBy(o => axis == "x" ? o.x : o.z).ToList();
-        float h = r.h;
+                            .Select(o => new { c = axis == "x" ? o.x : o.z, hw = o.width / 2f,
+                                               lo = o.kind == "window" ? o.y + 1.0f : o.y,
+                                               hi = (o.kind == "window" ? o.y + 1.0f : o.y) + o.height })
+                            .Where(g => g.hi > y0 + eps && g.lo < y1 - eps)
+                            .ToList();
         float offset = at + inward * WallT / 2f;
-        float cursor = from;
         bool trimmed = r.zone != "PD" && r.style != "CELL106";
-        foreach (var o in ops)
+        var cuts = new List<float> { from, to };
+        foreach (var g in ops) { cuts.Add(Mathf.Clamp(g.c - g.hw, from, to)); cuts.Add(Mathf.Clamp(g.c + g.hw, from, to)); }
+        cuts = cuts.Distinct().OrderBy(v => v).ToList();
+        for (int i = 0; i + 1 < cuts.Count; i++)
         {
-            float c = axis == "x" ? o.x : o.z, hw = o.width / 2f;
-            Seg(parent, r, axis, at, inward, offset, trimmed, mat, trim, cursor, c - hw, 0f, h);
-            if (o.kind == "window")
+            float a = cuts[i], b = cuts[i + 1];
+            if (b - a < 0.005f) continue;
+            float m = (a + b) / 2f;
+            var gaps = ops.Where(g => m > g.c - g.hw && m < g.c + g.hw)
+                          .Select(g => new Vector2(Mathf.Max(g.lo, y0), Mathf.Min(g.hi, y1))).OrderBy(g => g.x).ToList();
+            float y = y0;
+            foreach (var g in gaps)
             {
-                Seg(parent, r, axis, at, inward, offset, trimmed, mat, trim, c - hw, c + hw, 0f, 1.0f);
-                Seg(parent, r, axis, at, inward, offset, trimmed, mat, trim, c - hw, c + hw, 1.0f + o.height, h);
+                if (g.x > y) Seg(parent, r, axis, at, inward, offset, trimmed, mat, trim, a, b, y, g.x);
+                y = Mathf.Max(y, g.y);
             }
-            else Seg(parent, r, axis, at, inward, offset, trimmed, mat, trim, c - hw, c + hw, o.height, h);
-            cursor = c + hw;
+            if (y < y1) Seg(parent, r, axis, at, inward, offset, trimmed, mat, trim, a, b, y, y1);
         }
-        Seg(parent, r, axis, at, inward, offset, trimmed, mat, trim, cursor, to, 0f, h);
     }
 
     static void Seg(Transform parent, Room r, string axis, float at, int inward, float offset, bool trimmed, Material mat, Material trim,
-                float a, float b, float y0, float y1)
+                    float a, float b, float y0, float y1)
     {
         if (b - a < 0.01f || y1 - y0 < 0.01f) return;
         float mid = (a + b) / 2f, len = b - a;
         var pos = axis == "x" ? new Vector3(mid, (y0 + y1) / 2f, offset) : new Vector3(offset, (y0 + y1) / 2f, mid);
         var size = axis == "x" ? new Vector3(len, y1 - y0, WallT) : new Vector3(WallT, y1 - y0, len);
         Box("Wall", parent, pos, size, mat);
-        if (trimmed && y0 < 0.01f)
+        if (trimmed && y0 < r.y + 0.01f)
         {
             // coloured zone stripe along the bottom of the wall
             float ti = at + inward * (WallT + 0.01f);
-            var tp = axis == "x" ? new Vector3(mid, 0.12f, ti) : new Vector3(ti, 0.12f, mid);
+            var tp = axis == "x" ? new Vector3(mid, r.y + 0.12f, ti) : new Vector3(ti, r.y + 0.12f, mid);
             var ts = axis == "x" ? new Vector3(len, 0.24f, 0.02f) : new Vector3(0.02f, 0.24f, len);
             Box("Trim", parent, tp, ts, trim, false);
         }
     }
-
 
     // ------------------------------------------------------------------ doors and windows
 
@@ -427,7 +437,7 @@ public static class SCPWorldBuilder
         float yaw = o.axis == "x" ? 0f : 90f;
         if (o.kind == "window")
         {
-            var gw = Place("Window", env, o.x, 0, o.z, yaw);
+            var gw = Place("Window", env, o.x, o.y, o.z, yaw);
             var g = Box("Glass", gw, new Vector3(0, 1.0f + o.height / 2f, 0), new Vector3(o.width, o.height, 0.05f), glassMat);
             g.layer = LayerEnvironment;
             Box("Frame", gw, new Vector3(0, 1.0f, 0), new Vector3(o.width + 0.1f, 0.06f, 0.45f), Mat("Frame", C(0.25f, 0.25f, 0.27f)), false);
@@ -436,7 +446,7 @@ public static class SCPWorldBuilder
         }
 
         string title = o.kind == "cell" ? "SCP-" + o.scp + " Cell Door" : (o.kind == "bars" ? o.name : (o.name == "" ? "Door" : o.name));
-        var t = Place(title, parent, o.x, 0, o.z, yaw);
+        var t = Place(title, parent, o.x, o.y, o.z, yaw);
         var door = Add<SCPDoor>(t.gameObject);
         door.facility = null;   // wired later
         door.doorName = title;
@@ -510,7 +520,7 @@ public static class SCPWorldBuilder
         door.lightLocked = Unlit("LightLocked", C(1f, 0.55f, 0f));
         door.sound = Audio(t.gameObject, "door", 0.6f, 14f);
         doors.Add(door);
-        if (o.kind == "bars") cellBlockDoors.Add(door);
+        if (o.kind == "bars" && o.name.StartsWith("Cell ")) cellBlockDoors.Add(door);   // Class-D cells (not Class-E / solitary)
         if (o.kind == "cell")
         {
             if (!cellDoorsByScp.TryGetValue(o.scp, out var list)) cellDoorsByScp[o.scp] = list = new List<SCPDoor>();
@@ -747,7 +757,7 @@ public static class SCPWorldBuilder
         }
         bool dynamic = p.type == "keycard" || p.type == "item" || p.type == "console" || p.type == "status" || p.type == "plaque" ||
                        p.type == "scp914" || p.type == "scp500" || p.type == "pd_exit";
-        var t = Place(p.type, dynamic ? props : env, p.x, 0, p.z, p.rot);
+        var t = Place(p.type, dynamic ? props : env, p.x, p.y, p.z, p.rot);
         switch (p.type)
         {
             case "desk":
@@ -791,6 +801,57 @@ public static class SCPWorldBuilder
                 Prim(PrimitiveType.Cylinder, "Pot", t, new Vector3(0, 0.25f, 0), new Vector3(0.5f, 0.25f, 0.5f), Mat("Pot", C(0.5f, 0.3f, 0.2f)), true);
                 Prim(PrimitiveType.Sphere, "Leaves", t, new Vector3(0, 0.95f, 0), new Vector3(0.8f, 1.0f, 0.8f), Mat("Leaves", C(0.18f, 0.42f, 0.2f)), false);
                 break;
+            case "pillar":
+                Box("Pillar", t, new Vector3(0, p.h / 2f, 0), new Vector3(p.w, p.h, p.w), Mat("Pillar", C(0.16f, 0.16f, 0.18f), 0.5f, 0.2f));
+                break;
+            case "couch":
+            {
+                var fabric = Mat("Couch", C(0.32f, 0.22f, 0.18f));
+                Box("Seat", t, new Vector3(0, 0.22f, 0), new Vector3(p.w, 0.44f, 0.85f), fabric);
+                Box("Back", t, new Vector3(0, 0.62f, 0.34f), new Vector3(p.w, 0.5f, 0.18f), fabric, false);
+                Box("ArmL", t, new Vector3(-p.w / 2f + 0.1f, 0.55f, 0), new Vector3(0.2f, 0.3f, 0.85f), fabric, false);
+                Box("ArmR", t, new Vector3(p.w / 2f - 0.1f, 0.55f, 0), new Vector3(0.2f, 0.3f, 0.85f), fabric, false);
+                break;
+            }
+            case "counter":
+                Box("Counter", t, new Vector3(0, 0.5f, 0), new Vector3(p.w, 1.0f, 0.6f), Mat("CounterBody", C(0.4f, 0.36f, 0.32f), 0.5f, 0.2f));
+                Box("Top", t, new Vector3(0, 1.03f, 0), new Vector3(p.w + 0.05f, 0.06f, 0.7f), Mat("CounterTop", C(0.7f, 0.7f, 0.72f)));
+                break;
+            case "mat":
+                Box("Mat", t, new Vector3(0, 0.025f, 0), new Vector3(p.w, 0.05f, p.d), Mat("GymMat", C(0.15f, 0.3f, 0.6f), 0.5f, 0.3f), false);
+                break;
+            case "stairs":
+            {
+                // steps for looks; one smooth invisible ramp to walk on
+                var stepMat = Mat("Steps", C(0.42f, 0.42f, 0.44f), 0f);
+                int n = Mathf.Max(2, Mathf.CeilToInt(p.h / 0.22f));
+                for (int i = 0; i < n; i++)
+                {
+                    float top = p.h * (i + 1) / n;
+                    Box("Step", t, new Vector3(0, top / 2f, p.d * (i + 0.5f) / n), new Vector3(p.w, top, p.d / n), stepMat, false);
+                }
+                float len = Mathf.Sqrt(p.d * p.d + p.h * p.h), ang = Mathf.Atan2(p.h, p.d) * Mathf.Rad2Deg;
+                var ramp = Box("Ramp", t, new Vector3(0, p.h / 2f - 0.06f, p.d / 2f), new Vector3(p.w, 0.1f, len), stepMat);
+                ramp.transform.localRotation = Quaternion.Euler(-ang, 0, 0);
+                Object.DestroyImmediate(ramp.GetComponent<MeshRenderer>());
+                Object.DestroyImmediate(ramp.GetComponent<MeshFilter>());
+                break;
+            }
+            case "platform":
+                Box("Platform", t, new Vector3(0, -0.1f, 0), new Vector3(p.w, 0.2f, p.d), Mat("Steps", C(0.42f, 0.42f, 0.44f), 0f));
+                break;
+            case "railing":
+            {
+                // runs along local x; rises by h towards +x (h = 0: level)
+                var rail = Mat("Railing", C(0.75f, 0.62f, 0.12f));
+                float len = Mathf.Sqrt(p.w * p.w + p.h * p.h), ang = Mathf.Atan2(p.h, p.w) * Mathf.Rad2Deg;
+                var top = Box("Rail", t, new Vector3(0, p.h / 2f + 1.0f, 0), new Vector3(len, 0.06f, 0.06f), rail, false);
+                top.transform.localRotation = Quaternion.Euler(0, 0, ang);
+                var panel = Box("Panel", t, new Vector3(0, p.h / 2f + 0.5f, 0), new Vector3(len, 1.0f, 0.04f), glassMat);
+                panel.transform.localRotation = Quaternion.Euler(0, 0, ang);
+                panel.layer = LayerEnvironment;
+                break;
+            }
             case "crate":
                 Box("Crate", t, new Vector3(0, 0.5f, 0), Vector3.one, Mat("Crate", C(0.5f, 0.38f, 0.22f), 0.25f, 0.35f));
                 break;
@@ -1187,6 +1248,8 @@ public static class SCPWorldBuilder
         nav.roomZ0 = L.rooms.Select(r => r.z0).ToArray();
         nav.roomX1 = L.rooms.Select(r => r.x1).ToArray();
         nav.roomZ1 = L.rooms.Select(r => r.z1).ToArray();
+        nav.roomY0 = L.rooms.Select(r => r.y).ToArray();
+        nav.roomY1 = L.rooms.Select(r => r.y + r.h).ToArray();
         nav.roomName = L.rooms.Select(r => r.name).ToArray();
         nav.roomZone = L.rooms.Select(r => r.zone).ToArray();
         nav.nodeX = L.navX;
