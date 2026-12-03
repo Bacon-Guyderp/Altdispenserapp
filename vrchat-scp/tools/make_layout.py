@@ -361,7 +361,10 @@ for k in range(5, 9):
 # ------------------------------------------------------------------ SCP-106's pocket dimension (no doors: you leave through the exits)
 
 room("pocket", "Pocket Dimension", "PD", 290, -12, 314, 12, h=6.0, style="PD")
-FAR = ("PD", "D1499")     # not part of the site: no nav nodes, not on the map
+FAR = ("PD", "D1499", "INTAKE")     # not part of the site: no nav nodes, not on the map
+
+# ------------------------------------------------------------------ Personnel Intake: where everyone joins and picks a role
+room("intake", "Personnel Intake", "INTAKE", 360, -8, 380, 8, h=4.2, style="OFFICE")
 
 # ------------------------------------------------------------------ SCP-1499-1: where SCP-1499's gas mask takes you
 room("d1499", "SCP-1499-1", "D1499", 320, -12, 344, 12, h=14.0, style="D1499")
@@ -1159,11 +1162,29 @@ BREACHABLE = [s["id"] for s in scps if s["breach"]]
 # ------------------------------------------------------------------ props
 
 # Lobby: spawn, joining as Class-D or staff, facility status, map, credits.
-prop("spawn", 0, 3, N)
+prop("spawn", 370, -5.5, N)           # Personnel Intake
+ROLES = [  # id, title, sign text, event, where they spawn (x, z, rot)
+    ("classd", "CLASS-D", "Orange jumpsuit. Spawn in a locked cell in the Class-D Containment Zone.", "RoleClassD", None),
+    ("scientist", "RESEARCHER", "Research Department. Study the SCPs, run tests with Class-D.", "RoleScientist", (-8, 24.6, N)),
+    ("security", "SECURITY OFFICER", "Security Department, next to the Armory. Keep order, guard the checkpoints.", "RoleSecurity", (6, 16.0, N)),
+    ("mtf", "MTF OPERATIVE", "Mobile Task Force Command. Recontain breached SCPs.", "RoleMTF", (8, 25.6, N)),
+    ("medical", "MEDICAL STAFF", "Medical Department. Heal the wounded; the dead wake up here.", "RoleMedical", None),
+    ("engineer", "CONTAINMENT ENGINEER", "Containment Engineering. Keep the cells and doors working.", "RoleEngineer", (8, 33.6, N)),
+    ("director", "SITE DIRECTOR", "Administration. Breach controls, lockdown, friendly fire.", "RoleDirector", (-8, 17.0, E)),
+]
+for k, (rid, title, text, evt, at) in enumerate(ROLES):
+    x = 362.6 + 2.4 * k
+    prop("console", x, 7.2, N, w=2.0, text=title, buttons=[btn("Choose " + title.title(), "player", evt)])
+    prop("sign", x, 7.75, N, w=2.2, h=0.9, y=2.75, text=f"<b>{title}</b>\n<size=70%>{text}</size>")
+    if at:
+        prop("role_spawn", at[0], at[1], at[2], item=rid)
+prop("sign", 370, 7.75, N, w=12, h=0.55, y=3.7, text="<b>PERSONNEL INTAKE</b>  -  choose your role. You'll respawn at your post.")
+prop("sign", 370, -7.75, S, w=8, h=0.6, y=2.6, text="<b>SITE-19</b>  <size=70%>Secure. Contain. Protect.</size>")
+prop("plant", 361, -7, N)
+prop("plant", 379, -7, N)
 prop("respawn", -8, 34, E)            # medical bay
 prop("console", 0, 6.2, N, text="PERSONNEL ASSIGNMENT", buttons=[
-    btn("Report as Foundation Staff", "player", "JoinStaff"),
-    btn("Report as Class-D Personnel", "player", "JoinClassD"),
+    btn("Change role (back to intake)", "player", "ChangeRole"),
     btn("Mute siren (just me)", "player", "ToggleSiren"),
     btn("Hide messages (just me)", "player", "ToggleHud"),
 ])

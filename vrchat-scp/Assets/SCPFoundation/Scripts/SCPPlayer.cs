@@ -17,13 +17,18 @@ public class SCPPlayer : UdonSharpBehaviour
     public Transform hud;               // follows your head
     public TextMeshPro hudText;         // messages
     public TextMeshPro hudStatus;       // infection countdown, etc.
-    public Transform lobbySpawn, medicalSpawn;
+    public Transform lobbySpawn, medicalSpawn;   // lobbySpawn: the Personnel Intake room, where everyone joins
+    public Transform[] roleSpawns;                // indexed by role (Class-D uses classDSpawns, Medical uses medicalSpawn)
     public Transform[] classDSpawns;
     public Transform pocketArrive, pocketEscape;
     public Transform maskArrive;        // SCP-1499-1, where SCP-1499's gas mask takes you
     public AudioSource deathSound, stingSound;
 
     [HideInInspector] public bool classD;
+    [HideInInspector] public int role;            // 0 = not chosen yet, see RoleName
+
+    public const int ROLE_NONE = 0, ROLE_CLASSD = 1, ROLE_SCIENTIST = 2, ROLE_SECURITY = 3, ROLE_MTF = 4,
+                     ROLE_MEDICAL = 5, ROLE_ENGINEER = 6, ROLE_DIRECTOR = 7;
     [HideInInspector] public bool sirenMuted;
     [HideInInspector] public bool hudHidden;
     [HideInInspector] public bool infected;
@@ -136,6 +141,7 @@ public class SCPPlayer : UdonSharpBehaviour
         if (z == "UHCZ") return "<color=#c060ff>Ultra Heavy Containment Zone</color>";
         if (z == "PRISON") return "Class-D Containment Zone";
         if (z == "PD" || z == "D1499") return "???";
+        if (z == "INTAKE") return "Personnel Intake";
         return z;
     }
 
@@ -299,20 +305,62 @@ public class SCPPlayer : UdonSharpBehaviour
 
     // ------------------------------------------------------------------ roles and buttons
 
-    public void JoinStaff()
+    public string RoleName(int r)
     {
-        classD = false;
-        Show("You are <b>Foundation staff</b>.\nGrab a keycard from reception and pick a department.");
-        Networking.LocalPlayer.TeleportTo(lobbySpawn.position, lobbySpawn.rotation);
+        if (r == ROLE_CLASSD) return "Class-D Personnel";
+        if (r == ROLE_SCIENTIST) return "Researcher";
+        if (r == ROLE_SECURITY) return "Security Officer";
+        if (r == ROLE_MTF) return "MTF Operative";
+        if (r == ROLE_MEDICAL) return "Medical Staff";
+        if (r == ROLE_ENGINEER) return "Containment Engineer";
+        if (r == ROLE_DIRECTOR) return "Site Director";
+        return "Unassigned";
     }
 
-    public void JoinClassD()
+    // the Personnel Intake kiosks
+    public void RoleClassD() { ChooseRole(ROLE_CLASSD); }
+    public void RoleScientist() { ChooseRole(ROLE_SCIENTIST); }
+    public void RoleSecurity() { ChooseRole(ROLE_SECURITY); }
+    public void RoleMTF() { ChooseRole(ROLE_MTF); }
+    public void RoleMedical() { ChooseRole(ROLE_MEDICAL); }
+    public void RoleEngineer() { ChooseRole(ROLE_ENGINEER); }
+    public void RoleDirector() { ChooseRole(ROLE_DIRECTOR); }
+
+    /// <summary>Lobby button: back to Personnel Intake to pick another role.</summary>
+    public void ChangeRole()
     {
-        classD = true;
-        Transform t = ClassDSpawn();
+        role = ROLE_NONE;
+        classD = false;
+        if (lobbySpawn != null) Networking.LocalPlayer.TeleportTo(lobbySpawn.position, lobbySpawn.rotation);
+        Show("Back at <b>Personnel Intake</b>. Pick a new role.");
+    }
+
+    public void ChooseRole(int r)
+    {
+        role = r;
+        classD = r == ROLE_CLASSD;
+        Transform t = RoleSpawn();
         if (t != null) Networking.LocalPlayer.TeleportTo(t.position, t.rotation);
-        ShowFor("You are <b>Class-D personnel</b> D-" + (9000 + Networking.LocalPlayer.playerId) +
-                ".\nWait for staff to escort you to testing... or wait for a breach.", 7f);
+        string msg = "You are now: <b>" + RoleName(r) + "</b>";
+        if (r == ROLE_CLASSD) msg += " D-" + (9000 + Networking.LocalPlayer.playerId) + ".\nWait for staff to escort you to testing... or wait for a breach.";
+        else if (r == ROLE_SCIENTIST) msg += ".\nLevel 2 cards are on the desks here. The SCPs are through Checkpoint A.";
+        else if (r == ROLE_SECURITY) msg += ".\nLevel 3 cards are on the desks; guns are in the Armory next door.";
+        else if (r == ROLE_MTF) msg += ".\nA Level 4 card and stun guns are here. Guns: the Security Armory. Go recontain things.";
+        else if (r == ROLE_MEDICAL) msg += ".\nMedkits are on the table. People who die wake up here.";
+        else if (r == ROLE_ENGINEER) msg += ".\nA Level 2 card and SCP-096's head bag are here.";
+        else if (r == ROLE_DIRECTOR) msg += ".\nLevel 4 and 5 cards are on the desk. The site controls are on the wall.";
+        msg += "\n<size=70%>You'll respawn here. Change role at the lobby console.</size>";
+        ShowFor(msg, 8f);
+    }
+
+    /// <summary>Where your role spawns and respawns. Before choosing a role: Personnel Intake.</summary>
+    public Transform RoleSpawn()
+    {
+        if (role == ROLE_NONE) return lobbySpawn;
+        if (role == ROLE_CLASSD) return ClassDSpawn();
+        if (role == ROLE_MEDICAL) return medicalSpawn;
+        if (roleSpawns != null && role < roleSpawns.Length && roleSpawns[role] != null) return roleSpawns[role];
+        return medicalSpawn;
     }
 
     public void ToggleSiren()
@@ -337,9 +385,10 @@ public class SCPPlayer : UdonSharpBehaviour
     {
         if (player == null || !player.isLocal) return;
         inPocket = false;
-        if (classD)
+        inMask = false;
+        if (role != ROLE_NONE)
         {
-            Transform t = ClassDSpawn();
+            Transform t = RoleSpawn();
             if (t != null) Networking.LocalPlayer.TeleportTo(t.position, t.rotation);
         }
     }
@@ -396,11 +445,12 @@ public class SCPPlayer : UdonSharpBehaviour
         _hauntEnd = 0f;
         health = 100;
         inMask = false;
-        Transform t = classD ? ClassDSpawn() : medicalSpawn;
+        Transform t = RoleSpawn();
         if (t != null) Networking.LocalPlayer.TeleportTo(t.position, t.rotation);
         if (deathSound != null) deathSound.Play();
         ShowFor("<color=#ff4040><b>YOU DIED</b></color>\nKilled by " + cause + ".\n<size=70%>" +
-                (classD ? "Back to your cell, D-class." : "You wake up in the Medical Department.") + "</size>", 6f);
+                (role == ROLE_NONE ? "Back to Personnel Intake." : classD ? "Back to your cell, D-class." :
+                 role == ROLE_MEDICAL ? "You wake up in the Medical Department." : "You wake up back at your post (" + RoleName(role) + ").") + "</size>", 6f);
     }
 
     /// <summary>An infection from a breached SCP (SCP-008, SCP-610): fatal in 45 s unless SCP-500 cures it.</summary>

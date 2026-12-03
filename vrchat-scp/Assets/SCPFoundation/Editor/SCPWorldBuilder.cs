@@ -74,6 +74,9 @@ public static class SCPWorldBuilder
     static readonly List<Transform> classDSpawns = new List<Transform>();
     static readonly List<(SCPButton b, string target)> pendingButtons = new List<(SCPButton, string)>();
     static Transform lobbySpawn, medicalSpawn, pocketArrive, pocketEscape, maskArrive;
+    // same order as SCPPlayer's ROLE_ constants
+    static readonly string[] RoleOrder = { "", "classd", "scientist", "security", "mtf", "medical", "engineer", "director" };
+    static Transform[] roleSpawns = new Transform[8];
     static readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
 
     [MenuItem("SCP Foundation/Build Facility", priority = 10)]
@@ -149,6 +152,7 @@ public static class SCPWorldBuilder
         facility = null; player = null; nav = null; scp914 = null; props = null; doorsRoot = null;
         pdExitIndex = 0;
         lobbySpawn = medicalSpawn = pocketArrive = pocketEscape = maskArrive = null;
+        roleSpawns = new Transform[RoleOrder.Length];
     }
 
     // ------------------------------------------------------------------ materials, sounds
@@ -921,6 +925,12 @@ public static class SCPWorldBuilder
             case "classd_spawn": classDSpawns.Add(Place("Class-D Spawn", root, p.x, 0, p.z, p.rot)); return;
             case "pd_arrive": pocketArrive = Place("Pocket Arrival", root, p.x, 0, p.z, p.rot); return;
             case "pd_escape": pocketEscape = Place("Pocket Escape", root, p.x, 0, p.z, p.rot); return;
+            case "role_spawn":
+            {
+                int ri = Array.IndexOf(RoleOrder, p.item);
+                if (ri > 0) roleSpawns[ri] = Place("Role Spawn " + p.item, root, p.x, 0, p.z, p.rot);
+                return;
+            }
             case "mask_arrive": maskArrive = Place("SCP-1499 Arrival", root, p.x, 0, p.z, p.rot); return;
         }
         bool dynamic = p.type == "keycard" || p.type == "item" || p.type == "console" || p.type == "status" || p.type == "plaque" || p.type == "scpstatus" ||
@@ -1785,6 +1795,7 @@ public static class SCPWorldBuilder
         facility.boards = boards.ToArray();
         player.facility = facility;
         player.lobbySpawn = lobbySpawn;
+        player.roleSpawns = roleSpawns;
         player.medicalSpawn = medicalSpawn;
         player.classDSpawns = classDSpawns.ToArray();
         player.pocketArrive = pocketArrive;

@@ -11,7 +11,8 @@ and players **recontain them by hand** with each SCP's own procedure. There's al
 
 | Zone | What's there |
 |---|---|
-| **Entrance Zone** (spawn) | Lobby with the personnel console, site status board, site map and credits, plus a hallway of **department offices**: Administration / Site Director, Research, Medical (respawn point), Ethics Committee, Security (with a Level 3 Armory), Mobile Task Force Command, Containment Engineering and Archives / RAISA. |
+| **Personnel Intake** (spawn) | Where everyone joins. Pick a role at one of the seven kiosks and you're taken to your post (see **Roles** below). |
+| **Entrance Zone** | Lobby with the personnel console, site status board, site map and credits, plus a hallway of **department offices**: Administration / Site Director, Research, Medical (respawn point), Ethics Committee, Security (with a Level 3 Armory), Mobile Task Force Command, Containment Engineering and Archives / RAISA. |
 | **Checkpoint A** | Level 1 gates into Light Containment. |
 | **Light Containment Zone** | SCP-173, SCP-999, SCP-131, SCP-049, SCP-914, SCP-500 and a storage room. The **LCZ East Wing** (an L-shaped corridor off the main hallway) holds 29 more Safe and Euclid SCPs. |
 | **Class-D Containment Zone** | Behind a Level 2 gate off the Light Containment corridor. An access hall between two break rooms (BR-1, BR-2) opens into a tall lobby. **Stairs** lead up to the **CDC Viewing Room**, which looks down on the lobby through a long window and holds the cell-block console. Also: the CDC Armory hallway and Level 3 armory (stun guns), a gym, an open courtyard with **Cell Blocks A and B** (12 barred cells) on either side, a lounge, a cafeteria, a blackmarket dealer, an evacuation shelter, an item dealer, and, behind a Level 3 airlock, the **Class-E cells** and **solitary confinement**. |
@@ -162,7 +163,7 @@ Safe ones and Euclid SCPs twice as likely, with at most 3 out at once. A breach 
 doors, sounds the siren, pulses every ceiling light red and posts an announcement. Breached SCPs
 walk the halls, force open doors in their way and chase players.
 
-**Dying** sends you to the Medical Department, or back to your cell if you're Class-D.
+**Dying** sends you back to your role's spawn (Class-D: a cell; Medical: the Medical Department).
 
 ## Keycards and doors
 
@@ -190,8 +191,22 @@ SCP-914 can upgrade cards. Very Fine might also turn yours to scrap.
 
 ## Roles and consoles
 
-* **Personnel console** (lobby): report as **Foundation staff** or as **Class-D**. Class-D start,
-  and respawn, in a locked cell. Also mutes the siren or hides messages, for you only.
+You join in **Personnel Intake**, a room apart from the site. Each kiosk there describes a role;
+press **Choose** and you're teleported to that role's post, which becomes your spawn: you go back
+there when you die or respawn.
+
+| Role | Spawns in | Nearby |
+|---|---|---|
+| Class-D | a random locked cell in the Class-D cell blocks | nothing: wait for a breach, or for staff |
+| Researcher | Research Department | Level 2 cards |
+| Security Officer | Security Department | Level 3 cards, the Armory next door |
+| MTF Operative | Mobile Task Force Command | a Level 4 card, stun guns, a decoy |
+| Medical Staff | Medical Department | medkits, the beds where the dead wake up |
+| Containment Engineer | Containment Engineering | a Level 2 card, SCP-096's head bag |
+| Site Director | Administration | Level 4 and 5 cards, the site and breach-testing consoles |
+
+* **Personnel console** (lobby): **Change role** takes you back to Personnel Intake. It also mutes
+  the siren or hides messages, for you only.
 * **Site Director console** (Administration, Level 3): random breaches on/off, breach a random
   SCP, facility **lockdown** (checkpoints seal and even SCPs can't break through, except 106),
   emergency recontain-all, reset keycards, items and guns, and **friendly fire** on/off. Next to it, the
