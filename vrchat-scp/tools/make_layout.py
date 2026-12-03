@@ -1312,8 +1312,21 @@ WING_LEVEL = {("LCZ", "Safe"): 1, ("LCZ", "Euclid"): 2, ("LCZ", "Keter"): 3,
               ("SHCZ", "Keter"): 4, ("UHCZ", "Apollyon"): 5, ("UHCZ", "Thaumiel"): 5}
 
 new_info = {n[0]: n for n in NEW_SCPS}
+OBS_DEPTH = 2.6      # each wing cell gets an observation room on its corridor side
 for sid, (cid, side, x0, z0, x1, z1, zone) in zip(WING_ORDER, wing_cells):
     _, cls, title, beh, desc, proc = new_info[sid]
+    cwall = {"S": z0, "N": z1, "E": x1, "W": x0}[side]             # the corridor wall
+    cr = rooms[room_index[cid]]
+    if side == "S":
+        obs = (x0, z0, x1, z0 + OBS_DEPTH); z0 += OBS_DEPTH
+    elif side == "N":
+        obs = (x0, z1 - OBS_DEPTH, x1, z1); z1 -= OBS_DEPTH
+    elif side == "E":
+        obs = (x1 - OBS_DEPTH, z0, x1, z1); x1 -= OBS_DEPTH
+    else:
+        obs = (x0, z0, x0 + OBS_DEPTH, z1); x0 += OBS_DEPTH
+    cr.update(x0=x0, z0=z0, x1=x1, z1=z1)
+    room(cid + "_obs", f"SCP-{sid} Observation", zone, *obs, h=cr["h"])
     proc = OBJ_PROC.get(sid, proc)
     rooms[room_index[cid]]["name"] = f"SCP-{sid} Containment Cell"
     cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
@@ -1340,19 +1353,23 @@ for sid, (cid, side, x0, z0, x1, z1, zone) in zip(WING_ORDER, wing_cells):
     scps.append(s)
     # the chamber: cell door, window and (props, below) the plaque, status screen and sign on the corridor wall
     length = (x1 - x0) if side in "NS" else (z1 - z0)
-    wall = {"S": z0, "N": z1, "E": x1, "W": x0}[side]
+    wall = {"S": z0, "N": z1, "E": x1, "W": x0}[side]                # between the observation room and the cell
     start = x0 if side in "NS" else z0
     lvl = 4 if sid == "005" else WING_LEVEL[(zone, cls)]       # the key that opens everything is kept safe
     door_u, win_u = start + 1.5, start + length - 1.8 if length < 9.5 else start + length - 2.2
     win_w = 2.4 if length < 9.5 else 3.0
+    obs_lvl = max(1, lvl - 1)
     if side in "NS":
+        opening(door_u, cwall, "door", level=obs_lvl, name=f"SCP-{sid} Observation")
         opening(door_u, wall, "cell", width=2.0, level=lvl, scp=sid)
         opening(win_u, wall, "window", width=win_w)
     else:
+        opening(cwall, door_u, "door", level=obs_lvl, name=f"SCP-{sid} Observation")
         opening(wall, door_u, "cell", width=2.0, level=lvl, scp=sid)
         opening(wall, win_u, "window", width=win_w)
-    s["doorU"], s["plaqueU"], s["wall"] = door_u, start + 3.6, wall
-    out = {"S": (door_u, wall - 2.0), "N": (door_u, wall + 2.0), "E": (wall + 2.0, door_u), "W": (wall - 2.0, door_u)}[side]
+    s["doorU"], s["plaqueU"], s["wall"], s["cwall"] = door_u, start + 3.6, wall, cwall
+    h_ = OBS_DEPTH / 2
+    out = {"S": (door_u, wall - h_), "N": (door_u, wall + h_), "E": (wall + h_, door_u), "W": (wall - h_, door_u)}[side]
     s["outside"] = [out[0], out[1], {"S": 180, "N": 0, "E": 90, "W": -90}[side]]
 
 BREACHABLE = [s["id"] for s in scps if s["breach"]]
@@ -1513,8 +1530,8 @@ chamber("939", "c939", False, extra_buttons=(btn("Seal Cell", "scp:939", "SealCe
         items=("decoy", "decoy"))
 
 
-# East-wing chambers: plaque, sign over the cell door and (for SCPs that can breach) a status screen,
-# all on the corridor wall.
+# Wing chambers: a sign over the corridor door; the plaque and (for SCPs that can breach) a status screen
+# inside the observation room, on the wall with the cell door and window.
 VIEW = {"S": N, "N": S, "E": W, "W": E}        # looking from the corridor at the cell
 for s in scps:
     if "wing" not in s:
@@ -1522,13 +1539,13 @@ for s in scps:
     side, wall = s["wing"], s["wall"]
     off = {"S": -0.25, "N": 0.25, "E": 0.25, "W": -0.25}[side]
 
-    def at(u):
-        return (u, wall + off) if side in "NS" else (wall + off, u)
+    def at(u, w=wall):
+        return (u, w + off) if side in "NS" else (w + off, u)
 
     rot = VIEW[side]
     px, pz = at(s["plaqueU"])
     prop("plaque", px, pz, rot, scp=s["id"], w=1.4, h=2.0, y=1.7)
-    dx, dz = at(s["doorU"])
+    dx, dz = at(s["doorU"], s["cwall"])
     prop("sign", dx, dz, rot, w=2.0, h=0.45, y=3.25, text=f"SCP-{s['id']}  <size=70%>{s['cls']}</size>")
     if s["breach"]:
         prop("scpstatus", px, pz, rot, scp=s["id"], w=1.5, h=0.6, y=3.2)

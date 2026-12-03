@@ -51,8 +51,9 @@ description and procedure) and a console showing the SCP's live status.
 
 ### The wings and the deep zones: 64 more SCPs
 
-Three wings and two deeper zones hold 64 more SCPs, from classics to obscure ones. Each chamber is a cell with a
-window and door on the corridor, a plaque with its description and procedure, and, for the
+Three wings and two deeper zones hold 64 more SCPs, from classics to obscure ones. Each chamber has a door off
+the corridor (with the SCP's number above it) into a small **observation room**. Inside are the
+cell door, a window into the cell, a plaque with the SCP's description and procedure, and, for the
 ones that can breach, a live status screen above the plaque.
 
 **SCPs that can breach (26).** They follow the same breach rules as the others.
