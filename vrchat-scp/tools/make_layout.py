@@ -146,10 +146,10 @@ opening(0, 102, "checkpoint", width=2.4, level=3, name="Checkpoint B")
 room("ez_s", "Entrance Zone South Corridor", "EZ", -14, -4, 48, 0, h=3.4)
 opening(9, 0, "door", width=2.0, name="South Wing")
 # row 1, between the two corridors
-room("ez_server", "EZ Server Room", "EZ", -14, -18, -6, -4, h=3.4)
-opening(-10, -4, "door", level=2, name="Server Room")
-room("ez_link", "EZ Link Corridor", "EZ", -6, -18, -2, -4, h=3.4)
-opening(-4, -4, "arch", width=3)
+room("ez_server", "EZ Server Room", "EZ", -14, -18, -10, -4, h=3.4)
+opening(-12, -4, "door", level=2, name="Server Room")
+room("ez_link", "EZ Link Corridor", "EZ", -10, -18, -2, -4, h=3.4)
+opening(-6, -4, "arch", width=7)
 room("ez_break", "Break Room", "EZ", -2, -18, 6, -4, h=3.2, style="OFFICE")
 opening(2, -4, "door", name="Break Room")
 room("ez_cafe", "Staff Cafe", "EZ", 6, -18, 18, -4, h=3.6, style="CAFE")
@@ -170,7 +170,7 @@ room("ez_surv", "Surveillance", "EZ", 38, 0, 48, 12, h=3.2)
 opening(43, 0, "door", level=3, name="Surveillance")
 # second corridor and the outer row
 room("ez_s2", "Entrance Zone Outer Corridor", "EZ", -14, -22, 48, -18, h=3.4)
-opening(-4, -18, "arch", width=3)
+opening(-6, -18, "arch", width=7)
 room("ez_garden", "Garden", "EZ", -14, -38, 4, -22, h=5.0)
 opening(-5, -22, "arch", width=3)
 room("ez_gym", "Staff Gym", "EZ", 4, -38, 18, -22, h=4.0, style="GYM")
@@ -181,7 +181,7 @@ room("gate_b", "Gate B", "EZ", 34, -38, 48, -22, h=6.0)
 opening(41, -22, "checkpoint", width=3.0, level=3, name="Gate B")
 
 prop("sign", 9, 0.05, N, w=3.2, h=0.5, y=2.75, text="<b>SOUTH WING</b>  <size=70%>Cafe - Gates - Gym</size>")
-for x, txt in ((-10, "SERVER ROOM"), (2, "BREAK ROOM"), (12, "CAFE"), (24, "GATE A RECEPTION"), (39, "<color=#ffd040>GATE A</color>  - TO TOPSIDE")):
+for x, txt in ((-12, "SERVER ROOM"), (2, "BREAK ROOM"), (12, "CAFE"), (24, "GATE A RECEPTION"), (39, "<color=#ffd040>GATE A</color>  - TO TOPSIDE")):
     prop("sign", x, -3.95, S, w=3.0 if len(txt) > 12 else 2.0, h=0.4, y=2.85, text="<b>" + txt + "</b>")
 for x, txt in ((16, "CONFERENCE"), (25, "O5 OFFICE"), (34, "COMMS"), (43, "SURVEILLANCE")):
     prop("sign", x, -0.05, N, w=2.2, h=0.4, y=2.85, text="<b>" + txt + "</b>")
@@ -190,9 +190,8 @@ for x, txt in ((-5, "GARDEN"), (11, "GYM"), (26, "SHOOTING RANGE"), (41, "<color
 prop("barrier", 30, -1.0, N, w=1.2)
 # server room
 for i in range(4):
-    prop("server", -12.5, -16 + i * 1.1, E)
-    prop("server", -7.5, -16 + i * 1.1, W)
-prop("desk", -10, -6, S, w=1.6, d=0.7, text="Network")
+    prop("server", -13.3, -15 + i * 1.1, E)
+prop("desk", -12, -6.5, S, w=1.6, d=0.7, text="Network")
 # break room and cafe
 prop("couch", 2, -16.8, S, w=3.0)
 prop("table", 2, -14.5, N, w=1.4, d=0.8)
@@ -898,10 +897,10 @@ NEW_SCPS = [
      "A young girl who seems perfectly normal and friendly. Adults who spend time near her become paranoid and aggressive.",
      "She is harmless herself. Press <b>Hold her hand</b>: she follows you. Walk her back into her room."),
     ("650", "Euclid", "Startling Statue", dict(kind=KGEN, ai="statue", recon="restrain", press="Restrain (while someone watches it)",
-        sense=30, voice="scrape",
+        sense=30, voice="scrape", behind=True,
         touch="You turn around. SCP-650 is standing right behind you, frozen as if about to grab you."),
      "A black humanoid statue. It moves only when nobody is looking, and likes to appear right behind people.",
-     "It is harmless, just startling. Keep it in sight and press <b>Restrain</b> on it 3 times: it is carried back."),
+     "Once out, it can turn up right behind anyone, anywhere in the site, every minute or so. It is harmless, just startling. Keep it in sight and press <b>Restrain</b> on it 3 times: it is carried back."),
     ("372", "Euclid", "Peripheral Jumper", dict(kind=KGEN, ai="flee", recon="catch", press="Grab it",
         chase=3.2, wander=2.2, sense=10, voice="scrape"),
      "A fast, nearly invisible creature that lives at the edge of people's vision. It darts away whenever someone turns to look.",
@@ -1334,7 +1333,7 @@ for sid, (cid, side, x0, z0, x1, z1, zone) in zip(WING_ORDER, wing_cells):
              breach=beh["kind"] == KGEN, desc=desc, proc=proc, url=WIKI + "scp-" + sid,
              model=MODELS[sid], press=beh.get("press", ""), lines=beh.get("lines", []), mode=beh.get("mode", 0),
              ai=AI.get(beh.get("ai", "hunt")), recon=RECON.get(beh.get("recon", "subdue")),
-             lethal=beh.get("lethal", False), infects=beh.get("infects", False), regen=beh.get("regen", False), hp=beh.get("hp", 1),
+             lethal=beh.get("lethal", False), infects=beh.get("infects", False), behind=beh.get("behind", False), regen=beh.get("regen", False), hp=beh.get("hp", 1),
              chase=beh.get("chase", 3.0), wander=beh.get("wander", 1.4), sense=beh.get("sense", 15.0),
              touchRange=beh.get("touch_range", 1.3), sight=True, weapon=beh.get("weapon", "stungun"),
              touchText=beh.get("touch", ""), death=beh.get("death", ""), followText=beh.get("follow", ""),
@@ -1777,6 +1776,79 @@ for k in range(8):
     prop("pd_exit", round(302 + 10.2 * math.sin(a), 2), round(10.2 * math.cos(a), 2), round(math.degrees(a)))
 prop("pd_escape", 0, 148, S)     # where a lucky escapee comes out (HCZ hallway, north end)
 
+
+# ------------------------------------------------------------------ double-wide hallways
+# Every hallway was drawn 4 m wide. Each one sits in a band (an x range or a z range) that runs across the
+# whole map; the band is stretched to 8 m and everything beyond it moves aside, so nothing overlaps. Things
+# inside a band keep their place relative to the hallway's centre line (or stay against the wall they were
+# against). The Class-D zone moves as one block, so its traced plan isn't distorted; the far-away areas
+# (intake, pocket dimension, SCP-1499's world) don't move at all.
+X_BANDS = [(-2, 2), (64, 68)]
+Z_BANDS = [(-22, -18), (-4, 0), (4, 8), (86, 90), (90, 94), (140, 144)]
+STICK = 1.2      # within this of a hallway wall: stay against it
+
+
+def stretch(v, bands):
+    out = v
+    for a, b in bands:
+        h = (b - a) / 2
+        if v <= a + 1e-6:
+            out -= h
+        elif v >= b - 1e-6:
+            out += h
+        elif v - a < STICK:
+            out -= h
+        elif b - v < STICK:
+            out += h
+    return out
+
+
+def in_band(v, bands, width=None):
+    return any(a + 1e-6 < v < b - 1e-6 and (width is None or width >= (b - a) - 0.1) for a, b in bands)
+
+
+PRISON_DZ = stretch(86.0, Z_BANDS) - 86.0
+prison_rooms = [r for r in rooms if r["zone"] == "PRISON"]
+
+
+def in_prison(x, z):
+    return any(r["x0"] - 0.05 <= x <= r["x1"] + 0.05 and r["z0"] - 0.05 <= z <= r["z1"] + 0.05 for r in prison_rooms)
+
+
+def move(x, z):
+    if x > 200:
+        return x, z
+    if in_prison(x, z):
+        return stretch(x, X_BANDS), z + PRISON_DZ
+    return stretch(x, X_BANDS), stretch(z, Z_BANDS)
+
+
+for o in openings:
+    # an opening across a hallway, as wide as the hallway, doubles too
+    if not in_prison(o["x"], o["z"]) and o["x"] < 200 and (in_band(o["x"], X_BANDS, o["width"]) or in_band(o["z"], Z_BANDS, o["width"])):
+        o["width"] *= 2
+    o["x"], o["z"] = move(o["x"], o["z"])
+for p in props:
+    p["x"], p["z"] = move(p["x"], p["z"])
+for s in scps:
+    s["x"], s["z"] = move(s["x"], s["z"])
+    if "outside" in s:
+        s["outside"][0], s["outside"][1] = move(s["outside"][0], s["outside"][1])
+    if "pickup" in s:
+        s["pickup"]["x"], s["pickup"]["z"] = move(s["pickup"]["x"], s["pickup"]["z"])
+for r in rooms:
+    if r["x0"] > 200:
+        continue
+    if r["zone"] == "PRISON":
+        r["x0"], r["x1"] = stretch(r["x0"], X_BANDS), stretch(r["x1"], X_BANDS)
+        r["z0"], r["z1"] = r["z0"] + PRISON_DZ, r["z1"] + PRISON_DZ
+    else:
+        # room edges are walls: never "stick", just stretch
+        saved = STICK
+        STICK = 0.0
+        r["x0"], r["x1"] = stretch(r["x0"], X_BANDS), stretch(r["x1"], X_BANDS)
+        r["z0"], r["z1"] = stretch(r["z0"], Z_BANDS), stretch(r["z1"], Z_BANDS)
+        STICK = saved
 
 # ------------------------------------------------------------------ wall-mounted props sit on the wall's surface
 

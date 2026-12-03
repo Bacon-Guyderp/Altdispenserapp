@@ -44,6 +44,7 @@ public class SCPEntity : UdonSharpBehaviour
     // generic SCPs (kind KGEN)
     public int aiMode, reconMode;
     public bool lethal;                     // touching it kills (otherwise touchText is shown)
+    public bool appearsBehind;              // SCP-650: now and then it turns up right behind someone, anywhere in the site
     public bool infects;                    // lethal, but by infection: you have 45 s to find SCP-500
     public bool regenerates;
     public bool needsSight = true;          // hunters: only chase players they can see
@@ -61,6 +62,7 @@ public class SCPEntity : UdonSharpBehaviour
     [UdonSynced] public int restraint;
 
     // owner-only simulation
+    private float _nextBehind;
     private float _stateEnd, _nextThink, _nextRepath, _nextDoorCheck, _stuckCheck, _nextStep, _regen;
     private Vector3 _goal;
     private bool _hasGoal, _goalIsWander;
@@ -742,6 +744,7 @@ public class SCPEntity : UdonSharpBehaviour
                 observed = ComputeObserved();
                 if (restraint > 0 && !observed) restraint = 0;
                 if (observed) return;
+                if (appearsBehind && TryAppearBehind()) return;
                 VRCPlayerApi t = NearestPlayer(senseRange, false);
                 if (t != null) SetGoal(t.GetPosition(), false); else Wander();
                 _speed = chaseSpeed;
@@ -786,6 +789,36 @@ public class SCPEntity : UdonSharpBehaviour
                 return;
             }
         }
+    }
+
+    /// <summary>SCP-650's trick: while nobody watches it, it is suddenly standing right behind a random player.</summary>
+    private bool TryAppearBehind()
+    {
+        if (_nextBehind == 0f) _nextBehind = Time.time + Random.Range(25f, 50f);
+        if (Time.time < _nextBehind) return false;
+        _nextBehind = Time.time + Random.Range(45f, 90f);
+        if (_players == null || _playerCount <= 0) return false;
+        int start = Random.Range(0, _playerCount);
+        for (int k = 0; k < _playerCount && k < _players.Length; k++)
+        {
+            VRCPlayerApi pl = _players[(start + k) % _playerCount];
+            if (pl == null || !pl.IsValid() || Hidden(pl)) continue;
+            Vector3 feet = pl.GetPosition();
+            if (InPocket(feet)) continue;
+            VRCPlayerApi.TrackingData head = pl.GetTrackingData(VRCPlayerApi.TrackingDataType.Head);
+            Vector3 fwd = head.rotation * Vector3.forward;
+            fwd.y = 0f;
+            if (fwd.sqrMagnitude < 0.01f) continue;
+            fwd.Normalize();
+            Vector3 spot = feet - fwd * 1.1f;
+            Vector3 chest = feet + Vector3.up * 1.2f;
+            if (!LineClear(chest, spot + Vector3.up * 1.2f)) continue;              // a wall right behind them
+            if (!Physics.Raycast(spot + Vector3.up * 1.2f, Vector3.down, 2.0f, LOS_MASK, QueryTriggerInteraction.Ignore)) continue;   // no floor there
+            transform.SetPositionAndRotation(spot, Quaternion.LookRotation(fwd));
+            _hasGoal = false;
+            return true;
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ senses

@@ -25,7 +25,7 @@ and players **recontain them by hand** with each SCP's own procedure. There's al
 | **Pocket dimension** | Where SCP-106 takes its victims. |
 | **SCP-1499-1** | Where SCP-1499's gas mask takes you: a dark plain with huge black buildings and tall figures. |
 
-**The look.** Everything outside the Class-D zone is grey panelled concrete with a two-line coloured stripe
+**The look.** All hallways are 8 m wide. Everything outside the Class-D zone is grey panelled concrete with a two-line coloured stripe
 near the floor in the zone's colour (green: Entrance, yellow: Light, red: Heavy, bright red: Super Heavy,
 purple: Ultra Heavy), tiled floors, fluorescent light fittings, and in the corridors ductwork, a pipe and
 small wall lamps along the ceiling. Doors are heavy grey X-braced double doors in steel frames, with
@@ -63,7 +63,7 @@ ones that can breach, a live status screen above the plaque.
 | **SCP-529** "Josie the Half-Cat" | Safe | LCZ | Wanders up to people. Harmless. | Harmless. She wanders out to look for company. Press **Pet her**: she follows you. Walk her back into her cell. |
 | **SCP-066** "Eric's Toy" | Euclid | LCZ | Wanders up to people. Harmless. | Its music is loud but harmless here. Press **Tell it you're not Eric**: it follows you. Walk it back into its cell. |
 | **SCP-053** "Young Girl" | Euclid | LCZ | Wanders up to people. Harmless. | She is harmless herself. Press **Hold her hand**: she follows you. Walk her back into her room. |
-| **SCP-650** "Startling Statue" | Euclid | LCZ | Moves only while nobody looks, and sneaks up behind people. Harmless. | It is harmless, just startling. Keep it in sight and press **Restrain** on it 3 times: it is carried back. |
+| **SCP-650** "Startling Statue" | Euclid | LCZ | Moves only while nobody looks. Once out, every minute or so it turns up **right behind a random player, anywhere in the site**. Harmless. | It is harmless, just startling. Keep it in sight and press **Restrain** on it 3 times: it is carried back. |
 | **SCP-372** "Peripheral Jumper" | Euclid | LCZ | Runs away from people. Harmless. | It runs from you. Corner it and press **Grab it**: it is caught and returned to its cell. |
 | **SCP-035** "Possessive Mask" | Keter | HCZ | Hunts anyone it sees; its touch kills. | Stun the host 6 times with stun guns, then press **Escort** on it while it is subdued. Never let it touch you. |
 | **SCP-076** "Able" | Keter | HCZ | Hunts anyone it sees; its touch kills. | Subdue him with 15 stun gun hits (he recovers between hits), then press **Escort** while he is down. Run if you are alone. |

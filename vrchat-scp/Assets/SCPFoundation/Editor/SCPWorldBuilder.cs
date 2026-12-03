@@ -40,7 +40,7 @@ public static class SCPWorldBuilder
         public string id, cls, title, room, desc, proc, url; public int kind; public float x, z, yaw; public bool breach;
         // east-wing SCPs: model, and behaviour (generic SCPEntity) or lines (SCPObject)
         public Part[] model; public string press, weapon, touchText, death, followText, voice; public string[] lines;
-        public int mode, ai, recon, hp; public bool lethal, regen, sight, infects; public float chase, wander, sense, touchRange;
+        public int mode, ai, recon, hp; public bool lethal, regen, sight, infects, behind; public float chase, wander, sense, touchRange;
         // in-cell SCPs (SCPObject): what they do
         public int omode, maxTakes; public bool swap; public float hrange; public float[] tray, hazard, outside;
         public Prop[] pool; public Prop pickup;
@@ -422,7 +422,7 @@ public static class SCPWorldBuilder
         var wallLamp = Unlit("WallLamp", C(1f, 0.98f, 0.92f));
         bool alongX = w >= d;
         float len = alongX ? w : d, wid = alongX ? d : w;
-        bool corridor = wid <= 6.5f && len >= 7f;
+        bool corridor = wid <= 8.5f && len >= 2.8f * wid;     // long and narrow (hallways, observation rooms)
         float top = r.y + r.h;
 
         // fixtures: a frame with three tubes, along the long axis
@@ -760,6 +760,7 @@ public static class SCPWorldBuilder
             e.reconMode = s.recon;
             e.lethal = s.lethal;
             e.infects = s.infects;
+            e.appearsBehind = s.behind;
             e.regenerates = s.regen;
             e.needsSight = s.sight;
             e.genHp = s.hp;
