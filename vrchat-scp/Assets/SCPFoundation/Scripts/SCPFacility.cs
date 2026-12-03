@@ -258,15 +258,21 @@ public class SCPFacility : UdonSharpBehaviour
     {
         if (boards == null || boards.Length == 0) return;
         string t = "<b>SITE STATUS</b>\n<size=60%>";
+        int total = 0, contained = 0, shown = 0;
+        string breached = "";
         if (entities != null)
             for (int i = 0; i < entities.Length; i++)
             {
                 SCPEntity e = entities[i];
                 if (e == null) continue;
-                t += e.Name() + "  <color=#9aa0a6>" + e.objectClass + "</color>   " + e.StateText() + "\n";
+                total++;
+                if (!e.IsBreached()) { contained++; continue; }
+                if (++shown > 8) continue;
+                breached += e.Name() + "  <color=#9aa0a6>" + e.objectClass + "</color>   " + e.StateText() + "\n";
             }
-        t += "SCP-914  <color=#9aa0a6>Safe</color>   <color=#5fe35f>OPERATIONAL</color>\n";
-        t += "SCP-500  <color=#9aa0a6>Safe</color>   <color=#5fe35f>STORED</color>\n";
+        t += "Mobile SCPs contained: <b>" + contained + " / " + total + "</b>\n";
+        if (breached == "") t += "<color=#5fe35f>No active containment breaches.</color>\n";
+        else t += breached + (shown > 8 ? "<color=#9aa0a6>...and " + (shown - 8) + " more</color>\n" : "");
         t += "\nRandom breaches: " + (randomBreaches ? "<color=#ffd040>ON</color>" : "OFF") +
              "     Lockdown: " + (lockdown ? "<color=#ff3030>ACTIVE</color>" : "off") + "\n";
         t += "</size><size=45%>";

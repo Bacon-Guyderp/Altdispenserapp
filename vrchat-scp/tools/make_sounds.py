@@ -79,6 +79,10 @@ def main():
     x = t(0.25)
     save("zap", (np.sign(tone(1800 * np.exp(-x * 9) + 200, x)) * 0.5 + noise(len(x)) * 0.4) * np.exp(-x * 14), 0.6)
 
+    # spray: a fire extinguisher's short hiss
+    x = t(0.4)
+    save("spray", lowpass(noise(len(x)), 1.5) * env(len(x), 0.01, 0.15), 0.5)
+
     # beep
     x = t(0.18)
     save("beep", tone(1400, x) * env(len(x), 0.005, 0.04), 0.7)

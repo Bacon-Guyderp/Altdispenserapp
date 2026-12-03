@@ -34,7 +34,14 @@ public static class SCPWorldBuilder
     [Serializable] public class Opening { public int id; public float x, y, z, width, height; public string kind, scp, name, axis; public int level, a, b; }
     [Serializable] public class Btn { public string label, target, evt; public int level; }
     [Serializable] public class Prop { public string type, text, item, scp; public float x, y, z, rot, w, h, d; public int level; public Btn[] buttons; }
-    [Serializable] public class Scp { public string id, cls, title, room, desc, proc, url; public int kind; public float x, z; public bool breach; }
+    [Serializable] public class Part { public string s; public float x, y, z, sx, sy, sz, r, g, b, rx, ry, rz; public int m; }
+    [Serializable] public class Scp
+    {
+        public string id, cls, title, room, desc, proc, url; public int kind; public float x, z, yaw; public bool breach;
+        // east-wing SCPs: model, and behaviour (generic SCPEntity) or lines (SCPObject)
+        public Part[] model; public string press, weapon, touchText, death, followText, voice; public string[] lines;
+        public int mode, ai, recon, hp; public bool lethal, regen, sight; public float chase, wander, sense, touchRange;
+    }
     [Serializable] public class Layout
     {
         public Room[] rooms; public Opening[] openings; public Prop[] props; public Scp[] scps;
@@ -57,6 +64,7 @@ public static class SCPWorldBuilder
     static readonly List<SCPDoor> cellBlockDoors = new List<SCPDoor>();
     static readonly List<SCPKeycard> cards = new List<SCPKeycard>();
     static readonly List<SCPItem> items = new List<SCPItem>();
+    static readonly List<SCPObject> objects = new List<SCPObject>();
     static readonly List<TextMeshPro> boards = new List<TextMeshPro>();
     static readonly List<Transform> classDSpawns = new List<Transform>();
     static readonly List<(SCPButton b, string target)> pendingButtons = new List<(SCPButton, string)>();
@@ -107,7 +115,11 @@ public static class SCPWorldBuilder
             EditorUtility.DisplayProgressBar("SCP Foundation", "Doors", 0.4f);
             foreach (var o in L.openings) BuildOpening(o);
             EditorUtility.DisplayProgressBar("SCP Foundation", "SCPs", 0.55f);
-            foreach (var s in L.scps) if (s.breach) BuildEntity(s);
+            foreach (var s in L.scps)
+            {
+                if (s.breach) BuildEntity(s);
+                else if (s.kind == KObject) BuildObject(s);
+            }
             EditorUtility.DisplayProgressBar("SCP Foundation", "Props", 0.7f);
             foreach (var p in L.props) BuildProp(p);
             EditorUtility.DisplayProgressBar("SCP Foundation", "Wiring", 0.9f);
@@ -127,7 +139,7 @@ public static class SCPWorldBuilder
     static void Reset()
     {
         mats.Clear(); entities.Clear(); scpLabels.Clear(); doors.Clear(); cellBlockDoors.Clear();
-        cards.Clear(); items.Clear(); boards.Clear(); classDSpawns.Clear(); pendingButtons.Clear(); clips.Clear();
+        cards.Clear(); items.Clear(); objects.Clear(); boards.Clear(); classDSpawns.Clear(); pendingButtons.Clear(); clips.Clear();
         cellDoorsByScp.Clear(); pocketExits.Clear();
         facility = null; player = null; nav = null; scp914 = null; props = null; doorsRoot = null;
         pdExitIndex = 0;
@@ -549,10 +561,12 @@ public static class SCPWorldBuilder
 
     // ------------------------------------------------------------------ the SCPs
 
+    const int KObject = 11;     // an SCP that stays in its cell (SCPObject)
+
     static void BuildEntity(Scp s)
     {
         var room = L.rooms.First(r => r.id == s.room);
-        float yaw = HomeYaw(s.id);
+        float yaw = s.yaw;
         var t = Place("SCP-" + s.id, root, s.x, 0, s.z, yaw);
         var e = Add<SCPEntity>(t.gameObject);
         e.scpId = s.id;
@@ -566,8 +580,35 @@ public static class SCPWorldBuilder
         e.homeZone = room.zone;
         var vis = Child(t, "Visual");
         e.visual = vis;
-        e.face = BuildVisual(s.kind, vis, t);
-        if (s.kind == SCPEntity.K682)
+        bool generic = s.kind == SCPEntity.KGEN;
+        e.face = generic ? BuildModel(s, vis, t) : BuildVisual(s.kind, vis, t);
+        if (generic)
+        {
+            e.aiMode = s.ai;
+            e.reconMode = s.recon;
+            e.lethal = s.lethal;
+            e.regenerates = s.regen;
+            e.needsSight = s.sight;
+            e.genHp = s.hp;
+            e.chaseSpeed = s.chase;
+            e.wanderSpeed = s.wander;
+            e.senseRange = s.sense;
+            e.touchRange = s.touchRange;
+            e.weapon = s.weapon;
+            e.touchText = s.touchText;
+            e.deathCause = s.death;
+            e.followText = s.followText;
+        }
+        if (generic)
+        {
+            float top = ModelTop(s);
+            var cc = t.gameObject.AddComponent<CapsuleCollider>();
+            cc.isTrigger = true;
+            cc.height = Mathf.Max(0.8f, top);
+            cc.radius = Mathf.Clamp(top * 0.3f, 0.35f, 0.55f);
+            cc.center = new Vector3(0, cc.height / 2f, 0);
+        }
+        else if (s.kind == SCPEntity.K682)
         {
             var bc = t.gameObject.AddComponent<BoxCollider>();
             bc.isTrigger = true;
@@ -583,26 +624,79 @@ public static class SCPWorldBuilder
             cc.height = small ? 1.2f : 2.3f;
             cc.center = new Vector3(0, cc.height / 2f, 0);
         }
-        string voice = s.kind == SCPEntity.K096 ? "scream" : s.kind == SCPEntity.K682 || s.kind == SCPEntity.K939 ? "growl"
+        string voice = generic ? (string.IsNullOrEmpty(s.voice) ? "sting" : s.voice) : s.kind == SCPEntity.K096 ? "scream" : s.kind == SCPEntity.K682 || s.kind == SCPEntity.K939 ? "growl"
                      : s.kind == SCPEntity.K173 ? "scrape" : s.kind == SCPEntity.K106 ? "laugh" : "sting";
         e.voice = Audio(t.gameObject, voice, s.kind == SCPEntity.K096 ? 1f : 0.8f, s.kind == SCPEntity.K096 ? 40f : 25f);
         string it = s.kind == SCPEntity.K173 ? "Restrain (while someone watches it)" : s.kind == SCPEntity.K096 ? "Bag (hold the Head Bag)"
                   : s.kind == SCPEntity.K049 ? "Escort (while sedated)" : s.kind == SCPEntity.K999 ? "Give Candy"
-                  : s.kind == SCPEntity.K131 ? "Call" : "Inspect";
+                  : s.kind == SCPEntity.K131 ? "Call" : generic && !string.IsNullOrEmpty(s.press) ? s.press : "Inspect";
         InteractText(e, it, 2.5f);
         entities[s.id] = e;
     }
 
-    /// <summary>Which way each SCP faces in its cell. SCP-096 sits facing away from its observation window.</summary>
-    static float HomeYaw(string id)
+    /// <summary>An SCP that never leaves its cell: its model, a collider and something to press.</summary>
+    static void BuildObject(Scp s)
     {
-        switch (id)
-        {
-            case "173": return 90f;     // staring at the window
-            case "096": return -90f;    // back to the window
-            case "106": return 90f;
-            default: return -90f;       // east-side cells: facing the window
-        }
+        var t = Place("SCP-" + s.id, root, s.x, 0, s.z, s.yaw);
+        var vis = Child(t, "Visual");
+        BuildModel(s, vis, t);
+        var bounds = new Bounds(t.position + Vector3.up * 0.5f, Vector3.one * 0.5f);
+        foreach (var r in vis.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
+        var bc = t.gameObject.AddComponent<BoxCollider>();
+        bc.center = t.InverseTransformPoint(bounds.center);
+        bc.size = Quaternion.Inverse(t.rotation) * bounds.size;
+        bc.size = new Vector3(Mathf.Abs(bc.size.x), Mathf.Abs(bc.size.y), Mathf.Abs(bc.size.z));
+        var o = Add<SCPObject>(t.gameObject);
+        o.scpId = s.id;
+        o.objectClass = s.cls;
+        o.title = s.title;
+        o.lines = s.lines ?? new string[0];
+        o.mode = s.mode;
+        o.deathCause = s.death;
+        o.sound = Audio(t.gameObject, s.mode == 0 ? "click" : "sting", 0.5f, 8f);
+        InteractText(o, string.IsNullOrEmpty(s.press) ? "Inspect" : s.press, 3f);
+        objects.Add(o);
+        MarkStatic(vis);
+    }
+
+    /// <summary>The highest point of a data-driven model.</summary>
+    static float ModelTop(Scp s)
+    {
+        float top = 0.5f;
+        if (s.model != null)
+            foreach (var p in s.model)
+                top = Mathf.Max(top, p.y + (p.s == "capsule" || p.s == "cylinder" ? p.sy : p.sy / 2f));
+        return top;
+    }
+
+    /// <summary>Builds a model from the primitives listed in layout.json. Returns its eye point.</summary>
+    static Transform BuildModel(Scp s, Transform v, Transform rootT)
+    {
+        if (s.model != null)
+            foreach (var p in s.model)
+            {
+                var col = new Color(p.r, p.g, p.b);
+                string key = ColorUtility.ToHtmlStringRGB(col);
+                Material mat;
+                if (p.m == 2)
+                {
+                    string name = "Ghost" + key;
+                    if (!mats.TryGetValue(name, out mat))
+                    {
+                        var gs = Shader.Find("SCP/Glass");
+                        mat = MakeMat(name, gs != null ? gs : UnlitShader, new Color(p.r, p.g, p.b, 0.16f));
+                        mats[name] = mat;
+                    }
+                }
+                else mat = p.m == 1 ? Unlit("Glow" + key, col) : Mat("Model" + key, col);
+                var type = p.s == "sphere" ? PrimitiveType.Sphere : p.s == "capsule" ? PrimitiveType.Capsule
+                         : p.s == "cylinder" ? PrimitiveType.Cylinder : PrimitiveType.Cube;
+                var go = Prim(type, p.s, v, new Vector3(p.x, p.y, p.z), new Vector3(p.sx, p.sy, p.sz), mat, false);
+                go.transform.localRotation = Quaternion.Euler(p.rx, p.ry, p.rz);
+            }
+        var face = Child(rootT, "Eyes");
+        face.localPosition = new Vector3(0, Mathf.Max(0.4f, ModelTop(s) - 0.15f), 0.2f);
+        return face;
     }
 
     /// <summary>Builds an SCP's model out of primitives (+z = its front). Returns its face/eye point.</summary>
@@ -755,7 +849,7 @@ public static class SCPWorldBuilder
             case "pd_arrive": pocketArrive = Place("Pocket Arrival", root, p.x, 0, p.z, p.rot); return;
             case "pd_escape": pocketEscape = Place("Pocket Escape", root, p.x, 0, p.z, p.rot); return;
         }
-        bool dynamic = p.type == "keycard" || p.type == "item" || p.type == "console" || p.type == "status" || p.type == "plaque" ||
+        bool dynamic = p.type == "keycard" || p.type == "item" || p.type == "console" || p.type == "status" || p.type == "plaque" || p.type == "scpstatus" ||
                        p.type == "scp914" || p.type == "scp500" || p.type == "pd_exit";
         var t = Place(p.type, dynamic ? props : env, p.x, p.y, p.z, p.rot);
         switch (p.type)
@@ -866,6 +960,14 @@ public static class SCPWorldBuilder
                 Text("Text", t, new Vector3(0, 0, -0.005f), new Vector2(p.w * 0.95f, p.h * 0.85f), 3f, p.text);
                 break;
             }
+            case "scpstatus":
+            {
+                t.position = new Vector3(p.x, p.y, p.z);
+                Box("Screen", t, new Vector3(0, 0, 0.01f), new Vector3(p.w, p.h, 0.03f), Unlit("StatusScreen", C(0.03f, 0.05f, 0.07f)), false);
+                var tx = Text("Status", t, new Vector3(0, 0, -0.01f), new Vector2(p.w * 0.92f, p.h * 0.85f), 1.2f, "SCP-" + p.scp);
+                RegisterLabel(p.scp, tx);
+                break;
+            }
             case "status":
             {
                 t.position = new Vector3(p.x, p.y, p.z);
@@ -956,8 +1058,9 @@ public static class SCPWorldBuilder
     {
         var buttons = p.buttons ?? new Btn[0];
         bool scpScreen = p.scp != "";
-        int rows = (buttons.Length + 1) / 2;
-        float panelW = 1.6f, rowH = 0.2f;
+        float panelW = p.w > 0f ? p.w : 1.6f, rowH = 0.2f;
+        int cols = Mathf.Max(2, Mathf.FloorToInt((panelW - 0.1f) / 0.75f));
+        int rows = (buttons.Length + cols - 1) / cols;
         float screenH = scpScreen ? 0.55f : 0f;
         float panelH = 0.35f + screenH + rows * rowH + 0.1f;
         var bodyMat = Mat("Console", C(0.2f, 0.22f, 0.25f), 0.25f, 0.2f);
@@ -978,10 +1081,11 @@ public static class SCPWorldBuilder
         for (int i = 0; i < buttons.Length; i++)
         {
             var b = buttons[i];
-            int row = i / 2, colIdx = i % 2;
-            bool alone = i == buttons.Length - 1 && buttons.Length % 2 == 1;
-            float x = alone ? 0f : (colIdx == 0 ? -0.39f : 0.39f);
-            float w = alone ? 1.5f : 0.74f;
+            int row = i / cols, colIdx = i % cols;
+            bool alone = cols == 2 && i == buttons.Length - 1 && buttons.Length % 2 == 1;
+            float cell = (panelW - 0.1f) / cols;
+            float x = alone ? 0f : -panelW / 2f + 0.05f + cell * (colIdx + 0.5f);
+            float w = alone ? panelW - 0.1f : cell - 0.04f;
             var go = new GameObject("Button " + b.label);
             go.transform.SetParent(t, false);
             go.transform.localPosition = new Vector3(x, y - rowH * row - rowH / 2f, 0.23f);
@@ -1086,6 +1190,34 @@ public static class SCPWorldBuilder
                 lr.enabled = false;
                 it.beam = lr;
                 it.sound = Audio(t.gameObject, "zap", 0.6f, 15f);
+                break;
+            }
+            case "extinguisher":
+            {
+                var red = Mat("Extinguisher", C(0.75f, 0.08f, 0.06f));
+                var black = Mat("Plastic", C(0.1f, 0.1f, 0.11f));
+                Prim(PrimitiveType.Cylinder, "Tank", t, new Vector3(0, 0.2f, 0), new Vector3(0.12f, 0.2f, 0.12f), red, false);
+                Box("Head", t, new Vector3(0, 0.43f, 0.02f), new Vector3(0.04f, 0.06f, 0.08f), black, false);
+                Box("Nozzle", t, new Vector3(0, 0.44f, 0.09f), new Vector3(0.025f, 0.025f, 0.1f), black, false);
+                Text("Label", t, new Vector3(0, 0.2f, 0.061f), new Vector2(0.1f, 0.06f), 0.4f, "FIRE").transform.localRotation = Quaternion.Euler(0, 180f, 0);
+                MakePickup(t, new Vector3(0.13f, 0.48f, 0.13f), new Vector3(0, 0.24f, 0.01f), "Fire extinguisher (SCP-457)");
+                it = Add<SCPItem>(t.gameObject);
+                var muzzle = Child(t, "Muzzle");
+                muzzle.localPosition = new Vector3(0, 0.44f, 0.15f);
+                it.muzzle = muzzle;
+                var beamGo = new GameObject("Spray");
+                beamGo.transform.SetParent(t, false);
+                var lr = beamGo.AddComponent<LineRenderer>();
+                lr.sharedMaterial = Unlit("Spray", C(0.92f, 0.95f, 0.97f));
+                lr.useWorldSpace = true;
+                lr.positionCount = 2;
+                lr.startWidth = 0.04f;
+                lr.endWidth = 0.35f;
+                lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                lr.receiveShadows = false;
+                lr.enabled = false;
+                it.beam = lr;
+                it.sound = Audio(t.gameObject, "spray", 0.6f, 15f);
                 break;
             }
             case "bag":
@@ -1227,7 +1359,8 @@ public static class SCPWorldBuilder
         sb.Append("Report as staff or Class-D at the console. Grab a keycard at reception. SCPs breach at random; ");
         sb.Append("follow the procedure on each SCP's plaque to recontain it. Running gets you heard by SCP-939. Don't look at SCP-096's face.\n\n");
         sb.Append("Based on the SCP Foundation (scpwiki.com), licensed CC BY-SA 3.0:\n");
-        foreach (var s in L.scps) sb.Append("SCP-" + s.id + " \"" + s.title + "\"  " + s.url + "\n");
+        sb.Append(string.Join(",  ", L.scps.OrderBy(s => int.Parse(s.id)).Select(s => "SCP-" + s.id + " \"" + s.title + "\"")));
+        sb.Append("\nEach one's article: scp-wiki.wikidot.com/scp-<number> (e.g. scp-wiki.wikidot.com/scp-173).\n");
         sb.Append("Authors of each article are listed on its page. This world and its derived content are shared under CC BY-SA 3.0.");
         sb.Append("</size>");
         return sb.ToString();
@@ -1293,6 +1426,7 @@ public static class SCPWorldBuilder
         foreach (var d in doors) d.facility = facility;
         foreach (var c in cards) c.facility = facility;
         foreach (var i in items) i.facility = facility;
+        foreach (var o in objects) o.facility = facility;
         foreach (var x in pocketExits) x.player = player;
         if (scp914 != null) scp914.facility = facility;
         foreach (var kv in entities)
@@ -1351,7 +1485,7 @@ public static class SCPWorldBuilder
     // ------------------------------------------------------------------ UdonSharp glue (reflection keeps this working across U# versions)
 
     internal static readonly string[] Scripts = { "SCPFacility", "SCPEntity", "SCPDoor", "SCPKeycard", "SCPItem", "SCPPlayer",
-                                                  "SCPNav", "SCPButton", "SCP914", "SCPPocketExit" };
+                                                  "SCPNav", "SCPButton", "SCP914", "SCPPocketExit", "SCPObject" };
 
     /// <summary>Makes the U# program asset for each script. created = true when any were new (they compile first).</summary>
     internal static bool EnsureProgramAssets(out bool created)

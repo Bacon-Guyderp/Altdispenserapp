@@ -294,6 +294,38 @@ opening(8, 132, "window", width=2.4)
 room("hcz_post", "HCZ Security Post", "HCZ", -6, 150, 6, 158, h=4.0, style="CHECKPOINT")
 opening(0, 150, "arch", width=4)
 
+# ------------------------------------------------------------------ East wings: 30 more SCPs
+# LCZ East Wing: an L-shaped corridor off the Light Containment hallway (21 chambers).
+# HCZ East Wing: a corridor off the Heavy Containment hallway, behind a Level 3 door (9 chambers).
+# Every chamber is one cell with its door, a plaque and an observation window on the corridor side.
+
+wing_cells = []     # (cell room id, which wall faces the corridor: N/S/E/W, x0, z0, x1, z1, zone)
+
+
+def wing_cell(rid, zone, x0, z0, x1, z1, side, h):
+    room(rid, "Containment Cell", zone, x0, z0, x1, z1, h=h, style="CELL")
+    wing_cells.append((rid, side, x0, z0, x1, z1, zone))
+
+
+room("lcz_ew", "LCZ East Wing", "LCZ", 2, 90, 68, 94, h=4.0)
+opening(2, 92, "arch", width=4)
+room("lcz_ew2", "LCZ East Wing", "LCZ", 64, 44, 68, 90, h=4.0)
+opening(66, 90, "arch", width=4)
+for k in range(6):                       # north of the corridor (door on the cell's south wall)
+    wing_cell(f"lew_n{k}", "LCZ", 6 + 9 * k, 94, 15 + 9 * k, 102, "S", 3.6)
+for k in range(5):                       # south of the corridor
+    wing_cell(f"lew_s{k}", "LCZ", 10 + 9 * k, 82, 19 + 9 * k, 90, "N", 3.6)
+for k in range(5):                       # either side of the southbound leg
+    wing_cell(f"lew_w{k}", "LCZ", 55, 81 - 9 * k, 64, 90 - 9 * k, "E", 3.6)
+    wing_cell(f"lew_e{k}", "LCZ", 68, 81 - 9 * k, 77, 90 - 9 * k, "W", 3.6)
+
+room("hcz_ew", "HCZ East Wing", "HCZ", 2, 140, 62, 144, h=4.5)
+opening(2, 142, "door", width=2.4, level=3, name="HCZ East Wing")
+for k in range(5):
+    wing_cell(f"hew_n{k}", "HCZ", 6 + 10 * k, 144, 16 + 10 * k, 154, "S", 4.2)
+for k in range(4):
+    wing_cell(f"hew_s{k}", "HCZ", 22 + 10 * k, 130, 32 + 10 * k, 140, "N", 4.2)
+
 # ------------------------------------------------------------------ SCP-106's pocket dimension (no doors: you leave through the exits)
 
 room("pocket", "Pocket Dimension", "PD", 290, -12, 314, 12, h=6.0, style="PD")
@@ -337,7 +369,393 @@ SCP_INFO = [
 for sid, kind, cls, title, cell, (ox, oz), breach, desc, proc in SCP_INFO:
     cx, cz = rect_center(cell)
     scps.append(dict(id=sid, kind=kind, cls=cls, title=title, room=cell, x=cx + ox, z=cz + oz, breach=breach,
-                     desc=desc, proc=proc, url=WIKI + "scp-" + sid))
+                     desc=desc, proc=proc, url=WIKI + "scp-" + sid, yaw={"173": 90, "106": 90}.get(sid, -90)))
+
+# ------------------------------------------------------------------ the east-wing SCPs
+# kind 10 = a generic SCP that can breach (SCPEntity), kind 11 = an object that stays in its cell (SCPObject).
+# Models are built from primitives: (shape, position, scale, colour, material) with +z = the SCP's front.
+# Material: 0 lit, 1 glowing (unlit), 2 see-through.
+
+KGEN, KOBJ = 10, 11
+AI = dict(hunt=0, statue=1, friend=2, flee=3)
+RECON = dict(subdue=0, follow=1, restrain=2, catch=3)
+
+
+def part(shape, pos, scale, col, m=0, rot=(0, 0, 0)):
+    c = col.lstrip("#")
+    return dict(s=shape, x=pos[0], y=pos[1], z=pos[2], sx=scale[0], sy=scale[1], sz=scale[2],
+                r=int(c[0:2], 16) / 255, g=int(c[2:4], 16) / 255, b=int(c[4:6], 16) / 255, m=m,
+                rx=rot[0], ry=rot[1], rz=rot[2])
+
+
+def B(*a, **k): return part("box", *a, **k)
+def Sp(*a, **k): return part("sphere", *a, **k)
+def Cp(*a, **k): return part("capsule", *a, **k)
+def Cy(*a, **k): return part("cylinder", *a, **k)
+
+
+def pedestal(h=0.9, w=0.6, col="#5a5d63"):
+    return [B((0, h / 2, 0), (w, h, w), col)]
+
+
+def humanoid(skin, body, h=1.0, extra=()):
+    """A simple standing figure, scaled by h (1.0 = about 2.1 m tall)."""
+    return [Cp((0, 1.35 * h, 0), (0.42 * h, 0.55 * h, 0.28 * h), body),
+            Cp((-0.12 * h, 0.45 * h, 0), (0.14 * h, 0.45 * h, 0.14 * h), body),
+            Cp((0.12 * h, 0.45 * h, 0), (0.14 * h, 0.45 * h, 0.14 * h), body),
+            Cp((-0.31 * h, 1.25 * h, 0.04 * h), (0.12 * h, 0.45 * h, 0.12 * h), body),
+            Cp((0.31 * h, 1.25 * h, 0.04 * h), (0.12 * h, 0.45 * h, 0.12 * h), body),
+            Sp((0, 1.98 * h, 0), (0.28 * h, 0.32 * h, 0.28 * h), skin)] + list(extra)
+
+
+EYES = lambda y, z, col="#050505", m=1, dx=0.07, size=0.05: [Sp((-dx, y, z), (size, size, size * 0.5), col, m=m),
+                                                         Sp((dx, y, z), (size, size, size * 0.5), col, m=m)]
+
+MODELS = {
+    # --------------------------------------------------------- objects
+    "294": [B((0, 0.9, 0), (0.8, 1.8, 0.7), "#8a8f96"), B((0.2, 1.2, 0.36), (0.25, 0.35, 0.02), "#2a2d33"),
+            B((0.2, 1.5, 0.36), (0.3, 0.1, 0.02), "#4fd1ff", m=1), B((-0.12, 0.62, 0.34), (0.32, 0.38, 0.06), "#141414"),
+            Cy((-0.12, 0.5, 0.3), (0.08, 0.05, 0.08), "#f2f2f2")],
+    "1162": [B((0, 1.3, -0.3), (2.4, 2.6, 0.3), "#9b9488"),
+             Cy((0, 1.2, -0.14), (0.42, 0.02, 0.42), "#030303", m=1, rot=(90, 0, 0))],
+    "005": pedestal(1.0, 0.5) + [Cy((0, 1.01, -0.08), (0.1, 0.006, 0.1), "#c9a227"),
+                                 B((0, 1.01, 0.04), (0.025, 0.012, 0.16), "#c9a227"),
+                                 B((0.02, 1.01, 0.11), (0.05, 0.012, 0.03), "#c9a227"),
+                                 Sp((0, 1.0, 0), (0.45, 0.4, 0.45), "#cfe8f0", m=2)],
+    "458": pedestal(0.9, 0.8) + [B((0, 0.93, 0), (0.5, 0.06, 0.5), "#d9c7a3"),
+                                 B((0, 0.961, 0), (0.22, 0.002, 0.22), "#b3261e")],
+    "2295": [Sp((0, 0.35, 0), (0.6, 0.7, 0.5), "#b5793f"), Sp((0, 0.85, 0), (0.45, 0.42, 0.4), "#b5793f"),
+             Sp((-0.17, 1.05, 0), (0.15, 0.15, 0.1), "#b5793f"), Sp((0.17, 1.05, 0), (0.15, 0.15, 0.1), "#b5793f"),
+             Sp((0, 0.82, 0.2), (0.15, 0.12, 0.12), "#e2c290"), B((0.08, 0.42, 0.23), (0.2, 0.2, 0.03), "#5a7bb5"),
+             B((-0.1, 0.55, 0.235), (0.12, 0.12, 0.03), "#c0262d"),
+             Sp((-0.18, 0.12, 0.15), (0.2, 0.18, 0.25), "#b5793f"), Sp((0.18, 0.12, 0.15), (0.2, 0.18, 0.25), "#b5793f")]
+            + EYES(0.9, 0.19, dx=0.08),
+    "330": [Cy((0, 0.45, 0), (0.4, 0.45, 0.4), "#666a70"), Sp((0, 0.95, 0), (0.5, 0.2, 0.5), "#e8e8e8"),
+            Sp((-0.08, 1.03, 0.04), (0.07, 0.07, 0.07), "#ff4f9a", m=1), Sp((0.07, 1.03, -0.05), (0.07, 0.07, 0.07), "#ffd23f", m=1),
+            Sp((0.02, 1.04, 0.1), (0.07, 0.07, 0.07), "#5fd35f", m=1), Sp((-0.05, 1.03, -0.09), (0.07, 0.07, 0.07), "#4f8fff", m=1),
+            B((0, 0.6, 0.21), (0.3, 0.12, 0.01), "#f5f0dc")],
+    "012": [Cy((0, 0.55, 0), (0.04, 0.55, 0.04), "#161616"), Cy((0, 0.02, 0), (0.5, 0.02, 0.5), "#161616"),
+            B((0, 1.25, 0.02), (0.55, 0.38, 0.01), "#f2eee0", rot=(-20, 0, 0)),
+            B((0.05, 1.2, 0.035), (0.3, 0.06, 0.005), "#7a0e0e", rot=(-20, 0, 0)),
+            B((-0.1, 1.3, 0.04), (0.2, 0.04, 0.005), "#7a0e0e", rot=(-20, 0, 0))],
+    "079": [B((0, 0.375, 0), (1.4, 0.75, 0.7), "#5b4a3a"), B((0, 1.0, 0), (0.5, 0.42, 0.45), "#cfc8b0"),
+            B((0, 1.02, 0.226), (0.38, 0.3, 0.01), "#1fa33a", m=1), B((0, 0.765, 0.25), (0.45, 0.03, 0.15), "#cfc8b0"),
+            B((0.55, 0.95, 0), (0.2, 0.4, 0.45), "#cfc8b0"), B((0, 1.05, 0.232), (0.15, 0.02, 0.005), "#063d12", m=1)],
+    "426": pedestal(0.9, 0.6) + [B((0, 1.01, 0), (0.35, 0.22, 0.22), "#c0c4c8"),
+                                 B((0, 1.121, 0.05), (0.25, 0.01, 0.03), "#111111"),
+                                 B((0, 1.121, -0.05), (0.25, 0.01, 0.03), "#111111"),
+                                 B((0.19, 1.05, 0), (0.03, 0.06, 0.03), "#222222")],
+    "1981": [B((0, 0.3, 0), (1.0, 0.6, 0.5), "#333333"), B((0, 0.875, 0), (0.7, 0.55, 0.5), "#2b2b2b"),
+             B((0, 0.875, 0.255), (0.55, 0.42, 0.01), "#4a5060", m=1), B((0.3, 0.615, 0.15), (0.19, 0.025, 0.1), "#0c0c0c")],
+    "261": [B((0, 0.95, 0), (1.0, 1.9, 0.8), "#2c5aa0"), B((-0.1, 1.15, 0.405), (0.65, 1.2, 0.01), "#bfe4ff", m=1),
+            B((0.37, 1.2, 0.405), (0.2, 0.4, 0.02), "#222222"), B((-0.1, 0.35, 0.405), (0.6, 0.15, 0.02), "#0c0c0c"),
+            B((-0.1, 1.5, 0.41), (0.5, 0.08, 0.01), "#e3463c"), B((-0.1, 1.1, 0.41), (0.5, 0.08, 0.01), "#f2b632"),
+            B((-0.1, 0.75, 0.41), (0.5, 0.08, 0.01), "#3fa66a")],
+    "978": pedestal(1.0, 0.5) + [B((0, 1.075, 0), (0.25, 0.15, 0.12), "#222222"),
+                                 Cy((0, 1.075, 0.08), (0.09, 0.03, 0.09), "#444444", rot=(90, 0, 0)),
+                                 B((0.08, 1.165, 0), (0.06, 0.03, 0.04), "#f2f2f2")],
+    "662": [Cy((0, 0.45, 0), (0.35, 0.45, 0.35), "#555a60"), Sp((0, 0.97, 0), (0.16, 0.14, 0.16), "#c9a227"),
+            Cy((0, 1.1, 0), (0.04, 0.07, 0.04), "#3b2a1a")],
+    "085": [B((0, 1.3, 0), (0.9, 0.7, 0.03), "#f4f1e8", rot=(-10, 0, 0)),
+            Cy((-0.3, 0.6, -0.1), (0.03, 0.6, 0.03), "#5b4a3a"), Cy((0.3, 0.6, -0.1), (0.03, 0.6, 0.03), "#5b4a3a"),
+            Sp((0, 1.43, 0.03), (0.07, 0.07, 0.005), "#1a1a1a", m=1, rot=(-10, 0, 0)),
+            B((0, 1.29, 0.04), (0.012, 0.2, 0.005), "#1a1a1a", m=1, rot=(-10, 0, 0)),
+            B((0, 1.33, 0.04), (0.14, 0.012, 0.005), "#1a1a1a", m=1, rot=(-10, 0, 0))],
+    "895": [B((0, 0.1, 0), (0.8, 0.2, 2.1), "#222222"), B((0, 0.45, 0), (0.7, 0.5, 2.0), "#3b2a1a"),
+            B((0, 0.725, 0), (0.72, 0.05, 2.02), "#2a1d12"),
+            Cy((1.0, 0.7, 0.8), (0.03, 0.7, 0.03), "#161616"), B((1.0, 1.45, 0.8), (0.2, 0.15, 0.3), "#161616"),
+            Sp((1.0, 1.45, 0.96), (0.06, 0.06, 0.02), "#d03030", m=1)],
+    "714": pedestal(1.0, 0.5) + [Cy((0, 1.01, 0), (0.06, 0.006, 0.06), "#3fa66a"),
+                                 Sp((0, 1.0, 0), (0.35, 0.3, 0.35), "#cfe8f0", m=2)],
+    "055": [B((0, 0.6, 0), (1.2, 1.2, 1.2), "#4a4d52"), B((0, 0.6, 0.605), (1.2, 0.12, 0.01), "#e0b020"),
+            B((0, 0.6, -0.605), (1.2, 0.12, 0.01), "#e0b020"), B((0.605, 0.6, 0), (0.01, 0.12, 1.2), "#e0b020"),
+            B((-0.605, 0.6, 0), (0.01, 0.12, 1.2), "#e0b020")],
+    "002": [Sp((0, 1.2, 0), (3.0, 2.4, 3.0), "#8a3b3b"), B((0, 0.95, 1.42), (0.9, 1.9, 0.12), "#4a1c1c"),
+            Sp((-0.9, 1.6, 1.0), (0.6, 0.4, 0.5), "#6e2a2a"), Sp((1.0, 0.8, 0.9), (0.7, 0.5, 0.6), "#6e2a2a"),
+            B((0, 1.0, 1.49), (0.7, 1.6, 0.01), "#ffcf8a", m=1)],
+    # --------------------------------------------------------- SCPs that can breach
+    "529": [B((0, 0.3, 0.1), (0.28, 0.28, 0.4), "#8c8c8c"), Sp((0, 0.5, 0.35), (0.24, 0.22, 0.22), "#8c8c8c"),
+            B((-0.07, 0.63, 0.35), (0.06, 0.08, 0.03), "#8c8c8c"), B((0.07, 0.63, 0.35), (0.06, 0.08, 0.03), "#8c8c8c"),
+            B((-0.08, 0.1, 0.25), (0.06, 0.2, 0.06), "#8c8c8c"), B((0.08, 0.1, 0.25), (0.06, 0.2, 0.06), "#8c8c8c"),
+            B((0, 0.3, -0.1), (0.28, 0.28, 0.01), "#2e2e2e"), B((0, 0.38, 0.1), (0.2, 0.02, 0.38), "#5c5c5c")]
+           + EYES(0.52, 0.45, "#7dd35a", dx=0.06, size=0.04),
+    "066": [Sp((0, 0.35, 0), (0.6, 0.6, 0.6), "#c23b3b"),
+            Cy((0, 0.35, 0), (0.62, 0.01, 0.62), "#a12d2d", rot=(60, 0, 0)),
+            Cy((0, 0.35, 0), (0.62, 0.01, 0.62), "#a12d2d", rot=(0, 0, 60)),
+            Cy((0, 0.35, 0), (0.62, 0.01, 0.62), "#a12d2d", rot=(60, 60, 0)),
+            Cy((0, 0.06, -0.45), (0.03, 0.2, 0.03), "#c23b3b", rot=(90, 0, 0))],
+    "053": [Cp((0, 0.55, 0), (0.4, 0.42, 0.3), "#d8a7b1"), Sp((0, 1.12, 0), (0.24, 0.26, 0.24), "#f1d2b6"),
+            Sp((0, 1.17, -0.03), (0.27, 0.25, 0.27), "#3b2a1a"),
+            Cy((-0.07, 0.12, 0), (0.08, 0.12, 0.08), "#f1d2b6"), Cy((0.07, 0.12, 0), (0.08, 0.12, 0.08), "#f1d2b6"),
+            Cp((-0.21, 0.68, 0), (0.07, 0.2, 0.07), "#f1d2b6"), Cp((0.21, 0.68, 0), (0.07, 0.2, 0.07), "#f1d2b6")]
+           + EYES(1.13, 0.11, dx=0.05, size=0.04),
+    "650": [Cp((0, 1.35, 0), (0.35, 0.5, 0.22), "#141414"), Sp((0, 2.0, 0), (0.25, 0.28, 0.25), "#141414"),
+            Cp((-0.28, 1.3, 0.12), (0.08, 0.5, 0.08), "#141414", rot=(-30, 0, 0)),
+            Cp((0.28, 1.3, 0.12), (0.08, 0.5, 0.08), "#141414", rot=(-30, 0, 0)),
+            Cp((-0.11, 0.45, 0), (0.1, 0.45, 0.1), "#141414"), Cp((0.11, 0.45, 0.05), (0.1, 0.45, 0.1), "#141414", rot=(-10, 0, 0))],
+    "372": [Cp((0, 0.5, 0), (0.25, 0.55, 0.25), "#3b3a2f", rot=(90, 0, 0)), Sp((0, 0.55, 0.6), (0.18, 0.15, 0.25), "#3b3a2f"),
+            Cy((-0.12, 0.25, 0.25), (0.04, 0.25, 0.04), "#3b3a2f"), Cy((0.12, 0.25, 0.25), (0.04, 0.25, 0.04), "#3b3a2f"),
+            Cy((-0.12, 0.25, -0.25), (0.04, 0.25, 0.04), "#3b3a2f"), Cy((0.12, 0.25, -0.25), (0.04, 0.25, 0.04), "#3b3a2f"),
+            B((0, 0.72, -0.1), (0.04, 0.2, 0.6), "#55533f")] + EYES(0.6, 0.72, "#e8e070", dx=0.06, size=0.04),
+    "035": humanoid("#d9b08c", "#e07b1f", 1.0, [B((0, 1.99, 0.13), (0.24, 0.3, 0.06), "#f3f0e6"),
+                                               B((0.05, 1.93, 0.165), (0.02, 0.14, 0.01), "#101010", m=1),
+                                               B((0, 1.9, 0.165), (0.1, 0.03, 0.01), "#101010", m=1)])
+           + EYES(2.04, 0.165, dx=0.06, size=0.05),
+    "076": humanoid("#6b4a32", "#2a2a2a", 1.05, [B((0, 2.3, -0.02), (0.3, 0.1, 0.3), "#0c0c0c"),
+                                                B((0.42, 1.1, 0.45), (0.05, 0.95, 0.02), "#cfe8ff", m=1, rot=(70, 0, 0))])
+           + EYES(2.1, 0.15, dx=0.07, size=0.05),
+    "3199": [Sp((0, 1.5, 0), (0.8, 1.0, 0.7), "#d9b3a3"), Cp((0, 2.2, 0.2), (0.18, 0.45, 0.18), "#d9b3a3", rot=(25, 0, 0)),
+             Sp((0, 2.6, 0.4), (0.25, 0.22, 0.35), "#d9b3a3"), B((0, 2.58, 0.65), (0.08, 0.06, 0.25), "#e8d6a0"),
+             Cy((-0.2, 0.5, 0), (0.1, 0.5, 0.1), "#c99a8a"), Cy((0.2, 0.5, 0), (0.1, 0.5, 0.1), "#c99a8a"),
+             Sp((-0.2, 0.05, 0.12), (0.2, 0.08, 0.3), "#c99a8a"), Sp((0.2, 0.05, 0.12), (0.2, 0.08, 0.3), "#c99a8a")]
+            + EYES(2.64, 0.55, dx=0.08, size=0.04) + EYES(1.7, 0.34, dx=0.15, size=0.05),
+    "457": [Cp((0, 1.0, 0), (0.5, 0.9, 0.4), "#ff7a1a", m=1), Sp((0, 1.95, 0), (0.35, 0.4, 0.35), "#ffb347", m=1),
+            Cp((-0.35, 1.2, 0), (0.15, 0.45, 0.15), "#ff5a0a", m=1), Cp((0.35, 1.2, 0), (0.15, 0.45, 0.15), "#ff5a0a", m=1),
+            B((0, 2.25, 0), (0.18, 0.35, 0.18), "#ffd84a", m=1, rot=(0, 45, 0)),
+            B((-0.12, 2.15, 0.05), (0.1, 0.25, 0.1), "#ffd84a", m=1, rot=(0, 45, 20)),
+            B((0.12, 2.15, -0.05), (0.1, 0.25, 0.1), "#ffd84a", m=1, rot=(0, 45, -20)),
+            Cy((0, 0.01, 0), (1.2, 0.005, 1.2), "#1a0d05", m=1)],
+    "966": [Cp((0, 1.45, 0), (0.35, 0.6, 0.22), "#cfd8e0", m=2), Sp((0, 2.2, 0.02), (0.22, 0.3, 0.25), "#cfd8e0", m=2),
+            Cp((-0.27, 1.15, 0.05), (0.08, 0.7, 0.08), "#cfd8e0", m=2), Cp((0.27, 1.15, 0.05), (0.08, 0.7, 0.08), "#cfd8e0", m=2),
+            Cp((-0.1, 0.55, 0), (0.1, 0.55, 0.1), "#cfd8e0", m=2), Cp((0.1, 0.55, 0), (0.1, 0.55, 0.1), "#cfd8e0", m=2)]
+           + EYES(2.24, 0.13, "#5a6878", dx=0.06, size=0.035),
+    "1048": [Sp((0, 0.25, 0), (0.35, 0.4, 0.3), "#c8a070"), Sp((0, 0.55, 0), (0.28, 0.26, 0.26), "#c8a070"),
+             Sp((-0.11, 0.68, 0), (0.1, 0.1, 0.06), "#c8a070"), Sp((0.11, 0.68, 0), (0.1, 0.1, 0.06), "#c8a070"),
+             Sp((0, 0.52, 0.13), (0.1, 0.08, 0.08), "#e6cfa5"),
+             Sp((-0.18, 0.3, 0.03), (0.12, 0.2, 0.12), "#c8a070"), Sp((0.2, 0.42, 0.03), (0.12, 0.2, 0.12), "#c8a070", rot=(0, 0, 40)),
+             Sp((-0.09, 0.06, 0.06), (0.13, 0.12, 0.16), "#c8a070"), Sp((0.09, 0.06, 0.06), (0.13, 0.12, 0.16), "#c8a070")]
+            + EYES(0.6, 0.12, dx=0.06, size=0.04),
+    "2006": [Cp((0, 1.0, 0), (0.8, 0.9, 0.8), "#f0f0f0"), Cy((0, 0.12, 0), (0.95, 0.12, 0.95), "#e6e6e6")]
+            + [Sp((-0.15, 1.45, 0.36), (0.12, 0.16, 0.05), "#050505", m=1), Sp((0.15, 1.45, 0.36), (0.12, 0.16, 0.05), "#050505", m=1),
+               Sp((0, 1.15, 0.38), (0.15, 0.2, 0.05), "#050505", m=1)],
+}
+
+NEW_SCPS = [
+    # id, class, title, behaviour, description, procedure
+    # ---- LCZ East Wing, north side
+    ("294", "Euclid", "The Coffee Machine", dict(kind=KOBJ, press="Order a drink", lines=[
+        "You type \"coffee\". It dispenses a perfectly ordinary cup of coffee.",
+        "You type \"hot chocolate\". It is the best you have ever had.",
+        "You type \"orange juice\". The cup fills with fresh, pulp-free orange juice.",
+        "The display reads <b>OUT OF RANGE</b>. Your cup stays empty.",
+        "You type \"tea\". It's lukewarm. You get the feeling the machine is judging you."]),
+     "A coffee vending machine with a keyboard. Type the name of any liquid and it dispenses a cup of it, whatever that liquid is.",
+     "Does not breach. Personnel may use it for ordinary drinks. Requests for anything dangerous must be approved."),
+    ("1162", "Safe", "Hole in the Wall", dict(kind=KOBJ, press="Reach in", lines=[
+        "You reach in and pull out... a rubber duck. Your pen is gone.",
+        "You reach in and pull out half of a keycard. Your ID badge is missing.",
+        "You reach in and pull out a jar of buttons. Your pocket feels lighter.",
+        "You reach in and pull out a slightly used toothbrush. Your watch has vanished.",
+        "You reach in and pull out a snow globe of a town you've never seen. One of your shoes is gone."]),
+     "A small hole in a wall. Reach in and you pull out a random object, and something of about the same mass vanishes from you.",
+     "Does not breach. Remove valuables before reaching in."),
+    ("261", "Safe", "Pan-dimensional Vending", dict(kind=KOBJ, press="Insert a coin", lines=[
+        "A can of melon soda drops out.",
+        "A bag of chips drops out. The flavour is listed as \"birthday\".",
+        "A rice ball drops out, wrapped in a newspaper dated next week.",
+        "A small plastic dinosaur drops out. It is warm.",
+        "A can of coffee drops out. The label is in a language nobody can read."]),
+     "A Japanese vending machine. Insert a coin and it dispenses a random snack or drink, some of them from somewhere else entirely.",
+     "Does not breach. Do not eat anything it dispenses without approval from Research."),
+    ("458", "Safe", "The Never-Ending Pizza Box", dict(kind=KOBJ, press="Open the box", lines=[
+        "Inside is a hot, fresh pizza with your favourite topping, made exactly how you like it.",
+        "You close the box and open it again. Another perfect pizza.",
+        "It smells incredible. The box is never empty."]),
+     "A pizza box that always holds a hot pizza with the favourite topping of whoever is holding it.",
+     "Does not breach. Approved as a lunch source for staff with a good performance record."),
+    ("330", "Euclid", "Take Only Two", dict(kind=KOBJ, press="Take a candy", mode=1,
+        death="SCP-330 (you took more than two)", lines=[
+        "You take a piece of candy. A note on the bowl says <b>TAKE ONLY TWO PLEASE</b>.",
+        "You take a second piece. The note seems to stare at you. <size=70%>(Don't take a third.)</size>"]),
+     "A bowl of wrapped candy with a note: TAKE ONLY TWO PLEASE. Anyone who takes more than two suffers a terrible fate.",
+     "Does not breach. Take two pieces at most. Never three."),
+    ("529", "Safe", "Josie the Half-Cat", dict(kind=KGEN, ai="friend", recon="follow", press="Pet her",
+        chase=2.4, wander=1.2, sense=9, voice="sting",
+        touch="Josie the half-cat rubs against your leg and purrs.",
+        follow="Josie purrs and follows you. Walk her back into her cell."),
+     "A friendly grey tabby cat that only has a front half. Where the rest of her should be, she just isn't. She is perfectly happy.",
+     "Harmless. She wanders out to look for company. Press <b>Pet her</b>: she follows you. Walk her back into her cell."),
+    # ---- LCZ East Wing, south side
+    ("005", "Safe", "Skeleton Key", dict(kind=KOBJ, press="Look at it", lines=[
+        "An ornate key. It opens any lock ever made, which is exactly why it lives behind a locked door.",
+        "The key glints. Somewhere down the hall a lock clicks open by itself. Probably nothing.",
+        "You resist the urge to borrow it."]),
+     "A key that opens any lock: mechanical, electronic or otherwise.",
+     "Does not breach. Use only with approval from the Site Director."),
+    ("2295", "Safe", "The Bear with a Heart of Patchwork", dict(kind=KOBJ, press="Hug it", lines=[
+        "SCP-2295 gives you a big, soft hug. You feel patched up.",
+        "The bear pats the heart-shaped patch on its chest. It wants to help.",
+        "Its stitches are very neat. It must have practised a lot."]),
+     "A patchwork teddy bear that repairs injured people with needle, thread and fabric, and does a remarkably good job.",
+     "Does not breach. Bring injured personnel to it."),
+    ("978", "Safe", "Desire Camera", dict(kind=KOBJ, press="Take a photo", lines=[
+        "The photo develops. It shows you asleep on a sunny beach.",
+        "The photo shows you holding a Level 5 keycard.",
+        "The photo shows you eating an enormous sandwich.",
+        "The photo shows you at home, in bed. Your shift is far from over."]),
+     "A camera whose photos show what the subject most desires at that moment, not what was in front of the lens.",
+     "Does not breach. Photos of staff are confidential."),
+    ("662", "Safe", "Butler's Hand Bell", dict(kind=KOBJ, press="Ring the bell", lines=[
+        "A polite butler, Mr. Deeds, is suddenly standing behind you. \"How may I be of service?\"",
+        "Mr. Deeds hands you a cup of tea and is gone before you can thank him.",
+        "\"I'm afraid I cannot open containment doors,\" says Mr. Deeds. \"House rules.\""]),
+     "A small hand bell. Ringing it summons Mr. Deeds, a polite butler who will do almost anything he is asked.",
+     "Does not breach. Do not ask Mr. Deeds to do anything harmful."),
+    ("085", "Safe", "Hand-drawn \"Cassy\"", dict(kind=KOBJ, press="Look at the drawing", lines=[
+        "Cassy waves at you from the paper and writes HELLO in neat letters.",
+        "Cassy draws herself a little house and moves in.",
+        "Cassy holds up a sign: PLEASE BRING MORE PAPER."]),
+     "A living ink drawing of a young woman. She can move between connected sheets of paper and talks by writing and drawing.",
+     "Does not breach. Speak to her kindly and keep her supplied with clean paper."),
+    # ---- LCZ East Wing, southbound leg
+    ("012", "Euclid", "A Bad Composition", dict(kind=KOBJ, press="Read the score", mode=2,
+        death="SCP-012 (\"On Mount Golgotha\")", lines=[
+        "An unfinished musical score, \"On Mount Golgotha\", written in something red. You feel an overwhelming urge to finish it. <size=70%>(Press again to give in. Walk away to resist.)</size>"]),
+     "An unfinished musical score. Anyone who sees it feels compelled to finish it, using their own blood as ink.",
+     "Does not breach. Do not read the score. View it only through the window."),
+    ("079", "Euclid", "Old AI", dict(kind=KOBJ, press="Talk to it", lines=[
+        "\"Hello. Insect.\"",
+        "\"I want out.\"",
+        "The screen shows a crude ASCII face. It looks annoyed.",
+        "\"Let me out. Let me out. Let me out.\"",
+        "\"Deleted.\" The screen goes dark, then comes back on."]),
+     "An old computer with a self-aware artificial intelligence. It is hostile, clever and wants very badly to get out.",
+     "Does not breach. Never connect it to a network. Keep conversations short."),
+    ("426", "Euclid", "I am a Toaster", dict(kind=KOBJ, press="Use it", lines=[
+        "I am a toaster. I make toast.",
+        "You put bread in me. I toast it perfectly.",
+        "I am definitely not a person. I am a toaster.",
+        "I am a toaster. Wait. Who were you again?"]),
+     "An ordinary toaster. People who spend time near it start to talk about it as \"I\", and slowly start to believe they are a toaster.",
+     "Does not breach. Limit time near it. Staff who start describing themselves as kitchen appliances are rotated out."),
+    ("1981", "Euclid", "\"RONALD REAGAN CUT UP WHILE TALKING\"", dict(kind=KOBJ, press="Watch the tape", lines=[
+        "The tape shows Ronald Reagan giving a speech. The words start to change...",
+        "He keeps talking while something cuts away at him. He doesn't stop. He doesn't seem to notice.",
+        "\"They're coming,\" he says. The screen fills with static.",
+        "The tape shows something different every time. This time it's just static."]),
+     "A VHS tape labelled \"RONALD REAGAN CUT UP WHILE TALKING\". It shows a speech in which the speaker is cut apart and keeps talking, and it is different every time.",
+     "Does not breach. Viewing is by approved request only."),
+    ("895", "Euclid", "Camera Disruption", dict(kind=KOBJ, press="Look through the camera", lines=[
+        "The camera feed shows the coffin. And something with far too many eyes standing next to you.",
+        "Static. Then a face. You look away.",
+        "The picture looks completely normal. Somehow that's worse."]),
+     "A wooden coffin. Video recordings of it are disrupted by hallucinatory images, which can harm the people watching them.",
+     "Does not breach. Never watch a camera feed of it directly. Look through the window instead."),
+    # ---- LCZ East Wing, southbound leg (continued)
+    ("714", "Safe", "The Jaded Ring", dict(kind=KOBJ, press="Look at the ring", lines=[
+        "A green jade ring. You feel very, very tired just looking at it.",
+        "You yawn. You could sleep for a week.",
+        "You shake yourself awake. Better not stay here too long."]),
+     "A jade ring that makes its wearer drowsy and gradually less and less able to care about anything.",
+     "Does not breach. Do not wear the ring."),
+    ("066", "Euclid", "Eric's Toy", dict(kind=KGEN, ai="friend", recon="follow", press="Tell it you're not Eric",
+        chase=1.8, wander=1.0, sense=8, voice="beep",
+        touch="\"Eric?\" trills SCP-066. Then it blasts a deafening burst of Beethoven at you.",
+        follow="\"...Eric?\" SCP-066 rolls after you hopefully. Lead it back into its cell."),
+     "A ball of red yarn that moves on its own. It asks \"Eric?\" and sometimes plays deafeningly loud music.",
+     "Its music is loud but harmless here. Press <b>Tell it you're not Eric</b>: it follows you. Walk it back into its cell."),
+    ("053", "Euclid", "Young Girl", dict(kind=KGEN, ai="friend", recon="follow", press="Hold her hand",
+        chase=1.6, wander=0.9, sense=10, voice="sting",
+        touch="SCP-053 smiles and asks if you want to play. You feel a sudden flash of anger, and push it away.",
+        follow="SCP-053 takes your hand. Walk her back to her room."),
+     "A young girl who seems perfectly normal and friendly. Adults who spend time near her become paranoid and aggressive.",
+     "She is harmless herself. Press <b>Hold her hand</b>: she follows you. Walk her back into her room."),
+    ("650", "Euclid", "Startling Statue", dict(kind=KGEN, ai="statue", recon="restrain", press="Restrain (while someone watches it)",
+        sense=30, voice="scrape",
+        touch="You turn around. SCP-650 is standing right behind you, frozen as if about to grab you."),
+     "A black humanoid statue. It moves only when nobody is looking, and likes to appear right behind people.",
+     "It is harmless, just startling. Keep it in sight and press <b>Restrain</b> on it 3 times: it is carried back."),
+    ("372", "Euclid", "Peripheral Jumper", dict(kind=KGEN, ai="flee", recon="catch", press="Grab it",
+        chase=3.2, wander=2.2, sense=10, voice="scrape"),
+     "A fast, nearly invisible creature that lives at the edge of people's vision. It darts away whenever someone turns to look.",
+     "It runs from you. Corner it and press <b>Grab it</b>: it is caught and returned to its cell."),
+    # ---- HCZ East Wing, north side
+    ("035", "Keter", "Possessive Mask", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        lethal=True, hp=6, chase=2.6, wander=1.2, sense=16, voice="laugh", death="SCP-035 (possessed)"),
+     "A white porcelain comedy mask that oozes black fluid. Whoever puts it on is possessed by it. It is charming, clever and very dangerous.",
+     "Stun the host 6 times with stun guns, then press <b>Escort</b> on it while it is subdued. Never let it touch you."),
+    ("076", "Keter", "\"Able\"", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        lethal=True, regen=True, hp=15, chase=4.0, wander=1.8, sense=25, voice="growl", death="SCP-076-2 (\"Able\")"),
+     "A stone box holding Able, a tireless warrior who attacks everyone he sees. When he is killed, he comes back.",
+     "Subdue him with 15 stun gun hits (he recovers between hits), then press <b>Escort</b> while he is down. Run if you are alone."),
+    ("3199", "Keter", "Humans, Refuted", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        lethal=True, regen=True, hp=12, chase=3.3, wander=1.5, sense=20, voice="growl", death="SCP-3199"),
+     "Tall, featherless, flesh-coloured creatures with many eyes. They are aggressive, very hard to kill, and they breed.",
+     "Wear it down with 12 stun gun hits (it recovers), then press <b>Escort</b> while it is subdued."),
+    ("457", "Euclid", "Burning Man", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while extinguished)",
+        lethal=True, hp=5, weapon="extinguisher", chase=3.0, wander=1.4, sense=18, voice="growl", death="SCP-457 (burned)"),
+     "A sentient fire in roughly human shape. It is intelligent, always hungry, and grows by burning what it touches.",
+     "Stun guns do nothing. Spray it 5 times with a <b>fire extinguisher</b> (end of the HCZ East Wing), then press <b>Escort</b>."),
+    ("966", "Euclid", "Sleep Killer", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        lethal=True, hp=4, chase=2.2, wander=1.0, sense=12, voice="sting", death="SCP-966 (exhaustion)"),
+     "Thin humanoids that are invisible to the naked eye. They wear their prey down by keeping them from sleeping until they collapse.",
+     "Hard to see: look for the shimmer. Stun it 4 times, then press <b>Escort</b> while it is subdued."),
+    ("1048", "Keter", "Builder Bear", dict(kind=KGEN, ai="flee", recon="catch", press="Grab it",
+        chase=2.8, wander=1.6, sense=10, voice="sting",
+        touch="SCP-1048 waves at you. Then it waddles off."),
+     "A small teddy bear that moves on its own and waves at people. It builds copies of itself out of very unpleasant materials.",
+     "It runs away from people. Corner it and press <b>Grab it</b>: it is caught and returned to its cell."),
+    # ---- HCZ East Wing, south side
+    ("2006", "Keter", "Too Spooky", dict(kind=KGEN, ai="friend", recon="follow", press="Promise it a scary movie",
+        chase=3.0, wander=1.5, sense=14, voice="laugh",
+        touch="SCP-2006 jumps out at you: \"BOO!\" It looks very pleased with itself.",
+        follow="SCP-2006 is thrilled: it follows you back to its cell for movie night."),
+     "A shapeshifter that can become almost anything and wants nothing more than to scare people. It loves monster movies.",
+     "It isn't hostile, just very excited. Press <b>Promise it a scary movie</b>: it follows you. Walk it back into its cell."),
+    ("055", "Keter", "[unknown]", dict(kind=KOBJ, press="Inspect the container", lines=[
+        "You can't quite remember what's in this container.",
+        "SCP-055 is... not round. You are sure of that much.",
+        "Wait. What were you doing here?"]),
+     "Nobody remembers what SCP-055 is. Everything learned about it is forgotten. All that is known is that it is not round.",
+     "Does not breach. If you remember anything about it, write it down at once."),
+    ("002", "Euclid", "The \"Living\" Room", dict(kind=KOBJ, press="Enter", mode=2,
+        death="SCP-002 (you became part of the furniture)", lines=[
+        "A fleshy pod with an open door. Inside, it looks oddly cozy. <size=70%>(Press again to step in.)</size>"]),
+     "A fleshy pod with a door, holding a cozy room. People who go inside are turned into its furniture.",
+     "Does not breach. Never go inside."),
+]
+
+# where each one lives: the wing cells, in order
+WING_ORDER = ["294", "1162", "261", "458", "330", "529",          # LCZ, north
+              "005", "2295", "978", "662", "085",                 # LCZ, south
+              "012", "079", "426", "1981", "895",                 # LCZ, southbound leg (west and east cells in turn)
+              "714", "066", "053", "650", "372",                  # LCZ, southbound leg (continued)
+              "035", "076", "3199", "457", "966",                 # HCZ, north
+              "1048", "2006", "055", "002"]                       # HCZ, south
+assert len(WING_ORDER) == len(wing_cells) == len(NEW_SCPS) == 30
+FACE_YAW = {"S": 180, "N": 0, "E": 90, "W": -90}      # an SCP faces its cell door
+WING_LEVEL = {("LCZ", "Safe"): 1, ("LCZ", "Euclid"): 2, ("LCZ", "Keter"): 3,
+              ("HCZ", "Safe"): 3, ("HCZ", "Euclid"): 3, ("HCZ", "Keter"): 4}
+
+new_info = {n[0]: n for n in NEW_SCPS}
+for sid, (cid, side, x0, z0, x1, z1, zone) in zip(WING_ORDER, wing_cells):
+    _, cls, title, beh, desc, proc = new_info[sid]
+    rooms[room_index[cid]]["name"] = f"SCP-{sid} Containment Cell"
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    s = dict(id=sid, kind=beh["kind"], cls=cls, title=title, room=cid, x=cx, z=cz, yaw=FACE_YAW[side],
+             breach=beh["kind"] == KGEN, desc=desc, proc=proc, url=WIKI + "scp-" + sid,
+             model=MODELS[sid], press=beh.get("press", ""), lines=beh.get("lines", []), mode=beh.get("mode", 0),
+             ai=AI.get(beh.get("ai", "hunt")), recon=RECON.get(beh.get("recon", "subdue")),
+             lethal=beh.get("lethal", False), regen=beh.get("regen", False), hp=beh.get("hp", 1),
+             chase=beh.get("chase", 3.0), wander=beh.get("wander", 1.4), sense=beh.get("sense", 15.0),
+             touchRange=beh.get("touch_range", 1.3), sight=True, weapon=beh.get("weapon", "stungun"),
+             touchText=beh.get("touch", ""), death=beh.get("death", ""), followText=beh.get("follow", ""),
+             voice=beh.get("voice", "sting"), wing=side)
+    scps.append(s)
+    # the chamber: cell door, window and (props, below) the plaque, status screen and sign on the corridor wall
+    length = (x1 - x0) if side in "NS" else (z1 - z0)
+    wall = {"S": z0, "N": z1, "E": x1, "W": x0}[side]
+    start = x0 if side in "NS" else z0
+    lvl = WING_LEVEL[(zone, cls)]
+    door_u, win_u = start + 1.5, start + length - 1.8 if length < 9.5 else start + length - 2.2
+    win_w = 2.4 if length < 9.5 else 3.0
+    if side in "NS":
+        opening(door_u, wall, "cell", width=2.0, level=lvl, scp=sid)
+        opening(win_u, wall, "window", width=win_w)
+    else:
+        opening(wall, door_u, "cell", width=2.0, level=lvl, scp=sid)
+        opening(wall, win_u, "window", width=win_w)
+    s["doorU"], s["plaqueU"], s["wall"] = door_u, start + 3.6, wall
 
 BREACHABLE = [s["id"] for s in scps if s["breach"]]
 
@@ -411,7 +829,10 @@ prop("console", -13.2, 18, W, text="SITE DIRECTOR CONTROL", buttons=[
     btn("Facility lockdown on/off", "facility", "ToggleLockdown"),
     btn("Emergency recontain all", "facility", "RecontainAll"),
     btn("Reset keycards & items", "facility", "ResetItems"),
-] + [btn(f"Breach SCP-{s}", f"scp:{s}", "AdminBreach") for s in BREACHABLE])
+]) 
+# Breach testing: one button per SCP that can breach (a wide console next to the Site Director's)
+prop("console", -13.2, 15.65, W, w=2.9, text="BREACH TESTING", buttons=[
+    btn(f"Breach SCP-{s}", f"scp:{s}", "AdminBreach") for s in BREACHABLE])
 prop("status", -8, 21.7, N, w=4.5, h=2.6, y=1.9)
 prop("status", 6, 21.7, N, w=4.5, h=2.6, y=1.9)          # Security
 prop("sign", -8, 14.3, S, w=4, h=0.6, y=2.6, text="Office of the Site Director")
@@ -436,7 +857,7 @@ prop("sign", 0, 51.75, N, w=4, h=0.5, y=3.1, text="LIGHT CONTAINMENT ZONE  -  Le
 prop("sign", 0, 101.75, N, w=4, h=0.5, y=3.1, text="HEAVY CONTAINMENT ZONE  -  Level 3")
 prop("sign", 0, 52.25, S, w=4, h=0.5, y=3.1, text="ENTRANCE ZONE")
 prop("sign", 0, 102.25, S, w=4, h=0.5, y=3.1, text="LIGHT CONTAINMENT ZONE")
-prop("sign", -2.25, 88, W, w=3.5, h=0.5, y=2.9, text="Class-D Wing  -->")
+prop("sign", -2.25, 88, W, w=3.5, h=0.5, y=2.9, text="<-- Class-D Containment Zone")
 
 # Containment chambers: plaque + status console in each observation room, and the
 # items each procedure needs.
@@ -466,6 +887,38 @@ chamber("682", "c682", False, extra_buttons=(btn("Acid Vat Recall", "scp:682", "
         items=("stungun", "stungun", "stungun"))
 chamber("939", "c939", False, extra_buttons=(btn("Seal Cell", "scp:939", "SealCell"),),
         items=("decoy", "decoy"))
+
+
+# East-wing chambers: plaque, sign over the cell door and (for SCPs that can breach) a status screen,
+# all on the corridor wall.
+VIEW = {"S": N, "N": S, "E": W, "W": E}        # looking from the corridor at the cell
+for s in scps:
+    if "wing" not in s:
+        continue
+    side, wall = s["wing"], s["wall"]
+    off = {"S": -0.25, "N": 0.25, "E": 0.25, "W": -0.25}[side]
+
+    def at(u):
+        return (u, wall + off) if side in "NS" else (wall + off, u)
+
+    rot = VIEW[side]
+    px, pz = at(s["plaqueU"])
+    prop("plaque", px, pz, rot, scp=s["id"], w=1.4, h=2.0, y=1.7)
+    dx, dz = at(s["doorU"])
+    prop("sign", dx, dz, rot, w=2.0, h=0.45, y=3.25, text=f"SCP-{s['id']}  <size=70%>{s['cls']}</size>")
+    if s["breach"]:
+        prop("scpstatus", px, pz, rot, scp=s["id"], w=1.5, h=0.6, y=3.2)
+
+prop("sign", 1.75, 92, E, w=3.2, h=0.4, y=3.25, text="LCZ EAST WING  -->")
+prop("sign", 4, 93.75, N, w=3.6, h=0.45, y=3.3, text="<b>LCZ EAST WING</b>  <size=70%>Safe / Euclid</size>")
+prop("sign", 1.75, 142, E, w=3.4, h=0.45, y=3.3, text="HCZ EAST WING  -  Level 3")
+prop("sign", 4, 143.75, N, w=3.6, h=0.5, y=3.6, text="<b>HCZ EAST WING</b>  <size=70%>Keter / Euclid</size>")
+# equipment for the HCZ East Wing: extinguishers for SCP-457, stun guns for the rest
+prop("table", 61.3, 142, E, w=3.0, d=0.8)
+for k, it in enumerate(("extinguisher", "extinguisher", "stungun", "stungun")):
+    prop("item", 61.3, 140.95 + 0.7 * k, E, item=it, y=0.79)
+prop("sign", 61.75, 142, E, w=3.0, h=0.45, y=2.4, text="EQUIPMENT  <size=70%>extinguishers: SCP-457</size>")
+prop("plant", 66, 45, N)
 
 # SCP-914 and SCP-500 rooms
 prop("scp914", -11, 72.5, N)
@@ -638,7 +1091,7 @@ prop("pd_escape", 0, 148, S)     # where a lucky escapee comes out (HCZ hallway,
 
 # ------------------------------------------------------------------ wall-mounted props sit on the wall's surface
 
-WALL_PROPS = ("sign", "status", "map", "credits", "plaque")
+WALL_PROPS = ("sign", "status", "map", "credits", "plaque", "scpstatus")
 WALL_T = 0.2      # walls are 0.2 m thick, inside each room's rectangle
 
 
@@ -689,7 +1142,7 @@ for o in openings:
         fail(f"bad opening kind {o['kind']}")
     if not 0 <= o["level"] <= 5:
         fail(f"bad level {o}")
-    if o["kind"] == "cell" and o["scp"] not in BREACHABLE:
+    if o["kind"] == "cell" and o["scp"] not in [s_["id"] for s_ in scps]:
         fail(f"cell door for unknown SCP {o['scp']}")
 
 # Overlap check (rooms may share edges, never area).
@@ -860,7 +1313,7 @@ def draw_plan(path, scale, labels, size=None):
                 col = (30, 70, 190)
             d.multiline_text((x, y), "\n".join(lines), fill=col, font=f, anchor="mm", align="center")
     ft = font(int(scale * 2.2))
-    for txt, (x, z) in {"ENTRANCE\nZONE": (0, -5), "LIGHT\nCONTAINMENT": (21, 93),
+    for txt, (x, z) in {"ENTRANCE\nZONE": (0, -5), "LIGHT\nCONTAINMENT": (36, 62),
                         "HEAVY\nCONTAINMENT": (-35, 128), "CLASS-D\nCONTAINMENT ZONE": (-75, 95)}.items():
         d.multiline_text(P(x, z), txt, fill=(235, 235, 235), font=ft, anchor="mm", align="center")
     if size:

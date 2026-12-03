@@ -5,7 +5,9 @@ using VRC.SDK3.Components;
 
 /// <summary>
 /// Grabbable equipment used in recontainment procedures:
-///   stungun  pull the trigger (click) to fire at an SCP: sedates SCP-049, wears down SCP-682 and SCP-939
+///   stungun  pull the trigger (click) to fire at an SCP: sedates SCP-049, wears down SCP-682, SCP-939
+///            and the hunters of the east wings (SCP-035, 076, 966, 3199)
+///   extinguisher  pull the trigger to spray: the only thing that puts out SCP-457
 ///   bag      the head bag for SCP-096
 ///   candy    SCP-999 follows whoever gives it candy
 ///   decoy    pull the trigger to switch it on: it beeps for 25 s and SCP-939 goes to the noise
@@ -29,7 +31,7 @@ public class SCPItem : UdonSharpBehaviour
     public override void OnPickupUseDown()
     {
         SCPPlayer p = facility != null ? facility.player : null;
-        if (itemType == "stungun") Fire(p);
+        if (itemType == "stungun" || itemType == "extinguisher") Fire(p);
         else if (itemType == "decoy")
         {
             if (!Networking.IsOwner(gameObject)) Networking.SetOwner(Networking.LocalPlayer, gameObject);
@@ -54,6 +56,7 @@ public class SCPItem : UdonSharpBehaviour
         SCPPlayer p = facility != null ? facility.player : null;
         if (p == null) return;
         if (itemType == "stungun") p.Show("<b>Stun gun</b>\nPull the trigger (click) to fire at an SCP.");
+        else if (itemType == "extinguisher") p.Show("<b>Fire extinguisher</b>\nPull the trigger (click) to spray. Puts out SCP-457.");
         else if (itemType == "decoy") p.Show("<b>Sound decoy</b>\nPull the trigger (click) to switch it on, then throw it.");
         else if (itemType == "pill") p.Show("<b>SCP-500 pill</b>\nPull the trigger (click) to take it.");
         else if (itemType == "bag") p.Show("<b>Head bag</b> for SCP-096.");
@@ -63,10 +66,10 @@ public class SCPItem : UdonSharpBehaviour
     private void Fire(SCPPlayer p)
     {
         if (Time.time < _nextShot) return;
-        _nextShot = Time.time + 0.6f;
+        _nextShot = Time.time + (itemType == "extinguisher" ? 0.4f : 0.6f);
         Transform m = muzzle != null ? muzzle : transform;
         Vector3 origin = m.position, dir = m.forward;
-        float range = 30f;
+        float range = itemType == "extinguisher" ? 8f : 30f;
         RaycastHit[] hits = Physics.RaycastAll(origin, dir, range, -1, QueryTriggerInteraction.Collide);
         SCPEntity target = null;
         float wall = range, best = range;
@@ -89,7 +92,7 @@ public class SCPItem : UdonSharpBehaviour
             _beamOff = Time.time + 0.08f;
         }
         if (sound != null) sound.Play();
-        if (target != null) target.ShotBy(p);
+        if (target != null) target.ShotWith(p, itemType);
     }
 
     void Update()

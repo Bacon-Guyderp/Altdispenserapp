@@ -4,7 +4,10 @@ using UnityEngine;
 using VRC.SDKBase;
 
 /// <summary>
-/// One SCP that can breach: SCP-173, 096, 049, 106, 682, 939, 999 or 131 (set by <see cref="kind"/>).
+/// One SCP that can breach: SCP-173, 096, 049, 106, 682, 939, 999 or 131 (set by <see cref="kind"/>),
+/// or a "generic" SCP (kind KGEN) whose behaviour comes from data: how it moves (hunts, stalks like a
+/// statue, follows people around, runs away) and how it is recontained (subdue it and escort it,
+/// lead it home, restrain it while it is watched, or catch it).
 ///
 /// Whoever owns this object simulates it (moves it, picks targets, runs its timers) and the
 /// state is shared with everyone. Each player checks for themselves whether it has caught
@@ -14,7 +17,11 @@ using VRC.SDKBase;
 public class SCPEntity : UdonSharpBehaviour
 {
     // kinds
-    public const int K173 = 0, K096 = 1, K049 = 2, K106 = 3, K682 = 4, K939 = 5, K999 = 6, K131 = 7;
+    public const int K173 = 0, K096 = 1, K049 = 2, K106 = 3, K682 = 4, K939 = 5, K999 = 6, K131 = 7, KGEN = 10;
+    // generic SCPs: how they move...
+    public const int AI_HUNT = 0, AI_STATUE = 1, AI_FRIEND = 2, AI_FLEE = 3;
+    // ...and how they are recontained
+    public const int R_SUBDUE = 0, R_FOLLOW = 1, R_RESTRAIN = 2, R_CATCH = 3;
     // states
     public const int CONTAINED = 0, BREACHED = 1, STUNNED = 2, ENRAGED = 3, LURED = 4, FOLLOWING = 5, TRIGGERED = 6;
 
@@ -33,6 +40,16 @@ public class SCPEntity : UdonSharpBehaviour
     public Transform face;                  // SCP-096: the face you must not see; others: eye height
     public TextMeshPro[] statusLabels;      // plaques and consoles
     public AudioSource voice;               // scream / growl / scrape
+
+    // generic SCPs (kind KGEN)
+    public int aiMode, reconMode;
+    public bool lethal;                     // touching it kills (otherwise touchText is shown)
+    public bool regenerates;
+    public bool needsSight = true;          // hunters: only chase players they can see
+    public int genHp = 1;                   // hits needed to subdue it
+    public float chaseSpeed = 3f, wanderSpeed = 1.4f, senseRange = 15f, touchRange = 1.3f;
+    public string weapon = "stungun";       // what subdues it: stungun | extinguisher
+    public string touchText = "", deathCause = "", followText = "";
 
     [UdonSynced] public int state;
     [UdonSynced] public Vector3 netPos;
@@ -81,6 +98,7 @@ public class SCPEntity : UdonSharpBehaviour
         if (kind == K049) return 4;
         if (kind == K682) return 20;
         if (kind == K939) return 6;
+        if (kind == KGEN) return genHp > 1 ? genHp : 1;
         return 1;
     }
 
@@ -88,7 +106,11 @@ public class SCPEntity : UdonSharpBehaviour
 
     public bool IsBreached() { return state != CONTAINED; }
 
-    public bool IsHostile() { return kind != K999 && kind != K131; }
+    public bool IsHostile() { return kind == KGEN ? lethal : (kind != K999 && kind != K131); }
+
+    private bool IsStatue() { return kind == K173 || (kind == KGEN && aiMode == AI_STATUE); }
+
+    private bool ShowsHp() { return kind == K049 || kind == K682 || kind == K939 || (kind == KGEN && reconMode == R_SUBDUE); }
 
     public int ClassWeight()
     {
@@ -104,6 +126,7 @@ public class SCPEntity : UdonSharpBehaviour
         {
             if (kind == K049) return "<color=#ffd040>BREACHED - SEDATED</color>";
             if (kind == K682) return "<color=#ffd040>BREACHED - INCAPACITATED</color>";
+            if (kind == KGEN) return "<color=#ffd040>BREACHED - SUBDUED</color>";
             return "<color=#ffd040>BREACHED - STUNNED</color>";
         }
         if (state == ENRAGED || state == TRIGGERED) return "<color=#ff3030>BREACHED - ENRAGED</color>";
@@ -169,6 +192,7 @@ public class SCPEntity : UdonSharpBehaviour
     {
         if (homeZone == "HCZ") return "Heavy Containment Zone";
         if (homeZone == "LCZ") return "Light Containment Zone";
+        if (homeZone == "EZ") return "Entrance Zone";
         return homeZone;
     }
 
@@ -233,13 +257,60 @@ public class SCPEntity : UdonSharpBehaviour
             case K939:
                 Tell("SCP-939 hunts by sound. Lure it into its cell with a <b>Sound Decoy</b>, then press <b>Seal Cell</b> in SCP-939 Observation.");
                 return;
+            case KGEN:
+                GenericInteract();
+                return;
+        }
+    }
+
+    private string WeaponName(string w) { return w == "extinguisher" ? "a fire extinguisher" : "a stun gun"; }
+
+    private void GenericInteract()
+    {
+        switch (reconMode)
+        {
+            case R_SUBDUE:
+                if (state != STUNNED) { Tell("Subdue it first: hit it <b>" + hp + "</b> more times with " + WeaponName(weapon) + "."); return; }
+                Recontain("was subdued and escorted back to its cell " + Who());
+                return;
+            case R_FOLLOW:
+                TakeOwner();
+                state = FOLLOWING;
+                targetId = Networking.LocalPlayer.playerId;
+                Tell(followText != "" ? followText : Name() + " follows you. Walk it back into its cell.");
+                return;
+            case R_RESTRAIN:
+                TakeOwner();
+                observed = ComputeObserved();
+                if (!observed) { Tell("Nobody is looking at it!"); return; }
+                restraint++;
+                if (restraint >= 3) Recontain("was restrained and carried back to its cell " + Who());
+                else Tell("Restraining " + Name() + "... <b>" + restraint + " / 3</b>\nKeep your eyes on it!");
+                return;
+            case R_CATCH:
+                Recontain("was caught and carried back to its cell " + Who());
+                return;
         }
     }
 
     /// <summary>A stun-gun hit by the local player.</summary>
-    public void ShotBy(SCPPlayer p)
+    public void ShotBy(SCPPlayer p) { ShotWith(p, "stungun"); }
+
+    /// <summary>A hit from a stun gun or fire extinguisher, fired by the local player.</summary>
+    public void ShotWith(SCPPlayer p, string w)
     {
         if (state == CONTAINED) return;
+        if (kind == KGEN)
+        {
+            if (reconMode != R_SUBDUE) { Tell("No effect on " + Name() + "."); return; }
+            if (w != weapon) { Tell("That does nothing to " + Name() + ". Use " + WeaponName(weapon) + "."); return; }
+            if (state == STUNNED) { Tell(Name() + " is already subdued. Press <b>Escort</b> on it."); return; }
+            SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Owner, "NetHit");
+            int gl = hp - 1;
+            Tell(gl > 0 ? "Hit! " + Name() + " " + (MaxHp() - gl) + " / " + MaxHp() : Name() + " is subdued! Press <b>Escort</b> on it.");
+            return;
+        }
+        if (w != "stungun") { Tell("That does nothing to " + Name() + "."); return; }
         if (kind == K106) { Tell("The shot passes through SCP-106. No effect."); return; }
         if (kind == K173 || kind == K096 || kind == K999 || kind == K131) { Tell("No effect on " + Name() + "."); return; }
         if (state == STUNNED) { Tell(Name() + " is already down."); return; }
@@ -253,13 +324,13 @@ public class SCPEntity : UdonSharpBehaviour
     public void NetHit()
     {
         if (state == CONTAINED || state == STUNNED) return;
-        if (kind != K049 && kind != K682 && kind != K939) return;
+        if (kind != K049 && kind != K682 && kind != K939 && !(kind == KGEN && reconMode == R_SUBDUE)) return;
         hp--;
         if (hp <= 0)
         {
             hp = 0;
             state = STUNNED;
-            _stateEnd = Time.time + (kind == K049 ? 30f : (kind == K682 ? 40f : 8f));
+            _stateEnd = Time.time + (kind == K049 || kind == KGEN ? 30f : (kind == K682 ? 40f : 8f));
             _hasGoal = false;
         }
     }
@@ -326,7 +397,7 @@ public class SCPEntity : UdonSharpBehaviour
         }
         else
         {
-            if (kind == K173 || (netPos - transform.position).sqrMagnitude > 64f)
+            if (IsStatue() || (netPos - transform.position).sqrMagnitude > 64f)
                 transform.SetPositionAndRotation(netPos, Quaternion.Euler(0f, netYaw, 0f));      // SCP-173 snaps, it never glides
             else
             {
@@ -349,9 +420,10 @@ public class SCPEntity : UdonSharpBehaviour
     {
         if (statusLabels == null) return;
         string t = "<b>" + Name() + "</b>  <size=70%>" + objectClass + "</size>\n" + StateText();
-        if (state != CONTAINED && (kind == K049 || kind == K682 || kind == K939) && state != STUNNED)
+        if (state != CONTAINED && ShowsHp() && state != STUNNED)
             t += "\n<size=70%>" + hp + " / " + MaxHp() + "</size>";
         if (kind == K173 && state != CONTAINED) t += "\n<size=70%>restraint " + restraint + " / 5</size>";
+        if (kind == KGEN && reconMode == R_RESTRAIN && state != CONTAINED) t += "\n<size=70%>restraint " + restraint + " / 3</size>";
         for (int i = 0; i < statusLabels.Length; i++)
             if (statusLabels[i] != null) statusLabels[i].text = t;
     }
@@ -397,6 +469,15 @@ public class SCPEntity : UdonSharpBehaviour
             case K939:
                 if (state == BREACHED && dist < 1.6f) p.Die("SCP-939");
                 break;
+            case KGEN:
+                if (state != BREACHED || (aiMode == AI_STATUE && observed) || dist >= touchRange) break;
+                if (lethal) p.Die(deathCause != "" ? deathCause : Name());
+                else if (touchText != "" && Time.time > _touchCooldown)
+                {
+                    _touchCooldown = Time.time + 12f;
+                    p.ShowFor(touchText, 5f);
+                }
+                break;
             case K999:
                 if (dist < 1.5f && Time.time > _touchCooldown)
                 {
@@ -433,6 +514,11 @@ public class SCPEntity : UdonSharpBehaviour
                 pos.y += Mathf.Abs(Mathf.Sin(_animT * 7f)) * 0.12f;
                 break;
             case K173:
+                break;
+            case KGEN:
+                if (aiMode == AI_STATUE) break;
+                if (state == STUNNED) rot = Quaternion.Euler(0f, 0f, 70f);
+                else if (moving) pos.y += Mathf.Abs(Mathf.Sin(_animT * (aiMode == AI_FLEE ? 12f : 6f))) * 0.05f;
                 break;
             default:
                 if (state == STUNNED) rot = Quaternion.Euler(0f, 0f, 70f * (kind == K682 ? 0.4f : 1f));
@@ -593,6 +679,81 @@ public class SCPEntity : UdonSharpBehaviour
                 VRCPlayerApi t = NearestPlayer(is999 ? 10f : 9f, true);
                 if (t != null && Flat(t.GetPosition() - pos) > (is999 ? 1.2f : 2.5f)) { SetGoal(t.GetPosition(), false); _speed = is999 ? 1.6f : 2.6f; }
                 else if (t == null) { Wander(); _speed = is999 ? 1.1f : 2.0f; }
+                return;
+            }
+            case KGEN:
+                ThinkGeneric(pos);
+                return;
+        }
+    }
+
+    private float _nextFlee;
+
+    private void ThinkGeneric(Vector3 pos)
+    {
+        if (state == STUNNED)
+        {
+            if (Time.time > _stateEnd) { state = BREACHED; hp = regenerates ? Mathf.Max(1, MaxHp() / 2) : MaxHp(); }
+            return;
+        }
+        if (regenerates && Time.time > _regen) { _regen = Time.time + 3f; if (hp < MaxHp()) hp++; }
+        if (state == FOLLOWING)
+        {
+            if (InCell(pos)) { Recontain("followed its escort back into its cell"); return; }
+            VRCPlayerApi f = VRCPlayerApi.GetPlayerById(targetId);
+            if (f == null || !f.IsValid()) { state = BREACHED; targetId = -1; return; }
+            Vector3 fp = f.GetPosition();
+            if (Flat(fp - pos) > 1.8f) { SetGoal(fp, false); _speed = Mathf.Max(chaseSpeed, 2.4f); }
+            return;
+        }
+        switch (aiMode)
+        {
+            case AI_STATUE:
+            {
+                observed = ComputeObserved();
+                if (restraint > 0 && !observed) restraint = 0;
+                if (observed) return;
+                VRCPlayerApi t = NearestPlayer(senseRange, false);
+                if (t != null) SetGoal(t.GetPosition(), false); else Wander();
+                _speed = chaseSpeed;
+                return;
+            }
+            case AI_FRIEND:
+            {
+                VRCPlayerApi t = NearestPlayer(senseRange, true);
+                if (t != null) { if (Flat(t.GetPosition() - pos) > 1.0f) { SetGoal(t.GetPosition(), false); _speed = chaseSpeed; } }
+                else { Wander(); _speed = wanderSpeed; }
+                return;
+            }
+            case AI_FLEE:
+            {
+                VRCPlayerApi t = NearestPlayer(senseRange, true);
+                if (t == null) { Wander(); _speed = wanderSpeed; return; }
+                _speed = chaseSpeed;
+                if (Time.time < _nextFlee && _hasGoal) return;
+                _nextFlee = Time.time + 1.5f;
+                // run to the spot that puts the most distance between it and the player
+                Vector3 threat = t.GetPosition();
+                Vector3 best = pos;
+                float bestScore = -1e9f;
+                for (int i = 0; i < 10 && nav != null; i++)
+                {
+                    int n = nav.RandomNode(homeZone);
+                    if (n < 0) break;
+                    Vector3 np = nav.NodePos(n);
+                    float score = Flat(np - threat) - 0.5f * Flat(np - pos);
+                    if (Flat(np - threat) < Flat(np - pos)) score -= 20f;     // that way is past the player
+                    if (score > bestScore) { bestScore = score; best = np; }
+                }
+                SetGoal(best, false);
+                return;
+            }
+            default:
+            {
+                if (lethal && Time.time < _stateEnd) return;
+                VRCPlayerApi t = NearestPlayer(senseRange, needsSight);
+                if (t != null) { SetGoal(t.GetPosition(), false); _speed = chaseSpeed; }
+                else { Wander(); _speed = wanderSpeed; }
                 return;
             }
         }
@@ -758,7 +919,7 @@ public class SCPEntity : UdonSharpBehaviour
             return;
         }
         Vector3 dir = to / dist;
-        if (kind == K173)
+        if (IsStatue())
         {
             // jumps, so no one ever sees it slide
             if (Time.time < _nextStep) return;
