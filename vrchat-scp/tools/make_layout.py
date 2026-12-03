@@ -140,6 +140,204 @@ room("lcz_checkpoint", "Checkpoint LCZ / HCZ", "LCZ", -4, 96, 4, 102, h=3.6, sty
 opening(0, 96, "checkpoint", width=2.4, level=3, name="Checkpoint B")
 opening(0, 102, "checkpoint", width=2.4, level=3, name="Checkpoint B")
 
+# ------------------------------------------------------------------ Entrance Zone, south side: everyday life of the site
+# (laid out after the Site-19 plan: server room, break room, cafe, Gate A / Gate B, garden, gym, shooting range, offices)
+
+room("ez_s", "Entrance Zone South Corridor", "EZ", -14, -4, 48, 0, h=3.4)
+opening(9, 0, "door", width=2.0, name="South Wing")
+# row 1, between the two corridors
+room("ez_server", "EZ Server Room", "EZ", -14, -18, -6, -4, h=3.4)
+opening(-10, -4, "door", level=2, name="Server Room")
+room("ez_link", "EZ Link Corridor", "EZ", -6, -18, -2, -4, h=3.4)
+opening(-4, -4, "arch", width=3)
+room("ez_break", "Break Room", "EZ", -2, -18, 6, -4, h=3.2, style="OFFICE")
+opening(2, -4, "door", name="Break Room")
+room("ez_cafe", "Staff Cafe", "EZ", 6, -18, 18, -4, h=3.6, style="CAFE")
+opening(12, -4, "door", width=2.0, name="Cafe")
+room("gate_a_rec", "Gate A Reception", "EZ", 18, -18, 30, -4, h=3.6)
+opening(24, -4, "door", width=2.0, name="Gate A Reception")
+room("gate_a", "Gate A", "EZ", 30, -18, 48, -4, h=6.0)
+opening(39, -4, "checkpoint", width=3.0, level=3, name="Gate A")
+opening(30, -11, "door", width=2.0, level=2, name="Gate A Security")
+# north row, off the corridor beside the lobby
+room("ez_conf", "Conference Room", "EZ", 12, 0, 20, 12, h=3.2, style="OFFICE")
+opening(16, 0, "door", name="Conference Room")
+room("ez_o5", "O5 Council Office", "EZ", 20, 0, 30, 12, h=3.4, style="OFFICE")
+opening(25, 0, "door", level=5, name="O5 Office")
+room("ez_comms", "Communications", "EZ", 30, 0, 38, 12, h=3.2)
+opening(34, 0, "door", level=3, name="Communications")
+room("ez_surv", "Surveillance", "EZ", 38, 0, 48, 12, h=3.2)
+opening(43, 0, "door", level=3, name="Surveillance")
+# second corridor and the outer row
+room("ez_s2", "Entrance Zone Outer Corridor", "EZ", -14, -22, 48, -18, h=3.4)
+opening(-4, -18, "arch", width=3)
+room("ez_garden", "Garden", "EZ", -14, -38, 4, -22, h=5.0)
+opening(-5, -22, "arch", width=3)
+room("ez_gym", "Staff Gym", "EZ", 4, -38, 18, -22, h=4.0, style="GYM")
+opening(11, -22, "door", width=2.0, name="Gym")
+room("ez_range", "Shooting Range", "EZ", 18, -38, 34, -22, h=3.6)
+opening(26, -22, "door", width=2.0, level=2, name="Shooting Range")
+room("gate_b", "Gate B", "EZ", 34, -38, 48, -22, h=6.0)
+opening(41, -22, "checkpoint", width=3.0, level=3, name="Gate B")
+
+prop("sign", 9, 0.05, N, w=3.2, h=0.5, y=2.75, text="<b>SOUTH WING</b>  <size=70%>Cafe - Gates - Gym</size>")
+for x, txt in ((-10, "SERVER ROOM"), (2, "BREAK ROOM"), (12, "CAFE"), (24, "GATE A RECEPTION"), (39, "<color=#ffd040>GATE A</color>  - TO TOPSIDE")):
+    prop("sign", x, -3.95, S, w=3.0 if len(txt) > 12 else 2.0, h=0.4, y=2.85, text="<b>" + txt + "</b>")
+for x, txt in ((16, "CONFERENCE"), (25, "O5 OFFICE"), (34, "COMMS"), (43, "SURVEILLANCE")):
+    prop("sign", x, -0.05, N, w=2.2, h=0.4, y=2.85, text="<b>" + txt + "</b>")
+for x, txt in ((-5, "GARDEN"), (11, "GYM"), (26, "SHOOTING RANGE"), (41, "<color=#ffd040>GATE B</color>  - TO TOPSIDE")):
+    prop("sign", x, -21.95, S, w=3.0 if len(txt) > 12 else 2.0, h=0.4, y=2.85, text="<b>" + txt + "</b>")
+prop("barrier", 30, -1.0, N, w=1.2)
+# server room
+for i in range(4):
+    prop("server", -12.5, -16 + i * 1.1, E)
+    prop("server", -7.5, -16 + i * 1.1, W)
+prop("desk", -10, -6, S, w=1.6, d=0.7, text="Network")
+# break room and cafe
+prop("couch", 2, -16.8, S, w=3.0)
+prop("table", 2, -14.5, N, w=1.4, d=0.8)
+prop("counter", 2, -5, S, w=4.0)
+prop("plant", -1, -5, N)
+prop("counter", 12, -16.9, N, w=8.0)
+for i, (x, z) in enumerate(((9, -8), (15, -8), (9, -12), (15, -12))):
+    prop("table", x, z, N, w=1.6, d=1.0)
+    prop("chair", x - 0.6, z - 0.8, N)
+    prop("chair", x + 0.6, z + 0.8, S)
+# Gate A
+prop("desk", 24, -12, S, w=3.0, d=0.8, text="Visitor Reception")
+prop("chair", 24, -13, N)
+prop("bench", 20, -16.5, N, w=2.5)
+prop("bench", 28, -16.5, N, w=2.5)
+prop("gate", 47.75, -11, E, w=7.0, h=4.5, text="<b>GATE A</b>  - SURFACE ACCESS")
+for z in (-7, -15):
+    prop("barrier", 42, z, E, w=1.6)
+prop("barrier", 36, -11, E, w=1.6)
+# offices north of the corridor
+prop("table", 16, 6, N, w=2.4, d=5.0)
+for z in (4, 6, 8):
+    prop("chair", 14.4, z, E)
+    prop("chair", 17.6, z, W)
+prop("desk", 25, 9, S, w=2.6, d=0.9, text="O5 Council")
+prop("chair", 25, 10, S)
+prop("shelf", 21, 11.5, N)
+prop("shelf", 29, 11.5, N)
+prop("plant", 21, 1, N)
+for z in (3, 6, 9):
+    prop("desk", 36.5, z, W, w=1.4, d=0.7, text="Radio" if z == 3 else "")
+    prop("server", 31, z, E)
+for x in (40, 43, 46):
+    prop("desk", x, 10.8, N, w=2.2, d=0.8, text="CCTV")
+    prop("chair", x, 9.8, N)
+# Gate B, the garden, the gym and the range
+prop("gate", 41, -37.75, S, w=7.0, h=4.5, text="<b>GATE B</b>  - SURFACE ACCESS")
+for x in (37, 45):
+    prop("barrier", x, -32, N, w=1.6)
+for x, z in ((-11, -25), (-11, -35), (1, -25), (1, -35), (-5, -30), (-8, -30), (-2, -30)):
+    prop("plant", x, z, N)
+prop("bench", -5, -26, S, w=3.0)
+prop("bench", -5, -34, N, w=3.0)
+for x in (7, 11, 15):
+    prop("mat", x, -30, N, w=2.0, d=4.0)
+prop("counter", 26, -27, N, w=14.0)
+for x in (21, 24, 27, 30):
+    prop("target", x, -36.5, N)
+prop("sign", 26, -37.95, S, w=4.0, h=0.5, y=2.8, text="<b>LIVE FIRE</b> - stay behind the counter")
+prop("ammo", 19, -24, N)
+
+# ------------------------------------------------------------------ Light Containment: Research Sector (south end of the east wing)
+
+room("lcz_rs", "LCZ Research Corridor", "LCZ", 48, 4, 90, 8, h=3.6)
+opening(66, 8, "arch", width=4)
+room("lcz_lab1", "Research Lab 1", "LCZ", 50, -14, 58, 4, h=3.4)
+opening(54, 4, "door", level=1, name="Lab 1")
+room("lcz_lab2", "Research Lab 2", "LCZ", 58, -14, 66, 4, h=3.4)
+opening(62, 4, "door", level=1, name="Lab 2")
+room("lcz_test1", "Test Chamber A", "LCZ", 66, -14, 76, 4, h=4.0)
+opening(71, 4, "door", width=2.0, level=2, name="Test Chamber A")
+room("lcz_test2", "Test Chamber B", "LCZ", 76, -14, 84, 4, h=4.0)
+opening(80, 4, "door", width=2.0, level=2, name="Test Chamber B")
+room("lcz_wc", "Toilets", "LCZ", 84, -14, 90, 4, h=3.2)
+opening(87, 4, "door", name="Toilets")
+room("lcz_office", "LCZ Office", "LCZ", 48, 8, 55, 18, h=3.2, style="OFFICE")
+opening(51.5, 8, "door", name="LCZ Office")
+room("lcz_gen", "LCZ Generator Room", "LCZ", 78, 8, 90, 18, h=4.0)
+opening(84, 8, "door", width=2.0, level=2, name="Generators")
+
+for x, txt in ((54, "LAB 1"), (62, "LAB 2"), (71, "TEST CHAMBER A"), (80, "TEST CHAMBER B"), (87, "WC")):
+    prop("sign", x, 4.05, S, w=2.4 if len(txt) > 6 else 1.2, h=0.4, y=2.85, text="<b>" + txt + "</b>")
+for x0 in (50, 58):
+    prop("table", x0 + 4, -5, N, w=3.0, d=1.2)
+    prop("desk", x0 + 2, 1.5, S, w=1.6, d=0.7, text="Analysis")
+    prop("cabinet", x0 + 1, -13, N)
+    prop("cabinet", x0 + 7, -13, N)
+    prop("shelf", x0 + 4, -13.5, N)
+for x0, x1 in ((66, 76), (76, 84)):
+    prop("barrier", (x0 + x1) / 2, -6, N, w=2.0)
+    prop("crate", x0 + 1.2, -12.5, N)
+    prop("crate", x1 - 1.2, -12.5, N)
+prop("desk", 71, 2, S, w=2.0, d=0.7, text="Test log")
+for z in (-11, -6, -1):
+    prop("locker", 89.4, z, W)
+prop("desk", 51.5, 15.5, N, w=2.0, d=0.8, text="LCZ Supervisor")
+prop("chair", 51.5, 14.5, N)
+prop("cabinet", 54, 16.8, N)
+for x in (81, 87):
+    prop("generator", x, 13, N)
+for x in (52, 76, 88):
+    prop("barrier", x, 7.0, N, w=1.2)
+
+# ------------------------------------------------------------------ Heavy Containment: west facility (Alpha Warhead, servers, generators)
+
+room("hcz_w", "HCZ West Corridor", "HCZ", -50, 140, -2, 144, h=3.6)
+opening(-2, 142, "door", width=2.4, level=3, name="HCZ West Wing")
+room("hcz_nuke", "Alpha Warhead Silo", "HCZ", -50, 144, -38, 156, h=6.0)
+opening(-44, 144, "door", width=2.4, level=4, name="Alpha Warhead")
+room("hcz_elev", "Elevator Control", "HCZ", -38, 144, -30, 156, h=3.6)
+opening(-34, 144, "door", level=2, name="Elevator Control")
+room("hcz_server", "HCZ Server Room", "HCZ", -30, 144, -20, 156, h=3.6)
+opening(-25, 144, "door", level=2, name="HCZ Servers")
+room("hcz_gens", "HCZ Generators", "HCZ", -20, 144, -8, 156, h=4.5)
+opening(-14, 144, "door", width=2.0, level=2, name="Generators")
+room("hcz_panic", "Panic Room", "HCZ", -50, 132, -42, 140, h=3.2)
+opening(-46, 140, "door", level=3, name="Panic Room")
+room("hcz_store", "HCZ Storage", "HCZ", -42, 132, -34, 140, h=3.4)
+opening(-38, 140, "door", level=1, name="HCZ Storage")
+room("hcz_test", "HCZ Test Room", "HCZ", -34, 132, -22, 140, h=4.0)
+opening(-28, 140, "door", width=2.0, level=2, name="HCZ Test Room")
+room("hcz_maint", "Maintenance", "HCZ", -22, 132, -8, 140, h=3.4)
+opening(-15, 140, "door", level=1, name="Maintenance")
+
+prop("sign", -2.05, 142, W, w=2.6, h=0.45, y=2.9, text="<b>WEST WING</b>  <size=70%>Warhead - Generators</size>")
+for x, txt in ((-44, "<color=#ffd040>ALPHA WARHEAD</color>"), (-34, "ELEVATORS"), (-25, "SERVERS"), (-14, "GENERATORS")):
+    prop("sign", x, 143.95, N, w=2.6, h=0.4, y=2.85, text="<b>" + txt + "</b>")
+for x, txt in ((-46, "PANIC ROOM"), (-38, "STORAGE"), (-28, "TEST ROOM"), (-15, "MAINTENANCE")):
+    prop("sign", x, 140.05, S, w=2.2, h=0.4, y=2.85, text="<b>" + txt + "</b>")
+prop("warhead", -44, 151, S)
+prop("desk", -40, 146, N, w=2.0, d=0.8, text="Warhead status: <color=#40ff40>STANDBY</color>")
+for x in (-49, -39):
+    prop("barrier", x, 149, E, w=1.6)
+prop("desk", -34, 154.5, N, w=2.4, d=0.8, text="Elevators A / B")
+prop("chair", -34, 153.5, N)
+for i in range(4):
+    prop("server", -28.5, 146.5 + i * 1.1, E)
+    prop("server", -21.5, 146.5 + i * 1.1, W)
+for x in (-17, -11):
+    prop("generator", x, 151, N)
+prop("barrier", -14, 146.5, N, w=2.0)
+prop("bed", -48, 138, N)
+prop("locker", -43, 138.8, S)
+prop("crate", -49, 133.5, N)
+for x in (-40.5, -37, -35.5):
+    prop("crate", x, 133.5, N)
+prop("shelf", -38, 139.5, S)
+prop("barrier", -28, 136, N, w=2.4)
+prop("desk", -32, 138.5, S, w=1.6, d=0.7, text="Test log")
+prop("cabinet", -20.5, 133, N)
+prop("crate", -10, 133.5, N)
+prop("generator", -12, 136, E)
+for x in (-30, -18, -6):
+    prop("barrier", x, 143.0, N, w=1.2)
+
 # ------------------------------------------------------------------ Class-D Containment Zone
 # Traced from the "Class-D Containment Zone" floor plan: 1 pixel of that map = 0.1 m, map north = world north.
 # Diagonal walls (the lobby's corners, the octagonal courtyard, the item dealer bend) are squared off.
@@ -1788,8 +1986,8 @@ def draw_plan(path, scale, labels, size=None):
                 col = (30, 70, 190)
             d.multiline_text((x, y), "\n".join(lines), fill=col, font=f, anchor="mm", align="center")
     ft = font(int(scale * 2.2))
-    for txt, (x, z) in {"ENTRANCE\nZONE": (0, -5), "LIGHT\nCONTAINMENT": (36, 62),
-                        "HEAVY\nCONTAINMENT": (-35, 128), "SUPER HEAVY\nCONTAINMENT": (-32, 236), "ULTRA HEAVY\nCONTAINMENT": (-32, 282), "CLASS-D\nCONTAINMENT ZONE": (-75, 95)}.items():
+    for txt, (x, z) in {"ENTRANCE\nZONE": (60, -30), "LIGHT\nCONTAINMENT": (36, 62),
+                        "HEAVY\nCONTAINMENT": (-38, 120), "SUPER HEAVY\nCONTAINMENT": (-32, 236), "ULTRA HEAVY\nCONTAINMENT": (-32, 282), "CLASS-D\nCONTAINMENT ZONE": (-75, 95)}.items():
         d.multiline_text(P(x, z), txt, fill=(235, 235, 235), font=ft, anchor="mm", align="center")
     if size:
         canvas = Image.new("RGB", size, (24, 26, 30))

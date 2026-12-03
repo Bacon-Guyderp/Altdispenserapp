@@ -1,5 +1,6 @@
 // Walls, floors and props. Fake lighting (no realtime lights, so it's cheap on Quest):
 // a fixed key light, darker near the floor, darker ceilings, a tile/panel grid in world space and fog.
+// Walls can instead have tall concrete panels (vertical seams only) and a faint concrete mottling.
 Shader "SCP/Surface"
 {
     Properties
@@ -7,6 +8,8 @@ Shader "SCP/Surface"
         _Color ("Color", Color) = (1,1,1,1)
         _Grid ("Grid size (m, 0 = none)", Float) = 1
         _GridStrength ("Grid darkness", Range(0,1)) = 0.25
+        _Panel ("Wall panel width (m, 0 = use grid)", Float) = 0
+        _Noise ("Concrete mottling", Range(0,0.2)) = 0
     }
     SubShader
     {
@@ -20,7 +23,8 @@ Shader "SCP/Surface"
             #pragma multi_compile_instancing
             #include "UnityCG.cginc"
             fixed4 _Color;
-            float _Grid, _GridStrength;
+            float _Grid, _GridStrength, _Panel, _Noise;
+            float hash(float3 p) { return frac(sin(dot(p, float3(12.9898, 78.233, 37.719))) * 43758.5453); }
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct v2f
             {
@@ -51,12 +55,27 @@ Shader "SCP/Surface"
                 float ao = lerp(0.72, 1.0, saturate(i.wpos.y / 1.1));
                 if (n.y > 0.5) ao = 1.0;
                 float g = 1.0;
-                if (_Grid > 0.001)
+                if (_Panel > 0.001 && abs(n.y) < 0.5)
+                {
+                    // tall wall panels: vertical seams, plus one horizontal seam near the top
+                    float u = abs(n.x) > 0.5 ? i.wpos.z : i.wpos.x;
+                    float fu = abs(frac(u / _Panel + 0.5) - 0.5) * _Panel;
+                    float fv = abs(i.wpos.y - 2.9);
+                    float edge = max(1.0 - saturate(fu / 0.025), 1.0 - saturate(fv / 0.02));
+                    g = 1.0 - edge * _GridStrength;
+                }
+                else if (_Grid > 0.001)
                 {
                     float2 uv = abs(n.y) > 0.5 ? i.wpos.xz : (abs(n.x) > 0.5 ? i.wpos.zy : i.wpos.xy);
                     float2 f = abs(frac(uv / _Grid + 0.5) - 0.5) * _Grid;
                     float edge = 1.0 - saturate(min(f.x, f.y) / 0.02);
                     g = 1.0 - edge * _GridStrength;
+                }
+                if (_Noise > 0.001)
+                {
+                    float3 q = floor(i.wpos * 2.0);
+                    float3 r = floor(i.wpos * 7.0);
+                    g *= 1.0 - _Noise * (0.6 * hash(q) + 0.4 * hash(r));
                 }
                 fixed4 c = fixed4(_Color.rgb * light * ao * g, 1);
                 UNITY_APPLY_FOG(i.fogCoord, c);
