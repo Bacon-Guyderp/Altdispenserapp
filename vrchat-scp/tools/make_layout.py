@@ -48,7 +48,8 @@ def opening(x, z, kind="door", width=1.6, level=0, scp="", name="", height=0.0, 
 def prop(type_, x, z, rot=0, **kw):
     p = dict(type=type_, x=x, z=z, y=kw.pop("y", 0.0), rot=rot, w=kw.pop("w", 0.0), h=kw.pop("h", 0.0),
              d=kw.pop("d", 0.0), level=kw.pop("level", 0), text=kw.pop("text", ""), item=kw.pop("item", ""),
-             scp=kw.pop("scp", ""), buttons=kw.pop("buttons", []))
+             scp=kw.pop("scp", ""), buttons=kw.pop("buttons", []), effect=kw.pop("effect", ""),
+             shape=kw.pop("shape", ""), color=kw.pop("color", ""))
     if kw:
         raise ValueError(f"unknown prop args {kw}")
     props.append(p)
@@ -381,9 +382,9 @@ AI = dict(hunt=0, statue=1, friend=2, flee=3)
 RECON = dict(subdue=0, follow=1, restrain=2, catch=3)
 
 
-def part(shape, pos, scale, col, m=0, rot=(0, 0, 0)):
+def part(shape, pos, scale, col, m=0, rot=(0, 0, 0), tag=""):
     c = col.lstrip("#")
-    return dict(s=shape, x=pos[0], y=pos[1], z=pos[2], sx=scale[0], sy=scale[1], sz=scale[2],
+    return dict(s=shape, tag=tag, x=pos[0], y=pos[1], z=pos[2], sx=scale[0], sy=scale[1], sz=scale[2],
                 r=int(c[0:2], 16) / 255, g=int(c[2:4], 16) / 255, b=int(c[4:6], 16) / 255, m=m,
                 rx=rot[0], ry=rot[1], rz=rot[2])
 
@@ -610,7 +611,7 @@ NEW_SCPS = [
     # ---- LCZ East Wing, southbound leg
     ("012", "Euclid", "A Bad Composition", dict(kind=KOBJ, press="Read the score", mode=2,
         death="SCP-012 (\"On Mount Golgotha\")", lines=[
-        "An unfinished musical score, \"On Mount Golgotha\", written in something red. You feel an overwhelming urge to finish it. <size=70%>(Press again to give in. Walk away to resist.)</size>"]),
+        "An unfinished musical score, \"On Mount Golgotha\", written in something red. You feel an overwhelming urge to finish it."]),
      "An unfinished musical score. Anyone who sees it feels compelled to finish it, using their own blood as ink.",
      "Does not breach. Do not read the score. View it only through the window."),
     ("079", "Euclid", "Old AI", dict(kind=KOBJ, press="Talk to it", lines=[
@@ -710,10 +711,96 @@ NEW_SCPS = [
      "Does not breach. If you remember anything about it, write it down at once."),
     ("002", "Euclid", "The \"Living\" Room", dict(kind=KOBJ, press="Enter", mode=2,
         death="SCP-002 (you became part of the furniture)", lines=[
-        "A fleshy pod with an open door. Inside, it looks oddly cozy. <size=70%>(Press again to step in.)</size>"]),
+        "A fleshy pod with an open door. Inside, it looks oddly cozy."]),
      "A fleshy pod with a door, holding a cozy room. People who go inside are turned into its furniture.",
      "Does not breach. Never go inside."),
 ]
+
+
+# ------------------------------------------------------------------ what each in-cell SCP actually does
+# omode: 1 dispenser, 2 compel, 3 heal, 4 tracker, 5 AI, 6 TV, 7 pod, 8 forget, 9 camera feed, 10 display (the SCP is an item)
+OM = dict(dispenser=1, compel=2, heal=3, tracker=4, ai=5, tv=6, pod=7, forget=8, feed=9, display=10)
+
+
+def stock(item, label="", effect="", shape="", color="", tag="", level=0, type_="item"):
+    """An item in a machine's stash (built under the floor, handed out by the machine)."""
+    return dict(type=type_, item=item, text=label, effect=effect, shape=shape, color=color, scp=tag, level=level,
+                x=0.0, y=0.0, z=0.0, rot=0, w=0.0, h=0.0, d=0.0, buttons=[])
+
+
+def cups(tag, n, effect, label, color):
+    return [stock("food", label, effect, "cup", color, tag) for _ in range(n)]
+
+
+OBJ_FUNC = {
+    "294": dict(omode="dispenser", tray=(-0.12, 0.5, 0.6), press="Look at the machine", pool=
+                cups("coffee", 2, "speed", "a cup of coffee from SCP-294", "#4a2c18")
+                + cups("cola", 2, "jump", "a cup of fizzy cola from SCP-294", "#2a120a")
+                + cups("cocoa", 2, "cure", "a cup of hot chocolate from SCP-294", "#7b4a2a")),
+    "261": dict(omode="dispenser", tray=(-0.1, 0.4, 0.7), press="Insert a coin", pool=[
+        stock("food", "a can of melon soda", "speed", "can", "#7fd35a"),
+        stock("food", "a can of melon soda", "speed", "can", "#7fd35a"),
+        stock("food", "a bag of birthday-flavoured chips", "jump", "bag", "#e8c040"),
+        stock("food", "a bag of birthday-flavoured chips", "jump", "bag", "#e8c040"),
+        stock("food", "a rice ball wrapped in tomorrow's newspaper", "cure", "riceball", "#f2f2f2"),
+        stock("food", "a canned coffee in a language nobody can read", "sleep", "can", "#3a4a8a")]),
+    "458": dict(omode="dispenser", tray=(0, 1.05, 0), press="Open the box", pool=[
+        stock("food", "a slice of perfect pizza", "speed", "slice", "#e0a040") for _ in range(3)]),
+    "426": dict(omode="dispenser", tray=(0, 1.2, 0), press="Make toast", pool=[
+        stock("food", "a slice of perfect toast", "jump", "toast", "#c58a3a") for _ in range(3)]),
+    "330": dict(omode="dispenser", tray=(0, 1.1, 0.05), press="Take a candy", max_takes=2,
+                pool=[stock("candy") for _ in range(4)]),
+    "1162": dict(omode="dispenser", tray=(0, 1.0, 0.35), press="Reach in", swap=True, pool=[
+        stock("junk", "A rubber duck. It squeaks sadly.", shape="duck", color="#ffd23f"),
+        stock("junk", "A snow globe of a town you've never seen. It's snowing inside... it isn't shaken.", shape="globe", color="#cfe8f0"),
+        stock("junk", "A slightly used toothbrush. Gross.", shape="stick", color="#4f8fff"),
+        stock("junk", "A jar of buttons. Somebody's.", shape="jar", color="#e3463c"),
+        stock("candy"), stock("decoy"),
+        stock("", level=1, type_="keycard"), stock("", level=2, type_="keycard")]),
+    "012": dict(omode="compel", hazard=(0, 0, 0), hrange=2.2),
+    "2295": dict(omode="heal"),
+    "085": dict(omode="tracker", press="Ask Cassy where the SCPs are"),
+    "079": dict(omode="ai"),
+    "1981": dict(omode="tv", press="Play / stop the tape"),
+    "002": dict(omode="pod", hazard=(0, 0, 1.55), hrange=0.9),
+    "055": dict(omode="forget"),
+    "895": dict(omode="feed"),
+    "005": dict(omode="display", press="Look at the pedestal", pickup=stock("key")),
+    "978": dict(omode="display", press="Look at the pedestal", pickup=stock("camera")),
+    "662": dict(omode="display", press="Look at the pedestal", pickup=stock("bell")),
+    "714": dict(omode="display", press="Look at the pedestal", pickup=stock("ring")),
+}
+OBJ_PROC = {
+    "294": "Use the console: <b>Coffee</b> (run faster), <b>Cola</b> (jump higher), <b>Hot chocolate</b> (cures you) or <b>Surprise me</b>. Pull the trigger to drink.",
+    "261": "Press it for a snack and pull the trigger to eat it. Most are good for you. Not all.",
+    "458": "Open it for a slice of pizza. Eating it makes you run faster for a while.",
+    "426": "Make toast. Eating it makes you lighter on your feet.",
+    "330": "Take up to two candies (SCP-999 loves them). <b>Never take a third.</b>",
+    "1162": "Reach in for a random object. Whatever you are holding disappears in exchange.",
+    "012": "Do not stand next to it: you are compelled to finish it, and it kills in seconds. View it through the window.",
+    "2295": "Press it: it cures the Pestilence (SCP-049) and anything else wrong with you.",
+    "085": "Ask Cassy: she draws where every breached SCP is right now.",
+    "079": "Talking to it is risky: it may lock you in its cell, or open another SCP's cell.",
+    "1981": "Play the tape. Watch it to the end and you will be shaken (slowed) for a while.",
+    "002": "Never step through its door.",
+    "055": "Press it and you forget: you drop whatever you hold and find yourself back in the corridor.",
+    "895": "Watching its camera feed twice in a row kills. Photographing anything near it with SCP-978 is fatal.",
+    "005": "Take the key from the pedestal: it opens any door, even during a lockdown. Return it when done.",
+    "978": "Take the camera, point it at someone and pull the trigger to see what they want most. Never use it near SCP-895.",
+    "662": "Take the bell and ring it (trigger): Mr. Deeds opens the nearest door for you, except containment cells. Nowhere near a door? He brings tea.",
+    "714": "Take the ring: while you hold it you are drowsy and slower, but SCP-049 can't infect you.",
+}
+PICKUP_Y = {"005": 1.02, "978": 1.02, "662": 0.92, "714": 1.02}
+
+# models: the display SCPs are the items themselves now, so their pedestals are empty
+MODELS["005"] = pedestal(1.0, 0.5)
+MODELS["978"] = pedestal(1.0, 0.5)
+MODELS["714"] = pedestal(1.0, 0.5)
+MODELS["662"] = [Cy((0, 0.45, 0), (0.35, 0.45, 0.35), "#555a60")]
+MODELS["1981"] = [B((0, 0.3, 0), (1.0, 0.6, 0.5), "#333333"), B((0, 0.875, 0), (0.7, 0.55, 0.5), "#2b2b2b"),
+                  B((0, 0.875, 0.255), (0.55, 0.42, 0.01), "#101215", m=1, tag="screen"),
+                  B((0.3, 0.615, 0.15), (0.19, 0.025, 0.1), "#0c0c0c")]
+MODELS["294"] = MODELS["294"][:-1]       # the cup comes out of the machine for real now
 
 # where each one lives: the wing cells, in order
 WING_ORDER = ["294", "1162", "261", "458", "330", "529",          # LCZ, north
@@ -730,6 +817,7 @@ WING_LEVEL = {("LCZ", "Safe"): 1, ("LCZ", "Euclid"): 2, ("LCZ", "Keter"): 3,
 new_info = {n[0]: n for n in NEW_SCPS}
 for sid, (cid, side, x0, z0, x1, z1, zone) in zip(WING_ORDER, wing_cells):
     _, cls, title, beh, desc, proc = new_info[sid]
+    proc = OBJ_PROC.get(sid, proc)
     rooms[room_index[cid]]["name"] = f"SCP-{sid} Containment Cell"
     cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
     s = dict(id=sid, kind=beh["kind"], cls=cls, title=title, room=cid, x=cx, z=cz, yaw=FACE_YAW[side],
@@ -741,12 +829,23 @@ for sid, (cid, side, x0, z0, x1, z1, zone) in zip(WING_ORDER, wing_cells):
              touchRange=beh.get("touch_range", 1.3), sight=True, weapon=beh.get("weapon", "stungun"),
              touchText=beh.get("touch", ""), death=beh.get("death", ""), followText=beh.get("follow", ""),
              voice=beh.get("voice", "sting"), wing=side)
+    f = OBJ_FUNC.get(sid)
+    if f:
+        if "press" in f:
+            s["press"] = f["press"]
+        s.update(omode=OM[f["omode"]], pool=f.get("pool", []), tray=list(f.get("tray", (0, 1, 0.5))),
+                 hazard=list(f.get("hazard", (0, 0, 0))), hrange=f.get("hrange", 0.0),
+                 maxTakes=f.get("max_takes", 0), swap=f.get("swap", False))
+        if "pickup" in f:
+            pk = dict(f["pickup"])
+            pk.update(x=cx, z=cz, y=PICKUP_Y[sid], rot=FACE_YAW[side])
+            s["pickup"] = pk
     scps.append(s)
     # the chamber: cell door, window and (props, below) the plaque, status screen and sign on the corridor wall
     length = (x1 - x0) if side in "NS" else (z1 - z0)
     wall = {"S": z0, "N": z1, "E": x1, "W": x0}[side]
     start = x0 if side in "NS" else z0
-    lvl = WING_LEVEL[(zone, cls)]
+    lvl = 4 if sid == "005" else WING_LEVEL[(zone, cls)]       # the key that opens everything is kept safe
     door_u, win_u = start + 1.5, start + length - 1.8 if length < 9.5 else start + length - 2.2
     win_w = 2.4 if length < 9.5 else 3.0
     if side in "NS":
@@ -756,6 +855,8 @@ for sid, (cid, side, x0, z0, x1, z1, zone) in zip(WING_ORDER, wing_cells):
         opening(wall, door_u, "cell", width=2.0, level=lvl, scp=sid)
         opening(wall, win_u, "window", width=win_w)
     s["doorU"], s["plaqueU"], s["wall"] = door_u, start + 3.6, wall
+    out = {"S": (door_u, wall - 2.0), "N": (door_u, wall + 2.0), "E": (wall + 2.0, door_u), "W": (wall - 2.0, door_u)}[side]
+    s["outside"] = [out[0], out[1], {"S": 180, "N": 0, "E": 90, "W": -90}[side]]
 
 BREACHABLE = [s["id"] for s in scps if s["breach"]]
 
@@ -909,6 +1010,11 @@ for s in scps:
     if s["breach"]:
         prop("scpstatus", px, pz, rot, scp=s["id"], w=1.5, h=0.6, y=3.2)
 
+# SCP-294's drink console, against the cell's east wall
+_c294 = next(r for r in rooms if r["name"] == "SCP-294 Containment Cell")
+prop("console", _c294["x1"] - 0.8, (_c294["z0"] + _c294["z1"]) / 2 + 0.5, E, text="SCP-294  -  SELECT A DRINK", buttons=[
+    btn("Coffee", "obj:294", "Coffee"), btn("Cola", "obj:294", "Cola"),
+    btn("Hot chocolate", "obj:294", "Cocoa"), btn("Surprise me", "obj:294", "Surprise")])
 prop("sign", 1.75, 92, E, w=3.2, h=0.4, y=3.25, text="LCZ EAST WING  -->")
 prop("sign", 4, 93.75, N, w=3.6, h=0.45, y=3.3, text="<b>LCZ EAST WING</b>  <size=70%>Safe / Euclid</size>")
 prop("sign", 1.75, 142, E, w=3.4, h=0.45, y=3.3, text="HCZ EAST WING  -  Level 3")

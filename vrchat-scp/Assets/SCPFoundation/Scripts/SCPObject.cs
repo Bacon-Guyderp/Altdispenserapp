@@ -1,70 +1,289 @@
 using UdonSharp;
 using UnityEngine;
 using VRC.SDKBase;
+using VRC.SDK3.Components;
 
 /// <summary>
-/// An SCP that never leaves its cell: an object you can walk up to and use (SCP-294's coffee
-/// machine, SCP-1162's hole in the wall, SCP-330's candy bowl...). Each press shows one of its
-/// lines, just for you. Some are dangerous:
-///   mode 0  a random line every press
-///   mode 1  counted: lines[0], lines[1], ... and one press past the last line kills (SCP-330: take only two)
-///   mode 2  compelling: the first press warns (lines[0]); pressing again within 10 seconds kills
-/// Nothing here is synced: what happens to you happens only to you.
+/// An SCP that never leaves its cell, and what it does (set by <see cref="mode"/>):
+///
+///   DISPENSER  hands out real items from its stash: SCP-294's drinks (one button per drink),
+///              SCP-261's snacks, SCP-458's pizza, SCP-426's toast, SCP-330's candy (take a third
+///              and you die), SCP-1162's random objects (it takes whatever you hold in exchange)
+///   COMPEL     SCP-012: stand near it and you are slowed and pulled in; stay too long and you die
+///   HEAL       SCP-2295: patches you up (cures the Pestilence and every bad effect)
+///   TRACKER    SCP-085: Cassy draws you where every breached SCP is right now
+///   AI         SCP-079: talking to it may lock you in, or it may open another SCP's cell
+///   TV         SCP-1981: plays the tape; watch it to the end and you are shaken (slowed)
+///   POD        SCP-002: step through its door and you become part of the furniture
+///   FORGET     SCP-055: you forget why you came in, drop what you hold and find yourself outside
+///   FEED       SCP-895: watch the camera feed twice and it kills you (and it ruins SCP-978's photos)
+///   DISPLAY    SCP-005, 978, 662, 714: a pedestal; the SCP itself is the item you pick up from it
+///
+/// Effects happen only to the player who used it. The items it hands out are synced.
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public class SCPObject : UdonSharpBehaviour
 {
-    public const int MODE_LINES = 0, MODE_COUNTED = 1, MODE_COMPELLING = 2;
+    public const int DISPENSER = 1, COMPEL = 2, HEAL = 3, TRACKER = 4, AI = 5, TV = 6, POD = 7, FORGET = 8, FEED = 9, DISPLAY = 10;
 
     public SCPFacility facility;
     public string scpId = "";
     public string objectClass = "Safe";
     public string title = "";
-    public string[] lines;
+    public string[] lines;              // flavour: one is shown with each use
     public int mode;
     public string deathCause = "";
     public AudioSource sound;
 
-    private int _count, _last = -1;
-    private float _armedUntil, _nextPress;
+    // dispensers
+    public Transform[] pool;            // its stock (items and keycards), kept in a stash under the floor
+    public string[] poolTag;            // what each one is (SCP-294: coffee / cola / cocoa)
+    public Transform tray;              // where dispensed things appear
+    public float stashY = -2f;          // anything below this is still in the stash
+    public int maxTakes;                // SCP-330: how many you may take (one more kills)
+    public bool swap;                   // SCP-1162: takes what you are holding in exchange
 
-    public override void Interact()
+    // hazards and the rest
+    public Transform hazard;            // SCP-012: the score; SCP-002: its door
+    public float hazardRange = 2f;
+    public Transform outside;           // SCP-055: where you "come to"
+    public SCPDoor cellDoor;            // SCP-079 can shut it on you
+    public Renderer screen;             // SCP-1981's TV
+    public Material screenOff, screenA, screenB;
+
+    private int _takes, _last = -1;
+    private float _nextPress, _armedUntil, _compel, _nextCheck, _playEnd, _playStart, _nextFlicker;
+    private bool _playing, _shaken;
+
+    private SCPPlayer Me() { return facility != null ? facility.player : null; }
+
+    private string Head() { return "<b>SCP-" + scpId + "</b>  <size=70%>" + objectClass + " - " + title + "</size>\n"; }
+
+    private string Line()
     {
-        SCPPlayer p = facility != null ? facility.player : null;
-        if (p == null || lines == null || lines.Length == 0) return;
-        if (Time.time < _nextPress) return;
-        _nextPress = Time.time + 0.5f;
-        if (sound != null) sound.Play();
-        string head = "<b>SCP-" + scpId + "</b>  <size=70%>" + objectClass + " - " + title + "</size>\n";
-
-        if (mode == MODE_COUNTED)
-        {
-            if (_count >= lines.Length)
-            {
-                _count = 0;
-                p.Die(deathCause);
-                return;
-            }
-            p.ShowFor(head + lines[_count], 6f);
-            _count++;
-            return;
-        }
-        if (mode == MODE_COMPELLING)
-        {
-            if (Time.time < _armedUntil)
-            {
-                _armedUntil = 0f;
-                p.Die(deathCause);
-                return;
-            }
-            _armedUntil = Time.time + 10f;
-            p.ShowFor(head + lines[0], 7f);
-            return;
-        }
-
+        if (lines == null || lines.Length == 0) return "";
         int i = Random.Range(0, lines.Length);
         if (i == _last && lines.Length > 1) i = (i + 1) % lines.Length;
         _last = i;
-        p.ShowFor(head + lines[i], 6f);
+        return lines[i];
+    }
+
+    public override void Interact()
+    {
+        SCPPlayer p = Me();
+        if (p == null || Time.time < _nextPress) return;
+        _nextPress = Time.time + 0.6f;
+        if (sound != null) sound.Play();
+        switch (mode)
+        {
+            case DISPENSER: UseDispenser(p, ""); return;
+            case COMPEL: p.ShowFor(Head() + Line() + "\n<size=70%>Get away from it before it's too late.</size>", 5f); return;
+            case HEAL:
+                p.Heal();
+                p.ShowFor(Head() + Line() + "\n<color=#60ff60>You are patched up: the Pestilence and anything else wrong with you is gone.</color>", 6f);
+                return;
+            case TRACKER:
+            {
+                string r = facility != null ? facility.BreachReport() : "";
+                p.ShowFor(Head() + (r == "" ? "Cassy draws a big smiley face: every SCP is in its cell."
+                                              : "Cassy sketches a map of the site and circles:\n<size=80%>" + r + "</size>"), 8f);
+                return;
+            }
+            case AI: TalkToAI(p); return;
+            case TV: ToggleTape(p); return;
+            case POD: p.ShowFor(Head() + Line() + "\n<size=70%>Don't step through the door.</size>", 5f); return;
+            case FORGET: Forget(p); return;
+            case FEED:
+                if (Time.time < _armedUntil) { _armedUntil = 0f; p.Die(deathCause); return; }
+                _armedUntil = Time.time + 10f;
+                p.ShowFor(Head() + Line() + "\n<size=70%>(Look again? Press again to keep watching.)</size>", 6f);
+                return;
+            default: p.ShowFor(Head() + Line(), 6f); return;
+        }
+    }
+
+    // ------------------------------------------------------------------ dispensers
+
+    // SCP-294's buttons
+    public void Coffee() { UseDispenser(Me(), "coffee"); }
+    public void Cola() { UseDispenser(Me(), "cola"); }
+    public void Cocoa() { UseDispenser(Me(), "cocoa"); }
+    public void Surprise()
+    {
+        SCPPlayer p = Me();
+        if (p == null) return;
+        if (Random.value < 0.25f) { p.ShowFor(Head() + "You type \"surprise me\". The display reads <b>OUT OF RANGE</b>.", 5f); return; }
+        string[] tags = new string[] { "coffee", "cola", "cocoa" };
+        UseDispenser(p, tags[Random.Range(0, tags.Length)]);
+    }
+
+    private void UseDispenser(SCPPlayer p, string tag)
+    {
+        if (p == null || pool == null || pool.Length == 0 || tray == null) return;
+        if (maxTakes > 0)
+        {
+            if (_takes >= maxTakes) { _takes = 0; p.Die(deathCause); return; }
+            _takes++;
+        }
+        string lost = "";
+        if (swap) lost = TakeHeld();
+        Transform t = Pick(tag);
+        if (t == null) { p.Show("It's empty. Try again in a moment."); return; }
+        Give(t);
+        string msg = Head() + Line();
+        if (maxTakes > 0) msg += "\n<size=70%>Taken: " + _takes + " / " + maxTakes + ". <color=#ff6060>Never take more.</color></size>";
+        if (swap) msg += "\n<size=80%>" + (lost != "" ? "Your <b>" + lost + "</b> is gone." : "Something of yours is gone... you're not sure what.") + "</size>";
+        p.ShowFor(msg, 6f);
+    }
+
+    private bool Held(Transform t)
+    {
+        VRC_Pickup pk = (VRC_Pickup)t.GetComponent(typeof(VRC_Pickup));
+        return pk != null && pk.IsHeld;
+    }
+
+    /// <summary>A stock item for this tag: one still in the stash if possible, otherwise the one lying out longest.</summary>
+    private Transform Pick(string tag)
+    {
+        int free = 0, any = 0;
+        for (int i = 0; i < pool.Length; i++)
+        {
+            Transform t = pool[i];
+            if (t == null || Held(t) || (tag != "" && poolTag != null && i < poolTag.Length && poolTag[i] != tag)) continue;
+            any++;
+            if (t.position.y < stashY) free++;
+        }
+        if (any == 0) return null;
+        bool fromStash = free > 0;
+        int k = Random.Range(0, fromStash ? free : any);
+        for (int i = 0; i < pool.Length; i++)
+        {
+            Transform t = pool[i];
+            if (t == null || Held(t) || (tag != "" && poolTag != null && i < poolTag.Length && poolTag[i] != tag)) continue;
+            if (fromStash && t.position.y >= stashY) continue;
+            if (k == 0) return t;
+            k--;
+        }
+        return null;
+    }
+
+    private void Give(Transform t)
+    {
+        Networking.SetOwner(Networking.LocalPlayer, t.gameObject);
+        VRCObjectSync sync = (VRCObjectSync)t.GetComponent(typeof(VRCObjectSync));
+        if (sync != null) sync.FlagDiscontinuity();
+        Vector3 jitter = new Vector3(Random.Range(-0.08f, 0.08f), 0f, Random.Range(-0.08f, 0.08f));
+        t.SetPositionAndRotation(tray.position + tray.rotation * jitter, tray.rotation);
+        Rigidbody rb = (Rigidbody)t.GetComponent(typeof(Rigidbody));
+        if (rb != null) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
+    }
+
+    /// <summary>SCP-1162: whatever you hold vanishes (back to where it came from). Returns its name.</summary>
+    private string TakeHeld()
+    {
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        for (int h = 0; h < 2; h++)
+        {
+            VRC_Pickup pk = lp.GetPickupInHand(h == 0 ? VRC_Pickup.PickupHand.Left : VRC_Pickup.PickupHand.Right);
+            if (pk == null) continue;
+            SCPItem it = pk.GetComponent<SCPItem>();
+            SCPKeycard card = pk.GetComponent<SCPKeycard>();
+            if (it == null && card == null) continue;
+            string name = card != null ? "Level " + card.level + " keycard" : (it.label != "" ? it.label : it.itemType);
+            pk.Drop();
+            if (it != null) it.ResetHome(); else card.ResetHome();
+            return name;
+        }
+        return "";
+    }
+
+    // ------------------------------------------------------------------ the others
+
+    private void TalkToAI(SCPPlayer p)
+    {
+        float r = Random.value;
+        if (r < 0.15f && facility != null)
+        {
+            p.ShowFor(Head() + "\"You want to see something? Watch.\"\nSomewhere in the site, a cell door slides open.", 6f);
+            facility.BreachRandom();
+            return;
+        }
+        if (r < 0.5f && cellDoor != null && cellDoor.isOpen)
+        {
+            cellDoor.SetOpen(false);
+            p.ShowFor(Head() + "\"Goodbye, insect.\" The cell door slams shut behind you.", 6f);
+            return;
+        }
+        p.ShowFor(Head() + Line(), 5f);
+    }
+
+    private void ToggleTape(SCPPlayer p)
+    {
+        _playing = !_playing;
+        _shaken = false;
+        _playStart = Time.time;
+        _playEnd = Time.time + 30f;
+        if (!_playing && screen != null) screen.sharedMaterial = screenOff;
+        p.ShowFor(Head() + (_playing ? Line() + "\n<size=70%>(Watching the whole tape is not recommended.)</size>" : "You stop the tape."), 5f);
+    }
+
+    private void Forget(SCPPlayer p)
+    {
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        for (int h = 0; h < 2; h++)
+        {
+            VRC_Pickup pk = lp.GetPickupInHand(h == 0 ? VRC_Pickup.PickupHand.Left : VRC_Pickup.PickupHand.Right);
+            if (pk != null) pk.Drop();
+        }
+        if (outside != null) lp.TeleportTo(outside.position, outside.rotation);
+        p.ShowFor(Head() + Line() + "\n<size=70%>You're standing in the corridor. Did you drop something?</size>", 6f);
+    }
+
+    void Update()
+    {
+        if (mode == TV && _playing && screen != null)
+        {
+            if (Time.time > _playEnd) { _playing = false; screen.sharedMaterial = screenOff; }
+            else if (Time.time > _nextFlicker)
+            {
+                _nextFlicker = Time.time + Random.Range(0.05f, 0.4f);
+                screen.sharedMaterial = Random.value < 0.6f ? screenA : screenB;
+            }
+        }
+        if (Time.time < _nextCheck) return;
+        _nextCheck = Time.time + 0.25f;
+        SCPPlayer p = Me();
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        if (p == null || lp == null || !p.CanBeHurt()) { _compel = 0f; return; }
+        Vector3 me = lp.GetPosition();
+
+        if (mode == COMPEL && hazard != null)
+        {
+            Vector3 d = hazard.position - me;
+            d.y = 0f;
+            if (d.magnitude < hazardRange)
+            {
+                _compel += 0.25f;
+                p.StartEffect("slow", 1f);
+                if (_compel >= 6f) { _compel = 0f; p.Die(deathCause); return; }
+                p.ShowFor("<color=#ff6060>You feel compelled to finish the composition...</color>\n<b>" + Mathf.CeilToInt(6f - _compel) + "</b>  <size=70%>Walk away!</size>", 1f);
+            }
+            else _compel = 0f;
+        }
+        else if (mode == POD && hazard != null)
+        {
+            Vector3 d = hazard.position - me;
+            d.y = 0f;
+            if (d.magnitude < hazardRange) p.Die(deathCause);
+        }
+        else if (mode == TV && _playing && !_shaken && screen != null)
+        {
+            if (Vector3.Distance(screen.transform.position, me) < 5f && Time.time - _playStart > 15f)
+            {
+                _shaken = true;
+                p.StartEffect("slow", 20f);
+                p.ShowFor(Head() + "\"They're coming,\" he says, still talking as the last of him is cut away.\n<color=#c0a080>You are badly shaken.</color>", 6f);
+            }
+        }
     }
 }

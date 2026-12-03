@@ -59,29 +59,35 @@ ones that can breach, a live status screen above the plaque.
 | **SCP-1048** "Builder Bear" | Keter | HCZ | Runs away from people. Harmless. | It runs away from people. Corner it and press **Grab it**: it is caught and returned to its cell. |
 | **SCP-2006** "Too Spooky" | Keter | HCZ | Wanders up to people. Harmless. | It isn't hostile, just very excited. Press **Promise it a scary movie**: it follows you. Walk it back into its cell. |
 
-**SCPs that stay in their cells (18).** Open the cell and press the SCP to use it. What
-happens is shown only to you.
+**SCPs that stay in their cells (18).** Each one works. Some hand out real items, some are
+items you can carry, and some are traps. Open the cell (each has its own keycard level) and press it.
 
-| SCP | Class | Wing | Press it to... |
+| SCP | Class | Wing | What it does |
 |---|---|---|---|
-| **SCP-294** "The Coffee Machine" | Euclid | LCZ | Order a drink. |
-| **SCP-1162** "Hole in the Wall" | Safe | LCZ | Reach in. |
-| **SCP-261** "Pan-dimensional Vending" | Safe | LCZ | Insert a coin. |
-| **SCP-458** "The Never-Ending Pizza Box" | Safe | LCZ | Open the box. |
-| **SCP-330** "Take Only Two" | Euclid | LCZ | Take a candy. **Dangerous:** never take a third. |
-| **SCP-005** "Skeleton Key" | Safe | LCZ | Look at it. |
-| **SCP-2295** "The Bear with a Heart of Patchwork" | Safe | LCZ | Hug it. |
-| **SCP-978** "Desire Camera" | Safe | LCZ | Take a photo. |
-| **SCP-662** "Butler's Hand Bell" | Safe | LCZ | Ring the bell. |
-| **SCP-085** "Hand-drawn 'Cassy'" | Safe | LCZ | Look at the drawing. |
-| **SCP-012** "A Bad Composition" | Euclid | LCZ | Read the score. **Dangerous:** pressing it twice kills you. |
-| **SCP-079** "Old AI" | Euclid | LCZ | Talk to it. |
-| **SCP-426** "I am a Toaster" | Euclid | LCZ | Use it. |
-| **SCP-1981** "RONALD REAGAN CUT UP WHILE TALKING" | Euclid | LCZ | Watch the tape. |
-| **SCP-895** "Camera Disruption" | Euclid | LCZ | Look through the camera. |
-| **SCP-714** "The Jaded Ring" | Safe | LCZ | Look at the ring. |
-| **SCP-055** "[unknown]" | Keter | HCZ | Inspect the container. |
-| **SCP-002** "The 'Living' Room" | Euclid | HCZ | Enter. **Dangerous:** pressing it twice kills you. |
+| **SCP-294** "The Coffee Machine" | Euclid | LCZ | Use the console: **Coffee** (run faster), **Cola** (jump higher), **Hot chocolate** (cures you) or **Surprise me**. Pull the trigger to drink. |
+| **SCP-1162** "Hole in the Wall" | Safe | LCZ | Reach in for a random object. Whatever you are holding disappears in exchange. |
+| **SCP-261** "Pan-dimensional Vending" | Safe | LCZ | Press it for a snack and pull the trigger to eat it. Most are good for you. Not all. |
+| **SCP-458** "The Never-Ending Pizza Box" | Safe | LCZ | Open it for a slice of pizza. Eating it makes you run faster for a while. |
+| **SCP-330** "Take Only Two" | Euclid | LCZ | Take up to two candies (SCP-999 loves them). **Never take a third.** |
+| **SCP-005** "Skeleton Key" | Safe | LCZ | Take the key from the pedestal: it opens any door, even during a lockdown. Return it when done. |
+| **SCP-2295** "The Bear with a Heart of Patchwork" | Safe | LCZ | Press it: it cures the Pestilence (SCP-049) and anything else wrong with you. |
+| **SCP-978** "Desire Camera" | Safe | LCZ | Take the camera, point it at someone and pull the trigger to see what they want most. Never use it near SCP-895. |
+| **SCP-662** "Butler's Hand Bell" | Safe | LCZ | Take the bell and ring it (trigger): Mr. Deeds opens the nearest door for you, except containment cells. Nowhere near a door? He brings tea. |
+| **SCP-085** "Hand-drawn 'Cassy'" | Safe | LCZ | Ask Cassy: she draws where every breached SCP is right now. |
+| **SCP-012** "A Bad Composition" | Euclid | LCZ | Do not stand next to it: you are compelled to finish it, and it kills in seconds. View it through the window. |
+| **SCP-079** "Old AI" | Euclid | LCZ | Talking to it is risky: it may lock you in its cell, or open another SCP's cell. |
+| **SCP-426** "I am a Toaster" | Euclid | LCZ | Make toast. Eating it makes you lighter on your feet. |
+| **SCP-1981** "RONALD REAGAN CUT UP WHILE TALKING" | Euclid | LCZ | Play the tape. Watch it to the end and you will be shaken (slowed) for a while. |
+| **SCP-895** "Camera Disruption" | Euclid | LCZ | Watching its camera feed twice in a row kills. Photographing anything near it with SCP-978 is fatal. |
+| **SCP-714** "The Jaded Ring" | Safe | LCZ | Take the ring: while you hold it you are drowsy and slower, but SCP-049 can't infect you. |
+| **SCP-055** "[unknown]" | Keter | HCZ | Press it and you forget: you drop whatever you hold and find yourself back in the corridor. |
+| **SCP-002** "The 'Living' Room" | Euclid | HCZ | Never step through its door. |
+
+**Food and drinks** (SCP-294, 261, 458, 426): pull the trigger to consume. Effects last about
+45 s: coffee, soda and pizza make you **run faster**; cola, chips and toast make you **jump higher**;
+hot chocolate and the rice ball **cure** you (including SCP-049's Pestilence); one of SCP-261's
+cans puts you to **sleep** for a few seconds. Dispensers restock themselves: eaten food goes back
+in the machine, and **Reset keycards & items** returns everything.
 
 **Breaches:** while random breaches are on, every 4–8 minutes one contained SCP breaches (the
 first one comes 2–4 minutes after the instance opens). Keter SCPs are three times as likely as
@@ -93,7 +99,7 @@ walk the halls, force open doors in their way and chase players.
 
 ## Keycards and doors
 
-Keycards are on the desks: Level 1 at reception, Level 2 in Research and Containment
+SCP-005, the skeleton key, opens every door like a Level 5 card. Keycards are on the desks: Level 1 at reception, Level 2 in Research and Containment
 Engineering, Level 3 in Security, Level 4 in MTF, and Level 4 and 5 in Administration. Hold a
 card and press a door, or pull the trigger (click on desktop) while standing next to it. Each
 door's reader shows its level, and its light shows the state: green open, red closed, orange
@@ -106,7 +112,7 @@ locked down.
 | Class-D gate, Class-D cells, stairs to the viewing room | 2 |
 | CDC Armory, Class-E airlock, Class-E and solitary cells | 3 |
 | Checkpoint B, SCP-096 | 3 |
-| East-wing cells | Safe 1, Euclid 2 (LCZ) / 3 (HCZ), Keter 3 (LCZ) / 4 (HCZ) |
+| East-wing cells | Safe 1, Euclid 2 (LCZ) / 3 (HCZ), Keter 3 (LCZ) / 4 (HCZ); SCP-005 4 |
 | HCZ East Wing door | 3 |
 | Keter chambers and HCZ cells | 4 |
 | Any checkpoint during lockdown | 5 |
@@ -163,11 +169,11 @@ walking graph.
 | Piece | File |
 |---|---|
 | SCP behaviour, breach and recontainment (all 20 that can breach; the east-wing ones are data-driven: how they move and how they're recontained come from `make_layout.py`) | `Assets/SCPFoundation/Scripts/SCPEntity.cs` |
-| SCPs that stay in their cells (the 18 interactive objects) | `Scripts/SCPObject.cs` |
+| SCPs that stay in their cells: dispensers, traps, healer, tracker, SCP-079, the tape... | `Scripts/SCPObject.cs` |
 | Random breaches, lockdown, siren and red lights, status boards, announcements | `Scripts/SCPFacility.cs` |
-| You: role, dying, Pestilence, pocket dimension, message display | `Scripts/SCPPlayer.cs` |
+| You: role, dying, Pestilence, pocket dimension, message display, food/drink effects, SCP-714 | `Scripts/SCPPlayer.cs` |
 | Doors, checkpoints, cell doors and bars | `Scripts/SCPDoor.cs` |
-| Keycards / equipment (stun gun, fire extinguisher, head bag, candy, decoy, SCP-500 pill) | `Scripts/SCPKeycard.cs`, `Scripts/SCPItem.cs` |
+| Keycards / equipment (stun gun, fire extinguisher, head bag, candy, decoy, SCP-500 pill, food, SCP-005/978/662/714) | `Scripts/SCPKeycard.cs`, `Scripts/SCPItem.cs` |
 | SCP-914 | `Scripts/SCP914.cs` |
 | Walking graph and path finding | `Scripts/SCPNav.cs` |
 | Scene builder / one-click setup | `Assets/SCPFoundation/Editor/` |

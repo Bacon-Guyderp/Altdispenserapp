@@ -33,14 +33,17 @@ public static class SCPWorldBuilder
     [Serializable] public class Room { public string id, name, zone, style; public float x0, z0, x1, z1, h, y; }
     [Serializable] public class Opening { public int id; public float x, y, z, width, height; public string kind, scp, name, axis; public int level, a, b; }
     [Serializable] public class Btn { public string label, target, evt; public int level; }
-    [Serializable] public class Prop { public string type, text, item, scp; public float x, y, z, rot, w, h, d; public int level; public Btn[] buttons; }
-    [Serializable] public class Part { public string s; public float x, y, z, sx, sy, sz, r, g, b, rx, ry, rz; public int m; }
+    [Serializable] public class Prop { public string type, text, item, scp, effect, shape, color; public float x, y, z, rot, w, h, d; public int level; public Btn[] buttons; }
+    [Serializable] public class Part { public string s, tag; public float x, y, z, sx, sy, sz, r, g, b, rx, ry, rz; public int m; }
     [Serializable] public class Scp
     {
         public string id, cls, title, room, desc, proc, url; public int kind; public float x, z, yaw; public bool breach;
         // east-wing SCPs: model, and behaviour (generic SCPEntity) or lines (SCPObject)
         public Part[] model; public string press, weapon, touchText, death, followText, voice; public string[] lines;
         public int mode, ai, recon, hp; public bool lethal, regen, sight; public float chase, wander, sense, touchRange;
+        // in-cell SCPs (SCPObject): what they do
+        public int omode, maxTakes; public bool swap; public float hrange; public float[] tray, hazard, outside;
+        public Prop[] pool; public Prop pickup;
     }
     [Serializable] public class Layout
     {
@@ -65,6 +68,7 @@ public static class SCPWorldBuilder
     static readonly List<SCPKeycard> cards = new List<SCPKeycard>();
     static readonly List<SCPItem> items = new List<SCPItem>();
     static readonly List<SCPObject> objects = new List<SCPObject>();
+    static readonly List<SCPItem> cameras = new List<SCPItem>();
     static readonly List<TextMeshPro> boards = new List<TextMeshPro>();
     static readonly List<Transform> classDSpawns = new List<Transform>();
     static readonly List<(SCPButton b, string target)> pendingButtons = new List<(SCPButton, string)>();
@@ -139,7 +143,7 @@ public static class SCPWorldBuilder
     static void Reset()
     {
         mats.Clear(); entities.Clear(); scpLabels.Clear(); doors.Clear(); cellBlockDoors.Clear();
-        cards.Clear(); items.Clear(); objects.Clear(); boards.Clear(); classDSpawns.Clear(); pendingButtons.Clear(); clips.Clear();
+        cards.Clear(); items.Clear(); objects.Clear(); cameras.Clear(); boards.Clear(); classDSpawns.Clear(); pendingButtons.Clear(); clips.Clear();
         cellDoorsByScp.Clear(); pocketExits.Clear();
         facility = null; player = null; nav = null; scp914 = null; props = null; doorsRoot = null;
         pdExitIndex = 0;
@@ -637,11 +641,13 @@ public static class SCPWorldBuilder
     /// <summary>An SCP that never leaves its cell: its model, a collider and something to press.</summary>
     static void BuildObject(Scp s)
     {
+        if (props == null) props = Child(root, "Props");
         var t = Place("SCP-" + s.id, root, s.x, 0, s.z, s.yaw);
         var vis = Child(t, "Visual");
         BuildModel(s, vis, t);
-        var bounds = new Bounds(t.position + Vector3.up * 0.5f, Vector3.one * 0.5f);
-        foreach (var r in vis.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
+        var rends = vis.GetComponentsInChildren<Renderer>();
+        var bounds = rends.Length > 0 ? rends[0].bounds : new Bounds(t.position + Vector3.up * 0.5f, Vector3.one * 0.5f);
+        foreach (var r in rends) bounds.Encapsulate(r.bounds);
         var bc = t.gameObject.AddComponent<BoxCollider>();
         bc.center = t.InverseTransformPoint(bounds.center);
         bc.size = Quaternion.Inverse(t.rotation) * bounds.size;
@@ -651,10 +657,70 @@ public static class SCPWorldBuilder
         o.objectClass = s.cls;
         o.title = s.title;
         o.lines = s.lines ?? new string[0];
-        o.mode = s.mode;
+        o.mode = s.omode;
         o.deathCause = s.death;
-        o.sound = Audio(t.gameObject, s.mode == 0 ? "click" : "sting", 0.5f, 8f);
+        o.maxTakes = s.maxTakes;
+        o.swap = s.swap;
+        o.hazardRange = s.hrange;
+        o.sound = Audio(t.gameObject, s.omode == SCPObject.AI || s.omode == SCPObject.FEED ? "beep" : "click", 0.5f, 8f);
         InteractText(o, string.IsNullOrEmpty(s.press) ? "Inspect" : s.press, 3f);
+
+        if (s.tray != null && s.tray.Length == 3)
+        {
+            var tray = Child(t, "Tray");
+            tray.localPosition = new Vector3(s.tray[0], s.tray[1], s.tray[2]);
+            o.tray = tray;
+        }
+        if (s.hazard != null && s.hazard.Length == 3)
+        {
+            var hz = Child(t, "Hazard");
+            hz.localPosition = new Vector3(s.hazard[0], s.hazard[1], s.hazard[2]);
+            o.hazard = hz;
+        }
+        if (s.outside != null && s.outside.Length == 3)
+            o.outside = Place("SCP-" + s.id + " Exit", root, s.outside[0], 0, s.outside[1], s.outside[2]);
+        var screen = vis.Find("screen");
+        if (screen != null)
+        {
+            o.screen = screen.GetComponent<Renderer>();
+            o.screenOff = o.screen.sharedMaterial;
+            o.screenA = Unlit("TapeA", C(0.55f, 0.6f, 0.7f));
+            o.screenB = Unlit("TapeB", C(0.5f, 0.12f, 0.1f));
+        }
+
+        // a dispenser's stock waits on a hidden shelf under the cell floor
+        if (s.pool != null && s.pool.Length > 0)
+        {
+            const float stashFloor = -3f;
+            Box("Stash Shelf", env, new Vector3(s.x, stashFloor - 0.1f, s.z), new Vector3(4f, 0.2f, 4f), Mat("Metal", C(0.45f, 0.47f, 0.5f)));
+            var stock = new List<Transform>();
+            var tags = new List<string>();
+            for (int i = 0; i < s.pool.Length; i++)
+            {
+                var sp = s.pool[i];
+                float x = s.x - 1.5f + 0.6f * (i % 6), z = s.z - 1.5f + 0.6f * (i / 6);
+                var st = Place("SCP-" + s.id + " stock", props, x, stashFloor + 0.05f, z, 0);
+                if (sp.type == "keycard")
+                {
+                    sp.x = x; sp.z = z; sp.y = stashFloor + 0.05f;
+                    BuildKeycard(st, sp);
+                }
+                else if (BuildItem(st, sp.item, stashFloor + 0.05f, sp) == null) continue;
+                stock.Add(st);
+                tags.Add(sp.scp ?? "");
+            }
+            o.pool = stock.ToArray();
+            o.poolTag = tags.ToArray();
+            o.stashY = stashFloor + 1f;
+        }
+
+        // SCP-005, 978, 662 and 714 are items: they sit on the pedestal, ready to be picked up
+        if (s.pickup != null && !string.IsNullOrEmpty(s.pickup.item))
+        {
+            var pt = Place("SCP-" + s.id + " (item)", props, s.pickup.x, s.pickup.y, s.pickup.z, s.pickup.rot);
+            var it = BuildItem(pt, s.pickup.item, s.pickup.y, s.pickup);
+            if (it != null && it.itemType == "camera") cameras.Add(it);
+        }
         objects.Add(o);
         MarkStatic(vis);
     }
@@ -691,7 +757,7 @@ public static class SCPWorldBuilder
                 else mat = p.m == 1 ? Unlit("Glow" + key, col) : Mat("Model" + key, col);
                 var type = p.s == "sphere" ? PrimitiveType.Sphere : p.s == "capsule" ? PrimitiveType.Capsule
                          : p.s == "cylinder" ? PrimitiveType.Cylinder : PrimitiveType.Cube;
-                var go = Prim(type, p.s, v, new Vector3(p.x, p.y, p.z), new Vector3(p.sx, p.sy, p.sz), mat, false);
+                var go = Prim(type, string.IsNullOrEmpty(p.tag) ? p.s : p.tag, v, new Vector3(p.x, p.y, p.z), new Vector3(p.sx, p.sy, p.sz), mat, false);
                 go.transform.localRotation = Quaternion.Euler(p.rx, p.ry, p.rz);
             }
         var face = Child(rootT, "Eyes");
@@ -1012,7 +1078,7 @@ public static class SCPWorldBuilder
             }
             case "console": BuildConsole(t, p); break;
             case "keycard": BuildKeycard(t, p); break;
-            case "item": BuildItem(t, p.item, p.y); break;
+            case "item": BuildItem(t, p.item, p.y, p); break;
             case "scp914": Build914(t); break;
             case "scp500": Build500(t); break;
             case "acidvat":
@@ -1158,7 +1224,9 @@ public static class SCPWorldBuilder
         cards.Add(k);
     }
 
-    static SCPItem BuildItem(Transform t, string type, float y)
+    static Color Hex(string hex, Color fallback) => !string.IsNullOrEmpty(hex) && ColorUtility.TryParseHtmlString(hex, out var c) ? c : fallback;
+
+    static SCPItem BuildItem(Transform t, string type, float y, Prop p = null)
     {
         t.position = new Vector3(t.position.x, y + 0.02f, t.position.z);
         SCPItem it;
@@ -1220,6 +1288,108 @@ public static class SCPWorldBuilder
                 it.sound = Audio(t.gameObject, "spray", 0.6f, 15f);
                 break;
             }
+            case "food":
+            {
+                var col = Hex(p?.color, C(0.8f, 0.6f, 0.3f));
+                string shape = p?.shape ?? "";
+                var m = Mat("Food" + ColorUtility.ToHtmlStringRGB(col), col);
+                Vector3 size;
+                if (shape == "cup")
+                {
+                    Prim(PrimitiveType.Cylinder, "Cup", t, new Vector3(0, 0.06f, 0), new Vector3(0.08f, 0.06f, 0.08f), Mat("Paper", C(0.95f, 0.95f, 0.92f)), false);
+                    Prim(PrimitiveType.Cylinder, "Drink", t, new Vector3(0, 0.115f, 0), new Vector3(0.07f, 0.004f, 0.07f), Unlit("Drink" + ColorUtility.ToHtmlStringRGB(col), col), false);
+                    size = new Vector3(0.09f, 0.12f, 0.09f);
+                }
+                else if (shape == "can")
+                {
+                    Prim(PrimitiveType.Cylinder, "Can", t, new Vector3(0, 0.06f, 0), new Vector3(0.065f, 0.06f, 0.065f), m, false);
+                    size = new Vector3(0.07f, 0.12f, 0.07f);
+                }
+                else if (shape == "bag")
+                {
+                    Box("Bag", t, new Vector3(0, 0.09f, 0), new Vector3(0.14f, 0.18f, 0.05f), m, false);
+                    size = new Vector3(0.14f, 0.18f, 0.06f);
+                }
+                else if (shape == "riceball")
+                {
+                    Prim(PrimitiveType.Sphere, "Rice", t, new Vector3(0, 0.05f, 0), new Vector3(0.1f, 0.09f, 0.06f), m, false);
+                    Box("Wrap", t, new Vector3(0, 0.025f, 0), new Vector3(0.08f, 0.05f, 0.065f), Mat("Newspaper", C(0.75f, 0.74f, 0.7f)), false);
+                    size = new Vector3(0.1f, 0.1f, 0.07f);
+                }
+                else if (shape == "slice")
+                {
+                    Box("Slice", t, new Vector3(0, 0.01f, 0), new Vector3(0.12f, 0.02f, 0.18f), m, false);
+                    Box("Sauce", t, new Vector3(0, 0.021f, 0.01f), new Vector3(0.1f, 0.003f, 0.14f), Mat("Pepperoni", C(0.7f, 0.15f, 0.1f)), false);
+                    size = new Vector3(0.12f, 0.03f, 0.18f);
+                }
+                else
+                {
+                    Box("Toast", t, new Vector3(0, 0.06f, 0), new Vector3(0.11f, 0.12f, 0.02f), m, false);
+                    size = new Vector3(0.11f, 0.12f, 0.03f);
+                }
+                MakePickup(t, size, new Vector3(0, size.y / 2f, 0), p != null && p.text != "" ? Cap(p.text) : "Food");
+                it = Add<SCPItem>(t.gameObject);
+                it.sound = Audio(t.gameObject, "click", 0.5f, 6f);
+                break;
+            }
+            case "junk":
+            {
+                var col = Hex(p?.color, C(0.7f, 0.7f, 0.7f));
+                string shape = p?.shape ?? "";
+                var m = Mat("Junk" + ColorUtility.ToHtmlStringRGB(col), col);
+                if (shape == "duck")
+                {
+                    Prim(PrimitiveType.Sphere, "Body", t, new Vector3(0, 0.04f, 0), new Vector3(0.1f, 0.08f, 0.12f), m, false);
+                    Prim(PrimitiveType.Sphere, "Head", t, new Vector3(0, 0.1f, 0.04f), new Vector3(0.06f, 0.06f, 0.06f), m, false);
+                    Box("Beak", t, new Vector3(0, 0.1f, 0.08f), new Vector3(0.03f, 0.01f, 0.03f), Mat("Beak", C(1f, 0.5f, 0.1f)), false);
+                }
+                else if (shape == "globe")
+                {
+                    Prim(PrimitiveType.Cylinder, "Base", t, new Vector3(0, 0.02f, 0), new Vector3(0.1f, 0.02f, 0.1f), Mat("Desk", C(0.45f, 0.33f, 0.22f)), false);
+                    Prim(PrimitiveType.Sphere, "Glass", t, new Vector3(0, 0.09f, 0), Vector3.one * 0.1f, glassMat, false);
+                }
+                else if (shape == "stick") Box("Stick", t, new Vector3(0, 0.01f, 0), new Vector3(0.02f, 0.02f, 0.18f), m, false);
+                else Prim(PrimitiveType.Cylinder, "Jar", t, new Vector3(0, 0.06f, 0), new Vector3(0.09f, 0.06f, 0.09f), m, false);
+                MakePickup(t, new Vector3(0.12f, 0.14f, 0.18f), new Vector3(0, 0.06f, 0), "Something from SCP-1162");
+                it = Add<SCPItem>(t.gameObject);
+                break;
+            }
+            case "key":
+            {
+                var gold = Mat("Gold", C(0.8f, 0.63f, 0.15f));
+                Prim(PrimitiveType.Cylinder, "Bow", t, new Vector3(0, 0.005f, -0.07f), new Vector3(0.06f, 0.004f, 0.06f), gold, false);
+                Box("Shaft", t, new Vector3(0, 0.005f, 0.03f), new Vector3(0.012f, 0.008f, 0.14f), gold, false);
+                Box("Bit", t, new Vector3(0.012f, 0.005f, 0.09f), new Vector3(0.03f, 0.008f, 0.025f), gold, false);
+                MakePickup(t, new Vector3(0.07f, 0.03f, 0.2f), new Vector3(0, 0.01f, 0), "SCP-005 (skeleton key)");
+                it = Add<SCPItem>(t.gameObject);
+                break;
+            }
+            case "camera":
+            {
+                Box("Body", t, new Vector3(0, 0.07f, 0), new Vector3(0.2f, 0.12f, 0.09f), Mat("Plastic", C(0.1f, 0.1f, 0.11f)), false);
+                Prim(PrimitiveType.Cylinder, "Lens", t, new Vector3(0, 0.07f, 0.07f), new Vector3(0.07f, 0.025f, 0.07f), Mat("Metal", C(0.45f, 0.47f, 0.5f)), false)
+                    .transform.localRotation = Quaternion.Euler(90f, 0, 0);
+                Box("Flash", t, new Vector3(0.06f, 0.14f, 0), new Vector3(0.05f, 0.025f, 0.035f), Mat("Paper", C(0.95f, 0.95f, 0.92f)), false);
+                MakePickup(t, new Vector3(0.2f, 0.16f, 0.14f), new Vector3(0, 0.07f, 0.02f), "SCP-978 (desire camera)");
+                it = Add<SCPItem>(t.gameObject);
+                it.sound = Audio(t.gameObject, "click", 0.7f, 10f);
+                break;
+            }
+            case "bell":
+            {
+                var gold = Mat("Gold", C(0.8f, 0.63f, 0.15f));
+                Prim(PrimitiveType.Sphere, "Bell", t, new Vector3(0, 0.06f, 0), new Vector3(0.12f, 0.11f, 0.12f), gold, false);
+                Prim(PrimitiveType.Cylinder, "Handle", t, new Vector3(0, 0.15f, 0), new Vector3(0.03f, 0.05f, 0.03f), Mat("Wood", C(0.3f, 0.2f, 0.12f)), false);
+                MakePickup(t, new Vector3(0.12f, 0.2f, 0.12f), new Vector3(0, 0.1f, 0), "SCP-662 (butler's bell)");
+                it = Add<SCPItem>(t.gameObject);
+                it.sound = Audio(t.gameObject, "beep", 0.6f, 20f);
+                break;
+            }
+            case "ring":
+                Prim(PrimitiveType.Cylinder, "Ring", t, new Vector3(0, 0.005f, 0), new Vector3(0.05f, 0.005f, 0.05f), Mat("Jade", C(0.25f, 0.65f, 0.42f)), false);
+                MakePickup(t, new Vector3(0.06f, 0.03f, 0.06f), new Vector3(0, 0.01f, 0), "SCP-714 (jaded ring)");
+                it = Add<SCPItem>(t.gameObject);
+                break;
             case "bag":
                 Prim(PrimitiveType.Sphere, "Bag", t, new Vector3(0, 0.12f, 0), new Vector3(0.3f, 0.24f, 0.3f), Mat("Burlap", C(0.55f, 0.45f, 0.3f), 0.03f, 0.3f), false);
                 Prim(PrimitiveType.Cylinder, "Cord", t, new Vector3(0, 0.02f, 0), new Vector3(0.22f, 0.01f, 0.22f), Mat("Cord", C(0.3f, 0.22f, 0.15f)), false);
@@ -1259,9 +1429,16 @@ public static class SCPWorldBuilder
                 return null;
         }
         it.itemType = type;
+        if (p != null)
+        {
+            it.effect = p.effect ?? "";
+            it.label = p.text ?? "";
+        }
         items.Add(it);
         return it;
     }
+
+    static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpper(s[0]) + s.Substring(1);
 
     static void Build914(Transform t)
     {
@@ -1426,7 +1603,13 @@ public static class SCPWorldBuilder
         foreach (var d in doors) d.facility = facility;
         foreach (var c in cards) c.facility = facility;
         foreach (var i in items) i.facility = facility;
-        foreach (var o in objects) o.facility = facility;
+        foreach (var o in objects)
+        {
+            o.facility = facility;
+            o.cellDoor = cellDoorsByScp.TryGetValue(o.scpId, out var od) && od.Count > 0 ? od[0] : null;
+        }
+        var feed = objects.FirstOrDefault(o => o.scpId == "895");
+        foreach (var c in cameras) c.hazard = feed != null ? feed.transform : null;
         foreach (var x in pocketExits) x.player = player;
         if (scp914 != null) scp914.facility = facility;
         foreach (var kv in entities)
@@ -1444,6 +1627,7 @@ public static class SCPWorldBuilder
             if (target == "facility" || target == "prison") b.target = facility;
             else if (target == "player") b.target = player;
             else if (target.StartsWith("scp:") && entities.TryGetValue(target.Substring(4), out var e)) b.target = e;
+            else if (target.StartsWith("obj:") && objects.Any(o => o.scpId == target.Substring(4))) b.target = objects.First(o => o.scpId == target.Substring(4));
             else Debug.LogWarning("SCP Foundation: button target not found: " + target);
         }
     }

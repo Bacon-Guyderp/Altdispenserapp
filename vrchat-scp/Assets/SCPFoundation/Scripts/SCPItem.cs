@@ -12,6 +12,12 @@ using VRC.SDK3.Components;
 ///   candy    SCP-999 follows whoever gives it candy
 ///   decoy    pull the trigger to switch it on: it beeps for 25 s and SCP-939 goes to the noise
 ///   pill     an SCP-500 pill: pull the trigger to take it (cures SCP-049's Pestilence)
+///   food     something from SCP-294, 261, 458 or 426: pull the trigger to eat/drink it (see SCPPlayer.Consume)
+///   junk     whatever SCP-1162 hands you
+///   key      SCP-005: opens any door, even during lockdown
+///   camera   SCP-978: photograph someone to see what they want most. Never near SCP-895.
+///   bell     SCP-662: ring it and Mr. Deeds opens the nearest door for you (or brings you tea)
+///   ring     SCP-714: while you hold it you are drowsy (slower) but immune to SCP-049's Pestilence
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.Continuous)]
 public class SCPItem : UdonSharpBehaviour
@@ -23,6 +29,9 @@ public class SCPItem : UdonSharpBehaviour
     public AudioSource sound;           // stun gun zap / decoy beeps
     public Renderer indicator;          // decoy: lights up while it's on
     public Material indicatorOn, indicatorOff;
+    public string effect = "";          // food: what it does to you
+    public string label = "";           // food / junk: what it is
+    public Transform hazard;            // camera: SCP-895, which kills anyone who photographs near it
 
     [UdonSynced] public bool active;    // decoy beeping
     private float _activeUntil, _nextShot, _beamOff, _nextBeep;
@@ -44,6 +53,26 @@ public class SCPItem : UdonSharpBehaviour
             if (p != null) p.TakePill();
             ResetHome();
         }
+        else if (itemType == "food")
+        {
+            if (p != null) p.Consume(effect, label);
+            if (sound != null) sound.Play();
+            ResetHome();                // eaten: back to its machine
+        }
+        else if (itemType == "key")
+        {
+            if (facility != null) facility.UseCardNear(transform.position, 5);
+        }
+        else if (itemType == "camera") Photo(p);
+        else if (itemType == "bell") Ring(p);
+        else if (itemType == "ring")
+        {
+            if (p != null) p.Show("SCP-714 makes you drowsy while you hold it, but SCP-049 can't infect you.");
+        }
+        else if (itemType == "junk")
+        {
+            if (p != null) p.Show(label);
+        }
         else if (p != null)
         {
             if (itemType == "bag") p.Show("Head bag: sneak up on SCP-096 while it is calm, without seeing its face, and press <b>Bag</b> on it.");
@@ -61,6 +90,12 @@ public class SCPItem : UdonSharpBehaviour
         else if (itemType == "pill") p.Show("<b>SCP-500 pill</b>\nPull the trigger (click) to take it.");
         else if (itemType == "bag") p.Show("<b>Head bag</b> for SCP-096.");
         else if (itemType == "candy") p.Show("<b>Candy</b> for SCP-999.");
+        else if (itemType == "food") p.Show("<b>" + label + "</b>\nPull the trigger (click) to eat or drink it.");
+        else if (itemType == "junk") p.Show("<b>From SCP-1162</b>\n" + label);
+        else if (itemType == "key") p.Show("<b>SCP-005</b>, the skeleton key.\nIt opens any door, even during a lockdown. Hold it and press a door.");
+        else if (itemType == "camera") p.Show("<b>SCP-978</b>, the desire camera.\nPoint it at someone and pull the trigger (click).");
+        else if (itemType == "bell") p.Show("<b>SCP-662</b>, the butler's bell.\nPull the trigger (click) to ring for Mr. Deeds.");
+        else if (itemType == "ring") p.Show("<b>SCP-714</b>, the jaded ring.\nWhile you hold it you're drowsy and slow, but immune to SCP-049.");
     }
 
     private void Fire(SCPPlayer p)
@@ -93,6 +128,67 @@ public class SCPItem : UdonSharpBehaviour
         }
         if (sound != null) sound.Play();
         if (target != null) target.ShotWith(p, itemType);
+    }
+
+    private float _nextUse;
+    private string[] _desires = new string[] { "asleep on a sunny beach", "holding a Level 5 keycard", "eating an enormous sandwich",
+        "at home, in bed, far away from here", "shaking hands with the O5 Council", "running out of the front gate",
+        "surrounded by puppies", "in a quiet office with no SCPs in it" };
+
+    /// <summary>SCP-978: shows what the person in front of the lens wants most (or you, if nobody).</summary>
+    private void Photo(SCPPlayer p)
+    {
+        if (p == null || Time.time < _nextUse) return;
+        _nextUse = Time.time + 2f;
+        if (sound != null) sound.Play();
+        if (hazard != null && Vector3.Distance(transform.position, hazard.position) < 12f)
+        {
+            p.Die("SCP-895 (it disrupted the photo, and you)");
+            return;
+        }
+        VRCPlayerApi[] all = new VRCPlayerApi[100];
+        VRCPlayerApi.GetPlayers(all);
+        int n = VRCPlayerApi.GetPlayerCount();
+        VRCPlayerApi best = null;
+        float bestAngle = 15f;
+        Vector3 o = transform.position, fwd = transform.forward;
+        for (int i = 0; i < n && i < all.Length; i++)
+        {
+            VRCPlayerApi pl = all[i];
+            if (pl == null || !pl.IsValid() || pl.isLocal) continue;
+            Vector3 to = pl.GetPosition() + Vector3.up * 1.2f - o;
+            if (to.magnitude > 20f) continue;
+            float a = Vector3.Angle(fwd, to);
+            if (a < bestAngle) { bestAngle = a; best = pl; }
+        }
+        string desire = _desires[Random.Range(0, _desires.Length)];
+        p.ShowFor("<b>SCP-978</b>: the photo develops.\n" + (best != null ? "It shows <b>" + best.displayName + "</b> " : "It shows <b>you</b> ") + desire + ".", 6f);
+    }
+
+    /// <summary>SCP-662: Mr. Deeds opens the nearest door for you, or brings you tea.</summary>
+    private void Ring(SCPPlayer p)
+    {
+        if (p == null || Time.time < _nextUse) return;
+        _nextUse = Time.time + 10f;
+        if (sound != null) sound.Play();
+        SCPDoor d = facility != null ? facility.NearestDoor(transform.position, 4f) : null;
+        if (d == null) { p.Consume("speed", "a cup of tea, brought by Mr. Deeds the butler"); return; }
+        if (d.kind == SCPDoor.KIND_CELL) { p.Show("Mr. Deeds appears. \"I'm afraid containment cells are not my department.\""); return; }
+        if (d.IsLocked()) { p.Show("Mr. Deeds appears. \"The lockdown, I'm afraid. Even I must respect it.\""); return; }
+        if (d.isOpen) { p.Show("Mr. Deeds appears, sees the door is already open, bows and leaves."); return; }
+        d.SetOpen(true);
+        p.Show("Mr. Deeds appears and opens <b>" + d.doorName + "</b> for you. \"Will that be all?\"");
+    }
+
+    /// <summary>Moves it (a machine dispensing it). Takes ownership.</summary>
+    public void MoveTo(Vector3 pos, Quaternion rot)
+    {
+        if (!Networking.IsOwner(gameObject)) Networking.SetOwner(Networking.LocalPlayer, gameObject);
+        VRCObjectSync sync = (VRCObjectSync)GetComponent(typeof(VRCObjectSync));
+        if (sync != null) sync.FlagDiscontinuity();
+        transform.SetPositionAndRotation(pos, rot);
+        Rigidbody rb = (Rigidbody)GetComponent(typeof(Rigidbody));
+        if (rb != null) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
     }
 
     void Update()

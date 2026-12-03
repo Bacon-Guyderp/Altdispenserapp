@@ -6,7 +6,8 @@ using VRC.SDKBase;
 /// <summary>
 /// Everything about *you*: your role (Foundation staff or Class-D), dying and respawning,
 /// SCP-049's Pestilence, SCP-106's pocket dimension, the message display in front of your
-/// eyes and your personal siren/message settings. Nothing here is synced.
+/// eyes, your personal siren/message settings, and the effects of things you eat, drink or carry
+/// (SCP-294's drinks, SCP-261's snacks, SCP-458's pizza, SCP-714's ring...). Nothing here is synced.
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public class SCPPlayer : UdonSharpBehaviour
@@ -32,8 +33,22 @@ public class SCPPlayer : UdonSharpBehaviour
     private string _zone = "";
     private int _lastDeathFrame;
 
+    // effects: one movement effect at a time ("speed", "jump", "slow"), plus SCP-714 while held
+    private string _effect = "";
+    private float _effectEnd, _sleepEnd, _nextRingCheck;
+    private bool _ring, _sleeping;
+    private float _baseWalk = 2f, _baseRun = 4f, _baseStrafe = 2f, _baseJump = 3f, _appliedMove = -1f, _appliedJump = -1f;
+
     void Start()
     {
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        if (lp != null)
+        {
+            _baseWalk = lp.GetWalkSpeed();
+            _baseRun = lp.GetRunSpeed();
+            _baseStrafe = lp.GetStrafeSpeed();
+            _baseJump = lp.GetJumpImpulse();
+        }
         if (hudText != null) hudText.text = "";
         if (hudStatus != null) hudStatus.text = "";
     }
@@ -62,6 +77,9 @@ public class SCPPlayer : UdonSharpBehaviour
             else status = "<color=#ff6060>INFECTED: take an SCP-500 pill  " + Mathf.CeilToInt(left) + " s</color>";
         }
         if (inPocket) status = "<color=#c08060>SCP-106's pocket dimension: pick an exit</color>";
+        UpdateEffects(lp);
+        if (status == "" && _effect != "") status = EffectText() + "  " + Mathf.CeilToInt(_effectEnd - Time.time) + " s";
+        else if (status == "" && _ring) status = "<color=#7fd39a>SCP-714: drowsy, but protected from infection</color>";
         if (hudStatus != null && hudStatus.text != status) hudStatus.text = status;
         if (hudText != null && hudText.text != "" && Time.time > _msgUntil) hudText.text = "";
 
@@ -95,6 +113,79 @@ public class SCPPlayer : UdonSharpBehaviour
         if (z == "PRISON") return "Class-D Containment Zone";
         if (z == "PD") return "???";
         return z;
+    }
+
+    // ------------------------------------------------------------------ effects
+
+    /// <summary>Eat or drink something. effect: speed | jump | slow | sleep | cure | warm.</summary>
+    public void Consume(string effect, string what)
+    {
+        string msg = "You have " + what + ".";
+        if (effect == "speed") { StartEffect("speed", 45f); msg += "\n<color=#ffd040>You feel wired: you run faster.</color>"; }
+        else if (effect == "jump") { StartEffect("jump", 45f); msg += "\n<color=#80d0ff>You feel light: you jump higher.</color>"; }
+        else if (effect == "slow") { StartEffect("slow", 20f); msg += "\n<color=#c0a080>Your legs feel like lead.</color>"; }
+        else if (effect == "sleep") { Sleep(5f); msg += "\n<color=#a0a0ff>You suddenly feel very sleepy...</color>"; }
+        else if (effect == "cure") { Heal(); msg += "\n<color=#60ff60>You feel completely healthy.</color>"; }
+        else msg += "\nIt's warm and comforting.";
+        ShowFor(msg, 5f);
+    }
+
+    public void StartEffect(string effect, float seconds)
+    {
+        _effect = effect;
+        _effectEnd = Time.time + seconds;
+    }
+
+    /// <summary>Cures the Pestilence and any bad effect.</summary>
+    public void Heal()
+    {
+        infected = false;
+        if (_effect == "slow") _effect = "";
+        if (_sleeping) _sleepEnd = 0f;
+    }
+
+    public void Sleep(float seconds)
+    {
+        _sleepEnd = Time.time + seconds;
+    }
+
+    private string EffectText()
+    {
+        if (_effect == "speed") return "<color=#ffd040>Wired: faster running</color>";
+        if (_effect == "jump") return "<color=#80d0ff>Light on your feet: higher jumps</color>";
+        if (_effect == "slow") return "<color=#c0a080>Shaken: slowed down</color>";
+        return "";
+    }
+
+    private void UpdateEffects(VRCPlayerApi lp)
+    {
+        if (_effect != "" && Time.time > _effectEnd) _effect = "";
+        if (Time.time > _nextRingCheck)
+        {
+            _nextRingCheck = Time.time + 0.5f;
+            _ring = HeldItem("ring") != null;
+        }
+        float move = _effect == "speed" ? 1.6f : (_effect == "slow" ? 0.5f : 1f);
+        if (_ring) move *= 0.6f;
+        float jump = _effect == "jump" ? 2f : 1f;
+        if (move != _appliedMove)
+        {
+            _appliedMove = move;
+            lp.SetWalkSpeed(_baseWalk * move);
+            lp.SetRunSpeed(_baseRun * move);
+            lp.SetStrafeSpeed(_baseStrafe * move);
+        }
+        if (jump != _appliedJump)
+        {
+            _appliedJump = jump;
+            lp.SetJumpImpulse(_baseJump * jump);
+        }
+        bool sleep = Time.time < _sleepEnd;
+        if (sleep != _sleeping)
+        {
+            _sleeping = sleep;
+            lp.Immobilize(sleep);
+        }
     }
 
     // ------------------------------------------------------------------ roles and buttons
@@ -157,6 +248,8 @@ public class SCPPlayer : UdonSharpBehaviour
             if (pk == null) continue;
             SCPKeycard c = pk.GetComponent<SCPKeycard>();
             if (c != null && c.level > best) best = c.level;
+            SCPItem key = pk.GetComponent<SCPItem>();
+            if (key != null && key.itemType == "key") best = 5;     // SCP-005 opens anything
         }
         return best;
     }
@@ -189,6 +282,8 @@ public class SCPPlayer : UdonSharpBehaviour
         _safeUntil = Time.time + 4f;
         infected = false;
         inPocket = false;
+        _effect = "";
+        _sleepEnd = 0f;
         Transform t = classD ? ClassDSpawn() : medicalSpawn;
         if (t != null) Networking.LocalPlayer.TeleportTo(t.position, t.rotation);
         if (deathSound != null) deathSound.Play();
@@ -199,6 +294,7 @@ public class SCPPlayer : UdonSharpBehaviour
     public void Infect()
     {
         if (infected || !CanBeHurt()) return;
+        if (HeldItem("ring") != null) { Show("SCP-049 touches you, but nothing happens.\n<color=#7fd39a>SCP-714 protects you from the Pestilence.</color>"); return; }
         infected = true;
         _infectEnd = Time.time + 45f;
         if (stingSound != null) stingSound.Play();

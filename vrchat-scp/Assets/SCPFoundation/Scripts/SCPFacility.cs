@@ -148,6 +148,38 @@ public class SCPFacility : UdonSharpBehaviour
         else if (player != null) player.Show("Level " + level + " keycard. Hold it next to a door and pull the trigger to open it.");
     }
 
+    /// <summary>The closest door within range, or null.</summary>
+    public SCPDoor NearestDoor(Vector3 p, float range)
+    {
+        SCPDoor best = null;
+        float bestD = range;
+        if (doors != null)
+            for (int i = 0; i < doors.Length; i++)
+            {
+                SCPDoor d = doors[i];
+                if (d == null) continue;
+                float dist = Vector3.Distance(d.Center(), p);
+                if (dist < bestD) { bestD = dist; best = d; }
+            }
+        return best;
+    }
+
+    /// <summary>Where is everything? (SCP-085 draws it.) The breached SCPs and the room each one is in.</summary>
+    public string BreachReport()
+    {
+        string t = "";
+        SCPNav nav = player != null ? player.nav : null;
+        if (entities != null)
+            for (int i = 0; i < entities.Length; i++)
+            {
+                SCPEntity e = entities[i];
+                if (e == null || !e.IsBreached()) continue;
+                string where = nav != null ? nav.RoomName(nav.RoomAt(e.transform.position)) : "";
+                t += e.Name() + ": " + (where != "" ? where : "somewhere dark") + "\n";
+            }
+        return t;
+    }
+
     /// <summary>A breached SCP walks into closed doors: they burst open (asked of the door's owner).
     /// During a lockdown the checkpoints hold.</summary>
     public void OpenDoorsNear(Vector3 p, float range)
