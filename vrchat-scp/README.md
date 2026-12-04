@@ -286,7 +286,7 @@ attribution.
 
 ### 3D models
 
-14 SCPs use downloaded 3D models from Sketchfab, in `Assets/SCPFoundation/Models/`. Each one
+15 SCPs use downloaded 3D models from Sketchfab, in `Assets/SCPFoundation/Models/`. Each one
 was rescaled to metres, given its feet at 0 and its front on +z, reduced to 12,000 triangles or
 fewer with textures of 1024 px or smaller, and baked into a single static mesh for Quest. **Build
 Facility** uses `Models/SCP-<id>.fbx` whenever it exists, and draws it with the `SCP/Model` shader
@@ -299,6 +299,7 @@ lobby credits board lists these too.
 | SCP-076 | [scp_076](https://sketchfab.com/3d-models/scp-076-2e2c52f76db445dcab3a475139eaf42a) | lenargenitno | CC BY 4.0 |
 | SCP-096 | [SCP-096](https://sketchfab.com/3d-models/scp-096-7074212c3ba54d0d959c48c55b8fefce) | Mm123 | CC BY-SA 4.0 |
 | SCP-131 | [SCP-131-B (Not Rigged)](https://sketchfab.com/3d-models/scp-131-b-not-rigged-a95a4403af3c47ce80c89bb91d8ecfd0) | rosytoonz | CC BY 4.0 |
+| SCP-173 | [scp173](https://sketchfab.com/3d-models/scp173-f4b07b7f40454d3f8c2b719a40a4a46b) | popop | CC BY 4.0 |
 | SCP-294 | [SCP-294 "The Coffee Machine"](https://sketchfab.com/3d-models/scp-294-the-coffee-machine-e77649f939274487b9ede76908a2f1bf) | Anquietas System | CC BY 4.0 |
 | SCP-650 | [Faceless SCP-650](https://sketchfab.com/3d-models/faceless-scp-650-2d7a6c9301684a13a126c6351f7b49d8) | Logan_12352u | CC BY 4.0 |
 | SCP-682 | [SCP-682 low-poly style](https://sketchfab.com/3d-models/scp-682-low-poly-style-e40059dbf3334081a1577602b8d98335) | CommunicationNode | CC BY-SA 4.0 |
@@ -312,6 +313,7 @@ lobby credits board lists these too.
 
 The CC BY-SA models are shared under the same license here. Every other SCP is still built from
 primitives, either because no suitably licensed original model was found, because the models
-that exist are ripped from games, or because the SCP is a small item. In particular, **SCP-173
-has no model and the well-known sculpture photo is not used**: that artwork isn't under the CC license. The plaque texts and procedures
+that exist are ripped from games, or because the SCP is a small item. SCP-173's model is an
+original fan interpretation; **the well-known sculpture photo is not used**, since that artwork isn't
+under the CC license. The plaque texts and procedures
 are written fresh for this world, the layout is original, and every sound is synthesized.
