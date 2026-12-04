@@ -1,0 +1,100 @@
+# THE TRIBUTE WING, floors 8-27 (added on top): more unofficial fan tributes, same rules as floors 1-7: the franchise
+# is named, the jokes are original, the people are skeleton fans and cosplayers, no logos, likenesses or catchphrases.
+
+FLOOR THE RETRO ARCADE FLOOR | stripe:#e0d8f8 | checker:#ffffff
+R THE BUG SWARM ROOM | for Galaga: a little ship, a lot of bugs, and a tractor beam | arcade | AlienGlow
+H Fighter Pilot Flick Phalanx | M3s | They took my ship with a tractor beam! So I let them take another one! Now I've got two ships! Double the ship! Double the bones!
+G The tractor beam | grow | cyl | PortalPurple | A purple beam grows down from the ceiling and lifts a skeleton gently off the floor. He waves. Bye.
+G The dual fighter | slide | cube | GlowRed | Two little red ships slide across the floor side by side, very proud of themselves.
+S THE CHALLENGING STAGE | the bonus round, where nobody shoots back | arcade | GemPurple
+H Bonus Round Bertie Brachium | M2n | Nobody shoots back in here. It's just bugs flying in pretty loops. I count them. Forty. Always forty. I find it very calming.
+G The loop-de-loop bug | fly | sph | GlowGreen | A green bug swoops around the room in a perfect loop and lands back exactly where it started.
+G The perfect sign | flip | cube | GlowGold | A gold sign flips over: PERFECT. Nobody has ever seen it before. It's slightly dusty.
+R THE MUSHROOM FIELD ROOM | for Centipede: a garden of mushrooms and a very long bug | garden | GemPink
+H Bug Blaster Betty Basilar | F1s | The centipede comes down through the mushrooms, row by row. I shoot one segment, it splits in two! Now there's two centipedes! I've made it worse!
+G The mushroom | pop | cyl | GemPink | A pink mushroom pops up out of the floor. Then another. Then nine more. The garden is winning.
+G The flea | drop | sph | GlowOrange | A flea drops straight down from the ceiling and leaves a trail of brand new mushrooms behind it.
+S THE CENTIPEDE'S NEST | where the segments sleep | cave | GlowGreen
+H Segment Sorter Sid Scaphoid | M2g | Every segment gets its own little bed. Head segment at the front, naturally. Eleven beds, one very long blanket.
+G The sleeping segment | shake | sph | GlowGreen | A green segment snores so hard it wobbles right off its little bed.
+G The spider | slide | cube | Black | A black spider zig-zags across the floor at speed, absolutely refusing to explain itself.
+R THE SPACE ROCKS ROOM | for Asteroids: a triangle ship and a sky full of rocks | space | Stone
+H Rock Breaker Rufus Radius | M3k | Shoot the big rock, it breaks into two medium rocks. Shoot those, four little rocks. I've been doing it for six hours. Space is mostly gravel now.
+G The big rock | shake | sph | Stone | A big grey rock spins and splits in two with a crunch. The halves drift off in opposite directions.
+G The hyperspace button | pop | cube | GlowRed | A red button pops up. Press it and a skeleton blinks out and reappears in a random corner, looking confused.
+S THE FLYING SAUCER HANGAR | the little saucer has to park somewhere | space | Metal
+H Saucer Mechanic Mabel Malleus | F1k | The little saucer shows up, fires a bit, and flies off. Every time. It's got somewhere to be. It's very busy for a saucer.
+G The little saucer | fly | cyl | Metal | A tiny silver saucer zooms across the room, fires one polite shot, and leaves.
+G The fuel pump | spin | cyl | GlowGreen | The fuel gauge spins all the way to full and dings. Then the saucer leaves anyway.
+R THE PYRAMID HOPPER ROOM | for Q*bert: hop the cubes, change their colour, swear in squiggles | pillars | GlowOrange
+H Cube Hopper Quincy Quadrate | M2s | Hop on a cube, it turns blue! Hop again! Blue! Every cube in the pyramid, blue! Then I hopped off the edge. Squiggles!
+G The colour cube | flip | cube | HeroBlue | A cube flips over from orange to blue with a satisfying click. Only fifty-five to go.
+G The bouncing ball | drop | sph | GlowRed | A red ball bounces down the pyramid, step by step, straight towards your toes.
+S THE FLYING DISC ROOM | the escape disc floats off the side of the pyramid | space | GemWhite
+H Disc Pilot Dora Dorsal | F1o | The disc floats right off the side and drops you back at the top! It's the best ride in the manor and it lasts two seconds.
+G The escape disc | spin | cyl | GemWhite | A spinning rainbow disc hovers by the wall, waiting for someone brave enough to jump on.
+G The coily snake | pop | cap | GemPurple | A purple spring snake pops up and boings off after nobody in particular.
+R THE DIGGING ROOM | for Dig Dug: tunnels, a pump, and inflatable monsters | cave | Dirt
+H Tunnel Digger Doug Deltoid | M3s | I dig a tunnel, a monster follows me in, and I pump him up like a balloon until he pops! He's fine! He comes back! He's always fine!
+G The pump | grow | sph | GlowRed | A round red monster swells up bigger and bigger and then pops with a squeak. He's back a second later.
+G The falling rock | drop | cube | Stone | A rock drops out of the ceiling right where the tunnel used to be. Close one.
+S THE VEGETABLE BONUS | dig two rocks, get a vegetable | farm | GiftGreen
+H Veg Collector Vera Vomer | F1s | You drop two rocks and a vegetable appears in the middle of the dirt! A carrot! In a mine! Nobody asks how!
+G The bonus carrot | pop | cap | GlowOrange | A carrot pops up out of the dirt, shining. Eight hundred points. And one carrot.
+G The dragon puff | shake | sph | GlowFlame | A little green dragon puffs a short flame and then hiccups a long one.
+R THE MISSILE DEFENCE ROOM | for Missile Command: six cities and not enough missiles | machines | GlowRed
+H Base Commander Basil Basihyoid | M2g | Six cities to protect, three bases, and the missiles keep coming. I've saved four cities. Four is a lot. Four is a good number of cities.
+G The radar | spin | cyl | GlowGreen | The radar dish sweeps round and round, beeping, and everyone stiffens a little.
+G The city | shake | cube | GemWhite | A tiny model city shakes and then goes on standing. Saved. For now.
+S THE BONUS CITY | the spare city you get every ten thousand points | dining | GiftGold
+H Spare City Mayor Morris Manubrium | M3k | I'm the mayor of the bonus city! We're brand new! We've got a fountain! We've been around for eleven seconds!
+G The fountain | fly | cyl | PoolBlue | A tiny fountain sprays up in the middle of the tiny city. Everyone claps.
+G The city key | flip | cube | GlowGold | A big gold key flips over on a cushion: the key to the bonus city. It opens nothing.
+R THE OSTRICH JOUSTING ROOM | for Joust: knights on flying ostriches. that's the whole idea | pillars | GlowYellow
+H Ostrich Knight Oswald Orbital | M3s | Flap flap flap, lance down, bump! Higher knight wins! I'm on an ostrich! I don't know why! Nobody does! It's great!
+G The ostrich | fly | cap | GlowYellow | A yellow ostrich flaps across the room, lance forward, honking at the wall.
+G The egg | drop | sph | GemWhite | An egg drops and rolls to a stop. Grab it before it hatches into another knight.
+S THE LAVA TROLL'S PIT | there is a hand in the lava. do not stand there | cave | GlowFlame
+H Pit Keeper Petra Patella | F1k | The troll's hand comes up out of the lava and grabs anyone who flies too low! He's very nice! He just likes holding hands!
+G The troll hand | grow | cap | GlowGreen | A green hand grows up out of the floor, makes a grab at the air, and sinks back down sulking.
+G The pterodactyl | fly | sph | GlowRed | A red pterodactyl screeches across the room. Everyone ducks. It doesn't care about anyone.
+R THE BURGER KITCHEN ROOM | for BurgerTime: walk over the bun, it drops onto the patty | dining | Bun
+H Short Order Chef Sheldon Sesamoid | M2s | Walk across the bun, it falls a floor! Walk across the patty, it falls! Burger! But the hot dogs are chasing me! I'm a chef! I'm being chased by food!
+G The falling bun | drop | cyl | Bun | A top bun drops a whole floor and lands perfectly on the burger below. Chef's kiss.
+G The pepper shaker | shake | cyl | GemWhite | The pepper shaker shakes, and a sausage stops dead to sneeze.
+S THE PEPPER PANTRY | where the chef keeps the emergency pepper | shelves | GemWhite
+H Pantry Guard Pip Pubis | M3k | Five shakes of pepper, that's all you get. Use them wisely. I used all five on one egg. I regret nothing.
+G The pepper jar | spin | cyl | GemWhite | A giant pepper jar spins on the shelf. Achoo, says the room.
+G The angry egg | pop | sph | GemWhite | An egg pops up with tiny angry eyebrows. It's been chasing chefs for forty years.
+R THE NEWSPAPER ROUND ROOM | for Paperboy: a bike, a bag of papers and a street full of trouble | garden | GemWhite
+H Paper Round Rita Rhomboid | F1s | Throw the paper on the doorstep! Not the window! Not the window! I've done all the windows on the street. The street's not happy.
+G The rolled paper | fly | cap | GemWhite | A rolled newspaper sails across the room and lands perfectly on a doormat. First time ever.
+G The window | shake | cube | Glass | A window pane rattles and wobbles. It knows. It knows what's coming.
+S THE SUBSCRIBERS' CLUB | the houses that still want the paper | dining | GiftBlue
+H Loyal Reader Lionel Lacrimal | M2n | I still get the paper. Every morning it comes through my window. I've taped a doormat to the window now. It's working.
+G The doormat | flip | cube | DeskWood | A doormat flips over: WELCOME. On the back, in small writing: please aim.
+G The lawn ornament | pop | cap | GlowRed | A little lawn flamingo pops up, staring, and gets knocked over by a flying paper.
+R THE BUBBLE DRAGON ROOM | for Bubble Bobble: two dragons who blow bubbles at everything | party | GlowGreen
+H Bubble Blower Barnaby Bregma | M3s | I blow a bubble, a monster gets trapped inside, I pop the bubble, it turns into a banana! I don't know why! I've got nine hundred bananas!
+G The bubble | grow | sph | GemWhite | A big shiny bubble grows from nothing, wobbles, and pops into a banana.
+G The banana | drop | cap | GlowYellow | A banana drops out of the ceiling with a little ding. Fifty points. And a banana.
+S THE SECRET LEVEL ROOM | the room you only reach on a special bubble | party | GemPurple
+H Level Hunter Lottie Lunate | F1o | Level fifty has a secret door, everybody knows that. I've been looking for it for twelve years. I found this room. It's a different secret.
+G The letter bubble | spin | sph | GemPurple | A bubble with a letter in it spins by. Collect all the letters and something happens. Nobody knows what.
+G The water bubble | slide | sph | PoolBlue | A water bubble bursts and a little wave slides across the floor, carrying a skeleton with it.
+R THE DUNGEON CRAWL ROOM | for Gauntlet: four heroes, a lot of ghosts, and no food | ruins | GlowRed
+H Warrior Fan Wanda Wormian | F1k | The warrior needs food, badly! That's me. I'm a skeleton. I don't need food. I just like hearing it said. Somebody shot the food.
+G The roast dinner | pop | sph | DoxieBrown | A roast dinner pops up on a plate. Somebody shoots it immediately. Everyone sighs.
+G The ghost generator | shake | cube | Ghost | A box shakes and a ghost floats out. Then another. Then another. It's that kind of box.
+S THE EXIT STAIRS | the way down to the next floor of the dungeon | ruins | Stone
+H Exit Finder Ernie Ethmoid | M2g | I found the exit! It goes down to level two. Which has another exit. Which goes down to level three. I'm going to be here a while.
+G The exit sign | flip | cube | GlowGreen | A green EXIT sign flips round. On the back it just says ANOTHER EXIT.
+G The treasure chest | pop | cube | GlowGold | A treasure chest pops open with a jingle. Inside: a key and a slightly old sandwich.
+R THE CITY STOMP ROOM | for Rampage: three giant monsters, one city, a lot of punching | pillars | Brick
+H Giant Gorilla Fan Gus Glabella | M3k | I'm the giant ape! I climb the building and I punch it! The building falls down! I'm a skeleton in a gorilla suit! I'm very happy!
+G The skyscraper | shake | cube | Brick | A tall model building wobbles, cracks, and slowly folds down into a heap.
+G The helicopter | fly | cap | Metal | A tiny helicopter buzzes round and round a skeleton's head. He swats at it.
+S THE MONSTER CHANGING ROOM | where the giant monsters become people again | bedroom | GiftBlue
+H Wardrobe Wendell Wrist | M2n | At the end of the level they shrink back down and walk off in their pants. That's the rules. We keep a lot of spare pants.
+G The spare pants | drop | cube | GiftBlue | A pair of spare pants drops from the ceiling and lands folded on a chair.
+G The full-length mirror | spin | cube | Glass | A mirror spins round. Skeleton. Spins again. Still skeleton. Worth a look.

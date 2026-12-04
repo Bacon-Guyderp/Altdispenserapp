@@ -1,0 +1,97 @@
+FLOOR THE STORYBOOK FLOOR | stripe:#f8f0e0 | carpet:#6a2a3a
+R THE RABBIT HOLE ROOM | for Alice in Wonderland: a girl falls down a rabbit hole into a very odd land | party | GemWhite
+H Tea Party Guest Tabitha Tympanic | F1s | It's always tea time! Nobody ever washes up! You just move along one seat! There's a dormouse in the teapot! I moved along forty seats! I'm back where I started!
+G The tiny door | slide | cube | DoorWood | A very tiny door slides open. You'll need to shrink to fit through.
+G The little bottle | grow | cyl | Glass | A little bottle grows bigger, and everything else in the room gets smaller. Or does it?
+S THE CARD GARDEN | the cards are painting the roses red | garden | GiftRed
+H Rose Painter Roderick Radius | M3k | We planted white roses! The queen wanted red! We're painting them! Quick! Before she sees! She's coming! Paint faster!
+G The painted rose | flip | cyl | GiftRed | A white rose flips over. It's been painted red on one side.
+G The flamingo | spin | cap | GemPink | A pink flamingo spins round. It's meant to be a croquet mallet. It isn't happy.
+R THE NEVER GROW UP ROOM | for Peter Pan: a boy who never grows up, and fairies, and pirates | space | GiftGreen
+H Shadow Stitcher Saskia Sphenoid | F1k | His shadow ran off! He had to sew it back on! I sewed my shadow on too! With string! Now it follows me exactly! It never gets a day off!
+G The runaway shadow | slide | cap | Black | A shadow slides across the floor on its own. Somebody catch it!
+G The fairy dust | grow | sph | GlowGold | A little cloud of gold dust grows. Think happy thoughts and up you go.
+S THE TICKING CROCODILE | the crocodile that swallowed a clock | water | GiftGreen
+H Croc Listener Cuthbert Cubital | M2s | Tick tock! Tick tock! That's how you know he's coming! He ate a clock! And the captain's hand! He wants the rest of him! Tick tock!
+G The crocodile | slide | cap | GiftGreen | A green crocodile slides across the water, ticking loudly.
+G The alarm clock | shake | cyl | Brass | An alarm clock shakes and rings from inside somebody's tummy.
+R THE HUNDRED ACRE ROOM | for Winnie-the-Pooh: a bear who loves honey, and his friends | garden | Honey
+H Honey Pot Hilda Hamate | F1o | He got stuck in the doorway! Too much honey! They had to wait a week for him to get thin! They hung washing on his feet! I got stuck too! I just went through! I'm bones!
+G The honey pot | shake | cyl | Honey | A pot of honey shakes. Somebody's got their head stuck in it.
+G The bouncing tiger | pop | cap | GlowOrange | A stripy orange tiger bounces up on his tail, boing boing boing.
+S THE STICK BRIDGE | drop sticks off one side, see which comes out first | water | DeskWood
+H Stick Dropper Stanley Stapes | M3s | Drop your stick! Run to the other side! Whose stick wins? Mine! No! It's a donkey! Floating by! He fell in! He's fine! He's always gloomy anyway!
+G The stick | drop | cyl | DeskWood | A little stick drops off the bridge and floats away.
+G The gloomy donkey | slide | cap | TurfGrey | A grey donkey floats slowly under the bridge on his back. Oh well.
+R THE MARMALADE BEAR ROOM | for Paddington: a polite bear from Peru who loves marmalade | bedroom | GiftBlue
+H Marmalade Spreader Martha Malar | F1s | He's very polite! He keeps a sandwich under his hat! For emergencies! I keep a sandwich under my skull! It's very handy! It's the only place it fits!
+G The marmalade jar | grow | cyl | GlowOrange | A big jar of orange marmalade grows on the table, sticky.
+G The duffle coat | flip | cube | GiftBlue | A blue duffle coat flips onto a peg, with a luggage label on it.
+S THE HARD STARE ROOM | when he's cross, he stares | office | GiftRed
+H Stare Practiser Sullivan Sesamoid | M2n | He doesn't shout! He doesn't stomp! He gives you a hard stare! It's very effective! I've tried! I've got no eyes! Just holes! It's still scary!
+G The staring eyes | grow | sph | Eye | A pair of eyes grows on the wall, staring very hard at somebody naughty.
+G The bowler hat | spin | cyl | Black | A black bowler hat spins round on a hat stand.
+R THE STRIPY HAT ROOM | for The Cat in the Hat: a cat in a tall hat comes over and makes a mess | party | GiftRed
+H Mess Maker Matthias Metacarpal | M3k | It was raining! A cat came in! In a stripy hat! He made a huge mess! Then he cleaned it up with a machine! In one second! Mum never knew!
+G The tall stripy hat | grow | cyl | CaneRed | A tall red and white stripy hat grows taller and taller and wobbles.
+G The balancing fish bowl | spin | cyl | Glass | A fish bowl spins on the top of an umbrella. The fish is not impressed.
+S THE TWO THINGS' BOX | two little blue-haired helpers live in a box | crates | GiftRed
+H Box Keeper Bertha Brachium | F1k | There's two of them! In the box! Blue hair! They fly kites in the house! They knock everything over! I closed the box! They opened it!
+G The red box | shake | cube | GiftRed | A red box shakes. Two little helpers are trying to get out.
+G The kite | fly | cube | GiftBlue | A kite flies through the house, knocking a picture off the wall.
+R THE HUNGRY CATERPILLAR ROOM | for The Very Hungry Caterpillar: a caterpillar eats and eats, then turns into a butterfly | garden | GiftGreen
+H Leaf Muncher Lettice Lingula | F1o | Monday, one apple! Tuesday, two pears! Saturday, everything! Cake! Pickle! Cheese! Sausage! Then a tummy ache! Then a cocoon! Then a butterfly! Same thing happened to me! Except the butterfly!
+G The apple with a hole | pop | sph | GlowRed | A red apple pops up with a little round hole right through the middle.
+G The butterfly | fly | cube | GemPink | A colourful butterfly flies out of a cocoon and round the room.
+S THE COCOON ROOM | the caterpillar's little house | garden | DoxieBrown
+H Cocoon Sitter Constantine Costal | M2g | He went in! He's been in there two weeks! I knock every morning! He says nothing! He's busy! He's turning into something!
+G The cocoon | shake | cap | DoxieBrown | A brown cocoon shakes and wiggles. Something's happening inside.
+G The tummy ache | grow | sph | GiftGreen | A green leaf grows. Just one leaf. Lovely. Feeling better already.
+R THE WILD RUMPUS ROOM | for Where the Wild Things Are: a boy sails to an island of monsters | ruins | DoxieBrown
+H Rumpus Starter Rafferty Rhomboid | M2s | We dance all night! The monsters dance! With big feet! I dance! With small feet!
+G The wild monster | grow | cap | DoxieBrown | A big furry monster grows up out of the floor, roaring, with terrible claws.
+G The crown | spin | cap | GlowGold | A little gold crown spins on a boy's head. He's king of the wild things now.
+S THE BOAT HOME | his supper's still warm when he gets back | water | GiftBlue
+H Supper Keeper Simone Stirrup | F1s | He sailed for a year! And a day! And came home! His supper was still hot! I don't know how! I've tried! My soup goes cold in a minute!
+G The little boat | slide | cube | GiftBlue | A little blue boat slides across the water, homeward bound.
+G The hot supper | grow | cyl | GlowWarm | A bowl of supper steams and grows warmer. Still hot.
+R THE SPIDER WEB ROOM | for Charlotte's Web: a clever spider writes words in her web to save a pig | farm | Cobweb
+H Web Writer Wilhelmina Wormian | F1k | She wrote words in her web! Kind words about the pig! So the farmer wouldn't eat him! I wrote words too! In my cobwebs! Some skeleton! Nobody read it!
+G The spider web | grow | cube | Cobweb | A huge spider web grows in the doorway with words written across it.
+G The pig | pop | cap | GemPink | A pink piglet pops up out of the straw and grins.
+S THE COUNTY FAIR | the pig wins a ribbon at the fair | party | GiftBlue
+H Fair Judge Fabian Femur | M3s | Biggest pumpkin! Best pie! Best pig! The pig got a special prize! The spider got nothing! She did all the work! I gave her a ribbon! A tiny one!
+G The blue ribbon | spin | cyl | GiftBlue | A blue prize ribbon spins on a hook. First prize.
+G The rat | slide | cap | TurfGrey | A grey rat slides away with a stolen sandwich. He loves the fair.
+R THE DEEP DARK WOOD ROOM | for The Gruffalo: a clever mouse invents a monster to scare everyone away | cave | DoxieBrown
+H Clever Mouse Fan Milo Mastoid | M2n | The mouse made up a monster! Purple prickles! Orange eyes! A wart on its nose! To scare the fox! And the owl! Then the monster turned up! It was real!
+G The purple prickles | grow | cap | GemPurple | A row of purple prickles grows up along a big monster's back.
+G The nut | drop | sph | DoxieBrown | A nut drops from the ceiling. The mouse looks very pleased. He was hungry.
+S THE MONSTER'S CHILD'S DEN | the little one, on a snowy night | snow | Snow
+H Snowy Walker Sarah Spine | F1o | The little monster went out in the snow! To find the big bad mouse! She found a shadow! It was huge! It was the mouse! Standing on a log! Very clever mouse!
+G The footprints | slide | cube | Snow | A trail of footprints slides across the snow, leading to a little log.
+G The huge shadow | grow | cap | Black | A shadow grows huge on the snowy ground. It's only a mouse.
+R THE CLEVER GIRL ROOM | for Matilda: a very clever girl with a very mean headteacher | library | DeskWood
+H Book Borrower Beatrice Bregma | F1s | She read every book in the library! When she was four! Then her eyes got hot and she moved things! With her brain! I read every book too! It took a hundred years! I've moved nothing!
+G The floating glass | fly | cyl | Glass | A glass of water floats up off the table and tips over. Nobody's touching it.
+G The chalk | spin | cyl | GemWhite | A stick of chalk spins and writes on the board all by itself.
+S THE NAIL CUPBOARD | the tiny cupboard the headteacher locks you in | ruins | Metal
+H Cupboard Survivor Corwin Cochlea | M3k | It's tiny! It's got nails sticking out! You can't sit down! I was locked in! I'm a skeleton! I folded up! Very comfy! I had a nap!
+G The cupboard door | shake | cube | Metal | A tall thin cupboard door rattles. Somebody's been very naughty.
+G The chocolate cake | grow | cube | DoxieBrown | An enormous chocolate cake grows on the stage. Eat it. All of it.
+R THE GIANT DREAMS ROOM | for The BFG: a big friendly giant who catches dreams in jars | bedroom | GiftBlue
+H Dream Catcher Daphne Dens | F1k | He catches dreams! In jars! Good ones and bad ones! He blows the good ones into children's windows! With a trumpet! He blew one into mine! I dreamt about soup!
+G The dream jar | grow | cyl | Glass | A glass jar grows bright with a glowing little dream swirling inside.
+G The trumpet | spin | cyl | Brass | A long brass trumpet spins. Blow a dream through the window. Gently.
+S THE STRIPY VEGETABLE PATCH | the only vegetable that giants eat. it's disgusting | farm | GiftGreen
+H Vegetable Grower Vernon Vomer | M2g | It's the worst vegetable in the world! Stripy! Knobbly! Tastes of frogs! The giant eats it every day! I grew one! I tried it! It went straight through me! Still tasted of frogs!
+G The knobbly vegetable | grow | cyl | GiftGreen | A huge knobbly green vegetable grows up out of the soil. Yuck.
+G The fizzy drink | shake | cyl | GiftGreen | A bottle of green fizzy drink shakes. The bubbles go down, not up.
+R THE LITTLE MEN ROOM | for Mr. Men: little round people, each one with one big feeling | party | GlowYellow
+H Feeling Fan Fenella Fibula | F1o | There's one who's always happy! One who's always tickling! One who's always grumpy! One with long arms! I'm the one who's always a skeleton! It's my thing!
+G The round yellow man | pop | sph | GlowYellow | A round yellow face pops up, smiling the biggest smile you've ever seen.
+G The long arm | grow | cyl | GlowOrange | A long orange arm grows right across the room and tickles somebody.
+S THE LITTLE MISS PARLOUR | where the little ladies have tea | dining | GemPink
+H Tea Party Host Tatiana Tegmen | F1s | There's a bossy one! A sunshine one! A naughty one! A messy one! We have tea every Tuesday! The naughty one hides the sugar! Every Tuesday!
+G The tiny teapot | spin | cyl | GemPink | A tiny pink teapot spins on the tray. Tea for little round ladies.
+G The sugar bowl | shake | cyl | Porcelain | A sugar bowl shakes. It's empty. Somebody hid the sugar.

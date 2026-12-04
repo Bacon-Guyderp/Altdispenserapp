@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 /// <summary>
 /// Rattlebone Manor's games and secret-room puzzles.
 ///
-/// Games: every room but the foyer has one, along one side wall (the side away from any secret door), and no two rooms
+/// Games: only in rooms a game suits (by the words in the room's title and description), along one side wall (the side away from any secret door), and no two rooms
 /// play the same game: each room's game is a kind (bowling, toss, hoops, penalties, golf, whack-a-mole, a shooting
 /// gallery, copy the tune, the shell game, the floor is lava, pairs, a tower, quick draw, lights out, code breaker) with
 /// its own mix of rules (MDesign: the dials in Dials), its own name, and a plaque saying how it's played.
@@ -42,7 +42,7 @@ public static partial class FirCheckBuilder
         { "THE FOOTBALL CHANGING ROOM", new[] { 1, 0, 0 } }, { "THE GOLF COURSE", new[] { 0, 1 } },
     };
 
-    // every other room: a game chosen by what the room is about (its title and style), keeping the kinds about even
+    // every other room: a game chosen by what the room is about (its title and description), keeping the kinds about even
     static readonly string[][] MGameRules =
     {
         new[] { "SOCK|LAUNDRY|LINEN|SEW|KNIT|WARDROBE|DRESS|COSTUME|HAT|WIG", "pairs:socks", "whack:socks", "toss:socks" },
@@ -63,27 +63,32 @@ public static partial class FirCheckBuilder
     static readonly string[] MGameKinds = { "whack", "gallery", "toss", "simon", "shells", "lava", "pairs", "stack", "reaction", "bowling", "golf", "lightsout", "codebreaker" };
     static readonly Dictionary<string, int> mGameUse = new Dictionary<string, int>();
 
-    /// <summary>The game for a room (or null): its own if it has one, else the least-used kind among those that suit it.</summary>
+    /// <summary>
+    /// The game for a room, or null: its own if it has one, else the least-used kind among those that suit what the room
+    /// is about. A room nothing suits has no game (no generic games dropped into rooms they don't fit).
+    /// </summary>
     static string GameFor(MRoom r)
     {
         string g;
         if (MGames.TryGetValue(r.title, out g)) { Use(g); MakeDesign(r, g); return g; }
-        var text = " " + r.title + " " + r.sub.ToUpperInvariant() + " " + r.style.ToUpperInvariant() + " ";
+        var text = " " + r.title + " " + r.sub.ToUpperInvariant() + " ";   // what the room is about (not its furnishing style)
         var options = new List<string>();
         foreach (var rule in MGameRules)
-            if (rule[0].Split('|').Any(w => text.Contains(w))) options.AddRange(rule.Skip(1));
+            if (rule[0].Split('|').Any(w => ThemeWord(text, w))) options.AddRange(rule.Skip(1));
         options = options.Where(o => !DesignFull(o)).ToList();
-        if (options.Count == 0) options = MGameKinds.Select(k => DefaultTheme(k)).Where(o => !DesignFull(o)).ToList();
+        if (options.Count == 0) return null;
         Func<string, int> used = o => mGameUse.ContainsKey(o.Split(':')[0]) ? mGameUse[o.Split(':')[0]] : 0;
         // the least-used kind among the room's options (ties go to the earlier, better-matching one)
         g = options.OrderBy(used).ThenBy(o => options.IndexOf(o)).First();
-        // ...but not if the room's options are all far more used than the rarest kind: then the rarest kind, themed simply
-        var open = MGameKinds.Select(k => DefaultTheme(k)).Where(o => !DesignFull(o)).ToList();
-        int lo = open.Min(used);
-        if (used(g) > lo + 10) g = open.First(o => used(o) == lo);
         Use(g);
         MakeDesign(r, g);
         return g;
+    }
+
+    /// <summary>Whether the text has the word (or its plural) as a whole word: ICE is in "ICE RINK", not in "POLICE".</summary>
+    static bool ThemeWord(string text, string word)
+    {
+        return System.Text.RegularExpressions.Regex.IsMatch(text, @"(?<![A-Z])" + System.Text.RegularExpressions.Regex.Escape(word) + @"(S|ES)?(?![A-Z])");
     }
 
     static void Use(string g) { var k = g.Split(':')[0]; mGameUse[k] = (mGameUse.ContainsKey(k) ? mGameUse[k] : 0) + 1; }

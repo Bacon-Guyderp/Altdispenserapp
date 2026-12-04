@@ -1,0 +1,97 @@
+FLOOR THE MYTHS AND LEGENDS FLOOR | stripe:#e8e0d0 | stone:#7a6a5a
+R THE SNAKE HAIR ROOM | for Medusa: one look and you turn to stone | pillars | Stone
+H Mirror Holder Melisande Malar | F1s | Don't look at her! Look in the mirror! Then it's fine! I looked straight at her! Nothing happened! I'm already bones! She was very disappointed!
+G The snake hair | spin | cap | GiftGreen | A crown of green snakes spins round, hissing at everybody.
+G The stone statue | grow | cap | Stone | A stone statue grows up out of the floor with a very surprised face.
+S THE STATUE GARDEN | everyone who looked | garden | Stone
+H Statue Duster Dimitri Dens | M2n | Every statue was somebody! Somebody who looked! I dust them every day! That one's a hero! That one's a goat! The goat looked too!
+G The stone goat | shake | cap | Stone | A stone goat shakes very slightly. Was that a sneeze?
+G The shield mirror | flip | cyl | Metal | A shiny bronze shield flips round. Use it as a mirror. Don't look straight at her.
+R THE TWELVE LABOURS ROOM | for Hercules: the strongest hero did twelve impossible jobs | stage | GlowGold
+H Labour Counter Lavinia Lacrimal | F1o | Twelve jobs! Fight a lion! Clean the stables! Steal some golden apples! Hold up the sky! I did one job! I cleaned my room! Very hard!
+G The lion skin | flip | cube | GlowGold | A golden lion skin cloak flips onto a skeleton's shoulders.
+G The sky | grow | sph | NightSky | A huge sky globe grows heavy. Somebody needs to hold it up for a minute.
+S THE MESSY STABLES | the dirtiest stables in the world | farm | Dirt
+H Stable Mucker Manfred Metatarsal | M3k | A thousand cows! Thirty years of mess! He did it in one day! He made a river go through it! I tried! I've only got a bucket! Thirty years!
+G The bucket | shake | cyl | Metal | A bucket shakes and splashes. It's not going to be enough.
+G The river | slide | cube | PoolBlue | A river slides through the stables and washes everything clean.
+R THE LONG VOYAGE ROOM | for The Odyssey: ten years to sail home | water | DeskWood
+H Long Voyager Leander Lunate | M2s | Ten years! Getting home! One island had a one-eyed giant! One had a witch who turned the crew into pigs! One had singers! I got home in an afternoon! I just walked!
+G The one-eyed giant | grow | cap | Eye | A huge figure with one big eye grows up, sniffing. Hide under a sheep.
+G The sail | flip | cube | GemWhite | A white sail flips round. Wrong way. Wrong island. Again.
+S THE SIRENS' ROCKS | beautiful singing that makes sailors crash | water | GemPink
+H Ear Wax Supplier Eudora Ethmoid | F1k | Put wax in your ears! Then you can't hear the singing! Then you don't crash! I've got no ears! I hear it anyway! It's quite nice!
+G The singing rock | shake | cube | GemPink | A rock shakes and starts singing very sweetly. Don't listen.
+G The ship's mast | grow | cyl | DeskWood | A ship's mast grows up, with someone tied to it, trying to hear the singing.
+R THE THUNDER GOD ROOM | for Norse myths: thunder gods, giant wolves, and a rainbow bridge | stage | Metal
+H Hammer Lifter Helga Hyoid | F1s | Only the worthy can lift the hammer! I tried! I couldn't! Nobody could! Then a cat lifted it! It wasn't a cat! It was a disguised giant! Long story!
+G The hammer | drop | cube | Metal | A short-handled hammer drops onto the floor with a boom. Lift it? Try.
+G The rainbow bridge | grow | cube | GlowGold | A shimmering bridge of every colour grows across the room.
+S THE GREAT HALL OF HEROES | where heroes feast forever | dining | DeskWood
+H Feast Server Fridolin Frontal | M2g | Every night, a feast! Every morning, a fight! Then they all come back to life! Then a feast! Forever! I serve the pork! The same pig! Every night! He's fine with it!
+G The drinking horn | spin | cap | GlowGold | A gold drinking horn spins on the table. Fill it up!
+G The roast pig | grow | sph | DoxieBrown | A roast pig grows on the table. He'll be back tomorrow.
+R THE PYRAMID ROOM | for Egyptian myths: gods with animal heads and a weighing of hearts | ruins | PixelSand
+H Heart Weigher Horatia Hamulus | F1o | They weigh your heart against a feather! If it's light you go to paradise! I've got no heart! They didn't know what to do! They let me through!
+G The scales | shake | cyl | GlowGold | A pair of gold scales shakes. A heart on one side. A feather on the other.
+G The feather | drop | cube | GemWhite | A single white feather drops gently onto the scales.
+S THE SUN BOAT | the sun god sails across the sky every day | water | GlowGold
+H Sun Sailor Sekhmet Sacrum | F1k | The sun's a boat! It sails across the sky! At night it goes underground! There's a giant snake down there! Every night they fight! The sun always wins!
+G The sun disc | spin | sph | GlowGold | A golden sun disc spins on the front of a long boat.
+G The night snake | slide | cyl | Black | A huge black snake slides under the boat. Every night. Every night.
+R THE SUNKEN CITY ROOM | for Atlantis: a whole city that sank into the sea | water | PoolGreen
+H City Diver Calypso Coracoid | F1s | A whole city! Under the sea! Temples! Streets! Statues! Nobody knows where it is! I found it! It was a car park! I was wrong!
+G The sunken pillar | drop | cyl | Stone | A white marble pillar drops slowly to the bottom of the sea.
+G The glowing crystal | grow | cube | DarkGlowCyan | A blue glowing crystal grows in the middle of the ruins. It hums.
+S THE MERMAID MARKET | the market at the bottom of the sea | water | GemPink
+H Shell Trader Simone Sesamoid | F1o | Shells for sale! Seaweed for sale! Pearls! Bubbles! You can't buy bubbles! They float away! I keep trying to sell them!
+G The pearl | pop | sph | GemWhite | A shell pops open and there's a big white pearl inside.
+G The seaweed | grow | cyl | GiftGreen | A strand of green seaweed grows up, swaying in the water.
+R THE SEVEN VOYAGES ROOM | for Sinbad the Sailor: seven voyages and a giant bird | beach | DeskWood
+H Rock Bird Spotter Rodrigo Ramus | M3s | He landed on an island! It was a whale! Then a giant bird carried him off! The bird was big enough to carry an elephant! I tried to get carried! It carried my hat!
+G The giant egg | grow | sph | GemWhite | A huge white egg grows on the sand. Something enormous laid it.
+G The magic carpet | fly | cube | Rug | A rug flies across the room, very low, with a sailor holding on.
+S THE VALLEY OF DIAMONDS | full of diamonds and big snakes | cave | GemWhite
+H Diamond Grabber Desdemona Dactyl | F1k | Diamonds everywhere! On the floor! Grab them! Mind the snakes! They.re as big as buses! I grabbed one! It was a snake's eye! Sorry snake!
+G The diamond | spin | cube | GemWhite | A big diamond spins on the cave floor, sparkling.
+G The giant snake | slide | cyl | GiftGreen | A giant snake slides past, very slowly, very big.
+R THE BIG FOOTPRINT ROOM | for Bigfoot: a big hairy creature in the hills that nobody can photograph | garden | DoxieBrown
+H Photo Taker Phineas Phalanx | M2n | I saw him! I got the camera out! It was blurry! Every photo's blurry! He's very blurry! Maybe he's just blurry! In real life!
+G The blurry photo | flip | cube | Paper | A photo flips over. It's a blur. A brown blur. Definitely him.
+G The giant footprint | grow | cube | Dirt | A huge footprint grows in the mud. Size forty-nine.
+S THE CAMPING HIDEOUT | watching and waiting with a camera | garden | GiftGreen
+H Campsite Watcher Clementine Cuneus | F1o | I've been camping here eleven years! Waiting! With a camera! I fell asleep once! Ten minutes! Something ate my sandwiches! Something big!
+G The tent | shake | cap | GiftGreen | A green tent shakes. Something big is outside. Or the wind.
+G The eaten sandwich | pop | cube | Bun | An eaten sandwich pops up out of the tent. Huge bite marks.
+R THE LOCH MONSTER ROOM | for the Loch Ness Monster: a long-necked creature in a Scottish lake | water | PoolBlue
+H Loch Watcher Lachlan Lambdoid | M2s | I watch the loch! Every day! I've seen a log! A boat! A duck! An otter! A wave! I'm sure one of them was her! Probably the log!
+G The long neck | grow | cyl | GiftGreen | A long green neck rises out of the water and looks around.
+G The humps | slide | sph | GiftGreen | Three green humps slide through the water. Or it's three logs.
+S THE GIFT SHOP | every tourist buys a cuddly monster | crates | GiftGreen
+H Shop Keeper Shona Styloid | F1k | Cuddly monsters! Mugs! Tea towels! Postcards! A monster on all of them! Nobody's ever seen her! She sells very well!
+G The cuddly monster | pop | cap | GiftGreen | A cuddly green monster with a tartan hat pops off the shelf.
+G The postcard rack | spin | cyl | Metal | A postcard rack spins round. Every card is the same blurry photo.
+R THE BEANSTALK ROOM | for Jack and the Beanstalk: magic beans and a giant in the clouds | garden | GiftGreen
+H Bean Trader Barnaby Bunion | M3k | He swapped his cow for five beans! Everyone laughed! He planted them! They grew up to the sky! He climbed up! There was a giant! And a goose! Golden eggs! Should've kept the cow!
+G The beanstalk | grow | cyl | GiftGreen | A huge green beanstalk grows up out of the floor, all the way to the ceiling.
+G The golden egg | drop | sph | GlowGold | A golden egg drops from the top of the beanstalk. Catch it!
+S THE GIANT'S KITCHEN | everything is enormous | dining | DeskWood
+H Giant's Cook Clotilde Clavicle | F1s | Fee fi fo! Sorry! Habit! He's very big! Very hungry! He smells everyone! He smelled me! I've got no smell! He was very confused!
+G The giant spoon | spin | cyl | Metal | A spoon as big as a person spins on the giant table.
+G The singing harp | shake | cube | GlowGold | A golden harp shakes and sings all on its own. Help! Help!
+R THE WIZARD'S TOWER ROOM | for Merlin: the wizard who taught a king | library | GemPurple
+H Wizard's Apprentice Ambrose Atlas | M2g | He lived backwards! He remembered tomorrow! He forgot yesterday! He taught the king! He turned him into a fish! As a lesson! I asked to be a fish! He said no! I'm too bony!
+G The wizard's hat | spin | cap | GemPurple | A tall purple hat with stars on spins on top of a pile of books.
+G The owl | fly | sph | DoxieBrown | A brown owl flies round the room, very wise, a bit grumpy.
+S THE SWORD IN THE STONE | only the true king can pull it out | ruins | Stone
+H Sword Puller Seraphina Spine | F1o | Everyone tried! Big knights! Strong knights! A little boy pulled it out! First go! He was only fetching a spare sword! He's the king now! I tried! I pulled my arm off!
+G The sword in the stone | shake | cube | Stone | A sword stuck in a stone shakes. Someone's pulling. Not hard enough.
+G The crown | pop | cap | GlowGold | A gold crown pops up. Pull out the sword. It's yours.
+R THE MEAD HALL ROOM | for Beowulf: a hero fights a monster, then its mum, then a dragon | dining | DeskWood
+H Monster Fighter Bodil Bregma | F1k | The monster kept eating everyone at the party! The hero turned up! Fought it! No sword! Just arms! Then its mum came! Very cross! I'd be cross too!
+G The monster arm | drop | cap | GiftGreen | A huge green monster arm drops from the rafters with a thump. Gross.
+G The mead cup | spin | cyl | GlowGold | A golden cup spins on the table. Somebody's having a party.
+S THE STOLEN CUP CAVE | one golden cup was stolen | cave | GlowGold
+H Hoard Counter Hrothgar Hyoid | M3s | Ten thousand gold coins! Five hundred cups! One missing! The dragon knows! He woke up! He's very angry! Somebody put it back!
+G The gold pile | grow | cube | GlowGold | A huge pile of gold coins grows. A dragon's tail curls round it.
+G The missing cup | flip | cyl | GlowGold | A golden cup flips back onto the pile. Phew. Put it back.

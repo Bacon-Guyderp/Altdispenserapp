@@ -1,0 +1,97 @@
+FLOOR THE ADVENTURE AND RPG GAMES FLOOR | damask:#e8e0f0 | carpet:#3a2a5a
+R THE HEART KEY ROOM | for Kingdom Hearts: a boy with a giant key travels through cartoon worlds | stage | GlowGold
+H Key Blade Fan Kieran Kyphosis | M2s | His sword's a giant key! He visits cartoon worlds! With a duck and a dog! He unlocks things! Doors! Hearts! Worlds! I've got a key! It opens my shed!
+G The giant key | spin | cyl | GlowGold | A huge golden key spins in the air, as long as a sword.
+G The heart lock | flip | cube | GlowRed | A heart-shaped lock flips open with a satisfying click.
+S THE ICE CREAM CLOCK TOWER | sea salt ice cream at the top of the tower | ruins | GiftBlue
+H Ice Cream Licker Ilse Ilium | F1k | We sit on the clock tower! Every day after school! Blue ice cream! Salty and sweet! Watching the sunset! Then I drop it! Every day!
+G The blue ice lolly | drop | cyl | GiftBlue | A blue ice lolly drops off the clock tower. Splat.
+G The sunset | grow | sph | GlowOrange | A big orange sunset grows behind the tower.
+R THE SLIME QUEST ROOM | for Dragon Quest: a classic adventure with smiling blue slimes | garden | GiftBlue
+H Slime Smiler Sadie Sternum | F1o | The first monster is always a slime! A blue one! It smiles at you! You hit it! It still smiles! I can't hit it! It's too happy!
+G The smiling slime | pop | sph | GiftBlue | A blue teardrop-shaped slime pops up and smiles very widely.
+G The treasure chest | flip | cube | DeskWood | A wooden chest flips open. Three coins and a herb.
+S THE CHURCH SAVE POINT | the priest saves your adventure | pillars | GemWhite
+H Save Priest Pascal Pubis | M3k | Would you like to save your adventure? Yes? I write it in my book! Would you like to save again? You just saved! Still, yes!
+G The adventure book | flip | cube | Paper | A big book flips open. Your adventure's written in it, word for word.
+G The stained glass | grow | cube | Glass | A stained glass window glows brighter.
+R THE PSI KID ROOM | for EarthBound: a kid with a baseball bat saves the world from aliens | bedroom | GiftRed
+H Baseball Bat Bertie Bregma | M2g | He's a kid! He's got a baseball cap! A baseball bat! A yo-yo! He fights aliens! And angry hippies! And a pile of sick! He phones his dad to save!
+G The baseball cap | spin | cap | GiftRed | A red baseball cap spins on a hook.
+G The phone | shake | cube | GemWhite | A phone shakes and rings. It's dad. Would you like to save?
+S THE BURGER SHOP | the hamburgers heal you | dining | Bun
+H Burger Healer Brunhilde Bunion | F1s | Eat a hamburger! You're healed! Eat another! Healed again! Every hero in town eats here! Nobody eats vegetables! Very healthy anyway!
+G The hamburger | grow | cube | Bun | A hamburger grows on a tray. Full health!
+G The ketchup | shake | cyl | GlowRed | A ketchup bottle shakes. Splat.
+R THE TIME TRAVEL ROOM | for Chrono Trigger: heroes travel through time to save the future | space | GemPurple
+H Time Gate Gertrude Glenoid | F1k | The dinosaur age! The middle ages! The far future! The end of time! There's a man at the end of time! He's been waiting! He's got a lamp post!
+G The time gate | grow | sph | GemPurple | A glowing purple time portal grows in the middle of the room.
+G The pendant | spin | cyl | GiftBlue | A blue pendant spins on a chain, humming.
+S THE END OF TIME | an old man and a lamp post, forever | space | NightSky
+H Old Man Lamplighter Lorcan Lunate | M2n | I live at the end of time! With a lamp post! I give advice! I fish! There's nothing to fish! I fish anyway! It's very peaceful!
+G The lamp post | grow | cyl | GlowWarm | A lamp post grows up out of nothing, glowing warmly.
+G The fishing rod | shake | cyl | DeskWood | A fishing rod twitches. Nothing on it. Never anything.
+R THE PUZZLE PROFESSOR ROOM | for Professor Layton: a polite professor solves puzzles everywhere | library | DoxieBrown
+H Puzzle Solver Percival Pisiform | M3s | Everyone has a puzzle! The shopkeeper! The policeman! A cat! Nobody can do anything until you solve their puzzle! I asked for directions! I had to do maths!
+G The top hat | spin | cyl | Black | A tall black top hat spins round. Very gentlemanly.
+G The hint coin | pop | cyl | GlowGold | A gold hint coin pops out of a lamp. Use it wisely.
+S THE TEA SERVICE ROOM | a gentleman always has tea | dining | Porcelain
+H Tea Pourer Tabitha Tympanic | F1o | A gentleman always has a cup of tea! After every puzzle! Even in a burning building! Especially in a burning building!
+G The teapot | shake | cyl | Porcelain | A china teapot shakes and pours. Time for tea.
+G The puzzle cup | flip | cyl | Porcelain | A teacup flips over. On the bottom: another puzzle.
+R THE COURTROOM ROOM | for Ace Attorney: a lawyer points his finger and shouts at the courtroom | stage | DeskWood
+H Finger Pointer Phineas Phalanx | M2s | He points his finger! He shouts at the witness! The music changes! The witness panics! Their hair flies off! I pointed at someone! They just said hello!
+G The pointing finger | pop | cap | GemWhite | A big pointing finger pops up. Hold everything!
+G The gavel | shake | cyl | DeskWood | A gavel bangs. Guilty! Not guilty! Wait! Evidence!
+S THE EVIDENCE LOCKER | where the clues are kept | office | Cardboard
+H Evidence Clerk Esmond Ethmoid | M3k | A torn photo! A broken watch! A cup with fingerprints! All in bags! All labelled! One of them is the answer! I don't know which! I just keep them!
+G The evidence bag | flip | cube | Glass | An evidence bag flips over. Something important inside.
+G The magnifying glass | grow | cyl | Glass | A magnifying glass grows bigger over a footprint.
+R THE PIRATE ISLAND ROOM | for Monkey Island: a hopeless young pirate who wants to be a great one | beach | DeskWood
+H Insult Swordfighter Isadora Iliac | F1s | Sword fights are won with insults! You say a rude thing! They say a ruder thing! I said your hat is small! They said so is your brain! I haven't got one! They won!
+G The rubber chicken | spin | cap | GlowYellow | A rubber chicken with a pulley in the middle spins on a rope.
+G The grog barrel | shake | cyl | DeskWood | A barrel of grog shakes. It's melting the barrel.
+S THE VOODOO SHOP | the lady who sells strange things | cave | GemPurple
+H Voodoo Shopkeeper Vivienne Vomer | F1k | Chicken feet! Shrunken heads! Lucky monkey paws! A root that makes you sneeze! Buy something! Buy everything! I'm closing in five minutes!
+G The shrunken head | shake | sph | DoxieBrown | A shrunken head shakes and tells a joke.
+G The jar of eyes | spin | cyl | Glass | A glass jar of googly eyes spins on the shelf.
+R THE INK BRUSH ROOM | for Okami: a white wolf paints the world back to life | pillars | GemWhite
+H Brush Painter Bartholomew Brachial | M2g | You paint on the world! Draw a circle! The sun comes up! Draw a line! Things are cut! Draw a bridge! A bridge! I drew a sandwich! Nothing happened!
+G The white wolf | pop | cap | GemWhite | A white wolf with red markings pops up and howls. Flowers bloom.
+G The paint brush | spin | cyl | Black | A calligraphy brush spins in the air and paints a circle.
+S THE CHERRY BLOSSOM GARDEN | everything blooms again | garden | GemPink
+H Blossom Watcher Bianca Bregma | F1o | It was all grey! Dead! Then the wolf ran through! Flowers everywhere! Pink! Blossom! Grass! I stood still! Nothing grew on me!
+G The blossom burst | grow | sph | GemPink | A burst of pink blossom grows out of a grey branch.
+G The petal | drop | cube | GemPink | A pink petal drops gently.
+R THE STORYBOOK KINGDOM ROOM | for Ni no Kuni: a boy goes to a magic world to save his mum | garden | GiftGreen
+H Fairy With A Lantern Florence Femur | F1k | He's got a fairy! The fairy's got a lantern! On his nose! He's from Wales! He's very rude! He's very nice really! I've got a lantern! On my skull!
+G The nose lantern | grow | sph | GlowWarm | A little lantern hangs off a nose and glows.
+G The wand | spin | cyl | GemWhite | A white wand spins and makes a little spell.
+S THE BROKEN HEARTS SHOP | people with pieces of their heart missing | crates | GlowRed
+H Heart Mender Hector Hamulus | M2n | Everyone's missing a bit of heart! Kindness! Courage! Love! You borrow some from someone else! Give it to them! Fixed! I gave some! I've got plenty!
+G The heart piece | pop | cube | GlowRed | A little red heart piece pops up in a locket.
+G The locket | flip | cyl | GlowGold | A gold locket flips open. Inside: a warm glow.
+R THE HERO'S CHOICE ROOM | for Fable: be a good hero or a bad one, and the world changes | garden | GrassBlock
+H Chicken Kicker Clarence Cubital | M3s | Be good and you get a halo! Be bad and you get horns! Kick a chicken and everyone boos! I kicked a chicken! By accident! I got one little horn!
+G The halo | spin | cyl | GlowGold | A gold halo spins above a skeleton's skull. Very good.
+G The chicken | flip | cap | GemWhite | A chicken flips through the air. Somebody kicked it. Boo!
+S THE GUILD SEAL ROOM | the hero's guild | pillars | Stone
+H Guild Master Gideon Gladiolus | M2s | Every quest starts here! Rescue the farmer! Find the ring! Be a hero! Or don't! We still pay you! We're very relaxed about it!
+G The guild seal | spin | cyl | GlowGold | A gold guild seal spins on a chain.
+G The quest board | flip | cube | Board | A quest board flips over. Lots of new jobs.
+R THE PORTAL MONSTERS ROOM | for Skylanders: put a toy on the portal and it comes alive in the game | arcade | GlowOrange
+H Toy Placer Tamsin Talus | F1o | You put the toy on the portal! It glows! It appears in the game! I put my toy on! It appeared! I put a sandwich on! Nothing! I put my foot on! Nothing!
+G The glowing portal | grow | cyl | GlowOrange | A round glowing portal grows on the floor. Put a toy on it.
+G The little figure | pop | cap | GiftRed | A little plastic figure pops up on the portal and lights up.
+S THE TOY SHELF | every figure, all in a row | shelves | GiftBlue
+H Collector Kid Kenneth Kneecap | M3k | I've got every figure! Two hundred! All on a shelf! In order! I've played with three! The rest are too precious!
+G The figure row | grow | cube | GiftBlue | A row of little figures grows longer on the shelf.
+G The price tag | flip | cube | Paper | A price tag flips over. Very expensive. Very rare.
+R THE MONSTER HUNT ROOM | for Monster Hunter: hunt huge monsters, then make armour out of them | cave | DoxieBrown
+H Hunter Cook Hildegard Hyoid | F1s | Before the hunt you eat! A big meal! Little cat chefs cook it! They sing! They dance! Then you hunt a monster the size of a house! Full tummy though!
+G The big sword | spin | cube | Metal | A sword bigger than a door spins slowly.
+G The roasted meat | spin | cyl | DoxieBrown | A big piece of meat spins on a spit. Wait. Wait. Now! Lovely.
+S THE CAT CHEF KITCHEN | little cats cook the hunter's dinner | dining | GlowOrange
+H Cat Chef Helper Constance Coccyx | F1k | They're little cats! In chef hats! They chop! They flip! They sing! I'm the only one who washes up! They don't wash up! They're cats!
+G The cat chef | pop | cap | GlowOrange | A little orange cat in a chef's hat pops up from behind a pan.
+G The frying pan | flip | cyl | Metal | A pan flips. Everything's in the air. Perfect landing.

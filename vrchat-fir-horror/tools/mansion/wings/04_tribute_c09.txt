@@ -1,0 +1,97 @@
+FLOOR THE SCI-FI FLOOR | stripe:#d0e0e8 | checker:#202830
+R THE CARGO SHIP ROOM | for Alien: a space freighter, a cat, and something hiding in the vents | space | Metal
+H Vent Checker Victoria Vomer | F1s | Something's in the vents! We go in with a torch! One at a time! Very slowly! It's always behind you! I turned round! It was the cat! It's always the cat!
+G The air vent | shake | cube | Metal | An air vent rattles. Something's moving in there. Something big. Or a cat.
+G The motion tracker | grow | cyl | GlowGreen | A little green screen beeps faster and faster. It's close. It's very close.
+S THE SHIP'S CAT BASKET | the cat always survives | bedroom | GlowOrange
+H Cat Carrier Clement Calcaneus | M2n | Everyone else runs! Everyone else screams! The cat sits in a box and is perfectly fine! I'm carrying the cat! The cat's carrying me, really!
+G The cat box | pop | cube | Metal | A metal cat carrier pops open. An orange cat yawns. Not bothered.
+G The hiss | shake | cap | GlowOrange | An orange cat puffs up and hisses at an air vent. It knows something.
+R THE TIME TRAVELLING ROBOT ROOM | for The Terminator: a robot from the future | machines | Metal
+H Future Robot Fan Felix Frontal | M3k | He came back from the future! He's a metal skeleton! Under the skin! I'm a skeleton! Under nothing! We're basically the same!
+G The metal hand | pop | cube | Metal | A metal hand pops up from a pile of scrap and gives a thumbs up.
+G The red eye | grow | sph | GlowRedEye | A red robot eye glows brighter and brighter, scanning the room.
+S THE MOTORBIKE SHOP | where the robot gets his leather jacket | crates | Black
+H Jacket Fitter Jessamy Jugal | F1k | He walked in with no clothes! He said he needed my jacket! And my boots! And my motorbike! I said okay! He was very polite about it!
+G The leather jacket | flip | cube | Black | A black leather jacket flips off a hook and lands on a skeleton's shoulders.
+G The sunglasses | pop | cube | Black | A pair of sunglasses pops onto a skull. Very cool. Very dark in here now.
+R THE GREEN CODE ROOM | for The Matrix: the whole world is code, if you know how to look | neon | PixelGreen
+H Spoon Bender Simone Sesamoid | F1o | It's all code! Green code falling down! I learned kung fu in ten seconds! Downloaded it! I can't do it with these bones though!
+G The falling code | drop | cube | PixelGreen | A column of glowing green symbols drips down the wall like rain.
+G The bending spoon | spin | cyl | Metal | A silver spoon spins in the air and slowly bends in half. Hmm.
+S THE PILL CHOICE ROOM | red or blue? choose carefully | office | GemWhite
+H Pill Picker Pemberton Pollex | M2s | Red or blue? Blue and you wake up in bed! Red and you see how deep it goes! I took both! I'm not sure what happened! I'm a skeleton now!
+G The red pill | pop | cap | GlowRed | A red pill pops up on a little dish. Go on. Find out.
+G The blue pill | pop | cap | GiftBlue | A blue pill pops up next to it. Or go back to sleep.
+R THE BICYCLE MOON ROOM | for E.T.: a little alien just wants to get back to his planet | bedroom | DoxieBrown
+H Bike Flyer Brigitte Brachial | F1s | He made the bike fly! Over the moon! With a basket on the front! And him in the basket! In a blanket! I tried! The bike stayed on the ground!
+G The flying bike | fly | cube | GiftRed | A red bicycle flies past with a basket on the front. Something's in the basket.
+G The glowing finger | grow | cyl | GlowWarm | A long brown finger glows at the tip. A little cut gets better.
+S THE CUPBOARD OF TOYS | he hid among the toys in the cupboard | bedroom | Cardboard
+H Hide And Seeker Hugo Hamulus | M3s | Mum looked in the cupboard! There was a little alien! In with the toys! Sitting very still! She didn't notice! I hide in here too! Nobody's noticed me either!
+G The toy pile | shake | cube | Cardboard | A pile of soft toys shakes. One of them blinks.
+G The sweets | slide | sph | GlowOrange | A trail of little orange sweets slides across the floor, leading somewhere.
+R THE FIVE NOTES ROOM | for Close Encounters of the Third Kind: aliens say hello with five musical notes | space | GlowWarm
+H Note Player Nadia Nasal | F1k | Five notes! That's how they say hello! Doo doo doo doo doo! I played them on a xylophone! A ship came down! It was a helicopter! Still!
+G The light ship | grow | sph | GlowWarm | A huge glowing ship of lights sinks down from the ceiling, humming.
+G The mashed potato mountain | grow | cube | GemWhite | A mountain made of mashed potato grows on a dinner plate. He can't stop.
+S THE MOUNTAIN MODEL ROOM | he can't stop building the same mountain | office | Dirt
+H Model Builder Mortimer Malleus | M2g | Shaving foam! Clay! Dirt from the garden! I keep building the same mountain! In the living room! I don't know why! I just know it means something!
+G The mountain model | grow | cube | Dirt | A flat-topped mountain grows up in the middle of a carpet.
+G The shovel | flip | cyl | Metal | A shovel flips through a window and lands in the mountain. More dirt.
+R THE BLACK SUIT AGENCY ROOM | for Men in Black: agents in black suits keep the aliens secret | office | Black
+H Agent Flash Antonia Atlas | F1o | We see aliens every day! We wipe your memory with a little flash! Then you forget! Look at the light! You won't remember me! Hello! Have we met?
+G The memory flasher | grow | cyl | Metal | A silver pen grows a little glowing light on the end. Look here, please.
+G The tiny alien | pop | cap | AlienGlow | A tiny green alien pops out of a locker and waves.
+S THE ALIEN POST ROOM | aliens sort their own post. very fast | office | AlienGlow
+H Post Sorter Petula Parietal | F1s | It's a worm alien! He has eight arms! He sorts the post in two seconds! Then he wants coffee! Eight coffees!
+G The post chute | slide | cube | Paper | A pile of letters slides down a chute. Eight arms grab them all at once.
+G The coffee cup | spin | cyl | GemWhite | A coffee cup spins in the air. Eight more follow it.
+R THE ALIEN INVASION ROOM | for Independence Day: the aliens arrive. everyone fights back | space | Concrete
+H Mothership Watcher Marcus Mental | M3k | A giant ship over every city! Bigger than the city! Everybody looked up! Everybody said oh no! Then a pilot punched an alien! That fixed it!
+G The giant saucer | grow | cyl | Metal | A big metal saucer grows out of the ceiling and covers the whole room in shadow.
+G The laptop | flip | cube | Metal | A laptop flips open. Upload the clever virus. Done. Hooray.
+S THE CABLE GUY'S DESK | a cable repair man saves the day | office | Black
+H Computer Fixer Constantine Cuneiform | M2n | I'm just a cable repairman! I found the signal! I worked out the plan! I fixed the alien computer with a normal laptop! Somehow!
+G The cable | slide | cyl | Black | A long black cable slides across the floor towards a socket.
+G The chess board | flip | cube | Board | A chess board flips over. Check. Mate. Somebody's very clever.
+R THE APE CITY ROOM | for Planet of the Apes: a planet where apes are in charge | ruins | DoxieBrown
+H Statue Finder Sasha Scapula | F1k | He landed on a planet! Run by apes! He thought it was far away! Then he found a statue on the beach! It was here! The whole time! Very surprised!
+G The half statue | drop | cube | Stone | Half of a huge stone statue drops out of the sand. Oh. Oh no.
+G The ape helmet | pop | cap | DoxieBrown | A leather helmet pops up on a stand. Apes only.
+S THE APE COUNCIL CHAMBER | the wise apes make the rules | pillars | GlowGold
+H Ape Lawyer Lazarus Lacrimal | M2s | The council of apes decides everything! I came to talk! They said humans can't talk! I said I'm not human! I'm a skeleton! They had a very long meeting!
+G The gavel | shake | cyl | DeskWood | A wooden gavel bangs on the table. Order! Order!
+G The scroll | flip | cube | Paper | A scroll flips open. The ape laws. All of them start with no.
+R THE DESERT PLANET ROOM | for Dune: a desert planet with giant sandworms | ruins | PixelSand
+H Sand Walker Sylvia Stapes | F1s | Don't walk in a rhythm! The worm will hear you! Walk funny! Wiggle! Hop! Shuffle! Everyone walks funny here! I've always walked funny!
+G The giant worm | grow | sph | PixelSand | A huge round mouth grows up out of the sand. It's got a lot of teeth.
+G The thumper | shake | cyl | Metal | A metal stake in the sand thumps up and down. Thump. Thump. Something's coming.
+S THE WATER SAVING SUIT ROOM | a suit that saves every drop | lab | DoxieBrown
+H Suit Seamstress Zelda Zygoma | F1o | It saves every drop of your water! Every drop! I made one for a skeleton! Nothing to save! It's just a nice suit now!
+G The water bottle | drop | cyl | Glass | One single drop of water falls from the ceiling into a bottle. Precious.
+G The spice cloud | grow | sph | GlowOrange | A little orange cloud of glittering spice grows and sparkles.
+R THE GALAXY GUIDE ROOM | for The Hitchhiker's Guide to the Galaxy: a guidebook to the whole galaxy | space | GiftGreen
+H Towel Carrier Tamara Tegmen | F1k | Always know where your towel is! It's the most useful thing in the universe! And stay calm! The book says so on the front! In big friendly letters!
+G The towel | flip | cube | GiftBlue | A blue towel flips over a skeleton's shoulder. Always know where it is.
+G The sad robot | shake | cap | Metal | A metal robot with a big head shakes and sighs. Nobody ever asks how it's feeling.
+S THE WHALE AND FLOWERPOT ROOM | a whale and a bowl of flowers, falling | space | PoolBlue
+H Falling Watcher Felicity Fontanelle | F1s | Something made a whale appear in the sky! And a bowl of flowers! They both started falling! The whale had lots of thoughts! The flowers just thought oh no, not again!
+G The falling whale | drop | sph | PoolBlue | A blue whale drops slowly through the room, thinking about the ground.
+G The bowl of flowers | drop | cyl | GemPink | A bowl of pink flowers drops past. It's done this before. It's not happy.
+R THE RAINY CITY ROOM | for Blade Runner: a rainy neon city in the future | neon | DarkGlowPink
+H Noodle Bar Nigel Nuchal | M2g | It's always raining! It's always night! There's neon everywhere! I just want some noodles! Lots of noodles! A big bowl!
+G The neon sign | flip | cube | DarkGlowPink | A pink neon sign flips round and buzzes, half the letters missing.
+G The paper unicorn | spin | cap | Paper | A little folded paper animal spins on the floor. Somebody was here.
+S THE ROOFTOP IN THE RAIN | where the final speech happens | neon | DarkGlowCyan
+H Speech Maker Sebastian Spine | M3s | I've got a big speech! About everything I've seen! It goes on a bit! Most of it is the inside of a cupboard! A hundred years of cupboard!
+G The rain | drop | cyl | PoolBlue | A sheet of rain falls down from the ceiling. Everybody looks very moody.
+G The white dove | fly | sph | GemWhite | A white dove flies up out of somebody's hands and away into the sky.
+R THE SPACE FLEET ROOM | for Battlestar Galactica: a ship full of people searching for a home | space | Metal
+H Fleet Captain Fiona Fossa | F1o | The whole fleet! Every ship left! We're looking for a planet! It's called Earth! We've never seen it! We don't know where it is! We're very lost! Very brave!
+G The starship | slide | cube | Metal | A big grey starship slides slowly across the room, with lots of little ships around it.
+G The glowing red robot eye | spin | sph | GlowRedEye | A red light moves from side to side, back and forth, looking.
+S THE PILOT READY ROOM | where the pilots play cards before launch | stage | GiftBlue
+H Card Shark Clarissa Cochlea | F1k | Cards! Cards! Cards! Every pilot plays! Between missions! I've won all the money! There's no shops! In space! What do I spend it on?
+G The playing card | flip | cube | Paper | A playing card flips over. It's a good hand. Don't show your face.
+G The launch light | grow | cyl | GlowRed | A red launch light glows brighter. Pilots, to your ships!

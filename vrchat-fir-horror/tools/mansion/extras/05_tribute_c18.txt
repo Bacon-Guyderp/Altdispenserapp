@@ -1,0 +1,72 @@
+@ THE HILLTOP SINGING ROOM
+Goatherd | M2n | Yodel-ay! Goats everywhere! Yodel!
+Puppet Maker | F1k | Little goat puppets. For a puppet show.
+@ THE SEVEN CHILDREN STAIRS
+Sailor Suit Tailor | F1s | Seven sailor suits. Seven sizes. Very neat.
+Banister Slider | M3s | Wheee! Down the banister! Whee!
+@ THE HOT ROD ROOM
+Mechanic | M2g | Flames on the side. Very important. Very fast.
+Milkshake Waiter | F1o | Two straws! One milkshake! Very romantic!
+@ THE DRIVE-IN CINEMA
+Car Hop | F1k | On roller skates! With a tray! Mind the cars!
+Projector Man | M2s | Change the reel! Quick! The film's stopped!
+@ THE OPERA HOUSE ROOM
+Ballet Girl | F1s | I dance. I watch. I see a shadow. Eek.
+Theatre Owner | M3k | The chandelier fell again! The insurance won't cover it!
+@ THE UNDERGROUND LAKE
+Candle Lighter | M2n | Four hundred candles. Every night. Very hot.
+Monkey Music Box | F1o | I play a song. I'm a monkey. With cymbals.
+@ THE ALLEY CATS ROOM
+Leg Warmer Knitter | F1k | Stripy leg warmers. For cats. Very popular.
+Rubbish Collector | M3s | Don't take the tyres! The cats live in them!
+@ THE JUNKYARD MOON
+Old Theatre Cat | M2g | Back in my day, I played the stage! Every night!
+Railway Cat | F1s | The train can't leave till I say. I'm in charge.
+@ THE GREEK ISLAND ROOM
+Wedding Guest | F1o | Which one's the dad? That one? That one? All three?
+Goat | M2s | Baa. Another wedding. Baa.
+@ THE TAVERNA
+Plate Supplier | M3k | Smash! More plates! Smash! More plates!
+Bouzouki Player | F1k | Twang twang. Everybody dance!
+@ THE HISTORY RAP ROOM
+Ink Mixer | F1s | More ink! More ink! He's writing again!
+History Teacher | M2n | It's all true! Mostly! The rapping's new.
+@ THE KING'S BOX
+Cushion Holder | M2g | The crown sits on me. I'm very important.
+Royal Taster | F1o | Is it poisoned? No. Is it tea? Yes.
+@ THE BARRICADE ROOM
+Flag Waver | M3s | Red flag! Wave it! Higher!
+Street Urchin | F1k | I'm little! I'm brave! I'm fetching bullets!
+@ THE INNKEEPER'S CELLAR
+Innkeeper's Wife | F1s | He's a crook! I'm a crook! We're both crooks!
+Guest | M2s | Twelve pounds for a candle? Twelve?
+@ THE ROCK SCHOOL ROOM
+Drummer Kid | F1o | Bang! Crash! Boom! I'm in a band!
+Band Manager | M3k | I'm nine. I'm the manager. I've got a clipboard.
+@ THE TEACHERS' LOUNGE
+Coffee Machine | M2n | Bubble bubble. Coffee. Bubble. More coffee.
+Supply Teacher | F1k | I'm only here today. I've seen nothing. Nothing.
+@ THE HIGH SCHOOL GYM ROOM
+Coach | M2g | Basketball practice! Not singing practice! Basketball!
+Cheerleader | F1s | Go team! Go team! Go singing team!
+@ THE DRAMA CLUB
+Lighting Kid | M3s | Spotlight on! Spotlight off! Pink filter!
+Costume Rack | F1o | Sequins, sequins, more sequins. And a hat.
+@ THE SHOW CHOIR ROOM
+Slushy Maker | F1k | Red, blue, green. Every flavour. Every face.
+Choir Pianist | M2s | Play it again. And again. From the top!
+@ THE COACH'S OFFICE
+Cheerleader | F1s | Higher! Higher! She shouts it. We jump.
+Megaphone Repairer | M2n | Third megaphone this week. She broke them all.
+@ THE BLACK SUITS BAND ROOM
+Mall Manager | M3k | They drove through my shopping centre! Again!
+Diner Waitress | F1o | Chicken? Toast? Coffee? Come back any time, boys.
+@ THE INSTRUMENT SHOP
+Trumpet Tester | M2g | Toot! Lovely! Toot! Lovely!
+Guitar Tuner | F1k | Twang. Too high. Twang. Too low. Twang. Lovely.
+@ THE RAINY STREET ROOM
+Policeman | M2s | Excuse me, sir. Why are you dancing in the rain?
+Umbrella Seller | F1s | Umbrellas! Get your umbrellas! He's not using his!
+@ THE TALKING PICTURES STUDIO
+Voice Coach | F1o | Round tones. Round tones. Not squeaky. Round.
+Silent Film Star | M3s | I don't need to talk. I've got a face.

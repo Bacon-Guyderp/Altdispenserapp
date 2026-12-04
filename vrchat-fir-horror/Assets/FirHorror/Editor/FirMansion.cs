@@ -439,7 +439,7 @@ public static partial class FirCheckBuilder
         bool secretRoom = r.kind != 'R';
         float sx = secretRoom ? w / 4f : w / 7f, sz = RoomD / 8f;
         Func<float, float, Vector3> P = (x, z) => V(x * sx, 0, z * sz);
-        string game = r.kind == 'R' && !foyer ? GameFor(r) : null;   // every room but the foyer and the secret rooms has a game
+        string game = r.kind == 'R' && !foyer ? GameFor(r) : null;   // a game only where one suits the room (never the foyer or a secret room)
         int g = doorSide == 1 ? -1 : 1;                     // the games go along the side away from any secret door
         int gs = game != null ? g : 0;
 
@@ -1084,6 +1084,22 @@ public static partial class FirCheckBuilder
         Box(g, "Board", V(0, 1.75f, 0.02f), V(1.7f, 1.8f, 0.03f), M("Board"), false);
         Text("Title", g, V(0, 2.5f, -0.01f), Quaternion.identity, V2(1.6f, 0.25f), 0.15f, "<b>THE MANOR DIRECTORY</b>").color = new Color(1f, 0.85f, 0.45f);
         Text("Sub", g, V(0, 2.32f, -0.01f), Quaternion.identity, V2(1.6f, 0.15f), 0.07f, "press to go straight there (or take the stairs)").color = new Color(0.8f, 0.8f, 0.8f);
+        if (dests.Count > 14)
+        {
+            // a lot of places (the tall tribute wing): three columns of smaller buttons on a taller, wider board that
+            // still fits the landing's south wall (x 26.6 to 30.4: past that is the sign wall over the walkway)
+            int cols = 3, rows = (dests.Count + cols - 1) / cols;
+            float dy = Mathf.Min(0.22f, 2.2f / rows);
+            var board = g.Find("Board");
+            board.localPosition = V(0, 1.6f, 0.02f); board.localScale = new Vector3(3.7f / 1.7f, 2.9f / 1.8f, 1f);
+            g.Find("Title").localPosition = V(0, 2.92f, -0.01f); g.Find("Sub").localPosition = V(0, 2.77f, -0.01f);
+            for (int i = 0; i < dests.Count; i++)
+            {
+                int col = i / rows, row = i % rows;
+                TeleportButton(g, dests[i].Key, V((col - 1) * 1.22f, 2.6f - row * dy, -0.03f), Vector3.back, dests[i].Value, V(1.15f, dy - 0.03f, 0.06f));
+            }
+            return;
+        }
         bool two = dests.Count > 7;   // two columns when there are a lot of places
         if (two) { g.Find("Board").localScale = new Vector3(1.75f, 1f, 1f); }
         for (int i = 0; i < dests.Count; i++)

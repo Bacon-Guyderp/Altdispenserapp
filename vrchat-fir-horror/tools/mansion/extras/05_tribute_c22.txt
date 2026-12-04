@@ -1,0 +1,72 @@
+@ THE TUNING GARAGE ROOM
+Car Polisher | M2s | Very shiny. Shinier. Shiniest.
+Collector | F1s | Nine hundred cars. I drive the little blue one.
+@ THE LICENCE TEST TRACK
+Nervous Learner | M3s | Is that the box? Is that the box? I've gone past the box.
+Cone Setter | F1o | Cones up. Cones knocked. Cones up.
+@ THE STREET RACE ROOM
+Police Driver | M2g | I'll catch you! Next time! I always say next time!
+Traffic Light | F1k | Red. They don't stop. Red. They don't stop.
+@ THE BODY SHOP
+Paint Mixer | M2n | Lime green with purple flames. As you asked.
+Neon Installer | F1s | Underneath the car! Neon! Glowing! Lovely!
+@ THE OPEN ROAD FESTIVAL ROOM
+Angry Farmer | M3k | My barn! My hedge! My cows!
+Photographer | F1o | Pose the car! Sunset! Click!
+@ THE FESTIVAL STAGE
+Crowd Surfer | M2s | Up! Over! Down! Lovely crowd!
+Wristband Checker | F1k | Wristband? Thank you. Wristband? Thank you.
+@ THE KART BANDICOOT ROOM
+Track Marshal | M2g | Mind the crates! Mind the crabs! Mind the sea!
+Crab | F1s | Snap! I'm in the way. Snap!
+@ THE TROPHY GIRL'S TENT
+Gem Polisher | F1o | Red gem. Green gem. Blue gem. Every gem.
+Time Trial Fan | M3s | Beat the time! By one second! Again!
+@ THE ZERO GRAVITY RACE ROOM
+Sky Track Builder | F1k | No barriers. Saves money. Bad for drivers.
+Falling Driver | M2n | Still falling. Still falling. Hello.
+@ THE PIT AREA
+Shield Mechanic | M3k | Fix the shields. Fast. Very fast.
+Spectator | F1s | They're too fast! I can't see them!
+@ THE CRASH JUNCTION ROOM
+Bus Driver | M2s | Why do they all crash into my bus?
+Slow Motion Camera | F1o | Crunch. Ver. Y. Slow. Ly.
+@ THE JUNKYARD OF WRECKS
+Crane Driver | M2g | Pick up. Drop. Pick up. Drop.
+Scrap Dealer | F1k | Half a car! Half price!
+@ THE LOOP TRACK ROOM
+Loop Tester | M3s | Round! And round! And off!
+Builder's Apprentice | F1s | Another loop? More loops! Always loops!
+@ THE GHOST CAR ROOM
+Stopwatch | F1o | Tick. Point zero one behind. Tick.
+Ghost Fan | M2n | My ghost is my best friend. And my enemy.
+@ THE BIG HEAD BASKETBALL ROOM
+Net Replacer | M3k | Another net! On fire! Again!
+Mascot | F1k | Big head! Bigger head! Biggest head!
+@ THE COMMENTARY BOX
+Sound Engineer | M2s | Turn him down! Turn him down! He's too loud!
+Tea Lady | F1s | A cup of tea? QUIET, please! Sorry. Tea?
+@ THE BALANCE BOARD ROOM
+Step Counter | M2g | Ten thousand steps. On the spot.
+Mii Maker | F1o | Big glasses. Little nose. That's you!
+@ THE YOGA MAT CORNER
+Incense Lighter | M3s | Calm smells. Calm thoughts. Calm bones.
+Wobbly Student | F1k | I'm balancing! I'm not balancing!
+@ THE RING WORKOUT ROOM
+Ring Voice | F1s | Good job! Keep going! You're doing great!
+Sweaty Knight | M2n | Ten more squats! Then the dragon!
+@ THE SMOOTHIE BAR
+Fruit Chopper | M3k | Chop chop chop. Into the blender.
+Straw Supplier | F1o | Big straws for thick smoothies.
+@ THE FLIGHT SCHOOL ROOM
+Wind Sock | M2s | Wind's that way. I point at it.
+Parachute Folder | F1k | Fold it neatly. Very neatly. Please.
+@ THE INSTRUCTOR'S OFFICE
+Glazier | M2g | Another window. Another landing.
+Report Writer | F1s | Landed in the lake. Two points. For the splash.
+@ THE SNOWBOARD PEAK ROOM
+Lift Operator | M3s | Up you go! Back down! Up again!
+Snow Machine | F1o | Fresh snow! All night! Lovely powder!
+@ THE HOT CHOCOLATE HUT
+Marshmallow Counter | F1k | Three marshmallows each. Four if you're nice.
+Glove Dryer | M2n | Soggy gloves. On the radiator. Steam.

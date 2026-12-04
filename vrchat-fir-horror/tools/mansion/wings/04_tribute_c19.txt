@@ -1,0 +1,97 @@
+FLOOR THE ROBOTS AND MACHINES FLOOR | stripe:#d8e0e8 | metal:#5a6070
+R THE GIANT METAL FRIEND ROOM | for The Iron Giant: a boy befriends a huge robot from space | farm | Metal
+H Scrap Feeder Silvio Sacrum | M2n | He eats metal! Cars! Tractors! Railway lines! I took him to the scrapyard! He had a feast! He said thank you! With his mouth full! Rude! Lovely though!
+G The giant hand | grow | cube | Metal | A huge metal hand grows up out of the floor, very gently, and opens.
+G The squashed car | drop | cube | GiftRed | A little red car drops from the ceiling, half eaten. Somebody had a snack.
+S THE SCRAPYARD | the robot's favourite restaurant | crates | Metal
+H Scrapyard Owner Sabine Sternum | F1k | Best food in town! If you're made of metal! He comes every night! He eats a fridge! A bike! A sign! He leaves a tip! It's a bolt! Very kind!
+G The metal pile | grow | cube | Metal | A pile of scrap grows higher. Dinner for a giant.
+G The tasty sign | flip | cube | GlowRed | A road sign flips over. A big bite's missing from the corner.
+R THE SOFT ROBOT ROOM | for Big Hero 6: a big soft inflatable healthcare robot | lab | GemWhite
+H Fist Bumper Fiona Fibula | F1s | He's soft! He's huggy! He's a nurse! He asks how much it hurts! I said not at all! I'm bones! He gave me a plaster anyway!
+G The inflatable robot | grow | cap | GemWhite | A soft white robot inflates bigger and bigger, very gently.
+G The plaster | pop | cube | GlowYellow | A little sticking plaster pops onto a skeleton's elbow. Better.
+S THE MICROBOT LAB | tiny robots that build anything | lab | Black
+H Microbot Sweeper Magnus Metacarpal | M3k | A million tiny robots! They join up! They make a bridge! A wall! A hand! Then they fall apart! All over the floor! I sweep them up! A million!
+G The microbot swarm | grow | cube | Black | A swarm of tiny black robots grows into the shape of a hand.
+G The headband | spin | cyl | Metal | A metal headband spins on a stand. Think it, and the robots do it.
+R THE ALIVE ROBOT ROOM | for Short Circuit: a robot gets struck by lightning and comes alive | stage | Metal
+H Lightning Watcher Lorenzo Lacrimal | M2g | Lightning hit him! He came alive! He wanted to read everything! Every book! In a minute! I read a book in a minute! It was a very short book!
+G The robot head | spin | cube | Metal | A robot head with big eyes spins round, curious about everything.
+G The lightning bolt | grow | cube | GlowYellow | A yellow lightning bolt grows down from the ceiling. Zap! Alive!
+S THE BUTTERFLY MEADOW | the robot learns about squashing things | garden | GemPink
+H Grasshopper Mourner Gwendolyn Glabella | F1o | He squashed a grasshopper! By accident! He was very upset! He learned! He learned that squashing is forever! I told him I'm fine! I've been squashed loads!
+G The grasshopper | pop | cap | GiftGreen | A green grasshopper pops up out of the grass and bounces away. Alive!
+G The butterfly | fly | cube | GemPink | A pink butterfly flies past and lands on a robot's finger.
+R THE POLICE ROBOT ROOM | for RoboCop: a police officer rebuilt as a cyborg | office | Metal
+H Desk Sergeant Delphine Dens | F1k | He's half robot! He's got a gun in his leg! He walks very slowly! Clunk! Clunk! He's very good at his job! He scares the photocopier!
+G The leg holster | flip | cube | Metal | A metal leg flips open and a little drawer comes out. There's a sandwich in it.
+G The helmet visor | grow | cube | Black | A black visor grows across a silver helmet. Scanning.
+S THE STAIR ROBOT ROOM | the big robot that can't do stairs | ruins | Concrete
+H Stair Watcher Sullivan Spine | M3s | It's huge! It's got big guns! It's very scary! Then it gets to the stairs! It can't do stairs! It falls over! It kicks its legs! Very sad!
+G The big robot | shake | cube | Metal | A big two-legged robot shakes at the top of the stairs. It's not going to make it.
+G The stairs | grow | cube | Concrete | A short flight of stairs grows out of the floor. The robot's worst enemy.
+R THE GIANT MECH ROOM | for Pacific Rim: giant robots fight sea monsters | water | Metal
+H Mech Pilot Morwenna Mandible | F1s | It takes two pilots! They share their brains! I tried! With my friend! We shared our brains! There's nothing in mine! He was very confused!
+G The giant robot fist | grow | cube | Metal | A giant metal fist grows out of the sea, ready to punch.
+G The sea monster | grow | cap | DarkGlowCyan | A huge glowing sea monster rises out of the water. Very big teeth.
+S THE MONSTER LAB | two scientists study monster bits | lab | DarkGlowCyan
+H Monster Scientist Montgomery Medial | M2s | I study the monster bits! In jars! The other scientist does maths! We argue! He says numbers! I say brains! We're both right!
+G The monster jar | shake | cyl | DarkGlowCyan | A jar of glowing monster bits shakes. It's still moving.
+G The chalkboard | flip | cube | Board | A chalkboard flips over, covered in maths. The answer is: big monster.
+R THE RESCUE ROCKETS ROOM | for Thunderbirds: a family of puppets with rescue rockets | space | GiftBlue
+H Puppet Pilot Phineas Pterion | M3k | The puppets fly rockets! They rescue people! From oil rigs! Space! The bottom of the sea! You can see the strings! Nobody minds! I've got strings too! On my hoodie!
+G The rescue rocket | fly | cyl | GiftBlue | A blue rescue rocket flies up out of a swimming pool that slides open.
+G The sliding pool | slide | cube | PoolBlue | A swimming pool slides aside. Something's launching underneath.
+S THE PINK CAR GARAGE | the lady agent's pink car | crates | GemPink
+H Chauffeur Constance Coccyx | F1o | I drive the pink car! Six wheels! Very long! The lady agent sits in the back! With tea! I drive! It's got guns in the headlights! Very posh!
+G The pink car | slide | cube | GemPink | A very long pink car with six wheels slides into the garage.
+G The teacup | spin | cyl | Porcelain | A dainty teacup spins on a tray in the back seat.
+R THE FLYING CAR ROOM | for Chitty Chitty Bang Bang: a magical car that flies and floats | garden | GiftRed
+H Car Inventor Cornelius Coracoid | M2n | It's an old racing car! I fixed it! It flies! It floats! It sings! Well. It goes bang bang! That's why it's called that! Very noisy!
+G The flying car | fly | cube | GiftRed | A big old red car flies across the room with its wings out.
+G The sweet that whistles | shake | cyl | GemPink | A sweet shakes and whistles. Dogs come running from everywhere.
+S THE CHILD CATCHER'S CAGE | the scary man with a long nose who catches children | ruins | Black
+H Cage Breaker Cordelia Cranium | F1k | He's got a big nose! He sniffs out children! There aren't any children in this town! He's very bored! I'm here! I'm a skeleton! He sniffed me! Nothing!
+G The cage wagon | slide | cube | Black | A black cage on wheels slides past. It's empty. Thank goodness.
+G The lollipop | spin | cyl | GiftRed | A huge red lollipop spins on a stick. It's a trap.
+R THE TALKING CAR ROOM | for Knight Rider: a smart talking car that helps fight crime | neon | Black
+H Car Talker Kerensa Kyphosis | F1s | The car talks! It's very clever! It drives itself! It's got a red light on the front that goes left and right! I've got a red light too! A bike light! On my skull!
+G The scanning light | slide | cube | GlowRedEye | A red light slides left and right along the front of a black car. Whoosh. Whoosh.
+G The turbo button | pop | cyl | GlowRed | A red button pops up marked TURBO. Press it. The car jumps over a lorry.
+S THE MOBILE GARAGE | the car lives in the back of a lorry | crates | Metal
+H Lorry Driver Leopold Lumbar | M3s | The car drives into the lorry! On a ramp! While we're moving! On the motorway! Very dangerous! I just drive the lorry! I don't look in the mirror!
+G The ramp | grow | cube | Metal | A metal ramp grows out of the back of a lorry. In you come.
+G The toolbox | shake | cube | GiftRed | A red toolbox rattles. The clever car needs a service.
+R THE LOVE BUG ROOM | for Herbie: a little white car with a mind of its own | stage | GemWhite
+H Racing Car Wash Rosalind Rib | F1o | He's a little white car! With a number on the side! He's got feelings! He sulks! He squirts oil at people he doesn't like! He squirted me! I'm shiny now!
+G The little white car | slide | cube | GemWhite | A little white car slides across with a number on the door, flashing its lights.
+G The oil squirt | grow | sph | Black | A little puddle of oil grows on the floor. Somebody upset the car.
+S THE RACE TRACK PITS | the little car wins every race | stage | GlowRed
+H Pit Crew Patrick Pubis | M2g | Every race! Nobody thinks he'll win! He's small! He's old! He wins! He jumps! He drives on two wheels! He climbs walls! I just change the tyres!
+G The two-wheeler | flip | cube | GemWhite | A little white car flips up onto two wheels and drives along like that.
+G The chequered flag | spin | cube | Board | A chequered flag spins. He won again.
+R THE ROBOT FIGHT ARENA | for Robot Wars: homemade robots fight in an arena | arcade | Metal
+H Robot Builder Barnaby Bicipital | M3k | I built a robot! In my shed! With a flipper! It got flipped! On its back! First fight! It's still on its back! In the shed! I'm proud anyway!
+G The flipper robot | flip | cube | GlowRed | A little red wedge robot flips another robot clean over.
+G The pit | drop | cube | Black | A trapdoor in the arena floor drops open. Push them in!
+S THE HOUSE ROBOTS' GARAGE | the big robots that guard the arena | crates | GlowYellow
+H Garage Mechanic Gretel Glenoid | F1s | The big robots guard the edges! If you go near, they grab you! Or burn you! Or saw you! They're lovely when they're switched off! Like puppies!
+G The circular saw | spin | cyl | Metal | A circular saw spins on a big yellow robot. Don't go near the edge.
+G The flame jet | grow | cyl | GlowFlame | A flame jet grows out of the floor of the arena. Hot!
+R THE GIANT SUIT ROOM | for Gundam: giant robot suits piloted by teenagers | space | GemWhite
+H Model Kit Builder Mitchell Malleolus | M2s | I build the model kits! Little plastic robots! Every piece! In order! I've built nine hundred! My shelves are full! My bed is full! I sleep on the floor!
+G The giant suit | grow | cube | GemWhite | A tall white robot suit with blue and red bits grows up to the ceiling.
+G The beam sword | spin | cyl | DarkGlowPink | A glowing pink beam sword spins in a giant robot hand.
+S THE MODEL KIT SHOP | the shop that sells plastic robot kits | crates | Cardboard
+H Kit Seller Kitty Kneecap | F1k | Big kits! Little kits! Kits for beginners! Kits with a thousand pieces! Kits with no instructions! That's the expert kit! Good luck!
+G The kit box | pop | cube | Cardboard | A model kit box pops open. A thousand little plastic pieces.
+G The glue tube | shake | cyl | GemWhite | A tube of glue shakes. Don't get it on your fingers. Too late.
+R THE FIVE LIONS ROOM | for Voltron: five robot lions join together into one giant robot | space | GiftBlue
+H Lion Pilot Lionel Lambda | M3s | Five lions! Five pilots! They join up! Arms! Legs! Body! Head! A big robot! I asked to join! They said there's only five lions! I said I'm a skeleton! I can be the bones!
+G The robot lion | pop | cap | GiftRed | A red robot lion pops up and roars. It's the right arm.
+G The giant sword | grow | cube | Metal | A huge sword grows out of a giant robot's hand. Time to finish it.
+S THE LION HANGAR | where the five lions wait | space | Metal
+H Hangar Chief Henrietta Hamate | F1o | Black lion in the middle! Red! Green! Blue! Yellow! Each one sleeps in its own bay! They purr! Very big purr! Very loud!
+G The yellow lion | shake | cap | GlowYellow | A big yellow robot lion shakes and purrs in its sleep.
+G The launch tube | slide | cyl | Metal | A launch tube slides open. A lion's ready to go.

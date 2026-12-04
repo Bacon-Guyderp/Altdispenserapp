@@ -1,0 +1,72 @@
+@ THE BOARD GAME PARTY ROOM
+Coin Counter | M2n | Ten coins for the star. I've got nine. I always have nine.
+Friendship Mender | F1o | Sorry. Sorry. Shake hands. Sorry. It's every game.
+@ THE MINIGAME LOUNGE
+Controller Fixer | M3s | Another button pushed right through. Very strong thumbs.
+Scoreboard Holder | F1k | I hold up the winner's name. It's never the same one twice.
+@ THE MOTION SPORTS ROOM
+Golf Swinger | M2g | I swing very slowly. Just a tap. It's mostly a wrist game.
+Boxing Fan | F1s | You have to hold both arms up. Like this. Then punch. Then fall over.
+@ THE TELLY REPAIR SHOP
+Strap Salesman | M3k | Wrist straps! Get your wrist straps! Save your telly!
+Screen Cleaner | F1o | Fingerprints, all over the screen. And one big crack.
+@ THE DANCE ALONG ROOM
+Backup Dancer | M2s | I'm the one in the back. Doing the same moves. Smaller.
+Song Picker | F1k | Play the one with the clapping! Everybody likes clapping!
+@ THE SWEATY TOWEL ROOM
+Fan Waver | M2n | Wave, wave, wave. Feel better? Wave, wave.
+Recovery Nurse | F1s | Lie down. Feet up. You danced eleven songs in a row.
+@ THE PLASTIC GUITAR ROOM
+Roadie | M3s | Carry the guitar, plug in the guitar, tune the guitar. It's plastic. It doesn't tune.
+Air Drummer | F1o | No drums today. So I play the air. Ba-dum tss.
+@ THE SPEAKER TOWER
+Ear Muff Lender | F1k | Very loud in here. Borrow some ear muffs. I haven't got ears. Still.
+Cable Untangler | M2g | Every cable in a knot. Every one. I untangle them every night.
+@ THE DANCE MAT ROOM
+High Scorer | F1s | That's my name at the top. Three letters. B-O-N.
+Mat Cleaner | M3k | So many feet. So much stomping. I scrub the arrows.
+@ THE ARCADE CHANGE MACHINE
+Token Taster | M2s | Is it real? Bite it. Ow. It's real.
+Prize Counter | F1o | Ten thousand tickets for a rubber spider. Bargain.
+@ THE FALLING SWEETS ROOM
+Sweet Shop Keeper | F1k | All the colours of sweet! Don't eat them. They're for matching.
+Level Planner | M2n | Level forty's hard on purpose. Sorry.
+@ THE LIVES WAITING ROOM
+Magazine Reader | M3s | Old magazines. Very old. One's from last century.
+Hopeful Player | F1s | Twelve minutes. Eleven. I can see it ticking.
+@ THE GLITTERING GEMS ROOM
+Excellent Voice | M2g | Marvellous! Splendid! Tremendous! I've got three words. I use them well.
+Gem Sorter | F1o | Purple with purple. Blue with blue. Swap, swap, shine.
+@ THE GEM CUTTER'S BENCH
+Apprentice Cutter | F1k | Sixty-four sides. I've done sixty-three. I lost count.
+Sparkle Inspector | M3k | Hold it to the light. Sparkly. Pass.
+@ THE MINE FIELD ROOM
+Number Painter | F1s | One, two, three. I paint the little numbers. In different colours.
+Brave Clicker | M2s | Click the middle first. Always the middle. It's never safe.
+@ THE FLAG FACTORY
+Pole Cutter | M2n | Every flag needs a pole. Every pole needs cutting. Snip.
+Red Dye Mixer | F1o | Red, red, red. The only colour a flag comes in.
+@ THE CARD STACKING ROOM
+Shuffler | M3s | Shuffle, shuffle, deal. Shuffle, shuffle, deal.
+Red On Black Fan | F1k | Red on black, black on red. Never red on red. Never.
+@ THE MISSING ACE ROOM
+Card Archaeologist | F1s | I dig through the pile. Carefully. The ace is down here somewhere.
+King Mover | M2g | The king's sitting on it. Move the king. Gently.
+@ THE LITTLE PEOPLE HOUSE ROOM
+Pool Ladder Fitter | M3k | Every pool needs a ladder. I fit the ladders. People forget the ladders.
+Wall Builder | F1o | Every house needs four walls. And a door. People forget the door.
+@ THE SPEECH BUBBLE ROOM
+Translator | M2s | Bibble wib means hello. I think. Or goodbye. Or pizza.
+Gossip | F1k | Did you hear? The skeleton next door bought a new sofa. Green.
+@ THE CITY PLANNER ROOM
+Road Layer | M2n | Roads, roads, roads. Everyone wants a road. Nobody wants it near them.
+Monster Spotter | F1s | Monster on the north side! Everybody to the south side!
+@ THE TAX OFFICE
+Rubber Stamper | M3s | Approved. Approved. Approved. Rejected. That one had a doodle on it.
+Grumpy Citizen | F1o | Too high! Too high! The taxes are too high! Also fix my road.
+@ THE LITTLE WALKERS ROOM
+Job Hander | F1k | Digger. Builder. Floater. Blocker. Everyone gets a job.
+Cliff Watcher | M2g | Here comes one. Off the edge. Oh no. Here comes another.
+@ THE EXIT DOOR
+Tea Maker | F1s | Kettle's on. They'll be thirsty. All that walking.
+Head Counter | M3k | Ninety-five, ninety-six, ninety-seven. That's all of them.

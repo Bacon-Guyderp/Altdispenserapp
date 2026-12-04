@@ -1,0 +1,97 @@
+FLOOR THE PARTY AND PUZZLE GAMES FLOOR | stripe:#f8e8f0 | checker:#ffffff
+R THE BOARD GAME PARTY ROOM | for Mario Party: roll the dice, steal the star, lose all your friends | party | GiftGold
+H Dice Roller Delphine Dens | F1s | I rolled a ten! I landed on the star! Then my best friend stole it with a ghost! We're not friends any more! We're playing again tomorrow!
+G The dice block | spin | cube | GlowYellow | A big dice block spins in the air. Hit it! It's a one. It's always a one.
+G The stolen star | fly | cap | GlowGold | A golden star flies out of one skeleton's hands and into another's. Very rude.
+S THE MINIGAME LOUNGE | where they play the little games between turns | arcade | GiftBlue
+H Button Masher Mungo Malar | M3k | Press A as fast as you can! Faster! I broke the button! I broke three controllers! I won the minigame!
+G The mashed button | pop | cyl | GlowRed | A big red button pops up and down, pressed four hundred times a second.
+G The bonus star | grow | cap | GlowGold | A star grows on a pedestal: the bonus star for walking the most. That was me.
+R THE MOTION SPORTS ROOM | for Wii Sports: swing your arm to play tennis, bowling and boxing | stage | GemWhite
+H Living Room Bowler Belinda Bicipital | F1o | I swung so hard I let go of the controller! It went through the telly! I bowled a strike though! Worth it!
+G The tennis ball | fly | sph | GlowYellow | A tennis ball flies back and forth across the room with no one holding a racket.
+G The wrist strap | spin | cyl | GemWhite | A white wrist strap spins round. Always wear the wrist strap. Always.
+S THE TELLY REPAIR SHOP | where the broken tellies come for fixing | machines | Glass
+H Telly Fixer Tristan Trapezoid | M2n | Another one through the screen. Bowling, I expect. It's always bowling. I've fixed nine hundred tellies. Wear the strap.
+G The broken telly | shake | cube | Glass | A telly shakes, crackles, and a little cracked screen flickers on.
+G The spare screen | slide | cube | Glass | A fresh glass screen slides in from the back. Good as new.
+R THE DANCE ALONG ROOM | for Just Dance: copy the dancer on the screen | party | GlowGreen
+H Copy Dancer Coral Coronoid | F1k | The dancer on the screen does a move! I copy it! I'm a bit late! I'm always a bit late! I'm a perfect dancer, just one second behind!
+G The dancer on the screen | flip | cube | GlowGreen | A big screen flips round and a glowing dancer strikes a pose. Copy it!
+G The perfect star | pop | cap | GlowGold | A gold star pops up: PERFECT! It wasn't. It was close.
+S THE SWEATY TOWEL ROOM | you'll need a lie down after | bedroom | GemWhite
+H Towel Folder Tobias Talon | M2g | Every dancer comes in here after. Face down on the floor. I hand out towels. I've never seen anyone sweat this much. I haven't got sweat glands.
+G The towel | drop | cube | GemWhite | A fluffy towel drops down from the ceiling onto a puffed-out skeleton.
+G The water bottle | shake | cyl | PoolBlue | A water bottle shakes and sloshes. Have a drink. You deserve it.
+R THE PLASTIC GUITAR ROOM | for Guitar Hero: five coloured buttons and a lot of rock | stage | GiftRed
+H Coloured Button Colin Condyle | M3s | Green, red, yellow, blue, orange! That's the whole guitar! I can play it on expert! Give me a real guitar and I can't play anything!
+G The plastic guitar | spin | cube | GiftRed | A plastic guitar spins round on a stand, all five coloured buttons glowing.
+G The star power | grow | sph | GlowWarm | A glowing ball of star power grows. Tip the guitar up! Rock out!
+S THE SPEAKER TOWER | the big speakers at the back | machines | Black
+H Speaker Stacker Sadie Sacrum | F1s | Turn it up to eleven! There's no eleven! I drew one on! It goes to eleven now! Well. It says eleven.
+G The amplifier | shake | cube | Black | A big black amplifier shakes and hums and goes up to eleven.
+G The volume knob | spin | cyl | Metal | A volume knob turns. And turns. And turns. There's no end to it.
+R THE DANCE MAT ROOM | for Dance Dance Revolution: step on the arrows in time | arcade | GlowGreen
+H Arrow Stomper Annabel Atlas | F1o | Up! Down! Left! Right! Right! Up! Left! Down! Jump! Both at once! My feet are a blur! A bony blur!
+G The arrow panel | pop | cube | PadUp | An arrow panel pops up out of the floor and lights up. Step on it now!
+G The bar | grow | cyl | Metal | A metal bar grows out of the wall behind the mat, for grabbing when you get tired.
+S THE ARCADE CHANGE MACHINE | where the coins come from | arcade | Brass
+H Coin Changer Clarence Cubital | M2s | Note in, coins out. Note in, coins out. They play one song and come back for more. I've given out a million coins. My hands are coin-shaped.
+G The coin | drop | cyl | GlowGold | A gold coin drops out of a slot with a lovely clink.
+G The change machine | shake | cube | Metal | A change machine shakes and gurgles and gives you eleven coins instead of ten.
+R THE FALLING SWEETS ROOM | for Candy Crush: match three sweets and they disappear | party | GemPink
+H Sweet Swapper Sukie Sternum | F1k | Swap the red one! Three in a row! Pop! Now there's a stripy one! Swap that! Everything's exploding! I've been on level forty for a year!
+G The striped sweet | spin | cyl | CaneRed | A red and white striped sweet spins, ready to clear a whole row.
+G The jelly square | shake | cube | GemPink | A pink jelly square wobbles. Clear the sweets on top of it! Twice!
+S THE LIVES WAITING ROOM | out of lives? wait here half an hour | office | Seat
+H Clock Watcher Constance Cornu | F1s | Out of lives. Next life in twenty-nine minutes. I'll wait. I'm very good at waiting. I've waited a hundred years. I can do twenty-nine minutes.
+G The countdown clock | spin | cyl | GemWhite | A white clock ticks round. Twenty-eight minutes. Twenty-seven.
+G The heart | pop | cap | GlowRed | A red heart pops up. A new life! Back to level forty!
+R THE GLITTERING GEMS ROOM | for Bejeweled: swap the gems, make a line, watch them shine | neon | GemPurple
+H Gem Lining Gwendolyn Glenoid | F1o | Three in a row! Four in a row! Five in a row! A voice says EXCELLENT! I love that voice! I'd do anything for that voice!
+G The gem grid | flip | cube | GemPurple | A board of purple gems flips over. Everything shuffles. New gems everywhere.
+G The hyper cube | spin | cube | GemWhite | A shining cube spins in the air. Swap it with any gem and all of that colour vanishes.
+S THE GEM CUTTER'S BENCH | where the shiny ones get polished | lab | GemWhite
+H Gem Cutter Gilbert Greater | M3k | A gem should have lots of little sides so it catches the light. I give every one sixty-four sides. Then they swap it and it vanishes. Sad.
+G The polishing wheel | spin | cyl | Stone | A grinding wheel spins and sparks fly off a little red gem.
+G The loupe | grow | cyl | Glass | A jeweller's eyeglass grows bigger and bigger so you can see every tiny scratch.
+R THE MINE FIELD ROOM | for Minesweeper: numbers on squares tell you where not to step | office | TurfGrey
+H Square Clicker Quentin Quadrate | M2n | A three means three hidden bangs next to it! I put a flag! I click the other square! Bang! It was a four! Who counted?
+G The flag | pop | cap | GlowRed | A little red flag pops up on a square. Don't click there. Probably.
+G The smiley face | flip | sph | GlowYellow | A yellow smiley face flips round. Now it's got sunglasses on. You won!
+S THE FLAG FACTORY | where all the little red flags are made | crates | GlowRed
+H Flag Maker Fenella Frontal | F1k | Players use a lot of flags. A lot. Some of them flag every square. Just in case. That's not how it works. I make them anyway.
+G The flag pile | grow | cube | GlowRed | A pile of red flags grows on the floor. Taller. Taller. Somebody's very careful.
+G The number tile | shake | cube | TurfGrey | A grey tile shakes and a number appears: two. It means two. Trust it.
+R THE CARD STACKING ROOM | for Solitaire: one player, one deck, a lot of patience | office | WallGreen
+H Patient Player Perpetua Pollex | F1s | I play on my own! I move the red seven onto the black eight! I win! All the cards bounce off the screen! I play again! All day!
+G The bouncing card | fly | cube | Paper | A playing card bounces down the room, leaving a trail of copies behind it.
+G The deck | flip | cube | GiftRed | A red-backed deck flips over and fans out across the table.
+S THE MISSING ACE ROOM | there's always a card stuck at the bottom | library | Paper
+H Card Hunter Kenneth Kneecap | M3s | The ace is at the bottom! Under the king! Under everything! There's always one at the bottom! Always! I live down here with it now.
+G The ace | pop | cube | Paper | An ace pops up out of a deck, finally free, waving.
+G The undo button | spin | cyl | GiftBlue | A blue undo button spins. Take back the last move. And the one before.
+R THE LITTLE PEOPLE HOUSE ROOM | for The Sims: little people living their lives in a little house | bedroom | GiftGreen
+H Little House Lady Lucinda Lacrimal | F1o | I build them a house! I forget to put in a door! They're trapped! I put in a door! They walk straight past it to the swimming pool! There's no ladder!
+G The green diamond | spin | cap | GiftGreen | A green diamond spins above a skeleton's skull, showing you which one you're controlling.
+G The kitchen fire | grow | cube | GlowFlame | A little cooker grows a little fire. Everyone stands round it waving their arms.
+S THE SPEECH BUBBLE ROOM | where they keep all the made-up words | party | GiftBlue
+H Made Up Word Maestro Marcus Malleus | M2g | Bibble wib! Zoobla! Flimpo! Nobody knows what they mean! I wrote them all! I don't know what they mean either!
+G The speech bubble | pop | sph | GemWhite | A speech bubble pops up over a skeleton with a little picture of pizza in it.
+G The mood meter | grow | cyl | GlowGreen | A green mood bar fills up. Then it goes red. Somebody needs the toilet.
+R THE CITY PLANNER ROOM | for SimCity: build a city, then a monster stomps it | office | Concrete
+H Mayor Matilda Mastoid | F1k | I built roads! I built houses! I built a power station! Then I clicked the disaster button! Just to see! It was a monster! Why's there a button for that?
+G The town block | grow | cube | Concrete | A little block of town grows up out of the floor, skyscrapers and all.
+G The disaster button | pop | cyl | GlowRed | A red button pops up marked DISASTERS. Don't press it. Everybody presses it.
+S THE TAX OFFICE | the city runs on taxes. the people complain | office | Paper
+H Tax Collector Toby Tegmen | M3k | Raise the taxes, they move out! Lower the taxes, the roads fall apart! I can't win! I'm a skeleton accountant in a skeleton city!
+G The tax form | fly | cube | Paper | A tax form flies across the room and lands in a big stack of other tax forms.
+G The complaint box | shake | cube | Cardboard | A cardboard complaint box shakes. It's very full.
+R THE LITTLE WALKERS ROOM | for Lemmings: lots of tiny walkers. give them jobs or they walk off a cliff | cave | GiftGreen
+H Walker Herder Wendy Wormian | F1s | They just walk! Straight on! Off the edge! I give one a job! He's a digger now! He digs! Down! Too far! Oh no!
+G The little walker | slide | cap | GiftGreen | A tiny walker with green hair slides across the floor, straight towards the edge.
+G The umbrella | pop | cyl | GiftBlue | A little umbrella pops open and a walker floats gently down to safety.
+S THE EXIT DOOR | where the walkers are trying to get to | ruins | GlowWarm
+H Door Keeper Desmond Dorsum | M2s | I wait here at the exit. Some days a hundred walkers come in. Some days one. Some days none. I keep the kettle on.
+G The exit | grow | cube | GlowWarm | A warm glowing doorway grows bigger. Come on in. Well done.
+G The counter | flip | cube | Board | A counter board flips over: SAVED: 97 PER CENT. Lovely.

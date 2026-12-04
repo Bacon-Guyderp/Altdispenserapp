@@ -1,0 +1,72 @@
+@ THE POWER UP ROOM
+Hair Spiker | F1k | Spike it up! Gold! Spikier! More gold!
+Episode Counter | M2s | Episode twelve. Still powering up. Still shouting.
+@ THE GRAVITY TRAINING ROOM
+Floor Fixer | F1s | Cracks everywhere. Everybody's very heavy.
+Magic Bean Seller | M3s | One bean! All better! Lovely beans!
+@ THE NINJA VILLAGE ROOM
+Noodle Chef | M2g | Same bowl. Every day. Extra pork.
+Ninja Teacher | F1o | Throw! Jump! Disappear! Very good!
+@ THE NINJA ACADEMY
+Smoke Bomb Seller | F1k | Puff! You're gone! Puff! You're back!
+Exam Marker | M2n | Make three copies. You made one. And it's asleep.
+@ THE STRETCHY PIRATE ROOM
+Navigator | F1s | That way to the treasure! No! That way!
+Swordsman | M3k | Three swords. One in my mouth. I'm lost again.
+@ THE SHIP'S GALLEY
+Fridge Lock | M2s | Lock the fridge! He's coming! Lock it!
+Fish Catcher | F1o | Big fish! Bigger fish! Gone. He ate them.
+@ THE MOONLIGHT HEROINE ROOM
+Ribbon Maker | F1k | Pink ribbons for the transformation. Lots of ribbons.
+Monster | M2g | I wait. Very politely. Then I get beaten.
+@ THE TALKING CAT CAFE
+Cat Food Chef | M3s | Fish for the talking cat. Fancy fish.
+Schoolgirl | F1s | She's late! She's always late! She's eating toast!
+@ THE FOREST SPIRIT ROOM
+Acorn Planter | M2n | Plant them! Dance round them! They grow!
+Little Sister | F1o | Big fluffy! Big fluffy! He's asleep!
+@ THE CAT BUS STOP
+Bus Timetable | F1k | The cat bus comes whenever it likes.
+Passenger | M2s | Very soft seats. Very furry. Very fast.
+@ THE BATHHOUSE ROOM
+Bathhouse Boss | F1s | Work! Work! No slacking! Big nose! Big hair!
+Radish Spirit | M3k | I'm a big radish. I like the lift.
+@ THE SIX ARMS BOILER
+Coal Supplier | M2g | Coal for the soot balls! Coal for the fire!
+Bath Herb Mixer | F1o | A bit of this, a bit of that. Herbal bath.
+@ THE LITTLE ROBOT BOY ROOM
+Robot Sister | F1k | I'm his sister. I've got rockets too. Pink ones.
+Flight Controller | M3s | Up! Up! He's flying! Mind the building!
+@ THE ROBOT DOCTOR'S LAB
+Polish Applier | F1s | Very shiny boy. Very shiny boots.
+Spare Parts Clerk | M2n | One arm. One leg. One rocket. Signed for.
+@ THE DIGITAL MONSTERS ROOM
+Egg Warmer | F1o | Keep it warm! Keep it warm! It's hatching!
+Battle Coach | M2g | Grow bigger! Bigger! Now smaller! Oh.
+@ THE DIGITAL WORLD GATE
+Computer Kid | M3k | Click here. Step through. Mind the numbers.
+Glitch | F1k | Bzzt. Bzzt. Sorry. Bzzt.
+@ THE CARD DUEL ROOM
+Card Shuffler | F1s | Shuffle the deck! Draw! It's a good one!
+Rival | M2s | You'll never beat me! You beat me. Again.
+@ THE PUZZLE PENDANT ROOM
+Grandpa Game Shop | M3s | Very old puzzle. From a pyramid. Don't drop it.
+Piece Finder | F1o | Under the sofa! There it is!
+@ THE CUTE BOW ROOM
+Bow Ironer | F1k | Every bow, perfectly flat. Perfectly red.
+Penguin Friend | M2n | I'm her friend. I'm a penguin. Very cute too.
+@ THE CUTE SHOP
+Cash Till | M2g | Ding! Cute! Ding! Cute!
+Collector | F1s | I've got nine hundred. I need the toaster.
+@ THE GADGET CAT ROOM
+Lazy Boy | M3k | Help! Give me a gadget! Do my homework!
+Bully | F1o | Give me that! What is it? A cabbage?
+@ THE BEAN JAM CUPBOARD
+Bean Jam Cook | F1k | Sweet beans. Squish them. Spread them.
+Time Traveller | M2s | I came from the future. For a pancake.
+@ THE WITCH DELIVERY ROOM
+Customer | F1s | My parcel came! By broom! Still warm!
+Bird | M3s | Get off my sky! Witch! Get off!
+@ THE BAKERY ATTIC
+Bread Taster | M2n | Mmm. Warm. Crusty. Lovely.
+Delivery Book | F1o | Bread to the top of the hill. Cake to the clock tower.

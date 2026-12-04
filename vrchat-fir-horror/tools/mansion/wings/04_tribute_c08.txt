@@ -1,0 +1,97 @@
+FLOOR THE KIDS TV FLOOR | stripe:#e0f0ff | carpet:#2a4a6a
+R THE LITTLE ENGINES ROOM | for Thomas the Tank Engine: little engines with faces on an island railway | machines | HeroBlue
+H Signal Box Sophie Scaphoid | F1s | The engines have faces! They get cross! They get stuck! They get covered in treacle! Every week something goes wrong! Every week they learn a lesson! Then they forget it!
+G The little engine | slide | cube | HeroBlue | A little blue engine puffs across the room with a cheeky smile on its face.
+G The signal | flip | cube | GiftRed | A railway signal flips from red to green. Off you go.
+S THE ENGINE SHED | where the engines sleep at night | machines | Brick
+H Shed Sweeper Silas Sacrum | M2n | Seven engines, seven stalls. They chat all night. Who was really useful, who got stuck in a snowdrift. I just want to sweep.
+G The water tower | shake | cyl | DeskWood | A water tower creaks and drips. Somebody's thirsty.
+G The coal truck | drop | cube | Black | A lump of coal drops into a truck with a clatter.
+R THE BRIGHT HILLS ROOM | for Teletubbies: four colourful friends live in a hill with a baby sun | garden | GrassBlock
+H Tummy Telly Agatha Acromion | F1k | They watch a video on their tummies! Then they want it again! And watch it again! I've watched it nine times! Once more!
+G The baby sun | grow | sph | GlowYellow | A sun with a baby face rises slowly and giggles at everybody.
+G The talking flower | pop | cyl | GiftRed | A big red flower pops up out of the grass, says nothing, and pops back down.
+S THE CUSTARD MACHINE | the machine that makes pink custard | lab | GemPink
+H Custard Cleaner Cornelius Coronoid | M3s | It makes pink custard! It squirts it all over the floor! They slip in it! They love it! I clean it up! I don't love it!
+G The custard machine | shake | cube | GemPink | A pink machine shakes, gurgles and squirts out a dollop of pink custard.
+G The vacuum | slide | cap | GiftBlue | A blue vacuum cleaner with a face slides over and sucks up the custard.
+R THE RESCUE PUPS ROOM | for Paw Patrol: a boy and his rescue puppies help the town | stage | GiftRed
+H Rescue Caller Rosie Rib | F1o | Something goes wrong, the boy calls the pups! Fire pup! Police pup! Digger pup! Every job has a puppy! I applied! I'm not a puppy! They said no!
+G The puppy badge | spin | cyl | GlowGold | A gold puppy badge spins round on a collar. Ready for action.
+G The rescue truck | slide | cube | GiftRed | A little red rescue truck slides out of a doghouse with its lights flashing.
+S THE LOOKOUT TOWER | the tall tower where the pups wait for calls | space | Glass
+H Lift Operator Leopold Lacrimal | M2g | Everyone into the lift! Up to the top! Line up! Look smart! Then down the slide! That's how they leave! Every time! I'm the lift!
+G The slide | slide | cube | GiftGreen | A twisty green slide shoots out of the tower and a puppy whooshes down it.
+G The periscope | spin | cyl | Metal | A periscope turns round, looking at the whole town for trouble.
+R THE PAW PRINT CLUES ROOM | for Blue's Clues: find three paw prints to solve the puzzle | bedroom | GiftBlue
+H Clue Finder Clara Cuneus | F1s | A blue paw print! That's a clue! Write it in the notebook! Two more to go! Where's the next one? Behind me? Behind me? Oh!
+G The paw print | pop | cube | GiftBlue | A big blue paw print pops onto the wall. A clue! Write it down!
+G The thinking chair | grow | cube | GiftRed | A big comfy chair grows up out of the floor. Sit in it. Have a think.
+S THE MAILBOX CORNER | the mailbox that sings when there's a letter | office | Paper
+H Letter Reader Lysander Lunate | M3k | Letter's here! The mailbox sings every time! I sing along! I'm a skeleton! It's mostly rattling! Ignore me.
+G The mailbox | shake | cube | GiftRed | A little red mailbox shakes and a letter pokes out of its mouth.
+G The letter | fly | cube | Paper | A letter flies across the room, waving, ready to be opened.
+R THE EXPLORER MAP ROOM | for Dora the Explorer: a girl, a monkey in boots and a talking map | garden | GiftGreen
+H Map Singer Margarita Malar | F1o | The map tells you where to go! First the bridge, then the forest, then the hill! I listened! I went! I got lost! Maps can't see me!
+G The talking map | flip | cube | Paper | A rolled-up map flips open and points the way with a little paper finger.
+G The backpack | pop | cube | GemPurple | A purple backpack pops open. Whatever you need is in there.
+S THE SNEAKY FOX DEN | the sneaky fox who swipes things | cave | GlowOrange
+H Fox Spotter Fergal Fibula | M2s | He's very sneaky! He swipes your things! You have to say stop! Three times! I said stop three times! He swiped my tibia!
+G The fox | slide | cap | GlowOrange | An orange fox in a mask tiptoes across the room carrying somebody's bone.
+G The swiped bone | fly | cyl | BoneWhite | A white bone flies across the room. Somebody threw it back. Thank you!
+R THE BUILDING SITE ROOM | for Bob the Builder: a builder and his talking machines | crates | GlowYellow
+H Hard Hat Hamish Hyoid | M3s | Every job, we fix! Well. Most jobs! Not this one! I've got a hard hat! It's on a hard head! Double protection!
+G The digger | slide | cube | GlowYellow | A yellow digger slides in, scoops up a pile of dirt and grins.
+G The cement mixer | spin | cyl | GlowOrange | An orange cement mixer turns round and round, sloshing.
+S THE SCARECROW'S FIELD | the scarecrow who's friends with all the crows | farm | CornYellow
+H Field Hand Florence Fovea | F1k | He's supposed to scare the crows! They sit on his arms! They're his best friends! He made them tea! I tried to scare one! It laughed!
+G The scarecrow | shake | cap | CornYellow | A straw scarecrow shakes in the wind and a crow lands on his hat.
+G The crow | fly | sph | Black | A black crow flies round the room and lands on a scarecrow, very friendly.
+R THE FIRE STATION ROOM | for Fireman Sam: a fire station in a little Welsh town | stage | GiftRed
+H Hose Holder Huw Humerus | M2g | The same boy sets something on fire every week! Every week! A kite! A barbecue! A shed! We come! We put it out! He says sorry! Next week! Again!
+G The fire hose | spin | cyl | GiftRed | A fire hose unrolls and spins, spraying water in a big circle.
+G The fire bell | shake | cyl | Brass | A brass fire bell shakes and clangs. Everybody slides down the pole.
+S THE CORNER SHOP | the little shop everyone pops into | crates | Brick
+H Shop Assistant Sabrina Sternum | F1s | Milk, bread and a fire extinguisher. That's what everyone buys. Every week. We sell out of extinguishers every Tuesday.
+G The fire extinguisher | pop | cyl | GiftRed | A red fire extinguisher pops off the shelf, ready.
+G The shopping basket | slide | cube | GiftBlue | A blue shopping basket slides along the counter full of milk.
+R THE POSTMAN'S VAN ROOM | for Postman Pat: a village postman and his black and white cat | farm | GiftRed
+H Parcel Sorter Priscilla Pterion | F1o | Every parcel goes somewhere! Up the hill! Over the bridge! Past the sheep! The cat comes too! The cat doesn't deliver anything! Very lazy cat!
+G The red van | slide | cube | GiftRed | A little red post van slides through the room, beeping at the sheep.
+G The black and white cat | pop | cap | BoneBlack | A black and white cat pops up on the van's dashboard and stares out of the window.
+S THE SORTING OFFICE | where the letters go before the van | office | Paper
+H Stamp Licker Stefan Styloid | M3k | Lick, stamp. Lick, stamp. I've got no tongue! I use a sponge! It's quicker! Don't tell anyone! Lick, stamp!
+G The letter pile | grow | cube | Paper | A pile of letters grows taller on the desk. Very busy village.
+G The franking machine | shake | cube | Metal | A franking machine shakes and thumps a postmark onto an envelope.
+R THE FELT PUPPET THEATRE | for The Muppets: a frog runs a theatre full of felt puppets | stage | GiftGreen
+H Curtain Caller Cassandra Cranium | F1k | The frog's in charge! The pig's the star! The bear tells jokes! Bad ones! Two old men heckle from the balcony! I heckle too! From the floor!
+G The heckling balcony | pop | cube | DeskWood | A little balcony pops out of the wall and two grumpy puppets boo.
+G The chicken cannon | fly | sph | GemWhite | A chicken flies across the stage from a cannon. Nobody knows why.
+S THE PUPPET LAB | the scientist and his very unlucky assistant | lab | LabWhite
+H Lab Helper Bartholomew Bunion | M2n | The assistant only squeaks! He gets blown up every week! I'm practising the squeak! Eep! I'm getting good!
+G The test tube | shake | cyl | Glass | A test tube shakes, fizzes, and a little cloud of smoke goes up.
+G The assistant's hair | grow | cap | GlowOrange | A big puff of orange hair grows up, frizzy, after a small explosion.
+R THE NEIGHBOURHOOD ROOM | for Mister Rogers' Neighborhood: a kind man in a cardigan | bedroom | GiftRed
+H Cardigan Changer Claudette Clavicle | F1s | He comes in, he takes off his coat, he puts on a cardigan, he changes his shoes! Every day! He's very kind! I put on a cardigan! It's very kind of it to fit!
+G The cardigan | flip | cube | GiftRed | A red cardigan flips onto a hanger, zipped up nicely.
+G The trolley | slide | cube | GlowGold | A little trolley rolls along a track, off to the land of make-believe.
+S THE MAKE-BELIEVE CASTLE | the land where the puppets live | ruins | Stone
+H Castle Puppet Pedro Pisiform | M3s | A king lives in the castle! A tiger lives in a clock! An owl lives in a big hollow log. Very cosy log.
+G The clock | spin | cyl | Brass | A clock's hands spin round. A shy little tiger peeks out of it.
+G The castle flag | flip | cube | GemPurple | A purple flag flips round on the castle tower. The king is home.
+R THE PURPLE DINOSAUR ROOM | for Barney: a big friendly purple dinosaur who sings | party | GemPurple
+H Hug Counter Hortensia Humerus | F1o | He hugs everybody! He sings! All the songs are about loving each other! I tried hugging! My ribs got stuck in his ribs! He hasn't got ribs! We're stuck!
+G The purple dinosaur | grow | cap | GemPurple | A big purple dinosaur toy grows up out of the floor, smiling enormously.
+G The little green dino | pop | cap | GiftGreen | A little green dinosaur friend pops up and does a twirl.
+S THE TOY CUPBOARD | the dinosaur's a toy until someone believes | bedroom | DeskWood
+H Toy Tidier Tybalt Tibia | M2g | When the children believe, the toy comes alive! When they go home, he's a toy again! I've been tidying him for ten years! He waves sometimes! When nobody's looking!
+G The toy box | shake | cube | GiftBlue | A toy box shakes. Something big and purple inside is trying not to giggle.
+G The rubber ball | drop | sph | GiftRed | A red rubber ball drops out of the cupboard and bounces off a skeleton's skull.
+R THE PENGUIN IGLOO ROOM | for Pingu: a little clay penguin who honks | snow | Snow
+H Igloo Builder Ingrid Ilium | F1k | He doesn't talk! He makes noises! And he makes his beak into a trumpet! When he's cross! I tried it! I've got no beak! I made my jaw go loose!
+G The igloo | grow | sph | Snow | A little igloo grows out of the snow, with a round door and a chimney.
+G The fish | fly | cap | Metal | A silver fish flies across the room and lands in a penguin's dinner bowl.
+S THE ICE FISHING HOLE | dad goes fishing, comes back with nothing | snow | PoolBlue
+H Ice Fisher Ignatius Incus | M2s | Sat here all day! No fish! Saw the seal! Seal had a fish! Seal had my fish! Seal winked at me!
+G The fishing line | drop | cyl | Metal | A fishing line drops into the hole. Nothing. Nothing. A boot.
+G The seal | pop | cap | GemWhite | A seal pops up out of the hole, holding a fish, and winks.

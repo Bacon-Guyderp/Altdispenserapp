@@ -1,0 +1,97 @@
+FLOOR THE ADVENTURE MOVIE FLOOR | stripe:#f0e8d0 | parquet:#6a4a2a
+R THE PIRATE SHIP ROOM | for Pirates of the Caribbean: cursed pirates and a very wobbly captain | water | DeskWood
+H Wobbly Captain Cornelius Cuneus | M2g | The captain wobbles everywhere! He's always running away! He never has a ship! He always gets a ship! Then he loses the ship! I want to be him!
+G The compass | spin | cyl | Brass | A brass compass spins and spins. It doesn't point north. It points to what you want.
+G The cursed coin | pop | cyl | GlowGold | A gold coin pops up out of a chest, glowing. Don't touch it. Too late.
+S THE MOONLIGHT CREW ROOM | in the moonlight, the cursed crew are skeletons | bones | GlowGhost
+H Cursed Crew Cressida Coracoid | F1k | In the moonlight they turn into skeletons! Just like us! It's a curse for them! It's a Tuesday for me! We had a lovely chat!
+G The moonbeam | grow | cyl | GlowGhost | A beam of moonlight grows across the floor, and everybody standing in it turns into a skeleton. Same as before.
+G The apple | drop | sph | GiftGreen | A green apple drops. A skeleton tries to eat it. It falls straight through.
+R THE TREASURE MAP ROOM | for The Goonies: a gang of kids hunt for pirate treasure | cave | Stone
+H Map Finder Marigold Mastoid | F1o | We found a map in the attic! It led to a cave! The cave had traps! Then a pirate ship! Under the town! Full of treasure! We saved our houses!
+G The bone organ | shake | cube | BoneWhite | An organ made of bones shakes. Play the right note or the floor drops.
+G The doubloon | spin | cyl | GlowGold | A big gold coin spins on the floor. Pirate gold!
+S THE WIGGLE GATE STAGE | a dance to get through the gate | party | GiftBlue
+H Gate Dancer Damien Dens | M3s | You have to do a little dance to open the gate! A wiggle! I wiggled! The gate opened! I'm a very good wiggler! It's all bones!
+G The wobbly gate | shake | cube | Metal | A gate wobbles and creaks. Do a dance. It might open.
+G The chocolate bar | pop | cube | DoxieBrown | A chocolate bar pops up. For the big friendly fellow in the basement.
+R THE DESERT TOMB ROOM | for The Mummy: an old mummy wakes up in the desert | ruins | PixelSand
+H Tomb Raider Tobias Talus | M2n | You read the book out loud! Don't read the book out loud! He reads the book out loud! The mummy wakes up! He's very cross! Very cross mummy!
+G The mummy | grow | cap | Paper | A mummy wrapped in bandages grows up out of a coffin, grumbling.
+G The beetle swarm | slide | sph | Black | A swarm of black beetles slides across the floor. Everybody jumps on a chair.
+S THE BOOK OF THE DEAD | the gold book you must never read | library | GlowGold
+H Book Keeper Babette Basion | F1s | Don't read it! Don't! Nobody listens! They read it! Then they say oops! I've heard a lot of oopses!
+G The golden book | flip | cube | GlowGold | A big gold book flips open. Please don't read it. Somebody's reading it.
+G The key | spin | cyl | GlowGold | A little gold key spins in the air. It opens the book. Hide it.
+R THE JUNGLE BOARD GAME ROOM | for Jumanji: a board game that brings the jungle into your house | garden | GiftGreen
+H Dice Thrower Delia Deltoid | F1k | Roll the dice! A lion comes out! Roll again! Monkeys! Roll again! A flood in the living room! Never play it! Unless you're bored!
+G The game board | flip | cube | DeskWood | A wooden board game flips open, and drums start playing from inside it.
+G The monkey | fly | cap | DoxieBrown | A cheeky monkey swings across the room and steals a cushion.
+S THE STAMPEDE HALLWAY | the animals run through the house | farm | DoxieBrown
+H Stampede Survivor Stellan Stapes | M2s | A whole herd! Through the front door! Out the back! Through the kitchen! I'm flat! I'm a flat skeleton now! Bones go back! Click click!
+G The rhino | slide | cube | Stone | A grey rhino slides across the room and knocks over a lamp.
+G The zebra | slide | cube | Board | A stripy zebra charges past, very fast, very rude.
+R THE NIGHT MUSEUM ROOM | for Night at the Museum: the exhibits come alive at night | pillars | GemWhite
+H Night Guard Norris Navicular | M3k | First night! Easy job! Then the dinosaur skeleton wants to play fetch! With a bone! His own bone! Every night! He's a good boy!
+G The dinosaur skeleton | grow | cap | BoneWhite | A huge dinosaur skeleton grows up and wags its tail. It wants to play.
+G The tiny cowboy | pop | cap | DoxieBrown | A tiny cowboy pops up on a display and shouts very small things.
+S THE MAGIC TABLET ROOM | the gold tablet that makes it all happen | shelves | GlowGold
+H Tablet Keeper Tatiana Tibia | F1o | At sunset the tablet glows! Then everything wakes up! At sunrise it stops! Everybody back on their stands! Quick! Quick!
+G The golden tablet | grow | cube | GlowGold | A golden tablet glows brighter as the sun goes down.
+G The stone head | shake | cube | Stone | A huge stone head shakes and wants some chewing gum.
+R THE HIDDEN MAP ROOM | for National Treasure: a treasure map on the back of a very old paper | library | Paper
+H Clue Hunter Cadogan Carpal | M2g | There's a map on the back of it! In invisible ink! You need lemon juice to see it! I squeezed a lemon on everything! I found no map! I found lemon!
+G The old document | flip | cube | Paper | A very old paper flips over. There's a map on the back, written in invisible ink.
+G The magnifying glasses | spin | cyl | Glass | A pair of glasses with lots of coloured lenses spins round. Click. Click. A clue.
+S THE TEMPLE STAIRS | down, down, down to the treasure | cave | GlowGold
+H Stair Descender Delphine Dorsum | F1s | Down the stairs! Down! Down! The torch goes out! A new torch! Down! It's empty! No! There's another door! More stairs!
+G The treasure room | grow | cube | GlowGold | A wall slides away and a whole room of gold grows behind it.
+G The torch | drop | cyl | GlowFlame | A torch drops down a deep shaft, lighting each step as it falls.
+R THE FAIRY TALE CASTLE ROOM | for The Princess Bride: a farm boy, a princess, true love, and a lot of sword fights | stage | GiftRed
+H Sword Duellist Desmond Distal | M2s | I'm left-handed! Then I swap hands! Surprise! I'm also left-handed! Wait. That doesn't work. I'm a skeleton. I've got two left hands. It's a long story.
+G The sword | spin | cyl | Metal | A thin sword spins in the air and lands point-down in the floorboards.
+G The poison cup | shake | cyl | Wax | Two wine cups shake on a table. One's poisoned. Which one? Which one?
+S THE FIRE SWAMP | three dangers: fire, quicksand and big rats | cave | GlowFlame
+H Swamp Guide Saffron Sulcus | F1k | Pop! Fire! Step back! Quicksand! Jump over! Big rat! Run! That's the whole swamp! Three dangers! Very well organised!
+G The fire jet | grow | cyl | GlowFlame | A jet of fire pops up out of the ground. Pop! Step back.
+G The big rat | slide | cap | DoxieBrown | A rat the size of a dog slides out of the mud. Not very friendly.
+R THE ENDLESS STORY ROOM | for The NeverEnding Story: a boy reads a book and ends up inside it | library | GemPink
+H Book Reader Barnabas Basilar | M3s | He read the book! He went into the book! There was a flying dog-dragon! White and fluffy! I read a book! I just read the book! Nothing happened!
+G The luck dragon | fly | sph | GemWhite | A long white fluffy dragon with a dog's face floats through the room, smiling.
+G The storybook | flip | cube | GlowGold | A gold book flips open, and there's a picture of you reading it.
+S THE SWAMP OF SADNESS | don't feel sad here, or you'll sink | water | Dirt
+H Cheer Up Coach Clarissa Clavicle | F1o | Don't be sad! Think happy things! Kittens! Cake! Biscuits! If you feel sad you sink! I'm a skeleton! I sink anyway! Because I'm heavy! Not sad!
+G The mud | shake | cube | Dirt | A patch of mud shakes and gloops. Think happy thoughts. Quick.
+G The giant turtle | grow | sph | Stone | A huge old turtle shell grows out of the swamp. It sneezes.
+R THE GOBLIN MAZE ROOM | for Labyrinth: a maze, a goblin king, and a baby to rescue | ruins | GemPurple
+H Maze Walker Margaret Malleus | F1s | Thirteen hours to get through the maze! The walls move! The doors lie! There's a worm who says hello! I've been in there twelve hours and fifty minutes!
+G The moving wall | slide | cube | Stone | A stone wall slides across. The way you came is gone.
+G The crystal ball | spin | sph | Glass | A crystal ball spins on a gloved fingertip. Then another. Then four.
+S THE TWO DOORS | one tells the truth, one always lies | ruins | Stone
+H Door Guard Dudley Dactyl | M2g | One door goes to the castle! One goes to certain death! One of us lies! One tells the truth! I don't remember which I am! It's been ages!
+G The left door | flip | cube | GiftRed | A red door flips its knocker up and down. Ask it a question.
+G The right door | flip | cube | GiftBlue | A blue door flips its knocker too. Don't trust it. Or do.
+R THE CHOCOLATE FACTORY ROOM | for Willy Wonka: a magical chocolate factory | party | DoxieBrown
+H Golden Ticket Gwendolyn Gonion | F1k | I found a golden ticket! In a bar of chocolate! I went to the factory! There's a chocolate river! I fell in! It's alright! I'm hollow! Now I'm full of chocolate!
+G The golden ticket | flip | cube | GlowGold | A golden ticket flips out of a chocolate wrapper. Lucky you!
+G The chocolate river | slide | cube | DoxieBrown | A river of chocolate flows across the floor. Don't drink from it. Okay, a bit.
+S THE GUM TESTING LAB | the three-course dinner gum | lab | GemPurple
+H Gum Tester Gerard Glenoid | M3s | Tomato soup! Roast beef! Blueberry pie! It's a whole dinner in one gum! Except don't chew the pie bit! You'll go blue! And round! I did! I'm round!
+G The gum machine | shake | cube | GiftRed | A gum machine shakes and spits out a long strip of gum.
+G The blueberry | grow | sph | GemPurple | A huge purple blueberry grows and grows and starts to roll away.
+R THE FLYING NANNY ROOM | for Mary Poppins: a magical nanny who flies with an umbrella | garden | Black
+H Bag Unpacker Penelope Pubis | F1o | She has a bag! It looks tiny! Out comes a lamp! A mirror! A plant! A hat stand! I've got a bag too! It's got a sandwich in! Just the sandwich!
+G The flying umbrella | fly | cyl | Black | A black umbrella floats across the room with a parrot head on the handle.
+G The bottomless bag | pop | cube | GiftRed | A carpet bag pops open, and a whole hat stand comes out.
+S THE CHIMNEY TOPS | dancing across the roofs of the city | ruins | Black
+H Chimney Sweep Simeon Spheno | M2n | Up on the rooftops! Dancing! With a brush! Covered in soot! It's lucky to shake my hand! Go on! Shake it! Now you're all sooty!
+G The sweep brush | spin | cyl | Black | A round chimney brush spins up out of a chimney, puffing soot.
+G The soot cloud | grow | sph | Black | A big cloud of soot puffs out. Everyone coughs. Lucky though.
+R THE WOODEN PUPPET ROOM | for Pinocchio: a puppet who wants to be a real boy | bedroom | DeskWood
+H Nose Watcher Nancy Nasion | F1s | Every time he tells a fib, his nose grows! I told a fib! I said I had a nose! Nothing grew! I don't have a nose! It's just a hole!
+G The growing nose | grow | cyl | DeskWood | A wooden nose grows longer and longer. Somebody's telling fibs.
+G The cricket | pop | cap | GiftGreen | A little cricket in a top hat pops up on a skeleton's shoulder and gives advice.
+S THE WHALE'S TUMMY | the old toymaker lives inside a whale | water | PoolBlue
+H Whale Lodger Wendell Wormian | M3k | I live in the whale! With a candle! And a cat! And a fish! We're cosy! Every so often he sneezes! Then we fly out! Then he eats us again!
+G The candle | grow | cyl | Wax | A candle in a bottle grows bright inside the dark whale tummy.
+G The raft | shake | cube | DeskWood | A little raft shakes. The whale's about to sneeze.

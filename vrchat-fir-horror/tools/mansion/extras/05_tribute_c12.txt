@@ -1,0 +1,72 @@
+@ THE SECRET AGENT ROOM
+Card Dealer | F1s | Your bet, sir. Very smart suit. Very good bluffing.
+Car Valet | M2s | Don't press the red button. Don't. It's an ejector seat.
+@ THE GADGET WORKSHOP
+Test Dummy | M3s | Blown up, frozen, ejected. Every day.
+Lab Tidier | F1o | Bring it back in one piece! Nobody ever does!
+@ THE IMPOSSIBLE MISSION ROOM
+Security Guard | M2g | I didn't hear anything. Nothing. Nothing at all.
+Floor Alarm | F1k | Touch me and I scream. Nobody's touched me yet.
+@ THE MASK MAKING ROOM
+Face Painter | F1s | A little more nose. A little less chin. Lovely.
+Disguise Tester | M2n | Is it me? Is it you? Who am I?
+@ THE GADGET DETECTIVE ROOM
+Bad Guy's Cat | M3k | Meow. I'm a very evil cat. I sit on a lap.
+Mad Agent | F1o | We'll get him next time! Next time! I always say that.
+@ THE NIECE'S COMPUTER BOOK
+Battery Changer | M2s | Very powerful book. Uses a lot of batteries.
+Homework Helper | F1k | Maths? No. Crime. Same thing really.
+@ THE GIRL DETECTIVE ROOM
+Best Friend | F1s | Not the attic again! Fine. I'll hold the torch.
+Mystery Writer | M2g | Every book, a new mystery. Every mystery, an attic.
+@ THE ATTIC CLUE BOX
+Dust Spreader | M3s | Make it look old. Lots of dust. Lots of cobwebs.
+Riddle Writer | F1o | Look where the sun sets. Under the third floorboard.
+@ THE BELGIAN DETECTIVE ROOM
+Valet | M2n | Iron the moustache. Iron the tie. Iron everything.
+Waiter | F1k | Hot chocolate for the detective. Very sweet.
+@ THE DINING CAR
+Train Conductor | M3k | Tickets, please. Murder, please. No, sorry. Tickets.
+Snowdrift | F1s | The train's stuck. I'm the snowdrift. Very cold.
+@ THE VILLAGE MYSTERY ROOM
+Gossip | F1o | Did you see? The vicar was out late! In his slippers!
+Village Constable | M2s | Another murder? In this little village? Fourth this week.
+@ THE VICARAGE TEA PARTY
+Teapot | M2g | Two lumps or three? Lots of tea. Lots of secrets.
+Colonel | F1k | It wasn't me! I was in the garden! With the roses!
+@ THE RAINCOAT DETECTIVE ROOM
+Cigar Holder | M3s | One cigar. Never lit. Always in his hand.
+Rich Suspect | F1s | Is that all, detective? Good. Oh. Another question?
+@ THE BASSET HOUND ROOM
+Ear Washer | F1o | Very long ears. They drag in the soup.
+Dog Treat Baker | M2n | Bacon biscuits. His favourite. He still won't wake up.
+@ THE CLUMSY INSPECTOR ROOM
+Hotel Clerk | M3k | Mind the dog, sir. Not my dog.
+Pink Cat | F1k | Shh. I'm sneaking. Very smoothly. With a saxophone.
+@ THE ATTACK BUTLER ROOM
+Fridge Repairer | M2s | Fifth fridge this month. Somebody keeps leaping out.
+Chief Inspector | F1s | He's driving me mad! My eye's twitching! Look!
+@ THE STRIPED SHIRT ROOM
+Fake Waldo | M2g | Red stripes, bobble hat. I'm not him. Sorry.
+Puzzle Maker | F1o | I draw a thousand people. One's him. Good luck.
+@ THE DROPPED THINGS SHELF
+Shoe Matcher | M3s | Left shoe, right shoe. Neither from the same pair.
+Glasses Finder | F1k | I found his glasses. He'll never find them.
+@ THE GLOBE TROTTING THIEF ROOM
+Travel Agent | F1s | Paris, Tokyo, Rio. Where next? Wherever she's gone.
+Gumshoe | M2n | Clue! It's a flag! Red and white! That's... somewhere!
+@ THE WARRANT DESK
+Ink Pot | M3k | Signature, please. In blue. No, black. Either.
+Paper Stacker | F1o | Wrong suspect. Wrong suspect. Right suspect!
+@ THE SHOE PHONE ROOM
+Shoe Repairer | M2s | Put the phone back in the heel. Again.
+Chief | F1k | Not the shoe. Not in a meeting. Please.
+@ THE CORRIDOR OF DOORS
+Door Painter | F1s | Grey, grey, grey, grey. Very secret doors.
+Lift Engineer | M2g | Phone box goes down. Phone box comes up. Mostly.
+@ THE MURDER MYSTERY ROOM
+Butler | M3s | Dinner is served. And so is murder.
+Dice Roller | F1o | Six! Into the conservatory! I guess the rope!
+@ THE ENVELOPE ROOM
+Card Sorter | M2n | Who, where, what with. Three cards. One envelope.
+Rule Book | F1k | Don't peek. Seriously. No peeking.

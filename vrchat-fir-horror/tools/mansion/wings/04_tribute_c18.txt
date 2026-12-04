@@ -1,0 +1,97 @@
+FLOOR THE MUSICALS FLOOR | stripe:#f8e0e8 | carpet:#6a1a2a
+R THE HILLTOP SINGING ROOM | for The Sound of Music: a singing family and a nanny on a mountain | garden | GrassBlock
+H Curtain Tailor Clementina Carpal | F1s | She made the children clothes out of curtains! Out of the curtains! They looked lovely! I made clothes out of my curtains too! Now I can't close the window!
+G The curtain outfit | flip | cube | WallGreen | A little outfit made of green curtains flips onto a hanger.
+G The guitar case | shake | cube | DoxieBrown | A guitar case shakes on a hilltop, ready for a sing-along.
+S THE SEVEN CHILDREN STAIRS | seven children in a line, tallest to smallest | stage | GemWhite
+H Whistle Blower Wolfram Wormian | M3k | The dad blows a whistle! Every child has a different whistle! They march down the stairs! In a line! Tallest to smallest! I've got a whistle too! Nobody comes!
+G The whistle | shake | cyl | Metal | A silver whistle shakes and blows seven different notes.
+G The line of children | grow | cube | GiftBlue | A row of little figures grows up, tallest to smallest, all in sailor suits.
+R THE HOT ROD ROOM | for Grease: a high school, a car and a lot of hair gel | party | Black
+H Hair Comber Harriet Humerus | F1k | Everyone combs their hair! All the time! With a little comb! In their pocket! I've got a comb! I've got no hair! I comb my skull! It's very shiny!
+G The hot rod | slide | cube | GemWhite | A shiny white car with red flames slides in, engine roaring.
+G The pocket comb | spin | cyl | Black | A little black comb spins out of a jacket pocket.
+S THE DRIVE-IN CINEMA | everyone watches films from their cars | space | NightSky
+H Popcorn Seller Percy Phalange | M2s | You drive in! You watch the film! From your car! There's a little speaker on the window! I sell popcorn! To cars! I tap on the window! Popcorn!
+G The car speaker | shake | cube | Metal | A little metal speaker hooked on a car window crackles.
+G The popcorn | grow | cyl | GlowYellow | A box of popcorn grows taller and taller. Butter on top.
+R THE OPERA HOUSE ROOM | for The Phantom of the Opera: a masked man lives under an opera house | stage | GiftRed
+H Mask Polisher Marguerite Mastoid | F1o | He lives under the opera house! In a lake! With candles! He wears half a mask! I offered him a whole mask! He said half's enough! It's a look!
+G The half mask | flip | cube | GemWhite | A white half mask flips round on a stand. Only half a face.
+G The chandelier | drop | sph | GlowGold | A huge gold chandelier drops a little, then stops. Everybody gasps.
+S THE UNDERGROUND LAKE | the boat across the misty lake | water | Mist
+H Boat Poler Bertram Brachial | M3s | Hundreds of candles! A lake! Mist everywhere! A little boat! I row people over! Very romantic! I'm not invited to the romantic bit! I just row!
+G The candle boat | slide | cube | Black | A little black boat slides across the misty lake, full of candles.
+G The organ | shake | cube | Brass | A huge pipe organ shakes and plays a very dramatic note.
+R THE ALLEY CATS ROOM | for Cats: a lot of cats dance in a junkyard | ruins | GlowOrange
+H Tail Swisher Tilly Tarsal | F1k | Every cat has a name! A strange name! Every cat sings about itself! For a long time! I sang about myself! Nobody listened! I'm not a cat!
+G The dancing cat | spin | cap | GlowOrange | An orange cat in leg warmers spins round on one paw.
+G The old tyre | drop | cyl | Black | An old tyre drops onto the junk pile. A cat jumps out of it.
+S THE JUNKYARD MOON | the cats sing under a big moon | ruins | NightSky
+H Moon Gazer Mabel Medial | F1s | The old cat sings to the moon! Very sad! Very beautiful! Then she goes up to cat heaven! On a tyre! A flying tyre! I want a flying tyre!
+G The big moon | grow | sph | GemWhite | A big white moon grows over the junkyard.
+G The flying tyre | fly | cyl | Black | A tyre flies up into the sky with a cat sitting on it.
+R THE GREEK ISLAND ROOM | for Mamma Mia!: a wedding on a Greek island, with lots of pop songs | beach | PoolBlue
+H Dad Guesser Desmond Deltoid | M2n | She invited three dads! She doesn't know which one's hers! All three turned up! They all sang! On a pier! In flares! I came too! I'm not her dad! I'm a skeleton!
+G The pier | grow | cube | DeskWood | A wooden pier grows out over the sea. Three men in flares are dancing on it.
+G The flares | flip | cube | GemWhite | A pair of white flares flips onto a chair. Very sparkly.
+S THE TAVERNA | the little restaurant on the island | dining | GemWhite
+H Taverna Owner Theodora Trochlea | F1o | Everyone sings in my restaurant! Every night! I just want to serve dinner! Nobody eats! They all sing! The moussaka gets cold!
+G The plate smash | drop | cyl | Porcelain | A plate drops and smashes. Opa! That's a celebration here.
+G The olive | pop | sph | GiftGreen | A green olive pops into a salad bowl.
+R THE HISTORY RAP ROOM | for Hamilton: history told with rap music | stage | GlowGold
+H Quill Writer Quincy Quadrate | M3k | He wrote and wrote and wrote! Essays! Letters! All night! Every night! I wrote a letter once! To my mum! I'm very proud!
+G The quill | spin | cyl | GemWhite | A white quill pen spins on a desk, writing very fast.
+G The cannon | shake | cube | Black | An old cannon shakes. Somebody wants a revolution.
+S THE KING'S BOX | the king sings and sulks | stage | GiftRed
+H King's Footman Felicity Fontanelle | F1k | The king comes out! He sings! He sulks! He spits a bit! He goes off! Then comes back! Same song! Same spit! I bring the hanky!
+G The crown | spin | cap | GlowGold | A big gold crown spins on a red cushion.
+G The hanky | drop | cube | GemWhite | A white hanky drops onto the stage. Wipe your chin, your majesty.
+R THE BARRICADE ROOM | for Les Miserables: a man who stole a loaf of bread is chased for years | ruins | DeskWood
+H Bread Thief Fan Bastien Basilar | M2g | He stole one loaf! One loaf! They chased him for twenty years! The policeman never gave up! I stole a biscuit! Nobody cared!
+G The barricade | grow | cube | DeskWood | A barricade of chairs and tables grows across the street.
+G The loaf | drop | sph | Bun | A loaf of bread drops off a stall. Somebody grabs it.
+S THE INNKEEPER'S CELLAR | a very sneaky innkeeper | dining | Brick
+H Sneaky Innkeeper Ignatius Iliac | M2s | I water down the wine! I charge for the candles! I charge for the air! I steal your watch! I give it back! For a fee!
+G The till | shake | cube | Brass | An old till shakes and charges everybody extra.
+G The pocket watch | slide | cyl | GlowGold | A gold pocket watch slides across the bar and into someone's pocket.
+R THE ROCK SCHOOL ROOM | for School of Rock: a substitute teacher turns his class into a rock band | stage | GiftRed
+H Substitute Fan Selwyn Sigmoid | M3s | He's not really a teacher! He's a rock star! He taught them guitar! And drums! They forgot maths! Who needs maths! I need maths! I'm counting my bones!
+G The electric guitar | spin | cube | GiftRed | A red electric guitar spins in the air with a crackle of feedback.
+G The amp | shake | cube | Black | A small amplifier shakes. Turn it up!
+S THE TEACHERS' LOUNGE | the head teacher secretly likes rock | office | Seat
+H Head Teacher Hepzibah Hyoid | F1s | I'm very strict! I'm very serious! But put on a rock song and I can't help it! I dance! In secret! In the staff room! Shh!
+G The record player | spin | cyl | Black | A record player spins. Somebody's hiding a rock record under the jazz ones.
+G The secret dance move | flip | cap | GemPink | A figure in a cardigan flips upside down. Nobody saw. Shh.
+R THE HIGH SCHOOL GYM ROOM | for High School Musical: a basketball player who wants to sing | stage | GiftRed
+H Basketball Singer Barney Brachium | M2n | He's the basketball star! He wants to be in the musical! Everyone says you can't do both! He does both! I do both too! Basketball! And rattling!
+G The basketball | spin | sph | GlowOrange | An orange basketball spins on the floor, then does a little dance.
+G The audition list | flip | cube | Paper | A list flips onto the noticeboard. Who got the parts?
+S THE DRAMA CLUB | the brother and sister who always get the lead | stage | GemPink
+H Drama Diva Delphine Dorsum | F1o | We always get the main parts! Always! Then those two came along! Basketball and science! It's not fair! I'll sing louder! I'll wear more sequins!
+G The sequin dress | spin | cube | GemPink | A pink dress covered in sequins spins. Very sparkly. Very much.
+G The script | flip | cube | Paper | A script flips open. All the lines are highlighted. All of them.
+R THE SHOW CHOIR ROOM | for Glee: a school singing club, against the odds | stage | GlowRed
+H Choir Club Founder Florence Femur | F1k | We sing every song! In the corridor! In the canteen! Everyone throws slushies at us! Red ones! Blue ones! We sing anyway! I'm sticky!
+G The slushy | fly | cyl | GiftBlue | A blue slushy flies across the room and splashes into somebody's face.
+G The sign-up sheet | flip | cube | Paper | A sign-up sheet flips onto the noticeboard. Nobody's signed it. Yet.
+S THE COACH'S OFFICE | the scary cheerleading coach in a tracksuit | office | GiftRed
+H Tracksuit Keeper Tamsin Tympanic | F1s | She's always in a tracksuit! A red one! She shouts through a megaphone! At everyone! She shouted at me! I fell apart! She was very pleased!
+G The megaphone | grow | cyl | GiftRed | A red megaphone grows bigger and bigger and shouts at nobody.
+G The trophy | spin | cyl | GlowGold | A gold trophy spins on a shelf. One of twenty.
+R THE BLACK SUITS BAND ROOM | for The Blues Brothers: two brothers in black suits get the band back together | stage | Black
+H Sunglasses Wearer Simon Scaphoid | M2g | Black suits! Black hats! Black sunglasses! At night! They drove a police car! Through a shopping centre! I wore sunglasses at night! I walked into a wall!
+G The black hat | spin | cyl | Black | A black hat spins round on a skull. Very cool.
+G The old police car | slide | cube | Black | An old black and white car slides in, very fast, with a siren.
+S THE INSTRUMENT SHOP | the shop where they get the instruments | crates | Brass
+H Music Shop Keeper Mortimer Malleus | M3s | They came in! They wanted every instrument! For free! I said no! Then the band played! Very well! I said fine! Take the saxophone!
+G The saxophone | spin | cyl | Brass | A brass saxophone spins on a hook and toots by itself.
+G The piano | shake | cube | Black | An old piano shakes and plays a few bluesy notes.
+R THE RAINY STREET ROOM | for Singin' in the Rain: a man dances in the rain with an umbrella | water | GiftBlue
+H Puddle Splasher Penelope Pubis | F1o | He danced in the puddles! Up the lamp post! With an umbrella! He didn't even use it! I tried! I slipped! I danced on my back!
+G The umbrella | spin | cyl | Black | A black umbrella spins round in the rain, nobody under it.
+G The lamp post | grow | cyl | Metal | A lamp post grows up out of the pavement. Somebody swings round it.
+S THE TALKING PICTURES STUDIO | the old films get sound for the first time | stage | Black
+H Microphone Hider Montgomery Malar | M2s | The films used to be silent! Then they put sound in! We hid the microphones! In the flowers! In the dress! In the hat! The star had a squeaky voice! Oops!
+G The hidden microphone | pop | cyl | Metal | A microphone pops out of a bunch of flowers.
+G The film reel | spin | cyl | Black | A big film reel spins round, clicking.

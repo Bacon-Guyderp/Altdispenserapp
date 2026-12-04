@@ -1,0 +1,97 @@
+FLOOR THE GAME SHOW FLOOR | stripe:#fff0f8 | checker:#ffd0e0
+R THE BIG WHEEL ROOM | for Wheel of Fortune: spin the wheel, buy a vowel, solve the puzzle | stage | GlowGold
+H Vowel Buyer Victor Vertebra | M2g | I'd like to buy a vowel! An E! Another E! All the Es! I've spent everything on Es! I still can't solve it! It was a phrase about bones!
+G The giant wheel | spin | cyl | GlowGold | A huge spinning wheel clicks round and round and lands on BANKRUPT. Oh no.
+G The letter board | flip | cube | GemWhite | A letter tile on the big board flips over: it's an E. There are three Es.
+S THE LETTER TURNER'S DRESSING ROOM | the lady who turns the letters | bedroom | GemPink
+H Letter Turner Lorraine Lacrimal | F1s | Turn the letter! Smile! Turn the next letter! Smile! I've turned a million letters! I've never read the puzzle! I just turn!
+G The sparkly dress | spin | cube | GemPink | A sparkly pink dress spins on a hanger. Ready for tonight's show.
+G The touchscreen letter | pop | cube | GlowWarm | A glowing letter pops up on a screen. You don't even turn them any more. You touch them.
+R THE CORRECT PRICE ROOM | for The Price Is Right: guess the price, win the prize | stage | GiftBlue
+H Price Guesser Patricia Patella | F1o | They called my name! I ran down! I guessed one pound for the sofa! It was a thousand! I won the sofa anyway! Everyone else guessed more!
+G The plinko board | drop | cyl | GlowRed | A red disc drops down a pegboard, bouncing left, right, left. Ten thousand!
+G The showcase sofa | pop | cube | GiftBlue | A brand new blue sofa pops up from behind the curtain. A new sofa!
+S THE PRIZE WAREHOUSE | where all the prizes wait | crates | Cardboard
+H Prize Stacker Ptolemy Pubis | M3s | Fridges! Jet skis! A whole kitchen! A car! A year's supply of crisps! I stack them! Nobody's won the crisps yet! I'm eating them!
+G The jet ski | slide | cube | GiftRed | A red jet ski slides across the warehouse floor on a little trolley.
+G The crisp boxes | grow | cube | Cardboard | A stack of crisp boxes grows taller. A year's supply. Getting smaller.
+R THE HUNDRED PEOPLE ROOM | for Family Feud: guess what a hundred people said | stage | GiftRed
+H Survey Guesser Sigrid Sesamoid | F1k | Name something you find in a kitchen! I said a skeleton! It wasn't on the board! Big red X! My family groaned! It's in my kitchen!
+G The answer board | flip | cube | GlowGold | A gold board flips over: Number one answer! A kettle! Ding!
+G The big red X | grow | cube | GlowRed | A huge red X grows on the screen with a loud buzzer noise.
+S THE SURVEY OFFICE | where they ask a hundred people questions | office | Paper
+H Survey Taker Seymour Sacrum | M2n | Name a fruit! A hundred people! I ask them all! Banana! Apple! Banana! One man said skeleton! Every question! The same man!
+G The clipboard | flip | cube | Paper | A clipboard flips over. Another hundred answers. All bananas.
+G The ticking tally | spin | cyl | Brass | A tally counter clicks round. Ninety-nine. A hundred. Done.
+R THE MILLION QUESTION ROOM | for Who Wants to Be a Millionaire?: fifteen questions to a million | stage | GemPurple
+H Lifeline User Lillian Lunate | F1s | Fifty-fifty! Ask the audience! Phone a friend! I used all three on the first question! What colour is the sky! I wasn't sure! It was a trick! It wasn't!
+G The spotlight | grow | cyl | GemPurple | A purple spotlight grows down onto the hot seat. Everything goes very quiet.
+G The prize ladder board | flip | cube | GlowGold | A tall board of prize amounts flips up one step. One more question.
+S THE PHONE A FRIEND ROOM | the friend waits by the phone all night | bedroom | GiftBlue
+H Phone Friend Philippa Phalange | F1o | I sit by the phone all night! Just in case! They never call! Tonight they called! The question was about cheese! I don't know about cheese! I said B!
+G The phone | shake | cube | GiftBlue | A blue phone shakes and rings. Thirty seconds. Starting now.
+G The encyclopaedia | flip | cube | Paper | A fat encyclopaedia flips open. Cheese. Page four hundred. Quick!
+R THE RED BOX ROOM | for Deal or No Deal: open the boxes, take the deal, or don't | stage | GiftRed
+H Box Opener Barnaby Brachial | M3k | Twenty-two boxes! One has a fortune! The banker phones! Deal or no? I said no! I opened my box! A penny! A penny! I've framed it!
+G The red box | pop | cube | GiftRed | A red box pops open: one penny. The crowd groans.
+G The banker's phone | shake | cube | Black | A black phone on a stand shakes. The banker has an offer.
+S THE BANKER'S OFFICE | nobody's ever seen the banker | office | Black
+H Banker's Assistant Bridget Bregma | F1k | He's up here! In the dark! He watches! He makes offers! Nobody knows who he is! I've worked here for ten years! I still don't know! He's always got his back to me!
+G The leather chair | spin | cube | Black | A big black leather chair spins round very slowly. There's nobody in it. Or is there?
+G The money stack | grow | cube | GiftGreen | A stack of green money grows on the desk. Here's the offer.
+R THE NUMBERS AND LETTERS ROOM | for Countdown: make the longest word, hit the target number | library | GiftBlue
+H Letter Picker Lucinda Lambda | F1s | Consonant please! Vowel! Consonant! Vowel! I made a nine letter word! SKELETONS! Nine letters! Wait! That's nine! I've counted! Nine!
+G The big clock | spin | cyl | GiftBlue | A big blue clock ticks round thirty seconds while the music plays.
+G The letter tiles | flip | cube | GemWhite | A row of letter tiles flips over. S. K. E. L. E. T. O. N. S. Nine!
+S THE DICTIONARY CORNER | where they check the words | library | Paper
+H Word Checker Wilfred Wishbone | M2s | Is it a word? Let me check! Hmm. Yes! No! Wait! It's American! Doesn't count! Very sorry! I'm very sorry! Next round!
+G The giant dictionary | flip | cube | Paper | A massive dictionary flips open. Yes! It's a word! Probably!
+G The teacup | spin | cyl | Porcelain | A teacup spins on its saucer. Very calm corner. Very quiet.
+R THE OBSTACLE COURSE ROOM | for Wipeout: big red balls, and splashing into mud | water | GiftRed
+H Big Ball Bouncer Bianca Basilar | F1o | Jump on the big red balls! One! Two! I bounced off! Into the water! Splash! Everybody laughed! I laughed! Do it again!
+G The big red ball | spin | sph | GiftRed | A huge red ball spins on a pole. Jump on it. You won't.
+G The sweeper arm | spin | cyl | GlowYellow | A big padded arm sweeps round and knocks everybody into the mud.
+S THE MUD PIT | where everybody lands | water | Dirt
+H Mud Lifeguard Morgan Mental | M3s | Splash! Here comes one! Splash! Another one! I give them a towel! They go back up! They splash again! It's my favourite job!
+G The mud splash | grow | sph | Dirt | A huge splash of mud grows up and goes everywhere.
+G The foam padding | slide | cube | GiftBlue | A big blue foam pad slides out of nowhere. Bonk.
+R THE SEA FORT ROOM | for Fort Boyard: puzzles and challenges in an old fort at sea | ruins | Stone
+H Key Collector Katarina Kneecap | F1k | Get the keys! In the cells! In the dark! With the tigers outside! Get out before the door closes! I got stuck in! I was in there all night!
+G The cell door | slide | cube | Metal | A heavy cell door slides down. Get out before it shuts!
+G The golden coins | drop | cyl | GlowGold | Gold coins drop through a grate. Grab as many as you can!
+S THE RIDDLE MASTER'S TOWER | the old man who asks riddles | ruins | GemWhite
+H Riddle Asker Rupert Rostrum | M2g | I'm old! I'm wise! I ask riddles! Get one right, you get a clue! Here's one! What has bones and no body? Me! I'm the riddle! Ha!
+G The riddle scroll | flip | cube | Paper | A scroll flips open with a riddle. What walks on four legs in the morning?
+G The beard | grow | cap | GemWhite | A long white beard grows longer and longer as he thinks of a new riddle.
+R THE CRYSTAL DOME ROOM | for The Crystal Maze: four zones of puzzles and a big crystal dome | stage | Glass
+H Crystal Collector Cecily Cranium | F1s | Get the crystal before the time runs out! I got it! I was locked in! Everyone shouted! I had to swap it for my freedom! I miss my crystal!
+G The crystal | spin | cube | GemWhite | A glass crystal spins on a stand. Grab it! Now! Before the time's up!
+G The dome fans | spin | cyl | Metal | Big fans spin in the dome and gold tickets fly round everywhere.
+S THE TICKET CATCHER ROOM | grab the gold tickets, leave the silver ones | lab | GlowGold
+H Ticket Grabber Tobias Trochanter | M3k | Gold good! Silver bad! Grab grab grab! The wind's too strong! I grabbed a silver one! Bad! Very bad! I'm eating it!
+G The gold ticket | fly | cube | GlowGold | A gold ticket flies past on the wind. Grab it!
+G The silver ticket | fly | cube | Metal | A silver ticket flies past too. Don't grab that one. Too late.
+R THE HEXAGON QUIZ ROOM | for Blockbusters: answer questions to make a path across the board | stage | GlowGold
+H Letter Asker Lavinia Lingula | F1o | I asked for a letter! Everyone laughed! Every time! I don't know why! It's just a letter! I'll have another!
+G The hexagon | flip | cube | GlowGold | A gold hexagon flips over to white. One step closer to the other side.
+G The buzzer | pop | cyl | GlowRed | A big red buzzer pops up out of the desk. Press it!
+S THE HOT SPOT ROOM | the last fast round, all alone | stage | GlowRed
+H Hot Spot Hester Hamulus | F1k | Sixty seconds! On my own! Answer them all! Make the path! I made the path! I won a holiday! To a bone museum! I'm in it!
+G The timer | spin | cyl | GlowRed | A red timer counts down from sixty very fast.
+G The prize envelope | pop | cube | Paper | An envelope pops up. Inside, a holiday. A very nice holiday.
+R THE CASTLE CHALLENGE ROOM | for Takeshi's Castle: a hundred people try a silly castle obstacle course | garden | GiftRed
+H Stone Jumper Simeon Scaphoid | M2s | Jump on the stones! Some of them are fake! You fall in the water! I fell in! Every stone! I picked only fake stones! That's a skill!
+G The fake stepping stone | drop | cyl | Stone | A stepping stone drops straight into the water. It was fake!
+G The giant door | flip | cube | Paper | A paper door flips open. Behind it: mud. It's always mud.
+S THE GENERAL'S BALCONY | the general watches and laughs | ruins | GiftRed
+H Laughing General Gerald Glenoid | M2n | I watch! I laugh! A hundred people start! One finishes! I laugh at all of them! Not the one! The one gets a medal! I laugh at him too!
+G The binoculars | spin | cyl | Black | A pair of binoculars spins round to watch everybody fall over.
+G The laughing gong | shake | cyl | Brass | A big brass gong shakes. Another one's fallen in.
+R THE TROLLEY DASH ROOM | for Supermarket Sweep: race round a supermarket with a trolley | crates | GiftBlue
+H Trolley Runner Theodora Tarsus | F1s | Ninety seconds! Fill the trolley! The big turkey! The big ham! Five bottles of shampoo! I crashed! Into the cereal! It was everywhere!
+G The shopping trolley | slide | cube | Metal | A metal shopping trolley slides very fast down the aisle, wheels squeaking.
+G The giant inflatable | grow | cube | GiftRed | A giant inflatable cucumber grows on the top shelf. Bonus prize!
+S THE BONUS ITEM AISLE | find the bonus items with the clues | shelves | Paper
+H Clue Shopper Cyril Calcaneus | M3s | It's red! It's round! It's in a tin! Tomato soup! No! Beans! No! It's a tin of red round biscuits! I found it in five minutes! The time was one minute!
+G The clue card | flip | cube | Paper | A clue card flips over. It's yellow and bendy. Banana! Obviously!
+G The tin of beans | drop | cyl | Metal | A tin of beans drops off the shelf and rolls down the aisle.

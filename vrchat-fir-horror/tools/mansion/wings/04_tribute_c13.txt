@@ -1,0 +1,97 @@
+FLOOR THE SPORTS LEGENDS FLOOR | stripe:#e8f8e8 | wood:#8a6a4a
+R THE FIVE RINGS ROOM | for The Olympics: the whole world's best athletes, every four years | stage | GlowGold
+H Torch Runner Tamara Tarsal | F1s | I carried the torch! Through the town! Everyone cheered! I tripped! The torch went out! Everyone stopped cheering! A man lit it again with a lighter! Shh!
+G The gold medal | spin | cyl | GlowGold | A gold medal spins on a ribbon, gleaming. Bite it. It's chocolate.
+G The flaming torch | grow | cyl | GlowFlame | A torch flares up bright and tall. The games have begun!
+S THE PODIUM ROOM | gold, silver and bronze, and a very tall middle step | stage | Brass
+H Podium Climber Pascal Pterion | M2n | Gold goes in the middle! Silver on the left! Bronze on the right! Fourth goes home! I came fourth! In everything! Every event! Fourth!
+G The middle step | grow | cube | GlowGold | The middle step of the podium grows taller and taller. Very proud.
+G The flowers | pop | cyl | GemPink | A bunch of flowers pops into a winner's hands. Wave them about.
+R THE SPINNING BALL ROOM | for the Harlem Globetrotters: a basketball team that does tricks | arcade | GlowOrange
+H Ball Spinner Belinda Bregma | F1k | He spins the ball on one finger! Then on his nose! Then he rolls it down his arms! I tried! It rolled through my ribs! And out the back! Still a trick!
+G The spinning basketball | spin | sph | GlowOrange | An orange basketball spins on the tip of one bony finger.
+G The bucket of confetti | flip | cyl | Metal | A bucket flips over someone's head. It's confetti. Ha!
+S THE WHISTLE ROOM | the team's famous whistling song plays here | party | GiftBlue
+H Whistler Wolfgang Wishbone | M3s | Everyone whistles the tune! I can't whistle! I've got no lips! I just blow air through my teeth! It sounds like a kettle! Still counts!
+G The whistle | shake | cyl | Metal | A silver whistle shakes and blows a very long note.
+G The striped ball | spin | sph | GiftRed | A red, white and blue ball spins on the floor, ready for the show.
+R THE CARTOON BASKETBALL ROOM | for Space Jam: cartoons and a basketball star play aliens | space | GlowOrange
+H Long Arm Leonora Lunate | F1o | The cartoons played basketball! Against aliens! The aliens were huge! The cartoons stretched their arms! All the way to the hoop! I can't stretch! I can come apart though!
+G The stretchy arm | grow | cyl | GlowOrange | A long arm grows across the room and drops the ball straight into the hoop.
+G The alien basketball | grow | sph | AlienGlow | A green glowing basketball grows huge. Very unfair.
+S THE SECRET STUFF ROOM | the magic water that's just water | lab | Glass
+H Water Bottler Wendell Wrist | M2g | It's secret stuff! Drink it and you play better! It's just water! Don't tell them! They played brilliantly! It's all in your head! Which is empty in my case!
+G The water bottle | spin | cyl | Glass | A plain water bottle with a hand-drawn label spins. Secret Stuff.
+G The sneaker | pop | cube | GemWhite | A white trainer pops up, laced up, ready for the game.
+R THE BOXING STEPS ROOM | for Rocky: a boxer runs up the steps and wins your heart | ruins | Stone
+H Step Runner Sally Sesamoid | F1s | He ran up the steps! All the way to the top! Put his arms up! I ran up the steps! I'm still going! Ninety-six! Ninety-seven!
+G The big steps | grow | cube | Stone | A huge stone staircase grows up out of the floor. Run up it. Arms in the air.
+G The raw eggs | shake | cyl | GemWhite | A glass of raw eggs shakes. He drinks it. Everybody looks away.
+S THE MEAT LOCKER | he trained by punching meat | snow | GlowRed
+H Meat Puncher Mortimer Metatarsal | M3k | He punched a side of beef! In a freezer! For training! I tried! The beef punched back! It didn't! It just swung! But it felt like it did!
+G The hanging meat | shake | cube | GlowRed | A big frozen ham swings on a hook and gets punched.
+G The frost | grow | sph | Snow | A puff of frost grows round everybody's breath.
+R THE WAXING DOJO ROOM | for The Karate Kid: a kid learns karate by doing chores | garden | DeskWood
+H Car Waxer Kitty Kneecap | F1k | Polish the car! Paint the fence! Sand the floor! It's all karate! I've been doing his chores for a year! I don't know any karate! My car's very shiny!
+G The wax pad | spin | cyl | GemWhite | A wax pad spins in a circle on a car door. Round and round.
+G The crane kick | flip | cap | GemWhite | A figure flips up onto one leg, arms out. Very balanced. Mostly.
+S THE BONSAI GARDEN | the teacher trims little plants | garden | GiftGreen
+H Little Plant Trimmer Lionel Lacertus | M2s | Snip. Snip. Very small plant. Very carefully. Think about the plant. Become the plant. I'm not a plant! I'm a skeleton! Snip!
+G The tiny plant | grow | cyl | GiftGreen | A tiny plant in a pot grows a little bit. Trim it. Back to tiny.
+G The chopsticks | flip | cyl | DeskWood | A pair of chopsticks flips up and catches a fly. Very skilled.
+R THE ICE BOBSLED ROOM | for Cool Runnings: a team from a hot island learns to bobsled | snow | GiftGreen
+H Bobsled Pusher Barnaby Bunion | M2g | We'd never seen snow! We'd never seen ice! We built a bobsled! We went to the winter games! We crashed! We carried it over the line! Everyone clapped! I'm crying!
+G The bobsled | slide | cube | GiftGreen | A green, yellow and black bobsled slides down an icy track, fast.
+G The lucky egg | spin | sph | GemWhite | A lucky egg spins in somebody's hand. Kiss it for luck.
+S THE PUSH CART ROOM | where they practised on a cart, in the sun | beach | GlowYellow
+H Cart Practiser Calliope Clavicle | F1o | No snow at home! We practised in a cart! Down a hill! Into the sea! Very good practice! Very wet!
+G The push cart | slide | cube | DeskWood | A little wooden cart slides down a slope with four skeletons in it.
+G The sun | grow | sph | GlowYellow | A big hot sun grows bigger. No snow today. No snow ever.
+R THE ICE HOCKEY TEAM ROOM | for The Mighty Ducks: a little hockey team that keeps losing | snow | GiftBlue
+H Puck Chaser Percival Pubis | M3s | Our team was terrible! We lost every game! We got a new coach! We learned the flying V! Everyone skates in a V shape! We won! Then we kept doing it!
+G The hockey puck | slide | cyl | Black | A black puck slides across the ice and into the goal.
+G The duck call | shake | cyl | DeskWood | A duck call quacks. The whole team quacks back.
+S THE SKATE SHARPENING ROOM | the blades have to be sharp | machines | Metal
+H Blade Sharpener Bianca Basion | F1s | Sharp blades! Fast skating! Blunt blades! Falling over! I sharpen them every morning! I'd sharpen my bones if I could! I can't! They're round!
+G The grinding wheel | spin | cyl | Stone | A grinding wheel spins and sparks fly off an ice skate blade.
+G The ice skate | pop | cube | GemWhite | A white ice skate pops onto a shelf, freshly sharpened.
+R THE GRASS COURT ROOM | for Wimbledon: tennis on grass, with strawberries and cream | garden | GrassBlock
+H Ball Kid Kasimir Kyphosis | M2n | I'm a ball kid! I run on, I grab the ball, I run off! Very fast! Very quiet! I'm very good! Nobody notices me! That's the job!
+G The tennis racket | spin | cyl | GemWhite | A white tennis racket spins in the air and lands handle-first in a skeleton's hand.
+G The strawberry | drop | sph | GlowRed | A strawberry drops into a bowl of cream with a plop.
+S THE RAIN COVER ROOM | it always rains at the tennis | garden | GiftGreen
+H Cover Puller Constance Condyle | F1k | It's raining! Cover the court! Everybody run! Pull the cover! It's stopped! Take it off! It's raining again! I've done it nine times today!
+G The rain cover | slide | cube | GiftGreen | A green rain cover slides across the court. Everybody sighs.
+G The umbrella | pop | cyl | GiftBlue | A blue umbrella pops open in the crowd. Then a thousand more.
+R THE BIKE RACE ROOM | for the Tour de France: a three week bicycle race round France | farm | GlowYellow
+H Yellow Jersey Yasmin Yoke | F1o | Three weeks! Up mountains! Down mountains! Through fields of sunflowers! I'm in the lead! I've got the yellow shirt! It's very yellow! Everyone can see me!
+G The yellow jersey | flip | cube | GlowYellow | A bright yellow cycling shirt flips onto a hanger. It belongs to the leader.
+G The bicycle wheel | spin | cyl | Metal | A bicycle wheel spins and spins, the spokes humming.
+S THE MOUNTAIN STAGE | up the mountain, everyone pushes | ruins | Stone
+H Hill Climber Hubert Hamate | M3k | Up! Up! Up the mountain! Everyone's shouting! Everyone's running alongside! In costumes! A man dressed as a devil! I'm a skeleton! Nobody notices me!
+G The mountain road | grow | cube | Stone | A steep winding road grows up the mountain, and painted words appear on it.
+G The water bottle | fly | cyl | GemWhite | A water bottle flies off a bike and into the crowd. Somebody's lucky.
+R THE WORLD FOOTBALL ROOM | for the World Cup: football teams from every country | stage | GrassBlock
+H Penalty Taker Pippa Phalanx | F1s | It went to penalties! I stepped up! The whole world watching! I kicked it! Into the crowd! Twenty rows back! Somebody caught it! He's a hero!
+G The football | spin | sph | GemWhite | A black and white football spins on the penalty spot. Everyone holds their breath.
+G The golden trophy | grow | cyl | GlowGold | A golden trophy grows on a stand. Every country wants it.
+S THE STICKER SWAP ROOM | every kid swaps football stickers | office | Paper
+H Sticker Swapper Sergei Sternum | M2s | Got! Got! Need! Got! I've got everybody! Except one! There's always one! Nobody has him! He doesn't exist! I need him!
+G The sticker album | flip | cube | Paper | A sticker album flips open. One space empty. Just one.
+G The shiny sticker | spin | cube | GlowGold | A shiny sticker spins in the air. Everybody wants it.
+R THE BIG GAME ROOM | for the Super Bowl: the biggest game of American football | stage | DoxieBrown
+H Half Time Hopper Henrietta Hyoid | F1k | Everyone watches for the half time show! And the adverts! Nobody watches the football! I watched the football! I'm the only one!
+G The pointy ball | spin | cap | DoxieBrown | A brown pointy ball spins through the air in a perfect spiral.
+G The foam finger | grow | cube | GlowYellow | A huge yellow foam finger grows up in the crowd, pointing. Number one.
+S THE SNACK TABLE | the most important part of the big game | dining | GlowOrange
+H Dip Maker Dennis Dorsum | M2g | Seven-layer dip! Wings! Nachos! More nachos! Who's winning? Doesn't matter! Pass the dip! I'm on the eighth layer!
+G The dip bowl | grow | cyl | GlowOrange | A bowl of dip grows layer by layer. Seven. Eight. Nine.
+G The nacho | fly | cube | CornYellow | A nacho flies across the room, scooping dip as it goes.
+R THE SKATE PARK ROOM | for Tony Hawk's Pro Skater: skateboard tricks in a big skate park | arcade | Concrete
+H Rail Grinder Rafaela Ramus | F1o | Kickflip! Grind the rail! Into the half pipe! Spin nine hundred! I fell off! I always fall off! My bones go everywhere! I put them back! Again!
+G The skateboard | flip | cube | DeskWood | A skateboard flips over and over in the air, and lands wheels down.
+G The half pipe | grow | cube | Concrete | A concrete half pipe grows up out of the floor. Drop in!
+S THE SECRET TAPE ROOM | every level hides a secret tape | crates | Black
+H Tape Hunter Theo Temporal | M3s | There's a secret tape in every level! On top of a roof! Behind a waterfall! I found one in a bin! It was just a tape! Old music! Still!
+G The secret tape | spin | cube | Black | A black cassette tape spins on top of a high ledge. How do you get up there?
+G The gap counter | flip | cube | Board | A board flips over: GAPS FOUND: 42 OF 43. Where's the last one?

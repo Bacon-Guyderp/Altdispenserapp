@@ -1,0 +1,72 @@
+@ THE BLUE ROBOT ROOM
+Boss Weakness Chart Keeper | M2n | Fire beats ice, ice beats wood, wood beats... we're not sure. We're testing.
+Spare Helmet | F1s | I just keep the spare helmets. Blue, blue, blue. All of them blue.
+@ THE ROBOT PUP KENNEL
+Dog Walker | F1o | I walk the robot dog twice a day. He flies the second time. I hold on.
+Bolt Collector | M3k | A hundred bolts buys an extra life. I've got ninety-nine. I've had ninety-nine for a year.
+@ THE VAMPIRE CASTLE ROOM
+Candle Lighter | M3s | Every time they whip the candles, I relight them. Every time.
+Stair Climber | F1k | You can't jump onto the stairs. You have to walk onto them. I've fallen off nine times.
+@ THE GEAR TOWER
+Cuckoo Bird | F1s | I come out every hour. Then the hero whips me. Then I go back in.
+Head Dodger | M2s | Up, down, up, down. That's how the heads fly. Duck on the down.
+@ THE CRYSTAL FANTASY ROOM
+Potion Seller | F1o | One potion, fifty coins. Ten potions, five hundred. I'm very good at maths.
+Level Grinder | M3k | Level ninety-eight. I've been walking in circles in the same field for a week.
+@ THE AIRSHIP DOCK
+Deckhand | M2n | Mop the deck, check the balloon, hold on tight. Every trip.
+Map Reader | F1k | The map's upside down. I like it that way. It makes it exciting.
+@ THE SPINNING BANDICOOT ROOM
+Fruit Counter | F1s | A hundred fruits, one extra life. I've got loads of lives. I'm a skeleton.
+Crate Builder | M3s | I build the crates, they smash the crates. We're a team.
+@ THE BONUS ROUND ROOM
+Bonus Hopper | M2g | Every crate on the bonus round, broken. Took me forty tries.
+Platform Driver | F1o | Going up! Bonus round, crates only, mind the gap.
+@ THE PURPLE DRAGON ROOM
+Gem Polisher | F1k | Purple, green, gold, red. Different colours, different points. I polish them all.
+Gliding Coach | M2s | Jump, then glide, then land. Not the other way round.
+@ THE STATUE HALL
+Statue Duster | M3k | I dust every statue. Gently. They're not really statues. They're dragons. Gently.
+Advice Listener | F1s | One sentence each. That's all they say. I write them down.
+@ THE BEAR AND BIRD ROOM
+Note Collector | M2n | Ninety-nine notes. Where's the hundredth? Where is it?
+Backpack Maker | F1o | Bear-sized, with a bird hole. Very specialist backpack.
+@ THE PUZZLE PIECE VAULT
+Piece Polisher | F1s | Gold jigsaw pieces need a lot of polish. They're gold. They're jigsaws.
+Rhyme Hater | M3s | The witch only speaks in rhyme. It's time to stop. Oh no. Now I'm doing it.
+@ THE LIMBLESS HERO ROOM
+Glove Maker | F1k | I make the gloves. Just the gloves. There's no arm to measure.
+Hair Stylist | M2g | Helicopter hair needs a lot of product. It's got to spin.
+@ THE FREED FAIRIES ROOM
+Fairy Counter | F1o | Two hundred and twelve. Two hundred and thirteen. Hold still.
+Sunglasses Seller | M2s | You'll want these. It's very glowy in here.
+@ THE SPACE WORM ROOM
+Suit Tailor | F1s | A super suit for a worm. Very long arms. No legs. A challenge.
+Cow Watcher | M3k | A cow fell out of the sky. I've been watching the sky ever since.
+@ THE PUPPY TOSSING ROOM
+Marshmallow Fluffer | F1k | Fluff it up, so the puppy bounces nicely. That's my job.
+Puppy | M2n | Woof! Boing! Woof! Boing! Best day ever!
+@ THE COMMANDO ROOM
+Jungle Runner | M3s | Run right, shoot everything, don't stop. That's the plan. It's the only plan.
+Letter Fan | F1o | M, F, S, L, R. S is the good one. Always get the S.
+@ THE THIRTY LIVES ROOM
+Life Counter | F1s | Thirty lives! Twenty-nine! Twenty-eight! Oh dear. It's that kind of level.
+Button Scratcher | M2g | Every button on the pad, worn smooth. Up, up, down, down.
+@ THE DUCK HUNTING ROOM
+Duck Union Rep | M2s | The ducks have a union now. Fly away, every time, that's the policy.
+Grass Gardener | F1k | I grow the tall grass. The dog hides in it. He's laughing in there now.
+@ THE CLAY PIGEON SHED
+Pull Shouter | M3k | Pull! That's my only line. Pull! I'm very good at it.
+Disc Painter | F1s | Orange. Every disc is orange. So you can see them miss.
+@ THE BOXING RING ROOM
+Corner Man | M2n | Sit down, deep breath, here's some water, you're doing great, go back out.
+Big Boxer Fan | F1o | The big ones just stand there. Then they punch. Then you're on the floor.
+@ THE TRAINER'S BIKE ROOM
+Montage Musician | M3s | Every montage needs a song. I hum it. Very loudly.
+Running Partner | F1k | We ran through the whole manor at dawn. Up the stairs. Arms in the air.
+@ THE DIRT BIKE ROOM
+Mud Cleaner | F1s | Every bike, every race, covered in mud. Bring a bucket.
+Ramp Builder | M2g | Bigger ramps! Bigger! That's what everyone says. Then they fly into the wall.
+@ THE COOLING TENT
+Fan Holder | M2s | I hold the fan. Point it at the bike. Twenty minutes. Lovely.
+Turbo Addict | F1o | I can't stop pressing turbo. I've overheated eleven times today.

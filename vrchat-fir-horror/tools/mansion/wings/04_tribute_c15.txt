@@ -1,0 +1,97 @@
+FLOOR THE BOARD GAMES AND PUZZLES FLOOR | stripe:#f0f0e0 | checker:#202020
+R THE LETTER TILES ROOM | for Scrabble: make words with letter tiles for points | library | DeskWood
+H Tile Placer Tilda Trapezium | F1s | I put down a Z on a triple letter square! Thirty points! Then I made ZEBRA! Then my nan made QUIZZING! On a triple word! I can't beat my nan!
+G The letter tile | flip | cube | DeskWood | A wooden letter tile flips over: Q. Ten points. Now where's the U?
+G The tile bag | shake | cube | GiftRed | A little red bag of tiles shakes. Pick seven. No peeking.
+S THE WORD ARGUMENT ROOM | is it a word? everyone argues | office | Paper
+H Word Arguer Arthur Acromion | M3s | It's a word! It isn't! It is! Look it up! I looked it up! It's not! It's in the other dictionary! It's always the other dictionary!
+G The rule book | flip | cube | Paper | The rule book flips open. Nobody agrees what it says.
+G The tipped board | slide | cube | DeskWood | A whole board slides off the table. All the tiles go everywhere. Game over.
+R THE CHESS HALL ROOM | for Chess: a very old game of kings, queens and castles | pillars | Board
+H Pawn Pusher Piers Pisiform | M2n | Pawns go forward! Knights go in an L! Bishops go sideways! I keep moving my king! You're not supposed to move the king much! He's very lazy!
+G The knight | flip | cap | Black | A black knight piece flips over in an L shape and lands two squares away.
+G The chess clock | shake | cube | DeskWood | A chess clock ticks and somebody slaps the button. Your turn!
+S THE CHECKMATE CORNER | where the losing kings go | stage | Black
+H King Collector Kendrick Kyphosis | M3k | Every king that's lost comes here! Tipped over! Sad! I stand them back up! I give them a cup of tea! They'll play again tomorrow!
+G The fallen king | flip | cap | GemWhite | A white king flips over onto its side. Checkmate.
+G The trophy | grow | cyl | GlowGold | A gold chess trophy grows on a shelf, shaped like a rook.
+R THE SNAKES AND LADDERS ROOM | for Snakes and Ladders: up the ladders, down the snakes | party | GiftGreen
+H Dice Roller Dominic Dactyl | M2g | Up a ladder! Up another one! Square ninety-eight! Roll a one! Down the snake! Square six! I've been on this board for three hours!
+G The ladder | grow | cube | DeskWood | A wooden ladder grows up the wall. Climb it! Quickly!
+G The snake | slide | cyl | GiftGreen | A long green snake slides all the way down the board. Weeeee.
+S THE SNAKE'S DEN | the big snake on square ninety-nine | cave | GiftGreen
+H Snake Charmer Sienna Sulcus | F1o | Square ninety-nine! The biggest snake! All the way down to one! Everyone hits it! Everyone! I'm the snake's friend! He's very proud!
+G The giant snake | grow | cyl | GiftGreen | A huge green snake grows longer and longer, all the way across the room.
+G The square ninety-nine | pop | cube | GlowRed | A red square pops up marked ninety-nine. Don't step on it.
+R THE SHIP BATTLE ROOM | for Battleship: guess where the ships are hidden | water | GiftBlue
+H Peg Placer Penelope Pterion | F1k | B four! Miss! C seven! Miss! D two! Hit! Hit! Down it goes! Whose was that? I'm winning! I'm losing! I don't know!
+G The red peg | drop | cyl | GlowRed | A red peg drops into a little hole. Hit!
+G The white peg | drop | cyl | GemWhite | A white peg drops into a little hole. Miss.
+S THE SUNK SHIP SEABED | where all the sunk ships go | water | PoolBlue
+H Seabed Diver Dorian Dens | M2s | They all end up down here! The little ones! The big ones! The aircraft carrier! It's a very busy seabed! Very plastic!
+G The plastic ship | drop | cube | Metal | A little grey plastic ship drops gently onto the seabed.
+G The bubbles | grow | sph | PoolBlue | A trail of bubbles grows out of a sunk ship.
+R THE FOUR IN A ROW ROOM | for Connect Four: drop the counters, get four in a row | arcade | GiftBlue
+H Counter Dropper Coralie Coracoid | F1s | Red! Yellow! Red! Yellow! I've got three in a row! Where's the fourth! Oh! Diagonal! I didn't see diagonal! Nobody sees diagonal!
+G The red counter | drop | cyl | GlowRed | A red counter drops down a column with a clack.
+G The release bar | slide | cube | GiftBlue | The bar at the bottom slides out and all the counters clatter out onto the table.
+S THE COUNTER CLEAN UP | somebody has to pick them all up | bedroom | GlowYellow
+H Counter Collector Claude Cuboid | M3s | Every game ends the same! Pull the bar! Counters everywhere! Under the sofa! Under the table! I find them all! Except one! There's always one!
+G The yellow counter | slide | cyl | GlowYellow | A yellow counter rolls across the floor and under the sofa.
+G The sofa | shake | cube | GiftBlue | The sofa shakes. Something under there. A counter. Of course.
+R THE FUNNY BONE SURGERY ROOM | for Operation: pick out the bones without touching the sides | lab | LabWhite
+H Steady Hand Stuart Spine | M2n | Pick out the funny bone! Don't touch the edge! Buzz! His nose lights up! I touched the edge! I'm a skeleton! I'm full of funny bones!
+G The red nose | grow | sph | GlowRed | A big red nose lights up and buzzes. You touched the side!
+G The tweezers | spin | cyl | Metal | A pair of tweezers spins in the air. Steady. Steady.
+S THE FUNNY BONE DRAWER | the little pieces you take out | lab | GemWhite
+H Spare Part Keeper Hortense Hamate | F1k | The wishbone! The broken heart! The bread basket! The water on the knee! I keep them all in here! I'm missing the funny bone! It's in a game somewhere!
+G The little bone | pop | cap | BoneWhite | A tiny white bone pops out of the drawer. That's the wishbone.
+G The broken heart | flip | cube | GiftRed | A little red broken heart flips over. Very sad. Worth a lot.
+R THE TANGLED LIMBS ROOM | for Twister: hands and feet on coloured spots | party | GemWhite
+H Spot Caller Spencer Sternum | M3k | Left foot red! Right hand blue! Left hand green! Everybody's in a knot! I'm in the middle! My left hand's on my right foot! It's very comfy!
+G The spinner | spin | cyl | GemWhite | A spinner arrow spins and lands on left hand, yellow.
+G The coloured spot | pop | cyl | GlowRed | A red spot pops up out of the mat. Somebody puts their foot on it.
+S THE UNTANGLING ROOM | where they sort everyone out after | bedroom | Rug
+H Knot Untangler Nina Navicular | F1o | They come in all tied up! Arms and legs everywhere! I untangle them! Last week I put a skeleton back together wrong! He's got his foot where his hand was! He likes it!
+G The tangled heap | shake | sph | GemWhite | A tangle of arms and legs shakes and tries to stand up.
+G The foot | drop | cap | BoneWhite | A bony foot drops out of the tangle. Whose is that?
+R THE GUESSING FACES ROOM | for Guess Who?: ask questions to find the mystery face | stage | GiftRed
+H Face Guesser Fiona Frontal | F1s | Does your person have glasses? No! Flip! Does your person have a hat? No! Flip! Does your person have a nose? No! Flip! Everyone's flipped! It's me!
+G The face card | flip | cube | GiftBlue | A little face card flips down. Not them. Not wearing a hat.
+G The mystery card | pop | cube | GiftRed | A red mystery card pops up out of the slot. Who could it be?
+S THE BALD FACES ROOM | where the faces without hats sit | stage | Paper
+H Hat Lender Hilary Humerus | F1k | Everyone asks about hats! Everyone! The hatless ones get flipped first! I lend them hats! Now nobody can guess! Ha!
+G The hat stand | spin | cyl | DeskWood | A hat stand spins round full of hats for the faces.
+G The moustache | pop | cube | Black | A black moustache pops onto a face card. Now they've got a moustache.
+R THE HUNGRY HIPPO ROOM | for Hungry Hungry Hippos: bash the lever, eat the marbles | party | GiftGreen
+H Lever Basher Lysander Lumbar | M2s | Bash! Bash! Bash! The hippo eats a marble! Bash! Another one! It's very loud! The whole house can hear it! Bash!
+G The hippo | pop | cap | GiftGreen | A green plastic hippo pops its head out and snaps up a marble.
+G The marbles | slide | sph | GemWhite | A handful of white marbles slides into the middle of the board.
+S THE MARBLE HUNT | the marbles always go under something | bedroom | GemWhite
+H Marble Finder Mirabelle Malar | F1s | They fly out! Every game! Under the fridge! Behind the radiator! Down a drain! I've found three hundred marbles! The game came with twenty!
+G The runaway marble | slide | sph | GemWhite | A white marble rolls off the table and across the floor and out of the door.
+G The torch | spin | cyl | Metal | A torch spins round and shines under the sofa. There's a marble!
+R THE TRAP CONTRAPTION ROOM | for Mouse Trap: build a crazy machine to catch a mouse | machines | GlowYellow
+H Contraption Builder Constance Coronoid | F1o | The boot kicks the bucket! The ball rolls down the stairs! Into the bathtub! The man jumps! The cage drops! It never works! It never works!
+G The boot | flip | cube | DoxieBrown | A boot flips up and kicks a bucket. Clang. That bit worked.
+G The cage | drop | cube | GlowYellow | A little yellow cage drops down. It missed the mouse. It always misses.
+S THE CHEESE WEDGE | the mice live on the cheese | dining | CornYellow
+H Mouse Minder Mimi Malleolus | F1k | The mice sit on the cheese! Waiting! Nobody's caught them! The trap never works! They've been here for fifty years! On the cheese!
+G The cheese wedge | grow | cube | CornYellow | A big wedge of cheese grows bigger and the little mice cheer.
+G The little mouse | slide | cap | GemWhite | A tiny white mouse slides past the trap, very calm.
+R THE TRIVIA WEDGES ROOM | for Trivial Pursuit: answer questions to fill the round piece | library | GiftBlue
+H Wedge Filler Wendy Wing | F1s | Geography! History! Science! Sport! Art! Entertainment! I've got every wedge but one! Sport! Every time! I don't know anything about sport!
+G The wedge | pop | cube | GlowRed | A little coloured wedge pops into a round piece. One more to go.
+G The question card | flip | cube | Paper | A question card flips over: how many bones in the human body? Ask me!
+S THE QUESTION WRITERS' DEN | where the questions are invented | office | Paper
+H Question Writer Quentin Quadrate | M3s | I write the questions! Very hard ones! Then I forget the answers! I have to look them up! On the card! I wrote! I'm very clever and very forgetful!
+G The typewriter | shake | cube | Metal | A typewriter clacks and dings. Another hard question.
+G The answer card | spin | cube | Paper | An answer card spins in the air. Two hundred and six. Obviously.
+R THE DRAWING GUESSING ROOM | for Pictionary: draw it and your team guesses | stage | GemWhite
+H Drawing Guesser Dexter Dorsum | M2g | It's a cat! It's a dog! It's a house! It's a horse! Time's up! What was it? A bicycle? That's not a bicycle! That's a potato with legs!
+G The drawing easel | flip | cube | Paper | A drawing easel flips over. Somebody's drawn a potato with legs. It's a bicycle.
+G The sand timer | spin | cyl | Glass | A sand timer flips over. One minute. Draw fast!
+S THE BAD DRAWINGS GALLERY | the worst drawings, framed | stage | Paper
+H Gallery Curator Gloria Gnathion | F1o | Our most famous one: a dog! That looks like a cloud! With a hat! We've got a hundred of them! The museum's very popular! Everybody laughs!
+G The framed scribble | flip | cube | GlowGold | A gold frame flips round. Inside: a scribble. It's a horse. Allegedly.
+G The crayon | spin | cyl | GiftRed | A red crayon spins on the floor, worn right down to a stub.

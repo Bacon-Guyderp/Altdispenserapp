@@ -1,0 +1,97 @@
+FLOOR THE MORE ANIMATED MOVIES FLOOR | stripe:#f0e0ff | carpet:#4a2a5a
+R THE MARIGOLD BRIDGE ROOM | for Coco: a boy visits the land of his ancestors | bones | GlowOrange
+H Marigold Petal Paloma Palatine | F1s | It's a whole city of skeletons! Just like us! With a bridge made of orange petals! I've finally found my people! They've got better hats!
+G The petal bridge | grow | cube | GlowOrange | A bridge of orange marigold petals grows across the room, glowing.
+G The guitar | spin | cube | DeskWood | A white guitar spins on a stand, a skull painted on the front.
+S THE PHOTO SHELF ROOM | put a photo up, and they can visit | shelves | DeskWood
+H Photo Framer Fidel Frontal | M3s | If your photo's on the shelf, you can cross the bridge! I've got a photo up! It's an X-ray! It still counts!
+G The photo frame | flip | cube | DeskWood | A little photo frame flips round. It's a skeleton. Smiling.
+G The candle | grow | cyl | Wax | A candle on the shelf flickers and grows taller. Somebody remembered.
+R THE FEELINGS HEADQUARTERS ROOM | for Inside Out: the little feelings that drive a girl's head | lab | GlowYellow
+H Joy Button Jocasta Jugular | F1k | There's five of them! Happy, sad, scared, cross and disgusted! They take turns at the desk! In my head it's just happy! There's nothing else up there!
+G The memory ball | slide | sph | GlowYellow | A glowing yellow ball rolls along a shelf. It's a happy memory. Don't touch it, Sad.
+G The control desk | pop | cube | Metal | A big control desk pops up with one big button. Somebody's pressing it angrily.
+S THE MEMORY DUMP | where the old memories fade away | ruins | Mist
+H Memory Sweeper Marvin Malar | M2n | When they stop remembering something, it rolls down here and goes grey. Phone numbers. Piano lessons. A song about a rocket wagon.
+G The grey memory | drop | sph | Mist | A grey ball rolls off the cliff into the dump and fades away quietly.
+G The rocket wagon | slide | cube | GemPink | A pink wagon with a rocket slides past, singing. Nobody remembers the song.
+R THE ANIMAL CITY ROOM | for Zootopia: a city where every animal lives together | office | Concrete
+H Bunny Cop Bethany Bregma | F1o | She's a rabbit! She's a police officer! Everyone said she couldn't! She did! I tried to join the police! They said I'm not an animal! I said I was once!
+G The tiny door | slide | cube | DeskWood | A tiny door slides open in a big door, for the very small animals.
+G The parking ticket | fly | cube | Paper | A parking ticket flies across the room and sticks to a skeleton.
+S THE SLOTH OFFICE | the slowest office in the city | office | GiftGreen
+H Speedy Stamper Simeon Styloid | M3k | ... I'll ... stamp ... your ... form ... Did ... you ... hear ... the ... one ... about ... the ... camel? ... I'll ... tell ... you.
+G The rubber stamp | pop | cyl | GiftRed | A rubber stamp comes down. Slowly. Very slowly. Stamp. Done.
+G The joke book | flip | cube | Paper | A joke book flips open. There's one joke. It takes an hour.
+R THE OCEAN VOYAGE ROOM | for Moana: a girl sails across the ocean to save her island | beach | PoolBlue
+H Wayfinder Willow Wishbone | F1s | She sailed out past the reef! Everyone said don't! The ocean picked her! It made a path! It picked me too! It picked me up and threw me back!
+G The canoe | slide | cube | DeskWood | A wooden canoe with a big sail slides across the room on the waves.
+G The chicken | shake | cap | GiftRed | A very silly chicken shakes and walks straight off the edge of the boat.
+S THE SHINY CRAB CAVE | the huge crab that loves shiny things | cave | GlowGold
+H Shiny Polisher Shelby Sphenoid | F1o | He covers himself in gold! He's a crab! He sings about it! Very loudly! I've got a gold tooth! He wants it! He can't have it!
+G The gold shell | spin | cap | GlowGold | A huge gold crab shell spins round, covered in shiny bits.
+G The shiny necklace | fly | cyl | GlowGold | A shiny necklace flies across the cave and lands on the crab. Mine now.
+R THE MAGIC HOUSE ROOM | for Encanto: a magic house where every family member has a gift | party | GlowWarm
+H Gift Giver Gabriela Glabella | F1k | Everyone got a gift! She's super strong! She grows flowers! He talks to animals! I got no gift! I'm a skeleton! That's plenty!
+G The moving tile | flip | cube | GlowWarm | A floor tile flips up and down, like the house is waving hello.
+G The candle | grow | cyl | GlowWarm | A magic candle grows bright. The house is happy.
+S THE UNCLE WE DON'T MENTION | his old room in the walls | cave | GiftGreen
+H Hidden Uncle Henrique Hyoid | M2g | Nobody ever mentions me! I live in the walls! With the rats! They're lovely rats! They do plays!
+G The rat | slide | cap | GemWhite | A little rat runs along the wall with a tiny hat on, off to rehearsal.
+G The sand timer | spin | cyl | GlowGold | A sand timer spins over. The future is all in there. Don't look.
+R THE MERMAID GROTTO ROOM | for The Little Mermaid: a mermaid who wants to live on land | water | PoolGreen
+H Fork Comber Felicity Fibula | F1s | She combed her hair with a fork! She thought it was a comb! The seagull told her! He was wrong! About everything!
+G The hair fork | spin | cyl | Metal | A fork spins in the water, very proud of being called a hair comb.
+G The treasure chest | pop | cube | GlowGold | A treasure chest pops open: full of human things. A pipe. A spoon. A sock.
+S THE SEA WITCH LAIR | the purple lady who trades voices | cave | GemPurple
+H Voice Trader Undine Ulna | F1o | Give me your voice, I'll give you legs! Fair trade! I've got a voice collection! Hundreds! I've got no throat, so I took a skeleton's! It just rattles!
+G The shell necklace | grow | sph | GlowGold | A gold shell necklace glows brighter. A voice is singing inside it.
+G The eel | slide | cap | GiftGreen | A green eel slides across the floor, whispering very rude things.
+R THE MAGIC LAMP ROOM | for Aladdin: a street boy finds a magic lamp | ruins | GlowGold
+H Wish Spender Wilfred Wormian | M2s | Three wishes! I wished for a hat! I wished for another hat! Then I wished for more wishes! Not allowed! Two hats though!
+G The magic lamp | shake | cyl | GlowGold | A gold lamp shakes. Rub it! Big blue smoke. A huge voice. Three wishes.
+G The flying carpet | fly | cube | Rug | A patterned rug flies across the room, doing a little loop.
+S THE MARKET STALL | the bread stall everyone keeps nicking from | crates | Bun
+H Bread Seller Bertram Brachial | M3k | One loaf! Gone! Another loaf! Gone! The boy on the rooftops! And his monkey! The monkey's worse! The monkey takes the coins!
+G The loaf | fly | sph | Bun | A loaf of bread flies over the stall and away across the rooftops.
+G The monkey | pop | cap | DoxieBrown | A little monkey in a waistcoat pops up and steals a gold coin.
+R THE ENCHANTED CASTLE ROOM | for Beauty and the Beast: a cursed castle full of talking furniture | dining | GlowGold
+H Candlestick Christopher Cranium | M2g | I'm a candle! He's a clock! She's a teapot! Her son's a cup! The wardrobe's an opera singer! Sit down! Sit down! There's a nine course dinner!
+G The talking teapot | shake | cyl | Porcelain | A little teapot shakes and pours a cup of tea for nobody.
+G The enchanted rose | grow | cyl | GlowRed | A red rose glows under a glass dome. One petal drops.
+S THE LIBRARY STAIRS | the biggest library you've ever seen, with a ladder on wheels | library | DeskWood
+H Ladder Roller Lavinia Lambdoid | F1k | He gave her a library! The whole thing! With a ladder on wheels! I've been rolling up and down it all day! I haven't read a single book!
+G The rolling ladder | slide | cube | DeskWood | A wooden ladder rolls along the bookshelves with a skeleton clinging on.
+G The open book | flip | cube | Paper | A big book flips open to a picture of a castle. It's this one.
+R THE ICE AGE ROOM | for Ice Age: a mammoth, a sloth and a tiger look after a baby | snow | Snow
+H Acorn Chaser Alfie Acetabulum | M3s | He wants the acorn! Just the acorn! He chases it across the ice! He cracks the whole glacier! He still hasn't got it! I've got it! Here!
+G The acorn | slide | sph | DoxieBrown | An acorn slides across the ice and a little squirrel scrabbles after it.
+G The crack | grow | cube | Glass | A crack grows across the ice. Uh oh. It's getting bigger.
+S THE SLOTH NEST | where the slow sloth naps | snow | GiftGreen
+H Sloth Napper Sidney Sternum | M2n | I went to sleep by the river! I woke up on top of an ice sculpture! I don't know how I got there! I'm a sloth!
+G The pillow | drop | cube | GemWhite | A pillow drops out of nowhere. Somebody's having a nap.
+G The melon | spin | sph | GiftGreen | A melon spins on the ice. Everybody wants it. It's the last melon.
+R THE ZOO ESCAPE ROOM | for Madagascar: four zoo animals end up on a wild island | beach | GrassBlock
+H Penguin Planner Persephone Pisiform | F1s | The penguins have a plan! They always have a plan! Look cute and wave the flipper! It gets them out of everything!
+G The penguin | pop | cap | Black | A little penguin pops up, salutes, and dives back under.
+G The crate | shake | cube | DeskWood | A wooden crate shakes. Something big is inside. It's a lion. He's very confused.
+S THE KING'S PARTY | the lemur king loves a party | party | GlowGreen
+H Lemur King Leopold Lumbar | M3k | I dance all night! Every night! The jungle can't sleep! I'm the king! I've got a crown made of leaves! I am very important!
+G The leaf crown | spin | cap | GiftGreen | A crown of green leaves spins round on a little throne.
+G The speaker | shake | cube | Black | A speaker shakes with a very loud beat. Everybody moves it.
+R THE BRICK CITY ROOM | for The Lego Movie: a whole world made of plastic bricks | arcade | GiftRed
+H Instruction Reader Iris Incus | F1o | Follow the instructions! That's how you build it right! It looks perfect! Wait! Build whatever you want? A double-decker couch? Brilliant!
+G The brick | pop | cube | GiftRed | A red plastic brick pops up out of the floor. Step on it. Ow. Even bones say ow.
+G The glue | drop | cyl | GemWhite | A bottle of glue drops from the ceiling. No! Not the glue! Never the glue!
+S THE MASTER BUILDER'S HIDEOUT | build anything from anything | crates | GlowYellow
+H Spaceship Builder Sebastian Scapula | M2s | Spaceship! Spaceship! Spaceship! I build a spaceship out of everything! The sofa! The fridge! The cat! The cat didn't want to be a spaceship!
+G The spaceship | fly | cube | GiftBlue | A blue brick spaceship flies across the room going pew pew.
+G The hamburger | grow | cube | GiftGold | A brick hamburger grows bigger. You can't eat it. But you can build with it.
+R THE CLAYMATION ROOM | for Wallace and Gromit: an inventor and his very clever dog | bedroom | DoxieBrown
+H Cheese Lover Cuthbert Cuboid | M2g | He loves cheese! He built a rocket to the moon! Because the moon's made of cheese! It was! I've been! It's a nice crumbly one!
+G The cheese | pop | cube | CornYellow | A wedge of cheese pops up out of a tin. Lovely. Crackers?
+G The breakfast machine | spin | cyl | Brass | A big brass breakfast machine whirs into life and fires toast across the room.
+S THE PENGUIN'S LODGINGS | the lodger is a penguin. he's up to something | bedroom | Black
+H Landlady Lettie Lacrimal | F1k | Lovely lodger. Very quiet. Never says a word. Wears a red rubber glove on his head. Bit odd. Pays the rent though.
+G The red glove | flip | cyl | GiftRed | A red rubber glove flips onto a penguin's head. Suddenly he looks like a chicken.
+G The train set | slide | cube | DeskWood | A toy train slides across the floor. A dog's on it. Laying down track as it goes.

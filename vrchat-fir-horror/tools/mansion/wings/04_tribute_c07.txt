@@ -1,0 +1,97 @@
+FLOOR THE SATURDAY MORNING CARTOON FLOOR | stripe:#fff8d0 | checker:#ffffff
+R THE STONE AGE ROOM | for The Flintstones: a modern stone age family | ruins | Stone
+H Foot Car Fergus Femur | M2g | The car's made of stone! There's no engine! You run with your feet through the floor! I've got no feet skin! It still works! I've worn out my toes!
+G The stone car | slide | cube | Stone | A stone car slides across the room, two bony feet running underneath it.
+G The bowling ball | spin | sph | Stone | A stone bowling ball spins on the spot, on its tiptoes, very gracefully.
+S THE DINO DISHWASHER | every machine in the house is a dinosaur | dining | GiftGreen
+H Dino Appliance Dolores Dens | F1k | The dishwasher's a dinosaur! The hoover's a little mammoth! The record player's a bird with a long beak! They all complain! It's a living!
+G The dino dishwasher | shake | cap | GiftGreen | A little green dinosaur shakes plates dry with its tail.
+G The bird record player | spin | cyl | GlowOrange | A bird spins a stone record round and plays the music with its beak.
+R THE SPACE AGE ROOM | for The Jetsons: a family from the future, with flying cars | space | GlowGreen
+H Button Pusher Barnaby Basicranium | M3s | In the future, work is one button! Push it once a day! Then go home! I pushed it twice once! They gave me a medal!
+G The flying car | fly | cube | GlowGreen | A little flying car with a bubble roof zooms round the room.
+G The robot maid | slide | cap | Metal | A robot maid in an apron rolls past, hoovering and grumbling.
+S THE TREADMILL DOG WALK | the family dog walks on a treadmill out of the window | space | Metal
+H Dog Walker Dahlia Dactyl | F1s | You put the dog on a treadmill and it goes round the outside of the building! In the sky! Very fast! The dog does not enjoy it! Neither do I! I'm walking it!
+G The treadmill | spin | cyl | Black | A black treadmill spins faster and faster and somebody shouts for help.
+G The dog's bed | pop | cube | GiftBlue | A blue dog bed pops up. Rest. Finally. Rest.
+R THE LASAGNE CAT ROOM | for Garfield: a lazy orange cat who hates Mondays | bedroom | GlowOrange
+H Monday Hater Myrtle Mandible | F1o | He hates Mondays! He loves lasagne! He kicks the dog off the table! I'm the same! Except the lasagne goes straight through me!
+G The lasagne | grow | cube | GiftRed | A tray of lasagne grows bigger and bigger. Somebody's very happy.
+G The kicked dog | fly | cap | GlowYellow | A yellow dog flies off the table, tongue out, delighted. He loves it really.
+S THE NAP SPOT | the comfiest cushion in the house | bedroom | Rug
+H Cushion Keeper Clement Coccyx | M2n | Twenty hours a day! On this cushion! Very important cushion! Don't move it! Don't touch it! I'm warming it up!
+G The cushion | pop | cube | Rug | A squashy cushion pops up out of the floor. Lie down. Have a nap.
+G The alarm clock | shake | cyl | GlowRed | An alarm clock shakes and rings. Then gets thrown across the room.
+R THE GOOD GRIEF ROOM | for Peanuts: a round-headed boy and his dog on the doghouse | garden | GrassBlock
+H Kite Flyer Kenneth Kyphosis | M2s | He flies the kite! The kite gets stuck! He tries again! He kicks the football! She pulls it away! Every time! Poor lad!
+G The football | slide | cap | DoxieBrown | A football slides across the grass. Somebody runs up. It moves. Again.
+G The kite | fly | cube | GiftRed | A red kite flies up, wobbles, and gets stuck on the ceiling.
+S THE DOGHOUSE ROOF | the dog sleeps on the roof and dreams of flying | garden | GiftRed
+H Flying Ace Florence Fossa | F1k | He's on the roof of his kennel! He's a flying ace! He's fighting a baron! In his dreams! I've got goggles on too! We're very brave!
+G The doghouse | shake | cube | GiftRed | A red doghouse shakes and the dog on top shouts curses at a baron.
+G The little bird | fly | sph | GlowYellow | A small yellow bird flies loops over the doghouse and lands on top.
+R THE SPINACH SAILOR ROOM | for Popeye: a sailor gets strong from spinach | water | GiftGreen
+H Spinach Eater Sven Sesamoid | M3k | One tin of spinach! Big arms! Very strong! I tried it! It fell out my ribs! On the floor! Still got the arms though! These are just bones!
+G The spinach tin | pop | cyl | GiftGreen | A tin of spinach pops open and the spinach flies straight into the air.
+G The anchor | drop | cap | Metal | A big metal anchor drops from the ceiling. Somebody's arrived.
+S THE BURGER COUNTER | the man who'll pay you on Tuesday | dining | Bun
+H Burger Borrower Wilbur Wormian | M2g | He wants a burger now and he'll pay me next week! Every day! It's never Tuesday! Somehow! Every week! I owe nine thousand burgers!
+G The burger | grow | cube | Bun | A burger grows bigger and bigger on the counter. Pay on Tuesday?
+G The till | shake | cube | Brass | An old brass till shakes, opens, and is completely empty.
+R THE BLUE VILLAGE ROOM | for The Smurfs: little blue people in mushroom houses | garden | HeroBlue
+H Mushroom House Mabel Malleolus | F1s | They're blue! They live in mushrooms! There's a hundred of them! There's one girl! It must be very confusing! They're all named after one thing they do!
+G The mushroom house | grow | cyl | GiftRed | A red mushroom with white spots grows up with a little door and a chimney.
+G The little blue hat | pop | cap | GemWhite | A white floppy hat pops up out of the grass. There's someone blue under it.
+S THE WIZARD'S HOVEL | the cross old wizard and his cat | cave | Black
+H Cauldron Stirrer Gertrude Glenoid | F1o | He wants to catch them all! For a spell! He never does! His cat's on their side! I'm on their side! I just work here! For the dental plan!
+G The cauldron | shake | cyl | Black | A black cauldron bubbles. Something blue is supposed to go in it. Never does.
+G The orange cat | slide | cap | GlowOrange | An orange cat sneaks across the room and knocks over a spell book on purpose.
+R THE TEEN HERO TOWER ROOM | for Teen Titans: five young heroes in a big T-shaped tower | stage | GemPurple
+H Pizza Orderer Paulina Phalange | F1k | They save the city! Then they argue about pizza! Every time! Meat or tofu! I just want cheese! Cheese! Why's that hard?
+G The pizza | spin | cyl | GiftRed | A pizza spins in the air. Half meat, half tofu. Everybody's cross.
+G The communicator | flip | cube | GlowYellow | A yellow communicator flips open and beeps: trouble downtown!
+S THE GAME CONTROLLER SOFA | the boys play games all day | bedroom | GiftBlue
+H Game Champion Gilbert Gonion | M2s | Two years! We've been playing the same game for two years! I'm winning! Nobody else can work out which button is jump!
+G The controller | shake | cube | Black | A black controller shakes in someone's hands. Push the buttons. All of them.
+G The sofa | grow | cube | GiftBlue | A blue sofa grows longer and longer so more heroes can fit on it.
+R THE ELEMENT BENDERS ROOM | for Avatar: The Last Airbender: water, earth, fire, and air | pillars | GlowFlame
+H Air Arrow Archibald Atlas | M3s | Four nations! Water, earth, fire and air! He's the one who can do all four! I can do one! Bones! I can bend my bones! Look! Not much. A bit.
+G The element ring | spin | cyl | GlowFlame | A ring of fire spins round, then turns into water, then rock, then wind.
+G The flying bison | fly | sph | GemWhite | A huge white fluffy bison with six legs floats through the room, mooing.
+S THE CABBAGE STALL | the cabbage man, who has very bad luck | crates | GiftGreen
+H Cabbage Merchant Constantine Carpal | M2n | My cabbages! Every time the heroes come through, they smash my cabbages! I've had nine stalls! I'm on my tenth! My cabbages!
+G The cabbage | drop | sph | GiftGreen | A cabbage drops from the top of the pile and rolls across the floor. My cabbages!
+G The cart | shake | cube | DeskWood | A cabbage cart shakes, tips over, and spills cabbages everywhere.
+R THE SECRET LAB ROOM | for Dexter's Laboratory: a boy genius has a secret lab behind his bookcase | lab | LabWhite
+H Lab Coat Lorenzo Lumbar | M2g | He has a lab! Behind the books! His sister keeps getting in! Pressing all the buttons! Ooh, what does this button do? I've pressed every button too!
+G The big red button | pop | cyl | GlowRed | A big red button pops up. Do not press. Somebody presses it. Lab explodes.
+G The bookcase | slide | cube | DeskWood | A bookcase slides aside and a secret lab glows behind it.
+S THE BALLET STUDIO | his sister dances in here, a lot | stage | GemPink
+H Ballet Teacher Bernadette Bicipital | F1o | Pirouette! Pirouette! Pirouette into the lab! No! Not the lab! Out of the lab! Pirouette out of the lab!
+G The tutu | spin | cyl | GemPink | A pink tutu spins round and round on its own, en pointe.
+G The pink door | slide | cube | GemPink | A pink door slides open. Someone pirouettes through it without asking.
+R THE SUPER SISTERS ROOM | for The Powerpuff Girls: three little girls made of sugar and spice | party | GemPink
+H Sugar Mixer Sabrina Sacrum | F1k | Sugar! Spice! Everything nice! And a bit of something extra by mistake! Now they fly! They punch monsters! I tried the same recipe! I got a cake!
+G The sugar jar | shake | cyl | GemWhite | A sugar jar shakes, spills, and three little sparkles zoom out of it.
+G The hotline phone | pop | cube | GlowRed | A red phone pops up and rings. The mayor needs help! Again!
+S THE MONKEY VILLAIN'S VOLCANO | the clever monkey's lair on a volcano | cave | GiftGreen
+H Brain Hat Bartholomew Brachial | M3k | He's a monkey! With a giant brain! He wears it in a big hat! He wants to take over the town! I've got a giant brain too! I haven't! I've got a skull! It's empty!
+G The big brain helmet | grow | cap | GemWhite | A big white helmet grows on a stand. There's a very big brain under it.
+G The volcano | shake | cube | GlowFlame | The volcano rumbles and a little puff of smoke comes out the top.
+R THE BABY ADVENTURE ROOM | for Rugrats: the babies have big adventures when the grown-ups aren't looking | bedroom | GlowYellow
+H Playpen Breaker Priscilla Pubis | F1s | The babies climb out of the playpen! With a screwdriver! They go on an adventure! Through the garden! It's huge to them! It's a garden!
+G The screwdriver | spin | cyl | GiftRed | A little screwdriver spins in a tiny hand and the playpen comes apart.
+G The toy dinosaur | grow | cap | GemPurple | A purple toy dinosaur grows huge and roars. It's the babies' hero.
+S THE BABY BOTTLE ROOM | snack time for the babies | dining | Milk
+H Bottle Warmer Benedict Brainstem | M2s | Every bottle at the right temperature! Not too warm! Not too cold! Test it on your wrist! My wrist is bone! I can't feel anything!
+G The baby bottle | flip | cyl | Milk | A baby bottle flips upside down and a drip of milk falls out.
+G The bib | drop | cube | GemWhite | A white bib drops onto a baby. Too late. Already messy.
+R THE CITY STOOP ROOM | for Hey Arnold!: a boy with a football-shaped head and his city friends | office | Brick
+H Stoop Sitter Stanley Scaphoid | M2n | His head's the shape of a football! Everybody's head in that city's a strange shape! Mine's round! That's normal for a skull! I'm the strange one there!
+G The fire escape | slide | cube | Metal | A metal fire escape ladder slides down from the ceiling with a clang.
+G The football head | spin | sph | GlowWarm | A big wide head-shaped ball spins on the step. Very wide.
+S THE ROOFTOP BEDROOM | his bedroom has a glass roof and a sofa that pops out | bedroom | Glass
+H Clap On Claude Calcaneus | M3s | Clap your hands! Lights on! Clap again! The sofa pops out! Clap again! The radio! Clap again! Too much clapping!
+G The pop-out sofa | pop | cube | GiftRed | A red sofa pops out of the wall when somebody claps.
+G The glass roof | flip | cube | Glass | A big glass skylight flips open. You can see all the stars.

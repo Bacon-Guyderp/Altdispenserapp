@@ -1,0 +1,72 @@
+@ THE HEART KEY ROOM
+Duck Wizard | M2s | Magic! Healing! I'll heal you! I'll heal myself first!
+Dog Knight | F1s | Shield up! Shield up! Shield's up!
+@ THE ICE CREAM CLOCK TOWER
+Bell Ringer | M3s | Dong! Four o'clock! Ice cream time!
+Seagull | F1o | Ice cream! Mine! Seagull!
+@ THE SLIME QUEST ROOM
+Shield Shopkeeper | M2g | Wooden shield? Iron shield? Pot lid? Very cheap.
+Herb Gatherer | F1k | Medicinal herbs! Heal a little bit! Very little bit!
+@ THE CHURCH SAVE POINT
+Choir Boy | M2n | La la la! Your adventure has been saved!
+Coffin Carrier | F1s | Somebody fainted. Carry them back. Again.
+@ THE PSI KID ROOM
+Mum | F1o | Steak for dinner! Your favourite! Go and save the world.
+Little Sister | M3k | I'm on the phone. I've got a job too.
+@ THE BURGER SHOP
+Fry Cook | M2s | Burger! Burger! Burger! All healing!
+Mystery Meat Fan | F1k | What's in it? Doesn't matter! Full health!
+@ THE TIME TRAVEL ROOM
+Inventor Girl | F1s | Telepod! I built it! It goes wrong!
+Frog Knight | M2g | I'm a frog. I'm a knight. Both are true.
+@ THE END OF TIME
+Bucket Of Time | M3s | Through me is the end of everything. Mind the step.
+Little Dog | F1o | Woof. I'm here too. At the end of time. Woof.
+@ THE PUZZLE PROFESSOR ROOM
+Apprentice Boy | M2n | I'm his apprentice. I do the talking to animals.
+Hint Hunter | F1k | Tap the lamp. Tap the chair. Hint coin!
+@ THE TEA SERVICE ROOM
+Biscuit Plate | F1s | Shortbread. Ginger. Jammy. Puzzle-shaped.
+Saucer | M3k | I sit under the cup. Nobody notices me.
+@ THE COURTROOM ROOM
+Judge | M2s | Order! Order! Very loudly! Sit down!
+Witness | F1o | I saw everything! I saw nothing! I'm confused!
+@ THE EVIDENCE LOCKER
+Assistant Lawyer | F1k | That's the clue! No. That one! No.
+Detective | M2g | Footprints! Fingerprints! Noseprints!
+@ THE PIRATE ISLAND ROOM
+Ghost Pirate | M3s | I'm a ghost pirate. Very angry. Very ghosty.
+Three Pirate Leaders | F1s | We're the leaders. We sit in a bar. All day.
+@ THE VOODOO SHOP
+Talking Skull | M2n | I'm a talking skull. Hello cousin.
+Chicken Foot | F1o | I'm lucky. Apparently. Not for the chicken.
+@ THE INK BRUSH ROOM
+Tiny Artist | F1k | I'm very small. I ride on the wolf's head. I talk a lot.
+Ink Pot | M2s | Black ink. Fills the sky. Lovely circles.
+@ THE CHERRY BLOSSOM GARDEN
+Gardener | M3k | Grey to pink. In one second. I'm out of a job.
+Butterfly | F1s | Flowers! Flowers! Where did they come from?
+@ THE STORYBOOK KINGDOM ROOM
+Cat King | M2g | I'm a cat. I'm a king. I'm a cat king.
+Spell Book Keeper | F1o | Wizard's companion. Big book. Lots of spells.
+@ THE BROKEN HEARTS SHOP
+Courage Donor | M2n | Here. Have some courage. I've got lots.
+Kindness Collector | F1k | A little kindness goes a long way.
+@ THE HERO'S CHOICE ROOM
+Booing Villager | F1s | Boo! You kicked a chicken! Boo!
+Hero's Dog | M3s | Woof! Treasure! Dig here! Woof!
+@ THE GUILD SEAL ROOM
+Trainer | M2s | Swing! Block! Roll! Fall over! Again!
+Trophy Polisher | F1o | Every hero's trophy. Polished.
+@ THE PORTAL MONSTERS ROOM
+Portal Master | M2g | Place the toy. Watch it glow. Magic!
+Toy Shop Owner | F1k | New figure out today! Buy it! Buy six!
+@ THE TOY SHELF
+Dust Brush | F1s | Every figure dusted. Every week.
+Little Sister | M3k | Can I play with one? No? Please?
+@ THE MONSTER HUNT ROOM
+Armour Smith | M2n | Monster scales! Monster bones! Lovely armour!
+Monster Watcher | F1o | It's the size of a house! It's angry! It's coming!
+@ THE CAT CHEF KITCHEN
+Kitchen Cat | F1k | Meow! Chop! Meow! Flip!
+Dinner Guest | M2s | Everything's delicious. And a bit furry.

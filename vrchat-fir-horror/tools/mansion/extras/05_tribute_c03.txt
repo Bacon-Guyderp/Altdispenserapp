@@ -1,0 +1,72 @@
+@ THE ISLAND VILLAGE ROOM
+Weed Puller | M2n | I pulled every weed on the island. Then it rained. Now there's twice as many.
+Owl Listener | F1k | The owl in the museum talks about every fossil. For ages. I nod.
+@ THE TURNIP MARKET
+Bell Counter | M3s | Ninety. Ninety-one. Ninety-two. Bells, all the way down.
+Turnip Hoarder | F1s | I've got nine thousand turnips in my house. They're starting to smell.
+@ THE FARM VALLEY ROOM
+Rock Breaker | M2g | Rocks, rocks, everywhere rocks. Break them with the pickaxe. One more rock.
+Chicken Keeper | F1o | Every chicken has a name. That one's Gerald. They're all called Gerald.
+@ THE COMMUNITY CENTRE
+Roof Fixer | M3k | The little spirits do the roof. I just hold the ladder.
+Daffodil Picker | F1k | Spring only! Daffodils only come in spring! Plan ahead!
+@ THE DIGGING WORLD ROOM
+Cave Explorer | M2s | I dug down for a week. I've forgotten what the sky looks like.
+Ore Sorter | F1s | Copper, iron, silver, gold. Sort them, stack them, start again.
+@ THE GUIDE'S HUT
+Recipe Asker | F1o | I asked him how to make a bed. He knew. I asked him how to make a pie. He knew.
+Hut Sweeper | M2n | Very small hut. Very easy to sweep. One sweep.
+@ THE CHAOS KITCHEN ROOM
+Fire Extinguisher | M3s | Fsssh! Fire out! Fsssh! Another one! Who's cooking in here?
+Truck Driver | F1k | I drive the kitchen truck. Over bumps. On purpose.
+@ THE WASHING UP CORNER
+Tea Towel | F1s | Dry, dry, dry. Stack, stack, stack. Lovely.
+Lost Fork Finder | M2g | There's always a fork at the bottom of the sink. Always.
+@ THE JELLY BEAN RACE ROOM
+Bean Painter | F1o | Pink, orange, stripy, spotty. Every bean's different. All very wobbly.
+Course Builder | M3k | I made the spinner faster. Everyone's very cross with me.
+@ THE SLIME POOL
+Towel Handler | M2s | Fall in, get a towel. Fall in, get a towel. Very busy day.
+Splash Judge | F1k | That one was a nine. Lovely tuck. Lovely wobble.
+@ THE CAR FOOTBALL ROOM
+Goal Keeper | M2n | I'm in goal. I'm a car. I sit there. Sometimes the ball hits me. Save!
+Air Spinner | F1s | Up, flip, spin, miss the ball completely. Looks amazing though.
+@ THE CAR WASH
+Bumper Fixer | M3s | Dent here, dent there. Pop them out with a plunger.
+Wax Applier | F1o | Wax on, wax off. Very shiny car. Briefly.
+@ THE CARTOON DEVILS ROOM
+Film Projectionist | M2g | Keep the film scratchy. That's the look. Clean film is wrong.
+Bow Tie Polisher | F1k | Everyone wore bow ties in old cartoons. Even the flowers.
+@ THE CONTRACT ROOM
+Ink Pot Filler | M3k | Red ink for the contracts. Always red. Very dramatic.
+Paper Shredder | F1s | Some contracts get torn up. That's my favourite part.
+@ THE BUG KINGDOM ROOM
+Shell Polisher | F1o | Every bug's got a shell. Every shell needs a polish.
+Lost Explorer | M2s | I've been lost for a week. Have you got a map? Have you seen the map lady?
+@ THE MAP MAKER'S CORNER
+Quill Sharpener | M2n | Sharp quill, neat lines. Blunt quill, wobbly caves.
+Humming Teacher | F1k | Hum hum hummm. No, lower. Hum hum hummm. Better.
+@ THE NAUGHTY GOOSE ROOM
+Gardener | M3s | Where are my keys? Where's my rake? Where's my hat? Where's that goose?
+Shopkeeper | F1s | The goose stole a tomato. I want it back. It's my best tomato.
+@ THE TO DO LIST ROOM
+Pen Holder | F1o | Every job ticked off with this pen. The goose holds it in its beak.
+Victim | M2g | I got stuck in the phone box. For ages. The goose was laughing. Honk.
+@ THE SLIME FARM ROOM
+Carrot Grower | F1k | The slimes eat carrots. I grow carrots. Every day. So many carrots.
+Plort Collector | M3k | The slimes leave behind little shiny gems. I pick them up. I sell them. Rich.
+@ THE SLIME CORRAL
+Bounce Tester | M2n | That one bounces higher. That one bounces lower. I write it down.
+Escape Spotter | F1s | Slime out! Slime out! Pink one! Heading for the carrots!
+@ THE PLANT DEFENCE ROOM
+Lawn Mower | M3s | I'm the last line of defence. A lawn mower. I'm very nervous.
+Sun Collector | F1o | Click the sunshine! Click it! Plant more! Click more!
+@ THE NEIGHBOUR'S SHED
+Car Mechanic | M2s | His car's full of plants. The engine's full of plants. It still drives.
+Seed Packet Sorter | F1k | Peas, sunflowers, wall nuts, cherries. All in packets.
+@ THE SPIKY SQUARES ROOM
+Music Player | M2g | It's all done in time to the music. Tap on the beat. Miss the beat, hit the spike.
+Attempt Counter | F1s | Attempt nine hundred and six. Good luck.
+@ THE PRACTICE MODE ROOM
+Checkpoint Planter | F1o | Plant it here, plant it there. Green diamonds everywhere.
+Nervous Square | M3k | In here I'm brave. Out there, I'm a very scared square.

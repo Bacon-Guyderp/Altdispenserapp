@@ -1,0 +1,72 @@
+@ THE PIRATE SHIP ROOM
+Rum Barrel | M3s | Somebody's always drunk me dry. I'm a barrel. I'm always empty.
+Parrot Keeper | F1o | Pieces of eight! Wait. Wrong pirate. Sorry. Shiny things!
+@ THE MOONLIGHT CREW ROOM
+Monkey Pirate | M2g | I'm cursed too! I'm a skeleton monkey! Very small!
+Cloud Watcher | F1s | Cloud coming! Back to normal! Cloud gone! Skeletons again!
+@ THE TREASURE MAP ROOM
+Booby Trap Builder | M2n | Rocks, boulders, swinging logs. I did all the traps.
+Inhaler Holder | F1k | Breathe in, breathe out. Big adventure. Very dusty.
+@ THE WIGGLE GATE STAGE
+Basement Friend | M3k | Chocolate! Chocolate bar! Friend!
+Gate Oiler | F1o | Very squeaky gate. Very wiggly people.
+@ THE DESERT TOMB ROOM
+Bandage Roller | F1s | Wrap, wrap, wrap. Very long bandage. Mummies need a lot.
+Camel Driver | M2s | Hold on! The camels are fast! And spitty!
+@ THE BOOK OF THE DEAD
+Oops Collector | M2g | I collect oopses. I've got thousands. Very loud ones.
+Librarian | F1k | Shh! Don't read anything out loud! Not in here!
+@ THE JUNGLE BOARD GAME ROOM
+Big Game Hunter | M3s | I've been hunting the boy for years. In a board game.
+Board Game Box | F1o | Roll the dice. Wait. Don't roll the dice!
+@ THE STAMPEDE HALLWAY
+Pelican | M2n | I took the board game! I'm a pelican! It's mine!
+Hoover Owner | F1s | Hoofprints everywhere. On the ceiling somehow.
+@ THE NIGHT MUSEUM ROOM
+Cave Person | M3k | Fire! Fire! Ooh, fire!
+Day Guard | F1k | Nothing happens in the day. Nothing at all. Very boring.
+@ THE MAGIC TABLET ROOM
+Sunset Spotter | F1s | Sun's going down! Everybody wake up!
+Roman Soldier | M2g | Hail! I'm very small! Hail!
+@ THE HIDDEN MAP ROOM
+Lemon Squeezer | F1o | Lemon juice! Lemon juice! On everything!
+History Teacher | M2s | That's a very old paper. Don't fold it. Don't lick it.
+@ THE TEMPLE STAIRS
+Stair Counter | M3s | Two hundred and twelve. Two hundred and thirteen.
+Rope Holder | F1k | Hold the rope! Don't let go! Don't let go!
+@ THE FAIRY TALE CASTLE ROOM
+Giant | M2n | I'm big. I throw rocks. I like rhymes.
+Grandpa Reader | F1s | There's a soppy bit coming. Skip that part. Skip it.
+@ THE FIRE SWAMP
+Quicksand Tester | M3k | Hello? Yes, it's quicksand. Throw me a vine.
+Swamp Guide's Friend | F1o | We got through! All three dangers! Let's do it again!
+@ THE ENDLESS STORY ROOM
+Rock Biter | M2g | I eat rocks. Very crunchy. Very filling.
+Racing Snail | F1k | I'm the fastest snail. That's not very fast.
+@ THE SWAMP OF SADNESS
+Happy Thoughts Coach | F1s | Puppies. Ice cream. Sunshine. Bubbles. Are you floating?
+Horse Rescuer | M3s | Pull! Pull! Out of the mud! Come on!
+@ THE GOBLIN MAZE ROOM
+Little Worm | M2s | Hello! Come in for a cup of tea! Don't go that way!
+Goblin Dancer | F1o | The goblin king sings. Everyone dances. Nobody's allowed to stop.
+@ THE TWO DOORS
+Door Painter | F1k | Red for one, blue for the other. Liars get blue.
+Riddle Writer | M2g | Is this a riddle? Yes. No. That was a lie.
+@ THE CHOCOLATE FACTORY ROOM
+Little Factory Worker | M3k | Sing a little song every time something goes wrong. That's my job.
+Glass Lift Driver | F1s | Up! Sideways! Through the roof! Mind your head!
+@ THE GUM TESTING LAB
+Juicer | M2n | Roll her to the juicing room! Gently! She's very blue!
+Gum Wrapper | F1o | Wrap it in purple. Don't chew it. Don't chew it!
+@ THE FLYING NANNY ROOM
+Kite Repairer | F1s | Kites mended! Fix your kite! Fly it again!
+Bird Lady | M2s | Breadcrumbs for the pigeons. Every day. Lots of pigeons.
+@ THE CHIMNEY TOPS
+Soot Sweeper | M3s | Sweep, sweep, sweep. Soot everywhere. Lovely soot.
+Rooftop Dancer | F1k | Kick! Spin! Don't fall off! Kick!
+@ THE WOODEN PUPPET ROOM
+Toymaker | M2g | Every toy I make has a face. Every face is smiling.
+String Cutter | F1o | No strings! He's free! Snip!
+@ THE WHALE'S TUMMY
+Goldfish | F1s | I live in a bowl. In a whale. In the sea.
+Sneeze Watcher | M2n | He's going to sneeze! Hold on! Here it comes!

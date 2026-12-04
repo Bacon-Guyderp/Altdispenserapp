@@ -1,0 +1,97 @@
+FLOOR THE MODERN GAMES FLOOR | stripe:#e8f4e0 | carpet:#3a5a3a
+R THE ISLAND VILLAGE ROOM | for Animal Crossing: move to an island, pay off a very big loan | garden | GrassBlock
+H Loan Payer Lorna Lacrimal | F1s | I paid off my house! So they made it bigger! Now I owe more! I've paid off four houses now! I live in a mansion of debt!
+G The fossil | drop | sph | Stone | A fossil drops out of a crack in the floor. Take it to the museum. The owl will talk about it for an hour.
+G The turnip | grow | sph | GemWhite | A turnip grows bigger and bigger. Sell it on Tuesday. Or it'll rot. Like everything.
+S THE TURNIP MARKET | where the prices change twice a day | crates | GemWhite
+H Stalk Market Stella Styloid | F1o | Ninety bells this morning! Six hundred this afternoon! Twelve tomorrow! Nobody understands the turnip market. Not even me. I run it.
+G The price board | flip | cube | Board | A price board flips over: six hundred bells! Everybody runs for their turnips.
+G The rotten turnip | shake | sph | GiftGreen | A turnip shakes, turns green, and gives off a smell. You waited too long.
+R THE FARM VALLEY ROOM | for Stardew Valley: leave the city, inherit a farm, grow parsnips | farm | Dirt
+H Parsnip Grower Percy Patella | M2s | Grandad left me a farm! It was full of rocks and weeds! I cleared one square! I planted one parsnip! It was the best day of my life!
+G The parsnip | grow | cyl | CornYellow | A parsnip grows up out of the soil, slowly, and a skeleton weeps with pride.
+G The watering can | shake | cyl | Metal | A watering can tips and sprinkles. It's all you can do before you're tired.
+S THE COMMUNITY CENTRE | the run-down hall the little spirits are fixing | ruins | GlowGold
+H Bundle Bearer Bonita Basion | F1k | Bring a leek, a daffodil and a wild horseradish, and the little spirits fix the roof! I've brought nine leeks. They only wanted one.
+G The bundle | pop | cube | GiftGold | A gold bundle pops up, full, and a little forest spirit cheers.
+G The little spirit | fly | sph | GlowGreen | A small round spirit bounces across the room, giggling, and hides.
+R THE DIGGING WORLD ROOM | for Terraria: dig down, build up, fight a giant eye | cave | Dirt
+H Pickaxe Pixie Pippa Phalanx | F1s | I dug down so far I found the underworld! Then I built a house! Out of dirt! Then a giant eyeball turned up! In the night! At my dirt house!
+G The giant eye | grow | sph | Eye | An eyeball floats in, gets bigger, stares at everyone, and blinks.
+G The dirt block | drop | cube | Dirt | A dirt block drops from the ceiling. Then another one. Somebody's building.
+S THE GUIDE'S HUT | the man in the house who knows the recipes | bedroom | DeskWood
+H Guide Gareth Gladiolus | M3s | Ask me how to make a workbench. I know. Ask me anything. I know all the recipes. I have never once made anything myself.
+G The workbench | pop | cube | DeskWood | A little workbench pops up. You can make a chair on it. Then a better chair.
+G The torch | grow | cyl | GlowFlame | A torch on the wall flares up and lights up a very small square of cave.
+R THE CHAOS KITCHEN ROOM | for Overcooked: cooking together is harder than it looks | dining | GiftRed
+H Onion Chopper Owen Occiput | M2g | Chop the onion! Who's got the pan? The pan's on fire! The kitchen's on a moving truck! Why's the kitchen on a truck? Serve the soup!
+G The burning pan | shake | cyl | GlowFlame | A frying pan shakes and catches fire. Somebody grab the extinguisher.
+G The order ticket | slide | cube | Paper | An order ticket slides in from the side. Then another. Then six more.
+S THE WASHING UP CORNER | where the plates come back dirty | water | Porcelain
+H Plate Washer Pearl Pterion | F1o | They serve, I wash, they serve, I wash. No one ever comes to help. I've washed nine thousand plates. Clean, every one.
+G The plate stack | grow | cyl | Porcelain | A stack of plates grows taller and taller and wobbles alarmingly.
+G The sink | shake | cube | Metal | The sink shakes and burbles and bubbles come up over the side.
+R THE JELLY BEAN RACE ROOM | for Fall Guys: sixty wobbly beans, one crown | party | GemPink
+H Wobbly Racer Wanda Wishbone | F1k | I'm a bean! I wobble! I fell off the spinning thing! I fell off the other spinning thing! I came fifty-ninth! There were sixty of us!
+G The spinning bar | spin | cyl | GlowYellow | A big bar spins round the room at ankle height. Everybody jumps. Most people fall.
+G The crown | pop | cap | GlowGold | A golden crown pops up on a pole. Grab it! Grab it! Somebody else grabbed it.
+S THE SLIME POOL | where the beans go when they fall off | water | PoolGreen
+H Slime Lifeguard Lionel Lambdoid | M2n | Splash! Another bean. Splash! Another one. I fish them out and they go straight back up. Brave little beans.
+G The bean | drop | cap | GemPink | A pink bean falls from the ceiling and splashes into the slime with a squeak.
+G The lifebuoy | flip | cyl | GiftRed | A red lifebuoy flips over the water. A bean grabs it and wobbles to shore.
+R THE CAR FOOTBALL ROOM | for Rocket League: football, but everyone's a rocket car | arcade | GlowOrange
+H Rocket Car Rory Ramus | M3k | It's football! But with cars! The cars have rockets! The cars can fly! I've been playing for four years. I've hit the ball twice.
+G The giant ball | spin | sph | GemWhite | A giant ball rolls slowly across the room, much bigger than any car could manage.
+G The boost pad | grow | cyl | GlowOrange | A glowing pad on the floor flares up. Drive over it. Zoom.
+S THE CAR WASH | the cars get shiny between matches | water | PoolBlue
+H Car Polisher Cressida Capitate | F1s | They come in all dented from hitting the ball. Or each other. Mostly each other. I polish them. They go out and do it again.
+G The spinning brush | spin | cyl | GiftBlue | A big blue car-wash brush spins and soaps up a skeleton by mistake.
+G The car | slide | cube | GlowOrange | A little orange rocket car slides in for a wash, very dirty.
+R THE CARTOON DEVILS ROOM | for Cuphead: an old cartoon look and some very hard bosses | stage | GlowRed
+H Boss Fighter Barnaby Bregma | M2s | Every boss is an old cartoon! They look so friendly! They are not friendly! I've been fighting the flower for six hours!
+G The friendly flower | grow | cap | GemPink | A pink flower grows up out of the floor, smiling, and then spits seeds at everyone.
+G The old film crackle | flip | cube | Paper | A big frame flips over, all scratched like an old film. It crackles.
+S THE CONTRACT ROOM | where the debts get signed off | office | Paper
+H Contract Clerk Cecilia Cuneus | F1o | Every boss you beat, you get their contract. I file them. Alphabetically. You've got two. We need all of them. Good luck.
+G The contract | fly | cube | Paper | A paper contract flies across the room and lands in a filing tray.
+G The rubber stamp | pop | cyl | GlowRed | A big rubber stamp pops down: PAID. Lovely.
+R THE BUG KINGDOM ROOM | for Hollow Knight: a little knight explores a ruined kingdom of bugs | cave | GloomStone
+H Little Knight Fan Kenzo Kyphosis | M3s | A tiny knight with a nail for a sword! In a kingdom full of bugs! It's very sad and very beautiful and also I keep getting lost!
+G The bench | pop | cube | DeskWood | A bench pops up out of the dark. Sit down. Rest. Save the game.
+G The lantern bug | fly | sph | GlowWarm | A little glowing bug floats past, lighting the way for exactly one second.
+S THE MAP MAKER'S CORNER | buy the map. buy a quill. hum while you draw | library | Paper
+H Map Maker Mabel Malleolus | F1s | I hum while I draw maps! You can hear me humming from rooms away! That's how you find me! Hum hum hummm!
+G The map | flip | cube | Paper | A big paper map flips over. Half of it's still blank. You haven't been there yet.
+G The quill | spin | cyl | BoneWhite | A white quill spins in an inkpot. Then it draws a little bench on the map.
+R THE NAUGHTY GOOSE ROOM | for Untitled Goose Game: you are a goose. you are a menace | garden | GrassBlock
+H Honk Enthusiast Hettie Hamate | F1k | I'm a goose! I stole the gardener's keys! I stole the boy's glasses! I stole the lady's ribbon! Honk! I can't stop! Honk!
+G The stolen key | slide | cube | Brass | A set of keys slides across the floor, all on its own. A honk comes from nearby.
+G The goose | pop | cap | GemWhite | A white goose pops up from behind a hedge and honks loudly at a skeleton.
+S THE TO DO LIST ROOM | every naughty job, written down | office | Paper
+H List Keeper Ludo Lunate | M2g | Make the gardener wear his own hat. Done. Get the boy stuck in the phone box. Done. Have a picnic. Done. The goose is very thorough.
+G The checklist | flip | cube | Paper | A to-do list flips over. Every job's crossed off. Except one. Honk.
+G The picnic basket | shake | cube | Cardboard | A picnic basket shakes. Something's inside it. It's honking.
+R THE SLIME FARM ROOM | for Slime Rancher: collect bouncy slimes, feed them, sell what they make | farm | GemPink
+H Slime Farmer Sienna Sesamoid | F1s | The pink slimes eat anything! The rock slimes are spiky! I mixed two together! Now it's a pink spiky slime that eats rocks!
+G The pink slime | pop | sph | GemPink | A pink slime pops up, bounces twice and smiles a very simple smile.
+G The slime vacuum | spin | cyl | Metal | A slime vacuum whirs and sucks up a little puff of dust and a carrot.
+S THE SLIME CORRAL | the slimes live in a big pen with a high fence | garden | Glass
+H Fence Fixer Felix Fibula | M2n | Keep the fence high. The slimes stack up to get out. Last week they made a tower of nine. Very clever. Very bouncy.
+G The slime tower | grow | sph | GemPurple | A wobbly tower of slimes grows taller, peeks over the fence, then topples over.
+G The chicken | drop | cap | GemWhite | A chicken drops into the pen. Dinner. The slimes are very excited.
+R THE PLANT DEFENCE ROOM | for Plants vs. Zombies: plant your garden. hold off the shambling crowd | garden | GrassBlock
+H Pea Shooter Penny Pubis | F1o | You plant a pea plant! It shoots peas! At the shambling crowd! They're very slow! They want my brains! I haven't got a brain! I'm safe!
+G The sunflower | grow | cyl | GlowYellow | A sunflower grows up, nods its head and drops a little bit of sunshine.
+G The pea | fly | sph | GiftGreen | A green pea flies across the room very fast and bonks a wall.
+S THE NEIGHBOUR'S SHED | a strange neighbour sells you plants from his car | crates | Metal
+H Saucepan Hat Sergio Sphenoid | M3k | I wear a saucepan on my head! I sell plants out of my car! Nobody asks why! Want a cherry bomb? Two for the price of two!
+G The saucepan | flip | cyl | Metal | A saucepan flips through the air and lands perfectly on a skeleton's skull.
+G The cherry bomb | grow | sph | GlowRed | A pair of cherries swell up, red and angry, and go pop.
+R THE SPIKY SQUARES ROOM | for Geometry Dash: one square, one tap, a lot of spikes | neon | DarkGlowCyan
+H Tap Timer Tamsin Tibia | F1k | Tap to jump! Don't touch the spikes! I'm at ninety-eight percent! I died! Back to the start! Ninety-eight percent again! Again!
+G The spike | pop | cap | DarkGlowPink | A glowing spike pops up out of the floor right where you were going to step.
+G The bouncing square | slide | cube | DarkGlowCyan | A glowing square slides across the floor and hops over every crack, in time to music.
+S THE PRACTICE MODE ROOM | the room with all the green checkpoints | neon | GlowGreen
+H Checkpoint Charlie Calcaneus | M2s | In here you get checkpoints! Die all you like! It's lovely! The real one has no checkpoints! I live in here now!
+G The checkpoint | pop | cap | GlowGreen | A green diamond pops up on the floor. Now you won't have to start again. In here.
+G The percentage | grow | cube | DarkGlowCyan | A glowing number grows on the wall: ninety-nine percent. So close.

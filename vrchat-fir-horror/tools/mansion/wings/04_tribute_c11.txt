@@ -1,0 +1,97 @@
+FLOOR THE MONSTER MOVIE FLOOR | stripe:#d8d0e0 | stone:#3a3040
+R THE GIANT APE ROOM | for King Kong: a giant ape climbs a very tall building | pillars | DoxieBrown
+H Biplane Pilot Barnaby Brainpan | M2g | He climbed the tallest building in the city! With one hand! Holding a lady in the other! We flew round him in little planes! He swatted us like flies! I'm still a bit dented!
+G The tall building | grow | cube | Concrete | A tall building model grows up out of the floor, and a tiny ape sits on top.
+G The biplane | fly | cube | GiftRed | A little red biplane buzzes round and round the room, very bravely.
+S THE SKULL ISLAND GATE | the giant wall on the island | ruins | DeskWood
+H Gate Keeper Gaston Gladiolus | M3k | We built a massive wall! With a massive gate! To keep something massive out! Then a ship arrived! And opened it! Why! Why would you!
+G The giant gate | slide | cube | DeskWood | An enormous wooden gate slides open, creaking. Something big is on the other side.
+G The drum | shake | cyl | DoxieBrown | A big drum shakes. Boom. Boom. Something's coming.
+R THE BLACK LAGOON ROOM | for Creature from the Black Lagoon: a fish man in a jungle river | water | PoolGreen
+H Lagoon Swimmer Lucinda Lumbar | F1o | He's half fish! Half man! All gills! He lives in the lagoon! He swims very elegantly! Better than me! I sink!
+G The webbed hand | pop | cap | PoolGreen | A green webbed hand pops up out of the water and waves hello.
+G The bubbles | grow | sph | PoolGreen | A big cluster of bubbles grows out of the lagoon. Something's breathing down there.
+S THE BOAT DECK | everyone on the boat is watching the water | water | DeskWood
+H Boat Captain Cassius Capitulum | M2n | Watch the water! Watch the water! Something's in the water! It's the creature! No! It's a log! It's the creature! Fish man!
+G The boat | shake | cube | DeskWood | A little wooden boat shakes. Something bumped it from underneath.
+G The net | drop | cube | Rug | A fishing net drops over the side. It comes back up with nothing. Ripped.
+R THE INVISIBLE MAN ROOM | for The Invisible Man: a man who drank a potion and vanished | lab | Paper
+H Bandage Wrapper Bettina Bunion | F1k | He wraps himself in bandages so you can see him! And dark glasses! Then he unwraps! And he's gone! I wrapped myself up too! Then I unwrapped! Still here! Just bones!
+G The floating hat | fly | cap | Black | A black hat floats across the room all on its own.
+G The bandages | flip | cube | Paper | A roll of white bandages flips over and unwinds itself. Nobody's holding it.
+S THE INVISIBLE CHAIR | there's somebody sitting in this chair. you can't see them | office | Seat
+H Chair Guardian Charlotte Coronal | F1s | Somebody's in this chair! I can tell! The cushion's squashed! Don't sit on him! He'll be cross! He's always cross!
+G The squashed cushion | shake | cube | Seat | A cushion on a chair squashes down. Nobody's there. Somebody's there.
+G The floating teacup | spin | cyl | Porcelain | A teacup floats up off the table and sips itself.
+R THE FULL MOON ROOM | for The Wolf Man: a man who turns into a wolf at full moon | garden | DoxieBrown
+H Moon Watcher Moira Malar | F1o | Every full moon he goes all hairy! Fangs! Claws! Howling! The next morning he's very sorry! I go hairy too! I wear a wig!
+G The full moon | grow | sph | GemWhite | A big full moon rises behind the window. Uh oh. Somebody's getting hairy.
+G The silver cane | spin | cyl | Metal | A walking stick with a silver wolf's head spins on its point.
+S THE HOWLING HILL | where the wolf goes to howl | garden | NightSky
+H Howling Coach Hector Hamulus | M3s | Head back! Deep breath! Howl! Not like that! More like a wolf! Less like a kettle! Again!
+G The howl | grow | sph | NightSky | A big round howl grows out of the night sky. Arooooo.
+G The torn shirt | flip | cube | Rug | A torn shirt flips onto the hillside. It doesn't fit any more.
+R THE MIDNIGHT SNACK ROOM | for Gremlins: three rules. no light, no water, no food after midnight | bedroom | DoxieBrown
+H Rule Keeper Rosamund Radius | F1k | Rule one, no bright light! Rule two, no water! Rule three, no food after midnight! Everyone breaks rule three! Midnight snacks are too nice!
+G The cuddly pet | pop | cap | DoxieBrown | A fluffy little brown and white pet pops up out of a box and sings.
+G The clock | spin | cyl | Brass | A clock's hands spin to twelve. Midnight. Put the chicken down.
+S THE GREEN GOO POOL | where the naughty ones come from | water | PixelGreen
+H Pool Cleaner Percival Pterygoid | M2s | Somebody threw water on the little pet! Out came naughty ones! Green ones! They broke everything! They went to the cinema! They sang! I clean the pool!
+G The gremlin | pop | cap | PixelGreen | A green scaly creature pops out of the water with a big grin.
+G The splash | grow | sph | PoolBlue | A splash of water grows on the floor. Oh no. Not water.
+R THE AFTERLIFE WAITING ROOM | for Beetlejuice: a ghost couple and a waiting room for the dead | office | GiftGreen
+H Ticket Taker Tobiah Turbinate | M3k | Take a number! Number nine billion and two! Please wait! Everyone waits! A shrunken head! A man flattened by a steamroller! Me! We all wait!
+G The ticket machine | pop | cube | GiftRed | A little ticket machine pops out a ticket: number nine billion and three.
+G The shrunken head | shake | sph | DoxieBrown | A very small head shakes on a very big body, waiting.
+S THE SANDWORM DESERT | the stripy worm outside the house | ruins | PixelSand
+H Worm Spotter Winifred Wishbone | F1o | Step outside the front door! There's a desert! With a huge stripy worm! You have to go back in! Quick! I've been back in! I'm staying in!
+G The stripy worm | grow | cyl | Board | A huge stripy black and white worm grows up out of the sand, mouth open.
+G The front door | slide | cube | DoorWood | The front door slides open. A stripy worm is right outside. It slides shut.
+R THE FRIENDLY GHOST ROOM | for Casper: a friendly little ghost who just wants a friend | bedroom | GlowGhost
+H Friend Maker Fenwick Fibula | M2n | He's a ghost! He's friendly! Everyone runs away screaming! He just wants a friend! I'm his friend! I'm a skeleton! I don't scream!
+G The friendly ghost | fly | sph | GlowGhost | A small friendly ghost floats around the room, waving at everybody.
+G The pancakes | flip | cyl | Bun | A stack of pancakes flips in a pan. The ghost is making breakfast.
+S THE NAUGHTY UNCLES' ATTIC | the three ghost uncles who aren't friendly | bedroom | GlowGreen
+H Ghost Nanny Nerys Nuchal | F1s | Three uncles! Ghosts! Very naughty! They pull pranks! They eat all the food! They burp! I'm their nanny! They don't listen!
+G The floating plate | fly | cyl | Porcelain | A plate of food floats up and vanishes into thin air. Burp.
+G The bed | shake | cube | Rug | A bed shakes all on its own. Somebody's having a laugh.
+R THE MONSTER HOTEL ROOM | for Hotel Transylvania: a hotel just for monsters | dining | GemPurple
+H Bellhop Basil Bregma | M2g | Every monster comes on holiday! The mummy! The wolf family! The invisible man! The fish man! I carry the bags! The wolf family has forty children!
+G The bellhop's trolley | slide | cube | Brass | A brass luggage trolley slides across, piled high with coffins.
+G The bat | fly | sph | Black | A little black bat flies round the room and turns into a man in a cape. Then back again.
+S THE WOLF FAMILY SUITE | the wolf family takes a whole floor | bedroom | DoxieBrown
+H Pup Sitter Paulette Pisiform | F1k | Forty pups! All running! All chewing! All howling! I'm a skeleton! They want my bones! I'm very popular!
+G The pup | slide | cap | DoxieBrown | A wolf pup slides across the room on its bottom, chasing a ball.
+G The chewed slipper | drop | cube | Rug | A chewed slipper drops from the ceiling. How did it get up there?
+R THE HOUSE THAT EATS ROOM | for Monster House: the house across the road is a monster | ruins | DoorWood
+H Street Watcher Sebastian Stirrup | M3s | The house across the road eats things! Footballs! Tricycles! It ate a kite! It's got a door for a mouth! I keep my distance! I'm across the road!
+G The door mouth | flip | cube | DoorWood | A front door flips open like a mouth, with floorboards for teeth.
+G The tricycle | slide | cube | GiftRed | A little red tricycle slides towards the house. Don't. Too late.
+S THE BASEMENT FURNACE | the heart of the house | cave | GlowFlame
+H Furnace Fixer Fergus Foramen | M2n | The furnace is the house's heart! If you put it out, the house goes back to normal! I've got a big water pistol! I'm going in! Wish me luck!
+G The furnace | shake | cube | GlowFlame | A big iron furnace shakes and rumbles, very warm and very cross.
+G The water pistol | spin | cyl | GiftBlue | A blue water pistol spins round on the floor. Full. Ready.
+R THE OTHER MOTHER ROOM | for Coraline: a little door leads to another house | bedroom | GiftBlue
+H Small Door Opener Sophia Sacrum | F1s | There's a little door in the wall! Through it is the same house! But better! The food's better! The garden's better! But everyone has buttons for eyes! I'm not going back!
+G The little door | slide | cube | DoorWood | A tiny door in the wall slides open, and a long tunnel glows behind it.
+G The button | spin | cyl | Black | A big black button spins on the floor. Sew it on? No thank you.
+S THE CIRCUS OF MICE | the man upstairs trains jumping mice | party | GiftRed
+H Mouse Trainer Michal Mandible | M3k | The mice jump! They play music! They make a pyramid! They're nearly ready for the show! It's been ten years! They're very nearly ready!
+G The mouse pyramid | grow | sph | GemWhite | A pyramid of little white mice grows taller and taller and wobbles.
+G The tiny trumpet | spin | cyl | Brass | A very tiny trumpet spins and plays a very tiny tune.
+R THE SKELETON BRIDE ROOM | for Corpse Bride: a nervous groom accidentally marries a skeleton bride | bones | BoneWhite
+H Wedding Planner Wanda Wrist | F1o | He practised his vows in the woods! He put the ring on a stick! It wasn't a stick! It was a skeleton's finger! Now she's his bride! I did the flowers!
+G The ring | spin | cyl | GlowGold | A gold ring spins on a bony finger poking out of the ground.
+G The veil | fly | cube | GemWhite | A long white veil floats through the room, blowing gently.
+S THE LAND OF THE DEAD PUB | the dead have a lovely time | bones | GlowGreen
+H Pub Pianist Pip Phalange | M2s | Up there it's grey! Down here we have a party every night! Music! Dancing! Very lively for a load of dead people! Lively! Ha!
+G The skeleton piano | shake | cube | BoneWhite | A piano made of bones plays itself, bouncing.
+G The maggot | pop | cap | GemWhite | A little maggot pops out of a skull and gives some advice.
+R THE UNDERGROUND WORMS ROOM | for Tremors: giant worms under a desert town | ruins | Dirt
+H Rock Hopper Roberta Ramus | F1k | Don't touch the ground! They can hear you! Stay on the rocks! Jump from rock to rock! I've been on this rock for three days! I want a sandwich!
+G The worm mouth | grow | cyl | Dirt | A huge mouth with three tongues grows up out of the dirt. Very rude.
+G The rock | pop | cube | Stone | A rock pops up out of the ground. Jump on it! Quickly!
+S THE SURVIVALIST'S BUNKER | the man with all the supplies | cave | Concrete
+H Bunker Dweller Burton Basilar | M3s | I've got food for ten years! Water for twenty! A wall full of tools! The worms came into my bunker! I forgot to put a floor in!
+G The bunker door | slide | cube | Metal | A heavy metal door slides open with a big hiss.
+G The supply tin | drop | cyl | Metal | A tin of beans drops from a very full shelf. There are nine thousand more.

@@ -1,0 +1,97 @@
+FLOOR THE ANIME FLOOR | stripe:#ffe8f0 | checker:#ffffff
+R THE POWER UP ROOM | for Dragon Ball: fighters who power up by shouting for a very long time | stage | GlowOrange
+H Power Shouter Percival Parietal | M2g | They shout to power up! For a whole episode! Their hair goes spiky! And gold! I shouted for an hour! Nothing happened! I lost my voice! I haven't got a voice box!
+G The glowing aura | grow | sph | GlowGold | A golden glow grows round a skeleton who's been shouting for a very long time.
+G The wish ball | spin | sph | GlowOrange | An orange crystal ball with little stars inside spins on a cushion. Collect seven.
+S THE GRAVITY TRAINING ROOM | train in a hundred times gravity | lab | Metal
+H Gravity Trainer Gregory Gonion | M3k | A hundred times gravity! Do your press-ups! I did one! I'm flat now! A flat skeleton! It's very comfortable on the floor!
+G The gravity dial | spin | cyl | Metal | A big dial spins up to a hundred. Everything in the room gets very heavy.
+G The weights | drop | cube | Black | A huge weight drops to the floor with a thump. The floor cracks.
+R THE NINJA VILLAGE ROOM | for Naruto: a young ninja who wants to be village leader | garden | GlowOrange
+H Noodle Ninja Nikolai Nasal | M2s | He eats noodles every day! The same shop! He's going to be the leader one day! He says it every episode! I eat noodles every day! They fall through me! Every day!
+G The noodle bowl | grow | cyl | GiftRed | A big steaming bowl of noodles grows on the counter. Extra pork.
+G The headband | spin | cyl | Metal | A metal headband with a leaf symbol spins on a hook.
+S THE NINJA ACADEMY | where they learn to make copies of themselves | ruins | DeskWood
+H Copy Teacher Cosima Condyle | F1o | Make a copy of yourself! Then another! Then a hundred! Then they all fight! I made a copy! He's lazy! He just sits there! He's me alright!
+G The shadow clone | pop | cap | GlowOrange | A copy of somebody pops up out of a puff of smoke. Then another one. Then a hundred.
+G The throwing star | spin | cube | Metal | A metal throwing star spins through the air and sticks in a wooden post.
+R THE STRETCHY PIRATE ROOM | for One Piece: a rubber pirate hunting a legendary treasure | water | GiftRed
+H Straw Hat Keeper Stella Styloid | F1k | He ate a strange fruit! Now he's made of rubber! He stretches! His arms go across the sea! He can't swim! He's a pirate! He can't swim!
+G The straw hat | spin | cap | CornYellow | A straw hat with a red ribbon spins in the wind. Don't lose it.
+G The rubber arm | grow | cyl | GiftRed | A long rubber arm stretches all the way across the room and grabs some meat.
+S THE SHIP'S GALLEY | the cook kicks, the captain eats everything | dining | DeskWood
+H Ship's Cook Simeon Sulcus | M2n | I cook! He eats! I cook more! He eats more! He's eaten the whole ship's food! Again! We're in the middle of the sea! I'm cooking the boots!
+G The meat on a bone | grow | cyl | DoxieBrown | A huge piece of meat on a bone grows on the table. Gone.
+G The cooking pot | shake | cyl | Metal | A cooking pot shakes and bubbles. Boot soup.
+R THE MOONLIGHT HEROINE ROOM | for Sailor Moon: a schoolgirl transforms into a magical heroine | party | GemPink
+H Transformation Fan Tabitha Tibia | F1s | She holds up her brooch! Ribbons! Sparkles! Music! Then she's a hero! It takes ages! The monster waits! Very polite monster!
+G The magic brooch | spin | cyl | GemPink | A pink brooch spins round, shining, ready to transform.
+G The moon tiara | fly | cyl | GlowGold | A golden tiara flies off somebody's head and spins across the room like a frisbee.
+S THE TALKING CAT CAFE | the black cat with a moon on her head | dining | Black
+H Cat Cafe Owner Carmela Clavicle | F1k | She's a cat! She talks! She gives advice! She's got a moon on her forehead! I asked if I could have one! She said no! Bones don't get moons!
+G The black cat | pop | cap | Black | A black cat with a gold crescent on its forehead pops up on the counter.
+G The milkshake | spin | cyl | GemPink | A pink milkshake spins on the counter. Strawberry. Always strawberry.
+R THE FOREST SPIRIT ROOM | for My Neighbor Totoro: a big fluffy forest spirit and a cat bus | garden | TurfGrey
+H Bus Stop Waiter Beatrix Bregma | F1o | We waited at the bus stop! In the rain! A huge fluffy spirit turned up! We gave him an umbrella! He loved it! Then a bus came! It was a cat! A cat that was a bus!
+G The fluffy spirit | grow | sph | TurfGrey | A huge round fluffy grey spirit grows up, yawning very widely.
+G The umbrella | spin | cyl | Black | A black umbrella spins round. Drip. Drip. The spirit jumps. Splash.
+S THE CAT BUS STOP | the bus is a cat. a big grinning cat | farm | GlowOrange
+H Cat Bus Driver Cuthbert Cochlea | M3s | It's a bus! It's a cat! It's got twelve legs! It runs through the fields! You sit inside! It's very furry! The sign on top changes! I rode it! Lovely!
+G The cat bus | slide | cube | GlowOrange | A big orange cat with twelve legs slides past. It's a bus. Get on.
+G The destination sign | flip | cube | Board | A sign flips round on top of the cat bus. Where to next?
+R THE BATHHOUSE ROOM | for Spirited Away: a girl works in a bathhouse for spirits | water | GiftRed
+H Bath Scrubber Bettina Bunion | F1k | Every spirit comes for a bath! A big smelly one came! Everyone ran! She cleaned him! He was a river! There was a bicycle in him! I cleaned one! He was just a sock!
+G The bath token | spin | cube | DeskWood | A wooden bath token spins on the counter. Herbal bath. Very nice.
+G The masked spirit | slide | cap | Black | A tall dark spirit in a white mask slides quietly across the room and offers you gold.
+S THE SIX ARMS BOILER | the man with six arms runs the boilers | machines | Brick
+H Boiler Helper Barnaby Basicranium | M2g | He's got six arms! He makes all the baths! The little soot balls carry the coal! They're very small! They drop it! I help them! Now I'm all sooty!
+G The soot ball | slide | sph | Black | A tiny black soot ball scurries across the floor carrying a lump of coal.
+G The herb drawer | slide | cube | DeskWood | A little herb drawer slides out of a huge wall of drawers.
+R THE LITTLE ROBOT BOY ROOM | for Astro Boy: a little robot boy with rocket boots | space | GiftBlue
+H Rocket Boot Fan Rocco Ramus | M3k | He's got rockets in his feet! And his arms! He's got a hundred thousand horsepower! He's very nice! He's only little! I've got no horsepower! I've got bones!
+G The rocket boot | fly | cap | GiftRed | A red boot flies across the room on a little jet of flame.
+G The spiky hair | flip | cap | Black | Two spiky black tufts of hair flip up on a little robot head.
+S THE ROBOT DOCTOR'S LAB | the kind professor who looks after him | lab | LabWhite
+H Professor's Nurse Nanette Navicular | F1s | The kind old professor fixes him! Every time he's broken! New legs! New arms! Polish! Then he flies off! Then he's broken again! Very busy!
+G The spare robot arm | pop | cube | Metal | A spare robot arm pops off a shelf. He'll need it.
+G The big nose | grow | sph | GemPink | A big round nose grows on a kind old professor. Very kind. Very big nose.
+R THE DIGITAL MONSTERS ROOM | for Digimon: digital monsters that grow bigger | arcade | GlowOrange
+H Monster Partner Petra Pisiform | F1o | They're digital monsters! They live in a little gadget! They get bigger! And bigger! Then they go back small! Then bigger! Mine's small! Very small! He's an egg!
+G The digital device | flip | cube | GemWhite | A little white gadget flips open with a screen. Something's hatching.
+G The digi egg | shake | sph | GemPink | A spotty egg shakes on the screen. Something's coming out.
+S THE DIGITAL WORLD GATE | the portal into the computer world | neon | DarkGlowCyan
+H Gate Keeper Gordon Gladiolus | M2n | Step through the computer screen! You're in the digital world! It looks normal! Except everything's made of numbers! I stepped through! I came out a sandwich! I'm back now!
+G The screen portal | grow | cube | DarkGlowCyan | A computer screen grows into a glowing doorway.
+G The data stream | slide | cube | PixelGreen | A stream of glowing numbers slides along the floor.
+R THE CARD DUEL ROOM | for Yu-Gi-Oh!: card duels with monsters that come to life | stage | GemPurple
+H Card Duellist Dmitri Distal | M2s | I play a card! A monster comes out! A hologram! Big! Then you play a trap card! My monster's gone! I've got one card left! It's my last one! It's a skeleton card!
+G The card hologram | grow | cap | GemPurple | A big purple monster hologram grows up out of a playing card.
+G The duel disk | spin | cyl | Metal | A duel disk spins on somebody's arm, ready to play.
+S THE PUZZLE PENDANT ROOM | an ancient golden puzzle | pillars | GlowGold
+H Puzzle Solver Portia Phalanx | F1k | It's a golden puzzle! An upside-down pyramid! It took him eight years to put together! I did it in a day! Then I sneezed! It came apart! Eight years!
+G The golden pyramid | spin | cube | GlowGold | An upside-down golden pyramid spins on a string, glowing.
+G The puzzle piece | drop | cube | GlowGold | A gold puzzle piece drops to the floor. Somebody's going to have to find it.
+R THE CUTE BOW ROOM | for Hello Kitty: a little white cat with a red bow | party | GemPink
+H Bow Tier Belinda Bicipital | F1s | She's got a red bow! On one ear! She hasn't got a mouth! She's very cute! I haven't got lips! We're the same! I wear a bow! On my skull!
+G The red bow | spin | cube | GiftRed | A big red bow spins on a little white ear.
+G The cute sticker | pop | cube | GemPink | A pink sticker pops onto a notebook. Then a hundred more.
+S THE CUTE SHOP | everything has a little cat face on it | crates | GemPink
+H Shop Assistant Sophronia Sacrum | F1o | Pens! Pencil cases! Lunch boxes! Toasters! Everything has a cat face! Everything! We sell a toaster that puts a cat face on your toast! I've got toast with a face!
+G The face toast | pop | cube | Bun | A piece of toast pops up out of a pink toaster with a little cat face on it.
+G The pencil case | flip | cube | GemPink | A pink pencil case flips open. Cat face on every pencil.
+R THE GADGET CAT ROOM | for Doraemon: a robot cat from the future with a magic pocket | bedroom | GiftBlue
+H Pocket Searcher Polly Patella | F1k | He's got a pocket on his tummy! It's got everything! A door to anywhere! A helicopter hat! He pulls out the wrong thing every time! A frying pan! A cabbage!
+G The tummy pocket | shake | cube | GemWhite | A white pocket on a blue robot cat shakes. Something's coming out. A cabbage.
+G The door to anywhere | slide | cube | GemPink | A pink door slides into the middle of the room. Open it. Go anywhere.
+S THE BEAN JAM CUPBOARD | the robot cat's favourite snack | dining | DoxieBrown
+H Pancake Maker Patrice Pterygoid | M3s | He loves them! Little pancakes with bean jam in the middle! He'd do anything for one! He gave me a time machine for one! I've got a time machine now! In a cupboard!
+G The pancake stack | grow | cyl | DoxieBrown | A stack of little round pancakes grows taller. Bean jam in the middle.
+G The time machine drawer | slide | cube | DeskWood | A desk drawer slides open. There's a time machine inside.
+R THE WITCH DELIVERY ROOM | for Kiki's Delivery Service: a young witch starts a delivery service on her broom | garden | Black
+H Broom Rider Bronwen Basion | F1s | She's a witch! She's thirteen! She flies to a new town! On her broom! She starts a delivery service! With her talking cat! I tried flying on a broom! I swept the floor!
+G The broomstick | fly | cyl | DeskWood | A broomstick flies across the room with a little red bow tied to the handle.
+G The delivery parcel | drop | cube | Cardboard | A parcel drops from the sky into somebody's garden. Delivered!
+S THE BAKERY ATTIC | she lives above the bakery | dining | Bun
+H Baker Barthold Brachium | M2g | She lives upstairs! She delivers our bread! By broom! Very fast! Still warm! I deliver too! On foot! The bread's cold by the time I get there!
+G The bread oven | shake | cube | Brick | A brick bread oven shakes, full of warm loaves.
+G The black cat | pop | cap | Black | A little black cat pops up in the bakery window and says something sarcastic.

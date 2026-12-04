@@ -1,0 +1,72 @@
+@ THE LITTLE ENGINES ROOM
+Fat Controller Fan | M2g | Be a helpful engine! That's the best thing an engine can be.
+Track Layer | F1k | New tracks every day. The engines keep coming off them.
+@ THE ENGINE SHED
+Night Driver | M3k | The mail train runs at night. Shh. Everyone else is asleep.
+Snowplough | F1s | Snowdrift on the line! Get the plough! Again!
+@ THE BRIGHT HILLS ROOM
+Rabbit Watcher | F1o | So many rabbits. On every hill. All very slow.
+Windmill | M2s | I spin. Then something happens. That's all I know.
+@ THE CUSTARD MACHINE
+Toast Fan | M2n | There's a toast machine too. It fires toast. Everyone loves it.
+Slip Judge | F1k | Lovely slide! Eight out of ten! Bit of custard on the bottom.
+@ THE RESCUE PUPS ROOM
+Mayor's Chicken | F1s | I'm the mayor's chicken. I get rescued every week.
+Bad Mayor | M3s | I've got a lot of kittens. And a lot of schemes. None of them work.
+@ THE LOOKOUT TOWER
+Kibble Dispenser | M2g | Kibble! Kibble! A treat for every pup!
+Window Polisher | F1o | All glass, all the way up. Very good view. Very hard to clean.
+@ THE PAW PRINT CLUES ROOM
+Salt Shaker | M3k | I'm a salt shaker. I'm married to a pepper. We have a baby. It's paprika.
+Notebook Keeper | F1s | Write the clue! Draw it! Very quickly!
+@ THE MAILBOX CORNER
+Letter Writer | F1k | Dear blue dog. How are you. Love from a skeleton.
+Stamp Collector | M2n | Every letter has a stamp. Every stamp is a dog.
+@ THE EXPLORER MAP ROOM
+Bridge Troll | M3s | Answer my riddle and cross! It's an easy one! What's yellow and a banana?
+Boot Monkey | F1o | Red boots! Very important boots! Never take them off!
+@ THE SNEAKY FOX DEN
+Lost Property | F1s | Socks, hats, balls, one shoe. All swiped. All here.
+Fox Teacher | M2g | Tiptoe. Tiptoe. Grab. Tiptoe away. That's the lesson.
+@ THE BUILDING SITE ROOM
+Steamroller | M2s | Flat! Everything's flat! Roads, paths, a sandwich. Flat!
+Spanner Sorter | F1k | Big spanner, little spanner, very little spanner.
+@ THE SCARECROW'S FIELD
+Crow Friend | M3k | Caw! He's lovely! He gives us biscuits! Caw!
+Straw Stuffer | F1o | He loses straw every time it's windy. I stuff him back up.
+@ THE FIRE STATION ROOM
+Pole Polisher | F1s | Slide down the pole! It's very shiny! I polish it!
+Boy Who Did It Again | M2n | It wasn't me! It was the kite! It was my fault.
+@ THE CORNER SHOP
+Shop Owner | M3s | Lovely day! Can I sell you a fire extinguisher? You'll need one.
+Gossip Customer | F1k | Did you hear? There was a fire! At the shed! Again!
+@ THE POSTMAN'S VAN ROOM
+Sheep In The Road | M2g | Baa. I'm in the road. Baa. I'm staying in the road.
+Farmer | F1o | Parcel for me? Is it a new hat? It's a new hat.
+@ THE SORTING OFFICE
+Postmistress | F1s | Second class, first class, special delivery. All very important.
+Brown Paper Wrapper | M2s | Wrap it, tie it, label it. String, string, string.
+@ THE FELT PUPPET THEATRE
+Stagehand | M3k | Pull the rope! Curtain up! Pull the other rope! Curtain down!
+Drummer | F1k | Crash! Bang! Boom! More drums! Always more drums!
+@ THE PUPPET LAB
+Safety Goggles | M2n | Wear me! Please! You'll be glad! Nobody wears me.
+Lab Inventor | F1o | Today's invention: a hat that makes you a hat. Wear it!
+@ THE NEIGHBOURHOOD ROOM
+Fish Feeder | F1s | He always feeds the fish. He tells you he's feeding the fish.
+Shoe Changer | M3s | Take off the shoes, put on the trainers. Every single day.
+@ THE MAKE-BELIEVE CASTLE
+Trolley Driver | M2g | Ding ding! Here we go! Off to make-believe!
+Royal Owl | F1k | Hoo. Hoo. That's all I say. It's very wise.
+@ THE PURPLE DINOSAUR ROOM
+Song Teacher | F1o | Everybody sing! All together! Louder! Not that loud!
+Hugging Coach | M3k | Arms round, squeeze gently, let go. That's a hug.
+@ THE TOY CUPBOARD
+Toy Mender | F1s | A stitch here, a stitch there. Good as new.
+Believer | M2n | I believe! I believe! He's moving! He moved!
+@ THE PENGUIN IGLOO ROOM
+Penguin Sister | F1k | I'm the little sister. I copy everything. Everything!
+Snow Shoveller | M3s | Snow outside the igloo. Snow inside the igloo. Snow everywhere.
+@ THE ICE FISHING HOLE
+Seal | M2g | It's my fish now. I'm a seal. Seals don't share.
+Bait Seller | F1o | Worms! Fresh worms! Frozen worms! All worms are frozen here.

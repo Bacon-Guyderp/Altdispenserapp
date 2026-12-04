@@ -1,0 +1,72 @@
+@ THE THEME PARK ROOM
+Ride Mechanic | M2s | It's broken! It's fixed! It's broken!
+Sick Visitor | F1s | I want to go on the big one! I feel sick!
+@ THE LOST VISITOR CENTRE
+Footpath Layer | M3s | More paths! More paths! They're still lost!
+Handyman | F1o | Sweeping up after everybody. Everywhere.
+@ THE HOSPITAL ROOM
+Doctor | M2g | Stick your tongue out. Say ah. You've got bloaty head.
+Janitor | F1k | Mop! Mop! Somebody's been sick!
+@ THE WAITING ROOM
+Magazine Reader | M2n | This magazine is from nineteen fifty.
+Restless Patient | F1s | Is it me next? Is it me next?
+@ THE ZOO KEEPER ROOM
+Zoo Visitor | M3k | Look! A lion! It's sad! Give it a rock!
+Gift Shop | F1o | Cuddly lions! Cuddly elephants!
+@ THE ANIMAL FOOD STORE
+Penguin | M2s | Fish! Fish! Fish! Fish!
+Giraffe | F1k | Leaves please. Up high.
+@ THE PINATA GARDEN ROOM
+Sweet Collector | F1s | Toffees! Lollies! Chews! All from the donkey!
+Gardener's Helper | M3s | Water the grass. Plant flowers. Very pretty garden.
+@ THE SOUR SHED
+Torch | M2n | I shine on the sour ones. They hate me.
+Nurse | F1o | Sick pinata! Medicine! Lovely!
+@ THE ROLLING BALL ROOM
+Cousin | M3k | I'm rolling a ball too! Mine's smaller!
+Stuck Thing | F1k | I'm a pencil. I'm on the ball now. Forever.
+@ THE KING'S STAR ROOM
+Royal Tailor | F1s | His cape is enormous. His tights are... bright.
+Astronomer | M2g | New star! Look! Is that a house in it?
+@ THE ENDLESS PLANETS ROOM
+Space Biologist | F1o | Very odd creature. Frog head. Very odd.
+Fuel Refiller | M2s | Carbon in! Fuel out! Off you go!
+@ THE SPACE STATION BAR
+Robot Barman | M3s | Beep. Space juice. Beep. Space toast.
+Lost Explorer | F1k | I've been to a million planets. Where's home?
+@ THE OCEAN PLANET ROOM
+Fish Watcher | F1s | Pretty fish! Pretty fish! Huge fish! Run!
+Oxygen Tank | M2n | Fifty seconds. Swim up!
+@ THE UNDERWATER BASE
+Window Polisher | M2g | Glass walls. Very clean. Big eye looking in.
+Bed Fish | F1o | I live in the bed now. It's lovely.
+@ THE ROCKET LAUNCH ROOM
+Booster Fitter | M3k | Another booster? There's no room! Fine.
+Smiling Crew | F1k | Ha ha! We're spinning! Ha ha!
+@ THE MISSION CONTROL ROOM
+Stopwatch Holder | M2s | Launch plus ten seconds. Oh dear.
+Newsreader | F1s | Another rocket! Another explosion! More at six!
+@ THE FACTORY FLOOR ROOM
+Iron Miner | M3s | Dig iron. Belt iron. Dig more iron.
+Alien Bug | F1o | You're making a lot of smoke. We're cross.
+@ THE SPAGHETTI JUNCTION
+Belt Inspector | M2n | This belt goes to that belt goes to nowhere.
+Map Drawer | F1k | I tried to draw it. It's a scribble.
+@ THE CITY BUILDER ROOM
+Bus Driver | M2g | Stuck. Stuck. Still stuck.
+Mayor | F1s | Build a park! Everyone's sad! Build a park!
+@ THE SEWAGE PIPE ROOM
+Water Tester | M3k | Clean water. Mostly. Don't ask.
+Rat | F1o | Lovely pipes. Lovely smell. Home.
+@ THE EVOLUTION ROOM
+Ocean Cell | M2s | Eat! Grow! Eat! Grow! Legs!
+Space Captain | F1k | We came from a little cell. Look at us now.
+@ THE CREATURE EDITOR
+Paint Sprayer | F1s | Stripes! Spots! Purple! Lovely creature!
+Test Walker | M2n | Walk! Wobble! Fall! Walk!
+@ THE LITTLE TOWN ROOM
+Fisherman | M3s | Lovely little town. Where did it come from?
+Bird Nest | F1o | I'm on top of the tower. Very high.
+@ THE LIGHTHOUSE TOWER
+Lamp Polisher | M2g | Polish the glass. Keep it bright.
+Night Fisher | F1k | The light shows me the way home.

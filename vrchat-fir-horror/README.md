@@ -19,26 +19,33 @@ setup creates its own scene, `Assets/FirHorror/Rattlebone Manor.unity`, and you 
 * **The house** has four floors: the basement, the ground floor, upstairs and the attic. Each has a corridor (with a
   red runner, lamps, framed skull portraits and a name plate over every door) and **seven small rooms on each side**.
 * **Three wings** stand behind it, joined by a lamp-lit garden path from each building's garden door (the west end of
-  its ground floor). Each wing is seven floors tall, with six rooms down each side of every corridor, and **every
-  room has its own secret room right next door**:
+  its ground floor). The East and Far Wings are seven floors tall and the Tribute Wing is **32 floors tall**, each
+  with six rooms down each side of every corridor, and **every room has its own secret room right next door**:
   * **the East Wing:** hobbies, a spa, science, food, an office, weather and the ocean
   * **the Tribute Wing:** unofficial fan tributes to real franchises (see below)
   * **the Far Wing:** a haunted floor, sports, music, travel, animals, history and space
-* **In all: 308 rooms and 261 secret rooms.**
+* **In all: 608 rooms and 561 secret rooms.**
 * **Every room has at least three skeletons and two gags:** its host, and two more either side of the rug (press
-  them all). That's 1,707 voiced, captioned skeletons and 1,138 voiced gags. Each room has its own wallpaper or panelling, its own floor, a rug, a
+  them all). That's 3,507 voiced, captioned skeletons and 2,338 voiced gags. Each room has its own wallpaper or panelling, its own floor, a rug, a
   chandelier, furniture to suit it, a window (above ground), and its title on the back wall.
 * **The stairs** are in the tower at the east end of each corridor. Each flight runs east up the north half of
   the tower to the next floor; walk back along that floor's walkway to its corridor. To go down, go along the
   walkway and round the far end. **The manor directory** (on every landing, and in the foyer by the door)
   teleports you to any floor or back to the front lawn.
 * **The foyer** has the founder's portrait, and a board that counts the **secret rooms you've found**. It's your
-  own count, out of 261.
+  own count, out of 561.
 * **The Tribute Wing** is done the way Fir Warning did its fan rooms:
   * Each room names the franchise it celebrates on its sign: Super Mario, Sonic, Zelda, Pac-Man, Tetris,
     Minecraft, Pokemon, Among Us, Portal, SpongeBob, Scooby-Doo, the Simpsons, Ben 10, Bluey, Star Wars,
     Jurassic Park, Ghostbusters, Back to the Future, Shrek, Toy Story, Doctor Who, Star Trek, Stranger Things,
-    LEGO, Monopoly, Batman, Spider-Man, the Turtles, Dungeons and Dragons, and more (84 in all).
+    LEGO, Monopoly, Batman, Spider-Man, the Turtles, Dungeons and Dragons, and more (84 in all) on its first seven
+    floors.
+  * Its 25 floors above those add 300 more, a floor to a theme: retro arcade games, console classics, modern
+    games, party and puzzle games, platform games, racing and sports games, adventure and RPG games, building and
+    sandbox games, multiplayer party games, animated movies (two floors), Saturday morning cartoons, kids' TV, sci-fi,
+    adventure movies, monster movies, spies and detectives, sports legends, game shows, board games, storybooks,
+    myths and legends, musicals, robots and machines, and anime (384 franchises in all). The tribute directory has
+    three columns of buttons so all 32 floors fit on the landing wall.
   * Each also says "an unofficial fan tribute; not affiliated".
   * The people in them are skeleton fans and cosplayers, and the jokes are new: no logos, likenesses or catchphrases.
   * Each tribute room's secret room is a deeper cut: the warp pipe, the special stage, the cake that was real
@@ -60,7 +67,7 @@ You run faster than in most VRChat worlds and you can jump. Running is 7 m/s (VR
 the numbers, select **Player movement** in the scene and edit its FirMovement fields. They're set for each player
 on their own computer, so nothing about it is synced.
 
-At the far end of every corridor (all 25 floors), a gold **BACK TO THE STAIRS** button on the end wall takes you
+At the far end of every corridor (all 50 floors), a gold **BACK TO THE STAIRS** button on the end wall takes you
 straight back to the start of that corridor, on the landing by the stairs and the directory. On ground floors it's
 beside the garden door.
 
@@ -76,10 +83,12 @@ hear both.
 
 ### Games
 
-**Every room except the foyer has a game, and no two rooms play the same one.** Each room's game is one of fifteen
+**A room has a game only when one suits what it's about, and no two rooms play the same one.** Each room's game is one of fifteen
 kinds, set up with its own mix of rules, and it has its own name. A plaque beside the scoreboard says how it's played.
 Some rooms have a hand-picked game (bowling in the Bowling Alley, basketball on the courts, the code breaker in the
-Library). The rest get a kind that fits the room's name, and the kinds are kept about even.
+Library). The rest get a game only if a word in the room's name or description matches one (a kitchen gets stacking plates, a
+ghost room a ghost shooting gallery, the ocean rooms sharks or fish); rooms nothing fits have no game. Among the kinds
+that fit, the least-used one is picked, to keep them about even. About 420 of the 607 rooms have one.
 
 | Kind | What changes from room to room |
 |---|---|
@@ -192,14 +201,16 @@ To upload for Quest, switch the build target to Android (File > Build Settings) 
   `FirSimon`, `FirShells`, `FirLava` and `FirPuzzleLock`. Their sounds are in `Audio/Mansion/sfx_*.ogg` (made with
   ffmpeg: sine notes, a noise burst for the pins).
 * **The test:** `bash tools/sim/run_mansion.sh` builds the manor in the simulator and runs its checks:
-  * it walks from the lawn through the gate and the front door, into all 308 rooms, up all 21 flights of stairs,
+  * it walks from the lawn through the gate and the front door, into every room, up every flight of stairs,
     and along the garden path to every wing
   * it checks every room has at least three skeletons, none of them in the way in
-  * it presses all 1,707 skeletons and 1,138 gags
+  * it presses every skeleton and gag
   * it plays every game
-  * it solves all 261 puzzles (reading each keypad's code from its hidden digits), and walks into every secret room
+  * it solves every secret-room puzzle (reading each keypad's code from its hidden digits), and walks into every secret room
   * it uses every directory and checks the culler
   * it checks that nothing tree-like is in the world
+  * its fixed counts were written for the 25-floor manor, when every room had a game; it hasn't been re-run
+    since the Tribute Wing grew to 32 floors and games became theme-only, so update those counts before you next run it
 
 ## The lobby (the start room)
 

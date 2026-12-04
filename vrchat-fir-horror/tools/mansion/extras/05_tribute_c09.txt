@@ -1,0 +1,72 @@
+@ THE CARGO SHIP ROOM
+Ship Computer | F1o | Self-destruct in ten minutes. Have a nice day.
+Torch Holder | M2s | Point it at the vent. No, that vent. No, that one.
+@ THE SHIP'S CAT BASKET
+Cat Food Opener | F1s | Tinned fish. In space. The cat insists.
+Cat Fan Club | M3s | The cat always lives. The cat's the real hero.
+@ THE TIME TRAVELLING ROBOT ROOM
+Future Mechanic | F1k | Bolt here, bolt there. He keeps coming back for repairs.
+Skin Supplier | M2g | Skin? No. We're all out. Bones only today.
+@ THE MOTORBIKE SHOP
+Boot Polisher | M2n | Very shiny boots. For a very serious robot.
+Helmet Seller | F1o | He doesn't need a helmet. He's metal. Bought one anyway.
+@ THE GREEN CODE ROOM
+Code Reader | M3k | Lots of green squiggles. Then a skeleton. Oh, that's me.
+Black Cat | F1s | Did I just walk past twice? Déjà vu. Something's changed.
+@ THE PILL CHOICE ROOM
+Pill Polisher | F1k | Red pills on the left. Blue pills on the right.
+Sunglasses Vendor | M2s | Little round sunglasses. Everybody wears them here.
+@ THE BICYCLE MOON ROOM
+Phone Builder | M3s | A toy, a saw, an umbrella and some tinfoil. That's a phone.
+Big Sister | F1o | Is that an alien? In a dress? With a wig? Mum!
+@ THE CUPBOARD OF TOYS
+Plush Bunny | M2g | I'm a toy. He's a toy. We're all toys. Shh.
+Toy Organiser | F1s | Teddy, teddy, robot, alien, teddy. Wait.
+@ THE FIVE NOTES ROOM
+Xylophone Tuner | F1k | Five notes. In the right order. Very important.
+Light Show Fan | M2n | Lights! Colours! A huge ship! Better than fireworks!
+@ THE MOUNTAIN MODEL ROOM
+Carpet Cleaner | M3k | Dirt on the carpet. A mountain on the carpet. Lovely carpet once.
+Worried Wife | F1o | Why is there a mountain in the lounge? Why?
+@ THE BLACK SUIT AGENCY ROOM
+Suit Tailor | F1s | Black suit, black tie, white shirt. Every agent. Every day.
+Pug Agent | M2s | I'm a dog. I'm an alien. I'm also an agent.
+@ THE ALIEN POST ROOM
+Coffee Brewer | M2g | Eight cups at once. He drinks them all at once.
+Stamp Inspector | F1k | Stamps from Mars. Stamps from Venus. Very rare.
+@ THE ALIEN INVASION ROOM
+Radio Operator | F1o | Signal! It's a countdown! They're counting down!
+Fighter Pilot | M3s | Hello, alien! Here's a punch!
+@ THE CABLE GUY'S DESK
+Recycling Fan | F1s | Recycle! Recycle! Even the aliens recycle now!
+Dad | M2n | My son saved the world. With a laptop. I'm so proud.
+@ THE APE CITY ROOM
+Ape Soldier | M3k | Horse riding! Gun pointing! Very serious ape!
+Kind Scientist | F1k | I think humans are clever. Don't tell anyone.
+@ THE APE COUNCIL CHAMBER
+Court Clerk | F1o | All rise! The ape judge enters! All sit!
+Banana Bribery | M2s | One banana for a yes vote? Two? Three bananas?
+@ THE DESERT PLANET ROOM
+Sand Sweeper | M2g | Sand everywhere. In my shoes. In my bones.
+Worm Rider | F1s | Hook in, climb up, hold on. Wahoo!
+@ THE WATER SAVING SUIT ROOM
+Drip Collector | F1k | Drip. That's mine. Drip. That's yours.
+Spice Trader | M3s | Spice! Spice! It makes your eyes go blue!
+@ THE GALAXY GUIDE ROOM
+Poetry Reader | M2n | My poem is the third worst in the galaxy. I'm very proud.
+Answer Seeker | F1o | The book knows everything. Except where my towel is.
+@ THE WHALE AND FLOWERPOT ROOM
+Ground Inspector | M2g | Here comes the whale. Here comes the ground. Hello ground.
+Mattress Maker | F1s | A soft landing for a whale? I'll need a bigger mattress.
+@ THE RAINY CITY ROOM
+Umbrella Seller | F1k | Glowing umbrellas! It's always raining! Buy two!
+Blimp Announcer | M3k | New homes! On another planet! Lovely views! Come along!
+@ THE ROOFTOP IN THE RAIN
+Rain Machine | M2s | Rain, rain, rain. Turn it off? There is no off.
+Pigeon | F1o | I just live here. On this roof. Very dramatic roof.
+@ THE SPACE FLEET ROOM
+Navigator | F1s | Earth's that way! Probably! Maybe! I don't know!
+Ship Cook | M2g | Rations again. Rations. Always rations.
+@ THE PILOT READY ROOM
+Cigar Holder | M3s | A big cigar. Not lit. Never lit. Just for show.
+Viper Mechanic | F1k | Bring it back in one piece! Please! Just once!

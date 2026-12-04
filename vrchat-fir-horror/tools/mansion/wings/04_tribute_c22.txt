@@ -1,0 +1,97 @@
+FLOOR THE RACING AND SPORTS GAMES FLOOR | stripe:#fff4e0 | checker:#202020
+R THE TUNING GARAGE ROOM | for Gran Turismo: a racing game with every car ever made, tuned just right | machines | GiftRed
+H Tyre Pressure Tess Trochlea | F1s | A thousand cars! Every one perfect! I spend hours tuning the gears! The suspension! The tyre pressure! Then I race! Once! Then I tune again!
+G The car lift | grow | cube | Metal | A car lift rises slowly, lifting a shiny red sports car.
+G The tuning dial | spin | cyl | Brass | A brass dial spins. A bit more downforce. A bit less. Perfect.
+S THE LICENCE TEST TRACK | pass the driving tests to race | stage | GlowYellow
+H Driving Examiner Doris Dens | F1o | Stop in the box! Exactly in the box! Not a centimetre over! Gold! Silver! Bronze! You went over! Again! I'm very strict! I'm a skeleton examiner!
+G The stopping box | pop | cube | GlowYellow | A yellow box pops up on the floor. Stop exactly in it.
+G The cone | drop | cap | GlowOrange | An orange traffic cone drops and wobbles. Somebody clipped it.
+R THE STREET RACE ROOM | for Need for Speed: street racing and getting away from the police | neon | DarkGlowCyan
+H Nitro Pusher Nathaniel Nuchal | M3k | Nitro! Whoosh! Past the police! Round the corner! Through the car park! I've never been caught! I've never driven! I play it on a sofa!
+G The nitro bottle | grow | cyl | DarkGlowCyan | A blue nitro bottle glows brighter. Press the button. Whoosh.
+G The police light | spin | cyl | PoliceBlue | A blue police light spins round. Somebody's being chased.
+S THE BODY SHOP | where the cars get new paint and stickers | crates | GemPink
+H Sticker Applier Sasha Spheno | F1k | Flames on the bonnet! Stripes down the side! Neon underneath! A spoiler as big as a door! I did a skeleton on the roof! Very fast skeleton!
+G The spray can | shake | cyl | GemPink | A pink spray can rattles and sprays a little cloud.
+G The big spoiler | grow | cube | Black | A huge black spoiler grows on the back of a little car.
+R THE OPEN ROAD FESTIVAL ROOM | for Forza Horizon: a big racing festival in the open countryside | farm | GlowOrange
+H Festival Driver Florian Fibula | M2s | It's a festival! Music! Fields! Racing! You can drive anywhere! Through fences! Through hedges! Through a barn! The farmer was very cross!
+G The festival arch | grow | cube | GlowOrange | A big orange arch grows over the road. Race starts here!
+G The smashed fence | flip | cube | DeskWood | A wooden fence flips over. A car just drove straight through it.
+S THE FESTIVAL STAGE | the music plays all day | party | GemPurple
+H Festival DJ Daphne Deltoid | F1s | I play music for the drivers! Fast music! Loud music! They can't hear it! They're in their cars! At two hundred miles an hour!
+G The speaker stack | shake | cube | Black | A stack of speakers shakes with every beat.
+G The glow stick | spin | cyl | GlowGreen | A glow stick spins in the air above the crowd.
+R THE KART BANDICOOT ROOM | for Crash Team Racing: karts, power-ups and a lot of sliding round corners | beach | GiftRed
+H Power Slider Priscilla Pterion | F1o | Slide round the corner! Hop! Hop! Hop! Three boosts! Turbo! I hit a crate! It was a bomb crate! I spun! Into the sea!
+G The weapon crate | spin | cube | DeskWood | A wooden crate with a question mark spins on the track. Drive through it.
+G The turbo flame | grow | cyl | GlowFlame | Flames grow out of a kart's exhaust. Boost!
+S THE TROPHY GIRL'S TENT | the hover kart hero's victory tent | beach | GlowGold
+H Trophy Keeper Theodore Talus | M2g | Win four races! Get a trophy! Get all the trophies! Get the gems! Get the relics! There's always something else to get!
+G The relic | spin | cube | GemPurple | A purple relic spins on a stand. Beat the time.
+G The gold trophy | grow | cyl | GlowGold | A gold trophy grows on a podium.
+R THE ZERO GRAVITY RACE ROOM | for F-Zero: hover cars racing at impossible speeds | space | GiftBlue
+H Speed Demon Desmond Dactyl | M3s | Fifteen hundred kilometres an hour! On a track in the sky! No barriers! I fell off! I'm still falling! It's a long way down!
+G The hover car | slide | cube | GiftBlue | A blue hover car slides past very, very fast. It's already gone.
+G The boost strip | grow | cube | GlowYellow | A yellow strip grows on the floor. Drive over it. Faster still.
+S THE PIT AREA | drive over the pink strip to recharge | neon | DarkGlowPink
+H Pit Attendant Paloma Patella | F1k | Drive over the pink strip! Your shields come back! Quick! Don't stop! Never stop! I've never seen a car stop! They just go!
+G The recharge strip | grow | cube | DarkGlowPink | A pink strip glows on the floor. Shields up.
+G The spark shower | drop | sph | GlowWarm | A shower of sparks drops from a passing hover car.
+R THE CRASH JUNCTION ROOM | for Burnout: racing where crashing is the point | stage | Concrete
+H Crash Judge Cornelius Cubital | M2n | Crash into everything! In slow motion! Points for every car! I crashed into a lorry! Eight hundred points! Then a bus! Nine thousand! I'm a hero!
+G The slow motion crash | flip | cube | Metal | A car flips over and over in slow motion. Points everywhere.
+G The road sign | spin | cube | GiftGreen | A green road sign spins off its post.
+S THE JUNKYARD OF WRECKS | where every wreck ends up | crates | Metal
+H Wreck Stacker Wilhelmina Wing | F1s | Every crash comes here! Flat cars! Folded cars! Cars in two halves! I stack them! It's a car tower! A very wobbly car tower!
+G The flattened car | drop | cube | Metal | A flattened car drops onto the pile.
+G The magnet crane | slide | cyl | Black | A crane magnet slides across and picks up a car with a clunk.
+R THE LOOP TRACK ROOM | for Trackmania: build impossible tracks and race them | arcade | GlowGreen
+H Track Designer Tobias Tegmen | M3k | Build a loop! Then a bigger loop! Then a loop inside a loop! Then a jump into a loop! Nobody can drive it! I can't drive it! I built it!
+G The track piece | grow | cube | Concrete | A track piece grows into a loop the loop.
+G The checkpoint | pop | cube | GlowGreen | A green checkpoint arch pops up. Split time!
+S THE GHOST CAR ROOM | race against your own ghost | neon | GlowGhost
+H Ghost Racer Gwendolyn Gonion | F1o | You race against a ghost! It's you! Your best time! It's see-through! I raced my ghost! My ghost won! My ghost is better than me!
+G The ghost car | slide | cube | GlowGhost | A see-through car slides past, exactly on the perfect line.
+G The timer | spin | cyl | GiftRed | A red timer flips round: minus point zero one. So close.
+R THE BIG HEAD BASKETBALL ROOM | for NBA Jam: two on two basketball, with very big jumps | arcade | GlowOrange
+H Big Dunker Barnaby Brainpan | M2s | The ball catches fire! The net catches fire! He jumped to the roof! He dunked! I tried! I jumped two inches! The ball was not on fire!
+G The flaming ball | spin | sph | GlowFlame | A basketball spins, wrapped in flames. Hot shot!
+G The shattered backboard | flip | cube | Glass | A glass backboard flips and shatters into a hundred pieces.
+S THE COMMENTARY BOX | the announcer shouts everything | office | Black
+H Shouting Announcer Archibald Acromion | M3s | Oh my! Did you see that! Unbelievable! Fantastic! Hello! I shout everything! I shouted at my breakfast! It was very good toast!
+G The microphone | shake | cyl | Black | A microphone shakes. Too much shouting.
+G The headphones | spin | cyl | GiftRed | A pair of headphones spins on a hook.
+R THE BALANCE BOARD ROOM | for Wii Fit: a balance board that tells you how you're doing | bedroom | GemWhite
+H Balance Tester Bettina Basion | F1k | Stand on the board! It weighs you! It says hmm! It tells you your fitness age! I'm two hundred! It was very worried!
+G The balance board | flip | cube | GemWhite | A white balance board flips over. Stand on it. Hmm.
+G The hula hoop | spin | cyl | GiftRed | A hula hoop spins round and round a skeleton's ribs.
+S THE YOGA MAT CORNER | the calm bit | bedroom | GemPink
+H Yoga Teacher Yolanda Yoke | F1s | Mountain pose! Breathe! In! Out! I breathe in! Nothing happens! I've got no lungs!
+G The yoga mat | slide | cube | GemPink | A pink yoga mat unrolls across the floor.
+G The ski jump | grow | cube | Snow | A little ski jump grows in the corner. Lean forward.
+R THE RING WORKOUT ROOM | for Ring Fit Adventure: an adventure game where you fight by exercising | garden | GlowYellow
+H Squat Fighter Sigmund Sacrum | M2g | Squat to attack! Squeeze the ring to blast! Run on the spot to move! I beat the dragon! With squats! My knees are made of bone! They're fine!
+G The fitness ring | spin | cyl | GlowYellow | A big yellow ring spins in the air. Squeeze it!
+G The workout dragon | grow | cap | GiftGreen | A muscly green dragon grows up. It wants to skip leg day.
+S THE SMOOTHIE BAR | a drink after every workout | dining | GiftGreen
+H Smoothie Blender Sabrina Scaphoid | F1o | Banana! Spinach! Yoghurt! Blend! Drink! It goes right through me! I'm very healthy on the floor!
+G The blender | shake | cyl | GiftGreen | A blender shakes and whizzes up a green smoothie.
+G The banana | drop | cap | GlowYellow | A banana drops into the blender.
+R THE FLIGHT SCHOOL ROOM | for Pilotwings: a flight school with hang gliders and jetpacks | space | GiftBlue
+H Jetpack Learner Josephine Jugal | F1s | Jetpack lesson! Hang glider lesson! Skydiving lesson! Land on the target! I landed in a lake! Next to the target! Very close!
+G The jetpack | fly | cap | Metal | A jetpack flies round the room, nobody wearing it.
+G The landing target | grow | cyl | GlowRed | A red and white target grows on the floor. Land in the middle!
+S THE INSTRUCTOR'S OFFICE | the flight instructors give your marks | office | Paper
+H Flight Instructor Ignatius Incus | M2n | Five points for landing! Ten for style! Zero for crashing into the office! That was you! Through the window! Very bad landing!
+G The score card | flip | cube | Paper | A score card flips round: one hundred points. Gold!
+G The broken window | shake | cube | Glass | The office window shakes. Somebody's coming in to land.
+R THE SNOWBOARD PEAK ROOM | for SSX: snowboarding with huge jumps and huger tricks | snow | Snow
+H Board Spinner Benedict Bicipital | M3k | Off the jump! Spin! Spin! Flip! Grab the board! Grab it again! Land! I span eight times! I landed on my head! Still points!
+G The snowboard | flip | cube | GiftRed | A red snowboard flips over and over in the air.
+G The trick meter | grow | cube | GlowGold | A gold meter grows up the wall. Tricky! Very tricky!
+S THE HOT CHOCOLATE HUT | warm up at the top of the mountain | snow | DeskWood
+H Hot Chocolate Pourer Harriet Humerus | F1k | Hot chocolate! Marshmallows! Cream! Sprinkles! Then back up the mountain! Then down! Then hot chocolate! All day!
+G The hot chocolate mug | grow | cyl | DoxieBrown | A mug of hot chocolate grows, piled high with cream.
+G The wet gloves | drop | cube | GiftBlue | A pair of soggy gloves drops on the radiator to dry.

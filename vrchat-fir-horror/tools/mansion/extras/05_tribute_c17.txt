@@ -1,0 +1,72 @@
+@ THE SNAKE HAIR ROOM
+Snake Brusher | F1k | Every snake needs brushing. They don't like it.
+Sculptor | M2s | I make statues. Slowly. With a chisel. She's faster.
+@ THE STATUE GARDEN
+Pigeon | F1s | Lovely statues. Lovely perches.
+Blindfold Seller | M3s | Blindfolds! Get your blindfolds!
+@ THE TWELVE LABOURS ROOM
+Lion Tamer | M2g | He wrestled the lion. I just feed it.
+Golden Apple Picker | F1o | Golden apples. Very hard to pick. Very hard to eat.
+@ THE MESSY STABLES
+Cow | M2n | Moo. We're very messy cows.
+Nose Peg Seller | F1k | Nose pegs! Get your nose pegs!
+@ THE LONG VOYAGE ROOM
+Faithful Dog | M3k | Twenty years I waited. He came back. Woof.
+Pig Crew | F1s | Oink. I was a sailor once. Oink.
+@ THE SIRENS' ROCKS
+Rope Tier | M2s | Tie him tight. Tighter. He'll want to jump.
+Choir Leader | F1o | Altos on the left. Sopranos on the right. Ships on the rocks.
+@ THE THUNDER GOD ROOM
+Trickster | M2g | It wasn't me. It was me. It wasn't me.
+Wolf Watcher | F1k | Big wolf. Very big wolf. Hungry wolf.
+@ THE GREAT HALL OF HEROES
+Winged Warrior | F1s | Pick a hero! Carry them up! Next!
+Bench Warmer | M3s | I've been here a thousand years. Lovely bench.
+@ THE PYRAMID ROOM
+Jackal Head | M2n | I'm the one who weighs. Very fair. Very jackal.
+Scribe | F1o | I write it all down. In pictures. Bird, eye, bird.
+@ THE SUN BOAT
+Oarsman | M3k | Row! Row! Across the sky! Every day!
+Night Watch | F1k | Snake! Snake! Every night! Snake!
+@ THE SUNKEN CITY ROOM
+Fish Tour Guide | F1s | On your left, a temple. On your right, a fish.
+Old Map | M2s | Atlantis is here! Or here! Or here!
+@ THE MERMAID MARKET
+Bubble Blower | M2g | Bubbles! Fresh bubbles! Gone! Sorry!
+Crab Banker | F1o | Shells are money here. I'm rich. Very shelly.
+@ THE SEVEN VOYAGES ROOM
+Whale | M2n | I'm not an island. Get off me.
+Cook | F1k | We cooked dinner on the island. The island moved.
+@ THE VALLEY OF DIAMONDS
+Eagle | M3k | I carry the meat up. The diamonds are stuck on.
+Jeweller | F1s | Shiny! Big! Snake-shaped! Lovely!
+@ THE BIG FOOTPRINT ROOM
+Plaster Caster | M2s | Pour it in, let it set. Big foot. Very big foot.
+Sceptic | F1o | It's a bear. It's a man in a suit. It's a bear.
+@ THE CAMPING HIDEOUT
+Marshmallow Toaster | M2g | Golden brown. Perfect. Something just ate it.
+Night Vision Goggles | F1k | Everything's green. Everything. I can't see anything.
+@ THE LOCH MONSTER ROOM
+Boat Captain | M3s | Tour of the loch! Monster guaranteed! Not guaranteed.
+Bagpiper | F1s | I play to call her. She never comes. Maybe she doesn't like bagpipes.
+@ THE GIFT SHOP
+Tea Towel Folder | M2n | A monster on every towel. Very popular.
+Tourist | F1o | Is she real? Have you seen her? Can I buy a mug?
+@ THE BEANSTALK ROOM
+Cow | M2s | He swapped me for beans! Beans!
+Mum | F1k | Beans! You got beans! Go to bed!
+@ THE GIANT'S KITCHEN
+Golden Goose | F1s | Another golden egg. That's nine today. My bottom hurts.
+Crumb Sweeper | M3k | Every crumb is the size of a loaf. Big job.
+@ THE WIZARD'S TOWER ROOM
+Spell Book | F1o | Turn to page nine. Fish. Page ten. Bird.
+Broom | M2g | I sweep on my own. Nobody tells me to stop.
+@ THE SWORD IN THE STONE
+Knight | M2n | I pulled for an hour. A boy walked up. One go.
+Blacksmith | F1k | I could make another sword. Much easier.
+@ THE MEAD HALL ROOM
+Harp Player | F1s | I sing of the hero! For three hours! Sit down!
+Door Mender | M3s | The monster broke the door again. Third time.
+@ THE STOLEN CUP CAVE
+Cup Thief | M2s | I only wanted one cup. Sorry. Here it is.
+Dragon Dentist | F1o | Very big teeth. Very bad breath. Very hot.

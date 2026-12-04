@@ -1,0 +1,72 @@
+@ THE MARIGOLD BRIDGE ROOM
+Bridge Sweeper | M2n | Petals everywhere. I sweep them up. They glow on the broom.
+Street Musician | F1o | Play the song! Remember me! I've only got the one song.
+@ THE PHOTO SHELF ROOM
+Dog Spirit | M3k | Woof! I'm a guide! I glow! Woof!
+Family Gran | F1s | Put my picture up. Not that one. The good one.
+@ THE FEELINGS HEADQUARTERS ROOM
+Grumpy Feeling | M2s | I'm not cross! Who's cross? I'm cross!
+Gloomy Feeling | F1k | I'll just sit here. Touching the memories. Sorry.
+@ THE MEMORY DUMP
+Forgotten Friend | M2g | Who remembers me? Anybody? I'm pink. I'm part elephant.
+Hall Of Facts Clerk | F1o | Facts and opinions all get mixed up. They look the same.
+@ THE ANIMAL CITY ROOM
+Fox Hustler | M3s | Ice lolly? Paw-sized? Cheap? Very cheap?
+Giant Officer | F1s | I'm an elephant. The tiny animals tell me where to step.
+@ THE SLOTH OFFICE
+Waiting Customer | M2n | I came in this morning. It's evening now. Nearly done.
+Sloth Supervisor | F1k | Well ... done ... everyone ... good ... day.
+@ THE OCEAN VOYAGE ROOM
+Gran On The Beach | F1o | Dance with the waves. Every morning. I'll come back as a stingray.
+Coconut Pirate | M3k | Little coconut pirates! In little coconut boats! Rattle rattle.
+@ THE SHINY CRAB CAVE
+Lost Hook | M2s | The demigod's lost his fish hook. It's down here somewhere.
+Glitter Fan | F1s | Shiny! Oh, shiny! Look how shiny!
+@ THE MAGIC HOUSE ROOM
+Strong Cousin | M2g | I carry donkeys! I carry pianos! I'm fine! I'm a bit tired.
+Flower Cousin | F1k | Roses everywhere! I'm perfect! I'm so tired of being perfect!
+@ THE UNCLE WE DON'T MENTION
+Rat Director | F1o | And action! The rats are doing a play. It's about cheese.
+Gossip Neighbour | M3s | Nobody mentions him. Did you hear what he did?
+@ THE MERMAID GROTTO ROOM
+Silly Seagull | M2n | That's a music stick! You blow it! It's a pipe.
+Crab Composer | F1s | I write all the songs down here. Very catchy. Very fishy.
+@ THE SEA WITCH LAIR
+Potion Brewer | F1k | Pinch of this, pinch of that, and a sardine.
+Contract Signer | M2g | Read the small print. Always read the small print.
+@ THE MAGIC LAMP ROOM
+Genie Fan | F1o | He's blue! He's huge! He does impressions!
+Parrot | M3k | Polly wants a cracker! Who said that? It wasn't me!
+@ THE MARKET STALL
+Fruit Juggler | M2s | Apples! Melons! Pomegranates! Look out!
+Snake Charmer | F1s | It's a rope. I'm charming a rope. Don't tell anyone.
+@ THE ENCHANTED CASTLE ROOM
+Clock Butler | M3s | Tick tock! Dinner's at seven! It's six fifty-nine!
+Feather Duster | F1k | Dust here, dust there. Very clean castle.
+@ THE LIBRARY STAIRS
+Book Lender | M2n | You can borrow any book. Any book! Except that one.
+Village Reader | F1o | The village thinks I'm odd for reading. I'm reading anyway.
+@ THE ICE AGE ROOM
+Mammoth Herder | M2g | Big, hairy, very gentle. Mind his trunk.
+Saber Tooth Dentist | F1s | Two big teeth. Very hard to brush.
+@ THE SLOTH NEST
+Melon Guard | M3k | Nobody touches the melon. Nobody.
+Ice Slider | F1k | Wheee! Down the glacier! On my bottom!
+@ THE ZOO ESCAPE ROOM
+Zookeeper | M2s | Four animals missing. A zebra, a lion, a giraffe and a hippo. Very missing.
+Giraffe Nurse | F1o | Long neck, short temper. Check his temperature.
+@ THE KING'S PARTY
+Lemur Dancer | F1s | Dance! Dance! My feet hurt. Dance!
+Royal Advisor | M2n | Your majesty, please. Stop dancing. It's three in the morning.
+@ THE BRICK CITY ROOM
+Brick Sorter | F1k | Red with red. Blue with blue. Two by four with two by four.
+Instruction Folder | M3s | Page one. Page two. Page forty. Where's page three?
+@ THE MASTER BUILDER'S HIDEOUT
+Unicorn Cat | F1o | Everything is happy! Everything is pink! Grrr! Sorry.
+Pirate Builder | M2g | I'm a pirate! Made of bricks! I've got a brick leg!
+@ THE CLAYMATION ROOM
+Toast Catcher | M3k | Toast flies out. I catch it. Usually.
+Knitting Lady | F1s | I knit jumpers. With sheep. Not wool. Actual sheep.
+@ THE PENGUIN'S LODGINGS
+Lodger | M2s | The penguin never speaks. I think he's planning something.
+Dog's Sister | F1k | The dog reads the paper. The dog knits. The dog's very clever.

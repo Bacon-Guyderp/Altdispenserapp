@@ -1,0 +1,97 @@
+FLOOR THE SPY AND DETECTIVE FLOOR | stripe:#e0e0e0 | parquet:#3a2a1a
+R THE SECRET AGENT ROOM | for James Bond: a smart secret agent with clever gadgets | stage | Black
+H Gadget Tester Gideon Gonion | M2s | A watch with a laser! A car that turns into a submarine! A pen that's a bomb! I asked for a gadget! They gave me a pen! It's just a pen! It writes!
+G The gadget watch | spin | cyl | Metal | A silver watch spins on a wrist. A tiny laser beam comes out of it.
+G The tuxedo | flip | cube | Black | A black tuxedo flips onto a hanger, freshly pressed. Very smart.
+S THE GADGET WORKSHOP | where the inventor tests the gadgets | lab | LabGrey
+H Gadget Maker Gretchen Glabella | F1k | Listen carefully! This umbrella is a parachute! This briefcase is a jetpack! And this... is a sandwich! My lunch! Don't touch that!
+G The exploding briefcase | shake | cube | Black | A black briefcase shakes. Don't open it. Somebody opens it. Puff of smoke.
+G The jetpack | fly | cap | Metal | A jetpack flies round the room with nobody wearing it.
+R THE IMPOSSIBLE MISSION ROOM | for Mission: Impossible: a spy team takes on impossible jobs | office | GemWhite
+H Wire Dangler Wilhelmina Wrist | F1o | Down from the ceiling! On a wire! Don't touch the floor! Don't make a sound! A drop of sweat! I don't sweat! I'm the perfect person for this!
+G The wire | drop | cyl | Black | A thin black wire drops from the ceiling. Somebody's coming down it.
+G The self-destructing message | grow | cube | Glass | A little tape recorder grows smoky. This message will disappear in five seconds.
+S THE MASK MAKING ROOM | they make masks that look like anybody | lab | GemPink
+H Mask Maker Malcolm Mandible | M3k | I can make a mask of anybody! Anybody! Pull it off and underneath is someone else! I made one of myself! Pulled it off! Still me! Skull!
+G The rubber mask | flip | cube | GemPink | A rubber face mask flips round on a stand. It looks just like you.
+G The voice changer | spin | cyl | Metal | A little voice changer box spins on the desk. Hello. Hello. Hello.
+R THE GADGET DETECTIVE ROOM | for Inspector Gadget: a detective full of gadgets who never solves anything | stage | DoxieBrown
+H Gadget Hat Gloria Gnathion | F1s | His hat has a helicopter! His arms stretch! His legs pop out springs! He never solves the case! His niece and the dog do it! He takes the credit! Every time!
+G The hat helicopter | spin | cap | DoxieBrown | A brown hat pops a little helicopter out of the top and spins round.
+G The stretchy arm | grow | cyl | DoxieBrown | A long grey sleeve stretches across the room, and a hand grabs the wrong thing.
+S THE NIECE'S COMPUTER BOOK | the clever girl and her clever book | library | GemPink
+H Laptop Book Lavender Lunate | F1k | It looks like a book! It's a computer! She solves every case on it! Her uncle thinks she's doing homework! I'm doing homework! On a skeleton!
+G The computer book | flip | cube | GemPink | A pink book flips open, and it's got a screen inside.
+G The clever dog | pop | cap | DoxieBrown | A brown dog in a trench coat pops up from behind a sofa, nodding.
+R THE GIRL DETECTIVE ROOM | for Nancy Drew: a teen detective solves mysteries with a torch | library | DeskWood
+H Torch Shiner Theodora Talus | F1o | She always has a torch! She always checks the attic! She always finds the clue! I checked the attic! I found a spider! He was the clue! Probably!
+G The torch | spin | cyl | Metal | A torch spins round and shines on a secret passage in the bookshelf.
+G The old diary | flip | cube | Paper | An old diary flips open. Someone's written something important on page one hundred.
+S THE ATTIC CLUE BOX | there's always a clue in the attic | bedroom | Cardboard
+H Clue Hider Cornelius Cubital | M2n | Every mystery! There's an old box in the attic! With a clue in it! I put the clues in! I'm the attic clue box man! Busy job!
+G The cardboard box | shake | cube | Cardboard | A cardboard box shakes. There's a clue in there. Probably.
+G The rusty key | drop | cyl | Brass | A rusty key drops out of the box. It opens something. Somewhere.
+R THE BELGIAN DETECTIVE ROOM | for Hercule Poirot: a neat little detective with a big moustache | dining | GlowGold
+H Moustache Waxer Magnus Mastoid | M3s | He just sits and thinks! He uses his brain! I use mine too! I haven't got a brain! I think with my bones! They're very slow!
+G The moustache | flip | cube | Black | A curly black moustache flips into position on a stand, waxed perfectly.
+G The train | slide | cube | GiftBlue | A blue luxury train slides through the room. Somebody on board has been naughty.
+S THE DINING CAR | everybody gathered in one room for the big reveal | dining | GiftBlue
+H Suspect Sorter Sylvester Sigmoid | M2g | Everybody in the dining car! Sit down! The detective's about to say who did it! It was everybody! Again! Everybody did it!
+G The pointing finger | pop | cap | GemWhite | A gloved finger pops up and points. You! No. You! No. All of you!
+G The teacup | shake | cyl | Porcelain | A teacup rattles on its saucer. Somebody's very nervous.
+R THE VILLAGE MYSTERY ROOM | for Miss Marple: a sweet old lady who solves murders while knitting | garden | GemPink
+H Knitting Needle Nora Nasal | F1s | She sits in the garden! Knitting! Listening! Everyone thinks she's just a nice old lady! She knows everything! She knows what you did!
+G The knitting | spin | sph | GemPink | A ball of pink wool spins and unwinds, and the knitting needles click together.
+G The garden gate | slide | cube | DeskWood | A garden gate slides open. Somebody's come for tea. Somebody suspicious.
+S THE VICARAGE TEA PARTY | tea, cake, and a terrible secret | dining | Porcelain
+H Vicar's Butler Bertrand Brachium | M3k | Tea and cake! Lovely! Somebody's poisoned the cake! Who? Was it the colonel? The vicar? The cake? It's always the cake!
+G The cake stand | grow | cyl | Porcelain | A three-tiered cake stand grows taller, covered in little cakes.
+G The cucumber sandwich | flip | cube | Bun | A tiny cucumber sandwich flips over. No crusts. Very posh.
+R THE RAINCOAT DETECTIVE ROOM | for Columbo: a scruffy detective who always has another question | office | DoxieBrown
+H Last Question Lionel Lambdoid | M2s | He says goodbye! He walks to the door! He turns round! He asks another question! Every time! I do it too! Just one more question! Oh wait!
+G The raincoat | flip | cube | DoxieBrown | A crumpled brown raincoat flips onto a coat stand. It's seen better days.
+G The old car | slide | cube | Metal | A very old car slides in, coughing and spluttering.
+S THE BASSET HOUND ROOM | the detective's very lazy dog | bedroom | DoxieBrown
+H Dog Walker Dinah Dorsal | F1o | He's a basset hound! He's got long ears! He sleeps all the time! He's never helped once! He's a very good dog anyway!
+G The basset hound | pop | cap | DoxieBrown | A brown dog with very long ears pops up, yawns, and lies down again.
+G The dog bowl | spin | cyl | GiftRed | A red dog bowl spins on the floor. Empty. The dog's very sad.
+R THE CLUMSY INSPECTOR ROOM | for The Pink Panther: a clumsy inspector chases a jewel thief | stage | GemPink
+H Clumsy Inspector Isadora Iliac | F1k | He falls over everything! He breaks everything! He never catches the thief! The thief is a cartoon cat! Pink! He catches him every time by accident!
+G The pink diamond | spin | cube | GemPink | A pink diamond spins under a glass dome. It's the most valuable thing in the room. Keep an eye on it.
+G The tripping rug | slide | cube | Rug | A rug slides across the floor. Somebody's going to fall over it. Again.
+S THE ATTACK BUTLER ROOM | his butler is told to attack him, any time | stage | Black
+H Butler Ambusher Bastian Bunion | M2n | My job is to attack him! When he least expects it! In the fridge! Under the bed! He always shouts! Then the phone rings! We stop! We start again!
+G The fridge | flip | cube | GemWhite | A fridge door flips open and somebody leaps out shouting.
+G The ringing phone | shake | cube | GlowRed | A red phone shakes and rings. Everybody stops fighting to answer it.
+R THE STRIPED SHIRT ROOM | for Where's Waldo: find the man in the striped shirt | party | GiftRed
+H Crowd Searcher Clarence Cuneiform | M3s | He's in the crowd! Red and white stripes! Bobble hat! Glasses! I've been looking for two hours! There's a man in red stripes everywhere! Except it's never him!
+G The bobble hat | pop | cap | GiftRed | A red and white bobble hat pops up in the crowd. Then disappears.
+G The walking stick | spin | cyl | DeskWood | A walking stick spins on the floor. He dropped it. He's nearby.
+S THE DROPPED THINGS SHELF | all the things he keeps dropping | shelves | Cardboard
+H Lost Item Keeper Lucia Lacrimal | F1s | He drops something on every page! A key! A book! A shoe! A bone! I keep them all! He's never come back for any of them!
+G The lost shoe | drop | cube | DoxieBrown | A brown shoe drops onto the shelf. Very far from home.
+G The key | spin | cyl | Brass | A brass key spins on a hook. Lost on page six.
+R THE GLOBE TROTTING THIEF ROOM | for Carmen Sandiego: a thief in a red coat steals famous things | stage | GiftRed
+H Map Chaser Marjorie Malleus | F1o | She stole the moon! She stole a mountain! She stole a whole river! I'm chasing her! She went to Paris! No! Cairo! No! She left a clue! It's a riddle!
+G The red hat | spin | cap | GiftRed | A wide red hat spins round and round, and the owner's already gone.
+G The globe | spin | sph | GiftBlue | A big globe spins. She's on there somewhere. Somewhere.
+S THE WARRANT DESK | where they keep the arrest papers | office | Paper
+H Warrant Writer Wallace Wing | M2g | You can't catch the thief without a warrant! I write the warrants! Very neat writing! I need to know who it was though! Nobody tells me! I guess!
+G The warrant | fly | cube | Paper | A warrant flies across the room and lands on a desk. Signed.
+G The magnifying glass | grow | cyl | Glass | A magnifying glass grows bigger, so you can see a clue on a postcard.
+R THE SHOE PHONE ROOM | for Get Smart: a clumsy secret agent with a phone in his shoe | office | Black
+H Shoe Phone Sheldon Spine | M3k | His phone's in his shoe! It rings! He takes off his shoe! Answers it! In the middle of a meeting! I put a phone in my shoe too! I can't take my foot off!
+G The shoe phone | shake | cube | Black | A black shoe shakes and rings. Take it off! Answer it!
+G The glass hood | drop | cyl | Glass | A big glass hood drops over two chairs. Now nobody can hear anybody. Even them.
+S THE CORRIDOR OF DOORS | so many doors, slamming, to get to the office | office | DoorWood
+H Door Operator Delilah Distal | F1k | Every door slides! One after another! Clang! Clang! Clang! Then a phone box! The floor goes down! He's at work! I operate the doors! Clang!
+G The sliding door | slide | cube | Metal | A metal door slides shut with a clang. Then another. Then another.
+G The phone box | grow | cube | GiftRed | A red phone box grows out of the floor. Step in. Down you go.
+R THE MURDER MYSTERY ROOM | for Clue: a board game mystery in a big old house | dining | GiftGreen
+H Suspect Guesser Gregor Greater | M2s | The colonel! In the library! With the candlestick! No! The professor! In the kitchen! With the rope! I've guessed every room! It's always somebody!
+G The candlestick | spin | cyl | Brass | A brass candlestick spins on the table. Was it the weapon? Probably.
+G The secret passage | slide | cube | DeskWood | A panel slides away and there's a secret passage to the kitchen.
+S THE ENVELOPE ROOM | the answer is in the little envelope in the middle | office | Paper
+H Envelope Guard Esmerelda Ethmoid | F1o | Don't open the envelope! Not till you're sure! Somebody opened it! They were wrong! They're out! Out!
+G The secret envelope | flip | cube | Paper | A little envelope flips over. Inside: who, where, and what with.
+G The pawn | pop | cap | GlowRed | A red pawn pops up on a board, very suspicious looking.

@@ -1,0 +1,72 @@
+@ THE PLATFORM BRAWL ROOM
+Stage Builder | M2s | Lots of edges. Lots of falling. Lovely stage.
+Announcer | F1s | Three! Two! One! Fight! Oh. Somebody fell off already.
+@ THE ITEM BOX CUPBOARD
+Hammer Collector | M3s | Nobody's getting this hammer.
+Bomb Polisher | F1o | Round, black, shiny. Lovely bombs.
+@ THE HERO SQUAD ROOM
+Healer | F1k | Stand still! I'm healing you! Stand still!
+Shield Holder | M2g | Behind the shield! Everyone! Behind!
+@ THE HERO SELECT ROOM
+Lobby Waiter | M2n | Waiting for players. Waiting.
+Hero Fan | F1s | I always pick the same hero. Always.
+@ THE HAT FORTRESS ROOM
+Engineer | M3k | Building a turret. Building another one.
+Spy | F1o | I'm on your team. I'm not on your team.
+@ THE BIG SANDWICH TABLE
+Lettuce Washer | M2s | Fresh lettuce. For the big sandwich.
+Hungry Medic | F1k | Can I have some? Please?
+@ THE CRAZY BUNNY ROOM
+Plunger Supplier | M2g | Plungers! Lots of plungers! They love plungers!
+Rabbit Hearing Test | F1s | They scream. I can't hear anything any more.
+@ THE WASHING MACHINE
+Detergent | M3s | Lemon fresh. Rabbit fresh. Very fresh.
+Laundry Basket | F1o | My socks are still in there. With a rabbit.
+@ THE MICROGAME ROOM
+Speed Up Voice | M2n | Faster! Faster! Faster!
+Game Maker | F1k | Five seconds. That's all you get. Go!
+@ THE GARLIC FACTORY
+Mint Seller | F1s | Mints! Please! Buy mints!
+Garlic Farmer | M3k | Garlic for him. Every day. Lots.
+@ THE PARTY PACK ROOM
+Room Code Reader | M2s | Type in the code! Four letters! BONE!
+Audience Member | F1o | I vote for the silly one.
+@ THE DRAWING ROOM
+Potato | M2g | I'm the potato. I'm in every drawing.
+Judge | F1k | Is it a horse? It's a horse. It's a potato.
+@ THE WOBBLY FIGHT ROOM
+Ref | M3s | No grabbing! Lots of grabbing! Fine!
+Jelly Maker | F1s | Orange jelly. Arms. Legs. Wobble.
+@ THE MEAT GRINDER ROOM
+Safety Officer | M2n | Keep back! Keep back! Too late!
+Rope Holder | F1o | Hold on! Hold on! Let go!
+@ THE FLOPPY PUZZLE ROOM
+Dream Builder | F1k | It's all a dream. A floppy one.
+Puzzle Helper | M3k | Push the box. Climb the box. Fall off the box.
+@ THE CATAPULT ROOM
+Landing Pad | M2s | Land on me! Soft! Mostly!
+Bridge Builder | F1s | I built a bridge. Nobody uses it.
+@ THE WAR WORMS ROOM
+Wind Indicator | M2g | Wind's blowing left. Very strongly. Good luck.
+Worm Nurse | F1o | Plasters for worms. Tiny plasters.
+@ THE HOLY GRENADE CHAPEL
+Bell Ringer | M3s | Ding! Then boom! Ding! Then boom!
+Choir Master | F1k | One more time! With feeling!
+@ THE BOMB MAZE ROOM
+Maze Builder | M2n | Bricks here, bricks there. Lovely maze.
+Fuse Lighter | F1s | Three seconds. Run!
+@ THE POWER-UP SHELF
+Shelf Stacker | F1o | Fire up. Bomb up. Speed up.
+Skull Power-Up | M3k | Don't pick me! I make you sneeze bombs!
+@ THE PENGUIN ISLAND ROOM
+Party Hat Seller | F1k | Free party hat! Everyone loves a party hat!
+Ice Skater | M2s | Round the rink! Wheee!
+@ THE PIZZA PARLOUR
+Delivery Penguin | M2g | Pizza for igloo nine! On a sledge!
+Sprinkle Shaker | F1s | Sprinkles on fish. It's a penguin thing.
+@ THE REMOVALS ROOM
+Customer | F1o | Careful with that! Not like that!
+Lamp | M3s | Please don't throw me. Please.
+@ THE REMOVAL VAN
+Van Driver | M2n | Everything in? Off we go!
+Goldfish | F1k | Glub. On top again. Glub.

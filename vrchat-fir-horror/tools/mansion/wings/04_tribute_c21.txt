@@ -1,0 +1,97 @@
+FLOOR THE PLATFORM GAMES FLOOR | stripe:#e8f0ff | checker:#ffffff
+R THE KNITTED HERO ROOM | for LittleBigPlanet: a little knitted hero in a world made of craft stuff | party | GiftBlue
+H Sticker Sticker Stella Stapes | F1s | Everything's made of cardboard and felt! You can put stickers on anything! I put a sticker on my skull! It's a smiley face! Now I'm always smiling! I was anyway!
+G The knitted doll | pop | cap | DoxieBrown | A little knitted doll pops up, waves, and does a happy wiggle.
+G The cardboard level | flip | cube | Cardboard | A cardboard platform flips over. On the back: somebody's drawn a whole new level.
+S THE CRAFT DRAWER | where the stickers and stuff are kept | shelves | Cardboard
+H Felt Cutter Fabian Fovea | M2n | Felt! Buttons! Sponge! String! A bit of cheese! Everything goes in the drawer! The players build levels with all of it! Someone made a level out of cheese!
+G The button | spin | cyl | GiftRed | A big red button spins on the shelf. It might be a wheel later.
+G The sponge block | grow | cube | GlowYellow | A yellow sponge block grows and squishes when you stand on it.
+R THE GALAXY GADGETS ROOM | for Ratchet and Clank: a mechanic and his little robot friend | space | GlowOrange
+H Bolt Spender Barnaby Bunion | M3k | Collect bolts! Buy gadgets! A gun that turns enemies into sheep! A glove full of tiny robots! I bought a wrench! It's just a wrench! I love it!
+G The giant wrench | spin | cyl | Metal | A huge wrench spins through the air and comes back like a boomerang.
+G The bolt shower | drop | cyl | GlowGold | A shower of golden bolts drops out of a broken crate. Collect them all!
+S THE GADGET VENDOR | buy the silliest weapons in the galaxy | arcade | GlowGreen
+H Vending Voice Veronica Vomer | F1k | Gadgets! Gadgets! A ray that makes enemies dance! A glove that throws little bombs! A hat that's also a hat! Buy now!
+G The dance ray | spin | cube | DarkGlowPink | A disco ball pops out of a gadget and spins. Everybody dances whether they like it or not.
+G The vending screen | flip | cube | GlowGreen | A green vending screen flips round to the next gadget. Very expensive.
+R THE ELF AND WEASEL ROOM | for Jak and Daxter: a quiet hero and his very loud furry friend | beach | GlowOrange
+H Weasel Wrangler Wendell Wormian | M2s | The hero never talks! His friend never stops talking! He got turned into a weasel! He's very cross about it! He talks about it all the time!
+G The orange weasel | pop | cap | GlowOrange | An orange furry weasel pops onto a skeleton's shoulder and starts complaining.
+G The precursor orb | spin | sph | GemPurple | A purple egg-shaped orb spins on a ledge. Collect two thousand.
+S THE GREEN SAGE'S HUT | the grumpy old sage with a log on his head | garden | GiftGreen
+H Hut Sweeper Hazel Hyoid | F1o | He's green! He's grumpy! He wears a log on his head! For wisdom! He sits in a floating chair! I asked for a floating chair! He said no!
+G The floating chair | fly | cube | DeskWood | A wooden chair floats slowly round the hut. Very wise chair.
+G The eco vent | grow | cyl | GiftBlue | A blue glowing vent grows bright. Run through it. Zoom.
+R THE RACCOON THIEF ROOM | for Sly Cooper: a gentleman raccoon who steals from crooks | ruins | GiftBlue
+H Cane Climber Cassius Cuneus | M3s | He's a raccoon! He's a thief! He only steals from other thieves! He climbs on pipes! He tiptoes along wires! I tried! I fell off the wire! Still tiptoeing!
+G The hooked cane | spin | cap | GlowGold | A gold hooked cane spins and hooks onto a little ring on the wall.
+G The blue sparkle | grow | sph | GiftBlue | A blue sparkle grows on a ledge. That's where you can sneak.
+S THE GANG VAN | the gang plans every job in the van | crates | GiftGreen
+H Van Planner Valentina Vertebra | F1s | The turtle does the plans! The hippo does the lifting! The raccoon does the sneaking! I do the snacks! It's a very important job!
+G The plan board | flip | cube | Board | A plan board flips round, covered in drawings and arrows.
+G The van | shake | cube | GiftGreen | A green van shakes. Everybody's getting in.
+R THE BRAIN CAMP ROOM | for Psychonauts: a summer camp for psychic kids, inside people's minds | garden | GemPurple
+H Mind Diver Matilda Malar | F1k | You jump inside people's heads! Every head is a level! One's a board game! One's a disco! I jumped inside a skeleton's head! It was empty! A big echo!
+G The mental door | pop | cube | DoorWood | A little door pops up on someone's forehead. Knock. Go in.
+G The emotional baggage | slide | cube | GiftBlue | A little suitcase with a face slides by, crying. Find its tag.
+S THE CAMP LAKE | don't swim in the lake. something lives there | water | PoolGreen
+H Lake Warner Lucius Lumbar | M2g | Don't go in the lake! Something big lives in it! It grabs you! Kids go in anyway! Every summer! I stand here with a sign! Nobody reads it!
+G The warning sign | shake | cube | Board | A warning sign shakes: DON'T SWIM. A splash. Somebody's swimming.
+G The big claw | grow | cap | PoolGreen | A huge green claw grows up out of the water and waves.
+R THE TOP HAT TIME ROOM | for A Hat in Time: a little girl with a big hat collects time pieces | stage | GemPurple
+H Hat Stitcher Henrietta Hamate | F1o | She sews new hats! A hat that lets you sprint! A hat that lets you see secrets! A hat that's a bomb! I sewed a hat! It's just a hat! It keeps the rain off!
+G The top hat | spin | cyl | GemPurple | A purple top hat spins on a hatstand, glowing a little.
+G The time piece | spin | cyl | GlowGold | A golden hourglass spins in the air. Grab it! Time moves!
+S THE MAFIA KITCHEN | the big shouting cooks from the mafia town | dining | GiftBlue
+H Shouting Cook Salvatore Sesamoid | M3k | We are big! We are loud! We cook spaghetti! We shout everything! Even nice things! YOU LOOK LOVELY TODAY! See?
+G The spaghetti pot | shake | cyl | Metal | A big pot of spaghetti shakes and bubbles very loudly.
+G The meatball | drop | sph | DoxieBrown | A meatball drops off a fork and rolls under the table.
+R THE MOUNTAIN CLIMB ROOM | for Celeste: a girl climbs a very hard mountain, one jump at a time | snow | GemPink
+H Strawberry Picker Sylvia Sternum | F1s | There's strawberries on the mountain! Hidden! Very hard to reach! They don't do anything! I went back for every one! I died nine hundred times! Worth it!
+G The strawberry | spin | sph | GlowRed | A red strawberry spins on a high ledge. Very hard to reach.
+G The dash crystal | grow | cube | GiftGreen | A green crystal grows. Touch it and you can dash again in mid-air.
+S THE MOUNTAIN CAMPFIRE | a little campfire half way up | snow | GlowFlame
+H Campfire Sitter Cyril Calcaneus | M2n | Half way up! A little fire! A chat! A marshmallow! Then the hard bit! I've been sat here a week! I'm not ready for the hard bit!
+G The campfire | grow | cyl | GlowFlame | A little campfire grows warm. Sit down. Have a rest.
+G The marshmallow | spin | sph | GemWhite | A marshmallow on a stick spins over the fire. Golden.
+R THE GLOWING SPIRIT ROOM | for Ori and the Blind Forest: a little white spirit in a glowing forest | garden | GlowGhost
+H Spirit Light Sybil Spine | F1k | It's a tiny white glowing spirit! It jumps! It glides on a feather! It's all very beautiful! I cried! I haven't got tear ducts! I cried anyway!
+G The glowing spirit | fly | sph | GlowGhost | A tiny white glowing spirit flies round the room, leaving a trail of light.
+G The light orb | grow | sph | GlowWarm | A warm glowing orb grows on a branch. Grab it. Feel better.
+S THE OWL'S NEST | the huge sad owl | cave | GemPurple
+H Owl Comforter Oscar Occiput | M3s | She's a huge owl! She's very sad! She's very cross! She chased us all through the cave! I brought her a biscuit! She's a bit less sad now!
+G The giant feather | drop | cube | GemPurple | A huge purple feather drops slowly from the dark.
+G The owl eye | grow | sph | Eye | A huge owl eye opens in the darkness. Blink.
+R THE SHOVEL KNIGHT ROOM | for Shovel Knight: a knight whose only weapon is a shovel | ruins | GiftBlue
+H Shovel Polisher Sebastian Scapula | M2g | His weapon's a shovel! Not a sword! A shovel! He digs up treasure! He bounces on his enemies! I've got a shovel! I dig the garden!
+G The shovel | spin | cyl | Metal | A silver shovel spins in the air and lands blade down. Dig!
+G The dirt pile | shake | cube | Dirt | A dirt pile shakes. Dig it! Gems!
+S THE FISH KING POND | the king of the fish who loves a dance | water | PoolBlue
+H Fish Dancer Fenella Femur | F1o | There's a big fish king in the pond! He loves to dance! You dance with him! He gives you a magic drink! It's mostly pond water!
+G The dancing fish | flip | cap | GlowOrange | A big orange fish flips out of the pond and does a little dance.
+G The goblet | spin | cyl | GlowGold | A gold goblet spins on the edge of the pond.
+R THE MEAT CUBE ROOM | for Super Meat Boy: a cube of meat jumps through saw blades to save his girlfriend | lab | GiftRed
+H Saw Dodger Silas Sulcus | M3k | He's a cube of meat! He jumps through saw blades! He leaves a red trail on every wall! I followed the trail! It went into a saw!
+G The saw blade | spin | cyl | Metal | A silver saw blade spins on the wall. Jump over it. Carefully.
+G The bandage | drop | cube | GemWhite | A bandage drops from above. Grab it. Somebody needs it.
+S THE REPLAY ROOM | they show all your tries at once | neon | GiftRed
+H Replay Watcher Rosemary Ramus | F1s | At the end, it shows every try at once! A hundred little cubes! All jumping! All dying! One makes it! That's you! The best you!
+G The replay screen | flip | cube | Glass | A screen flips round and plays a hundred tries all at the same time.
+G The little cube | slide | cube | GiftRed | A little red cube slides across the floor and leaves a red trail.
+R THE TINY PLANTS ROOM | for Pikmin: a tiny captain with an army of little plant people | garden | GrassBlock
+H Sprout Plucker Penelope Pisiform | F1k | Pull them out of the ground! Red ones! Blue ones! Yellow ones! They follow you! They carry things! A hundred of them carry one big strawberry!
+G The plant person | pop | cap | GlowRed | A little red person with a leaf on its head pops up out of the soil.
+G The whistle | shake | cyl | GlowYellow | A yellow whistle shakes and blows. All the little plant people come running.
+S THE ONION SHIP | the big onion that the little ones live in | space | GiftRed
+H Onion Keeper Orlando Orbital | M2s | They all live in the big onion! It flies! It lands! They all pop out! At night they all go back in! A hundred of them! Very cosy onion!
+G The flying onion | fly | sph | GiftRed | A big red onion-shaped ship floats down with three little legs out.
+G The seed | drop | sph | GemWhite | A little seed drops out of the onion and plants itself.
+R THE DREAM CAT ROOM | for Klonoa: a floppy-eared hero in a world of dreams | party | GiftBlue
+H Ear Flapper Ezekiel Ethmoid | M3s | His ears are huge! He flaps them! He floats! He catches enemies in a ring! Then throws them! I flapped my ears! I haven't got ears! I fell!
+G The big ears | flip | cap | GiftBlue | A pair of huge floppy ears flips up and flaps. Floating! For a second.
+G The wind ring | spin | cyl | GlowGreen | A green ring spins round. Catch something in it. Throw it.
+S THE DREAM STONE ROOM | dream stones light up the way | neon | GlowGreen
+H Dream Collector Delilah Distal | F1o | Every stone glows green! Collect them! A hundred! A pretty bell rings! I've collected ninety-nine! I'll find the last one in my dreams!
+G The dream stone | spin | cube | GlowGreen | A little green dream stone spins. Collect it.
+G The moon | grow | sph | GemWhite | A big round moon grows behind the windows. It's a dream.

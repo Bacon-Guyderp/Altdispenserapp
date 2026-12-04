@@ -1,0 +1,97 @@
+FLOOR THE CONSOLE CLASSICS FLOOR | stripe:#d8e8f8 | carpet:#2a3a5a
+R THE BLUE ROBOT ROOM | for Mega Man: beat a boss, take its power, repeat | arcade | HeroBlue
+H Arm Cannon Archie Atlas | M3s | I beat the boss and took his power! Now I shoot leaves! The next boss is weak to leaves! Probably! I'm guessing!
+G The arm cannon | grow | cyl | HeroBlue | A blue arm cannon charges up, glowing brighter and brighter, and fires one tiny pellet.
+G The robot boss door | slide | cube | Metal | A big metal door slides open, very slowly, so everyone can get nervous.
+S THE ROBOT PUP KENNEL | the robot hero's dog has a kennel too | bedroom | GlowRed
+H Kennel Keeper Kit Kneecap | F1k | The robot dog turns into a springboard! And a jet! And a submarine! He's a very good boy and also a vehicle.
+G The robot dog | pop | cube | GlowRed | A red robot dog pops up and wags a metal tail with a clanking noise.
+G The spare bolt | drop | cyl | Metal | A bolt drops from the ceiling. Collect enough and you can buy a spare life.
+R THE VAMPIRE CASTLE ROOM | for Castlevania: a whip, a castle, and a lot of candles | ruins | GlowRed
+H Whip Cracker Wilma Wing | F1s | I whip every candle in the castle! Sometimes there's a heart in it! Sometimes there's a whole roast chicken! Inside the wall! I eat it!
+G The wall chicken | pop | sph | DoxieBrown | A roast chicken pops out of a crack in the wall, steaming. Nobody knows how long it's been in there.
+G The candelabra | shake | cyl | GlowFlame | A candelabra shakes when whipped and drops a little red heart.
+S THE GEAR TOWER | the hardest stage, all gears and flying heads | machines | Brass
+H Gear Greaser Gideon Glabellum | M2g | Everybody hates the clock tower. Gears turning, heads flying, one wrong jump and you're back at the bottom. I live here. I love it.
+G The big gear | spin | cyl | Brass | A huge brass gear turns, ticking, and a skeleton rides it round once for fun.
+G The flying head | fly | sph | Mist | A floating head sails across the room in a wave pattern. You will be bumped.
+R THE CRYSTAL FANTASY ROOM | for Final Fantasy: crystals, airships, and a lot of menus | stage | GemWhite
+H Turn Taker Tobias Trochlea | M2s | It's my turn! I choose... attack! Now I wait. Now the monster waits. Now we all wait. It's very polite, fighting like this.
+G The crystal | spin | cube | GemWhite | A tall crystal spins and hums, and everyone in the room feels slightly heroic.
+G The menu | flip | cube | GiftBlue | A blue menu box flips over: Attack, Magic, Item, Run. A skeleton picks Run.
+S THE AIRSHIP DOCK | the airship parks in a secret dock behind the stage | space | DeskWood
+H Airship Captain Cyrus Cuneiform | M3k | She flies, she floats, she crashes into a mountain every third trip. Best ship in the sky. Mind the propeller.
+G The propeller | spin | cyl | Metal | A propeller whirs into life and a skeleton's hat flies off across the room.
+G The chocobo-coloured balloon | grow | sph | GlowYellow | A big yellow balloon slowly fills up. Then floats gently into the ceiling.
+R THE SPINNING BANDICOOT ROOM | for Crash Bandicoot: crates, spinning, and a lot of jumping on crates | beach | GlowOrange
+H Crate Smasher Cora Coracoid | F1o | Spin into a crate! Fruit! Spin into another crate! More fruit! Spin into the red crate! Oh no that one was full of explosives!
+G The wooden crate | shake | cube | DeskWood | A crate shakes, breaks open, and a single shiny fruit rolls out.
+G The explosive crate | grow | cube | GlowRed | A red crate swells up, counting down, three, two, one, and puffs out a cloud of dust.
+S THE BONUS ROUND ROOM | the platform at the back with all the crates | beach | GiftGold
+H Bonus Platform Benny Basicranium | M3s | You stand on the platform, it takes you up to the bonus round. All crates. Only crates. My kind of party.
+G The bonus platform | pop | cube | GlowGold | A gold platform pops up and lifts a skeleton gently towards the ceiling.
+G The mask | fly | cap | GiftGreen | A wooden mask with feathers flies over and starts giving advice nobody asked for.
+R THE PURPLE DRAGON ROOM | for Spyro the Dragon: charge, glide, and free the statues | garden | GemPurple
+H Gem Hunter Gemma Gonion | F1k | I'm a little purple dragon! I charge into things! I glide off cliffs! I collect gems that are just lying about on the grass!
+G The gem | spin | cube | GemPurple | A shiny purple gem spins on the floor. Then another one. Who keeps dropping these?
+G The dragonfly | fly | sph | GlowYellow | A little yellow dragonfly buzzes around a skeleton's head, guarding him from danger.
+S THE STATUE HALL | the frozen dragons wait to be set free | pillars | Stone
+H Statue Freer Felix Fovea | M2n | Touch the statue, out pops a dragon! He says one sentence of advice and wanders off. Every one of them. Very wise. Very brief.
+G The crystal statue | flip | cap | GemWhite | A crystal statue flips round and a little dragon pops out of it, yawning.
+G The wise old dragon | shake | cap | GemPurple | An old dragon statue shakes and mumbles some advice about gliding.
+R THE BEAR AND BIRD ROOM | for Banjo-Kazooie: a bear with a bird in his backpack | garden | DoxieBrown
+H Backpack Bird Fan Bettina Bunion | F1s | There's a bird in my backpack and she does all the talking! I just walk about. She's very rude. I love her.
+G The backpack | pop | cube | GiftBlue | A blue backpack pops open and a red bird head pokes out and squawks.
+G The musical note | spin | cyl | GlowGold | A golden musical note spins in the air. Collect a hundred of them. Then do it again.
+S THE PUZZLE PIECE VAULT | where the jigsaw pieces go | shelves | GlowGold
+H Jigsaw Keeper Jemima Jugal | F1o | Every golden jigsaw piece comes here. When you've got enough, a new world opens. We've got eight. We need nine. Always nine.
+G The golden jigsaw | flip | cube | GlowGold | A gold jigsaw piece flips over, sparkling, and slots into a picture on the wall.
+G The grumpy witch's cauldron | shake | cyl | Black | A black cauldron bubbles and grumbles in rhyme. Nobody likes the rhymes.
+R THE LIMBLESS HERO ROOM | for Rayman: a hero with no arms or legs. his hands just float | party | GlowYellow
+H Floating Hands Felicity Femur | F1k | His hands float! His feet float! There's nothing in between! As a skeleton, I respect it. I've got the in-between. I'm jealous anyway.
+G The floating fist | fly | sph | GlowYellow | A fist flies across the room on its own, punches the air, and comes back.
+G The helicopter hair | spin | cap | GlowOrange | A tuft of orange hair spins like a propeller and floats very slowly to the floor.
+S THE FREED FAIRIES ROOM | the little creatures he set free | garden | GemPink
+H Cage Breaker Cassius Cochlea | M2s | Every cage I smash, out pops a little glowing creature. They all live here now. It's very bright. Bring sunglasses.
+G The cage | shake | cube | Metal | A little cage rattles, breaks open, and a glowing creature zooms out happily.
+G The glowing creature | fly | sph | GemPink | A small pink glow zooms in circles around the room, delighted to be free.
+R THE SPACE WORM ROOM | for Earthworm Jim: a worm in a super suit. the suit does the work | space | GlowGreen
+H Super Suit Simon Sulcus | M3k | It's a worm! In a robot suit! The suit has arms! The worm whips enemies with his own head! Wow! Groovy! I mean. Splendid!
+G The super suit | pop | cap | GemWhite | A white super suit pops upright, flexes, and then flops over. Nobody's inside.
+G The falling cow | drop | sph | GemWhite | A cow falls out of the sky and lands with a moo. Somewhere, a fridge is involved.
+S THE PUPPY TOSSING ROOM | catch the puppy, bounce him to safety | farm | GemPink
+H Puppy Bouncer Patience Pisiform | F1s | Catch the puppy on the marshmallow, bounce him over! Drop him and his owner gets very cross! Very cross! Bounce carefully!
+G The marshmallow | pop | cyl | GemWhite | A giant marshmallow pops up, squashy, and a puppy boings off it.
+G The cross owner | grow | cap | GlowRed | A big angry figure grows up out of the floor, glares, and shrinks back down.
+R THE COMMANDO ROOM | for Contra: two heroes, a lot of running, and a spread gun | cave | GiftGreen
+H Spread Gun Sergeant Sam Sigmoid | M2g | Get the spread gun! Five bullets at once! Then die and lose it! Then get it again! That's the whole job! I've had it four times today!
+G The weapon pod | fly | cap | GlowRed | A red capsule flies across the room. Shoot it and an S drops out. The good letter.
+G The bridge | drop | cube | DeskWood | A section of bridge drops away, piece by piece, as a skeleton runs over it.
+S THE THIRTY LIVES ROOM | they say there's a secret code. there is | stage | GlowGold
+H Code Whisperer Corin Carpal | M3s | Up, up, down, down... you know the rest. I won't say it out loud. If I say it out loud, everyone gets thirty lives, and then where are we?
+G The code pad | flip | cube | GiftBlue | A controller pad flips over. Someone's scratched a little arrow on every button.
+G The extra life | pop | sph | GlowGreen | A green medal pops up. Then another. Then twenty-eight more. Very generous.
+R THE DUCK HUNTING ROOM | for Duck Hunt: shoot the ducks. the dog laughs at you | garden | GrassBlock
+H Light Gun Lucille Lambda | F1k | I fired at the duck! It flew away! The dog popped up out of the grass and laughed at me! At me! He's a dog! He can't even hold a gun!
+G The laughing dog | pop | cap | DoxieBrown | A brown dog pops up out of the grass, laughs, and ducks back down.
+G The duck | fly | sph | GiftGreen | A duck flaps across the room in a zig-zag, quacking, entirely untroubled.
+S THE CLAY PIGEON SHED | the other game on the cartridge | crates | Brick
+H Clay Thrower Clement Clavicle | M2n | Everyone forgets the clay pigeons. Pull! Pull! I've thrown nine thousand. I've never seen one get hit. I'm starting to think it's the gun.
+G The clay disc | fly | cyl | GlowOrange | An orange clay disc flies up across the room and lands without a scratch.
+G The pull lever | slide | cube | Metal | A lever slides down. Pull! Nothing happens. Pull! A disc. Good.
+R THE BOXING RING ROOM | for Punch-Out!!: a small boxer against very big boxers | stage | GiftRed
+H Little Boxer Lenny Lumbar | M3s | Every boxer's bigger than me! One of them's a mountain! I dodge, I dodge, I punch the tummy! I've won one fight. It was against a very tired man.
+G The boxing glove | pop | sph | GiftRed | A red glove pops out on a spring, punches the air, and springs back.
+G The bell | shake | cyl | Brass | The boxing bell shakes and rings: ding ding. Round three. Everyone sits up.
+S THE TRAINER'S BIKE ROOM | the training montage happens here | garden | GlowGreen
+H Coach Cuthbert Coccyx | M2g | Pedal, pedal, pedal! The coach rides alongside on a bicycle shouting advice! I'm the coach! I'm very out of breath!
+G The bicycle | slide | cube | GlowGreen | A green bicycle slides across the floor with no one on it, ringing its bell.
+G The skipping rope | spin | cap | GlowRed | A skipping rope swings round and round on its own, very fast.
+R THE DIRT BIKE ROOM | for Excitebike: jumps, ramps and an engine that gets too hot | stage | GlowRed
+H Track Builder Tatiana Talus | F1o | You can build your own track! I built a track that's all ramps! Just ramps! It's beautiful! Nobody can finish it!
+G The ramp | grow | cube | Dirt | A dirt ramp grows up out of the floor. A tiny bike flies off the end of it.
+G The overheat gauge | spin | cyl | GlowFlame | A temperature gauge spins into the red. A bike sits down to cool off.
+S THE COOLING TENT | where the overheated bikes take a rest | beach | GiftBlue
+H Bike Nurse Bridget Bunion | F1s | They come in steaming! Too much turbo! I give them a fan and a cold drink. They're bikes. They don't drink. It's the thought that counts.
+G The electric fan | spin | cyl | GemWhite | A little fan whirs into life and blows a skeleton's scarf straight out sideways.
+G The ice bucket | shake | cyl | Snow | An ice bucket rattles, and a little puff of cold mist rolls out over the floor.

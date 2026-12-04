@@ -1,0 +1,97 @@
+FLOOR THE BUILDING AND SANDBOX GAMES FLOOR | panel:#e0e8d8 | wood:#8a6a4a
+R THE THEME PARK ROOM | for RollerCoaster Tycoon: build a theme park and keep the visitors happy | party | GlowRed
+H Park Builder Petula Parietal | F1s | Build a roller coaster! Make it fast! Make it loopy! The visitors feel sick! They want an umbrella! It's raining! Sell them umbrellas! Profit!
+G The roller coaster car | slide | cube | GlowRed | A little roller coaster car slides along a track and does a loop.
+G The umbrella stall | pop | cube | GiftBlue | A little umbrella stall pops up. It's started raining. Lucky.
+S THE LOST VISITOR CENTRE | the visitors who can't find the exit | office | Seat
+H Exit Finder Edgar Ethmoid | M2n | They come in! They can't find the way out! They wander for days! I've got a map! Nobody reads the map! I'm a very lonely map man!
+G The park map | flip | cube | Paper | A big park map flips open. You are here. The exit's that way.
+G The balloon | fly | sph | GlowRed | A red balloon floats away. Somebody let go.
+R THE HOSPITAL ROOM | for Theme Hospital: a very silly hospital with very silly illnesses | lab | LabWhite
+H Ward Nurse Wilma Wishbone | F1k | Bloaty head! Invisibility! Hairyitis! The cures are very silly! You pop the head and blow it back up! I had a checkup! They didn't know what I was!
+G The inflating head | grow | sph | GemPink | A pink head grows bigger and bigger like a balloon. Pop! Back to normal.
+G The vending machine | shake | cube | GlowRed | A drinks vending machine shakes and drops a can.
+S THE WAITING ROOM | a very long queue | office | Seat
+H Queue Manager Quincy Quadrate | M3k | Please wait! Please wait! The doctor will see you soon! Soon is a hundred years! I've been waiting a hundred years! I'm fine!
+G The number screen | flip | cube | Black | A screen flips round: patient number nine thousand, please.
+G The plant pot | shake | cyl | GiftGreen | A potted plant shakes in the corner. Somebody's bored.
+R THE ZOO KEEPER ROOM | for Zoo Tycoon: build a zoo and keep the animals happy | garden | GrassBlock
+H Enclosure Builder Edmund Epicondyle | M2g | Build a fence! Put a lion in! He's sad! Give him a rock! He's happy! Put an elephant in! The elephant's broken the fence! The lion's out!
+G The zoo fence | grow | cube | DeskWood | A zoo fence grows round a little patch of grass.
+G The elephant | pop | cap | TurfGrey | A grey elephant pops up and knocks over the fence.
+S THE ANIMAL FOOD STORE | everyone eats something different | crates | Cardboard
+H Food Mixer Phoebe Fovea | F1o | Fish for the penguins! Leaves for the giraffes! Meat for the lions! A sandwich for me! Don't mix them up! I mixed them up once! The lion had a salad!
+G The food bucket | shake | cyl | Metal | A bucket of fish shakes. The penguins are coming.
+G The hay bale | drop | cube | CornYellow | A hay bale drops from the loft.
+R THE PINATA GARDEN ROOM | for Viva Pinata: a garden full of paper animals stuffed with sweets | garden | GemPink
+H Pinata Gardener Gabriella Gonion | F1s | Paper animals live in my garden! Stuffed with sweets! They make friends! They have babies! They do a little dance! I did a dance! Nothing happened!
+G The paper animal | pop | cap | GemPink | A pink paper donkey pops up, rustling, full of sweets.
+G The sweet shower | drop | sph | GiftRed | Sweets drop from the sky. Somebody hit a pinata.
+S THE SOUR SHED | where the naughty sour ones hide | cave | GiftGreen
+H Sour Watcher Silas Sternum | M3s | The sour ones are green! They sneak in! They make the others sick! I watch them! All night! With a torch!
+G The sour sweet | shake | sph | GiftGreen | A green sweet shakes. It's very sour. Don't eat it.
+G The garden shovel | spin | cyl | Metal | A shovel spins and plants a seed.
+R THE ROLLING BALL ROOM | for Katamari Damacy: roll a sticky ball until it picks up everything | party | GlowYellow
+H Ball Roller Ruby Rhomboid | F1o | Roll the ball! It picks up pins! Then sweets! Then cats! Then cars! Then houses! Then the whole town! The king puts it in the sky! As a star!
+G The sticky ball | grow | sph | GlowYellow | A sticky ball rolls and grows bigger, covered in pencils and sweets.
+G The sticky cat | pop | cap | GlowOrange | A cat pops onto the ball. It's stuck now. It doesn't mind.
+S THE KING'S STAR ROOM | the king throws the balls into the sky | space | NightSky
+H Star Thrower Stanislav Spine | M2n | The king is huge! He's in a cape! He throws the balls! Up into the sky! They become stars! He says very strange things! He's very proud of his son!
+G The new star | grow | sph | GlowGold | A new star grows in the night sky. It's made of a whole town.
+G The rainbow | grow | cube | GiftBlue | A rainbow grows across the sky.
+R THE ENDLESS PLANETS ROOM | for No Man's Sky: a whole universe of planets to explore | space | GiftGreen
+H Planet Namer Nadia Nasion | F1k | There's eighteen quintillion planets! I've named three! Bob! Bob Two! Bob's Moon! There's a dinosaur with a frog's head on Bob! I love Bob!
+G The strange creature | pop | cap | GemPink | A strange pink creature with too many legs pops up and squeaks.
+G The scanner | spin | cyl | GlowGreen | A little green scanner spins round. New species found!
+S THE SPACE STATION BAR | aliens trade in a space station | space | Metal
+H Trader Alien Theophilus Tibia | M3s | Trade! Buy! Sell! Plutonium! Carbon! A very rare toast! I speak alien! I learned one word a day! Hello! That's my word!
+G The trading screen | flip | cube | GlowGreen | A green trading screen flips. Prices are up.
+G The ship | slide | cube | GiftBlue | A little spaceship slides into the landing bay.
+R THE OCEAN PLANET ROOM | for Subnautica: crash on an ocean planet and survive underwater | water | PoolBlue
+H Deep Diver Desdemona Dens | F1s | Everything's ocean! Pretty fish! Glowing plants! Then the water goes dark! Then something huge goes past! I've built a base! I'm not leaving it!
+G The glowing fish | slide | sph | DarkGlowCyan | A glowing blue fish swims past slowly.
+G The big shadow | grow | cap | Black | A huge shadow grows in the deep water. Nope.
+S THE UNDERWATER BASE | a glass base on the sea floor | water | Glass
+H Base Builder Barnaby Basilar | M2g | Glass tunnels! A bedroom! A fish tank! Inside the sea! Very pretty! Then a leak! Then a bigger leak! Then a fish in my bed!
+G The leak | grow | sph | PoolBlue | A little leak grows. Drip. Drip. Whoosh.
+G The fabricator | shake | cube | Metal | A fabricator shakes and prints a knife. And a snack.
+R THE ROCKET LAUNCH ROOM | for Kerbal Space Program: build rockets with little green crew | space | GiftGreen
+H Rocket Engineer Rupert Radius | M3k | Build a rocket! More boosters! More boosters! Launch! It explodes! The crew are fine! They're smiling! They're always smiling! Even when they shouldn't!
+G The wobbly rocket | shake | cyl | GemWhite | A tall rocket wobbles on the launch pad. Too many boosters.
+G The little green astronaut | pop | cap | GiftGreen | A little green astronaut pops out, grinning.
+S THE MISSION CONTROL ROOM | where they watch it all go wrong | office | Black
+H Flight Director Francesca Frontal | F1o | Three! Two! One! Launch! Oh! Oh no! It's spinning! It's upside down! It's going to the moon anyway! I don't know how!
+G The flight screen | flip | cube | GlowGreen | A green screen flips. Altitude climbing. Then dropping.
+G The coffee mug | spin | cyl | GemWhite | A mug spins on the desk. Long night.
+R THE FACTORY FLOOR ROOM | for Factorio: build a giant factory that builds itself | machines | Metal
+H Belt Planner Bastian Bregma | M2s | Conveyor belts! Everywhere! Iron goes in! Gears come out! More belts! More machines! Bigger! Bigger! I've been playing for six days!
+G The conveyor belt | slide | cube | Black | A conveyor belt slides a little iron gear across the room.
+G The robot arm | spin | cyl | GlowYellow | A yellow robot arm spins and drops a part onto the belt.
+S THE SPAGHETTI JUNCTION | the belts got very tangled | machines | Metal
+H Belt Untangler Ulrike Ulna | F1k | My belts are spaghetti! They go under! Over! Round! Somewhere in here is the copper belt! I lost it in nineteen eighty!
+G The tangled belts | grow | cube | Metal | A tangle of conveyor belts grows bigger and bigger.
+G The copper plate | drop | cube | GlowOrange | A copper plate drops off a belt. Where's it going?
+R THE CITY BUILDER ROOM | for Cities: Skylines: build a whole city with roads, pipes and traffic | office | Concrete
+H Traffic Planner Tristram Trapezium | M3s | Build a road! Traffic! Build another road! More traffic! Build a bus! Traffic! The whole city's one traffic jam! I love it!
+G The roundabout | spin | cyl | Concrete | A roundabout spins round with little cars on it.
+G The skyscraper | grow | cube | Glass | A glass skyscraper grows out of the floor.
+S THE SEWAGE PIPE ROOM | where the water goes after | cave | Concrete
+H Pipe Plumber Philippa Phalange | F1s | Water goes in! Water comes out! Make sure the pipe goes to the right place! I put the poo pipe next to the drinking water pipe! Oops!
+G The pipe | slide | cyl | Metal | A pipe slides into place with a clank.
+G The water tower | grow | cyl | Metal | A water tower grows. The city's thirsty.
+R THE EVOLUTION ROOM | for Spore: start as a tiny cell and grow into a space empire | water | GiftBlue
+H Creature Maker Cosmo Coronoid | M2n | You start as a cell! You grow legs! Arms! Three heads! You build a town! Then a spaceship! I made a creature with nine mouths! It ate everything!
+G The tiny cell | grow | sph | GiftGreen | A tiny green cell grows bigger and wiggles a tail.
+G The silly creature | pop | cap | GemPurple | A purple creature with three legs pops up and dances.
+S THE CREATURE EDITOR | add legs, arms, eyes, anything | lab | GemPink
+H Leg Attacher Lavinia Lingula | F1o | Six legs! Four arms! Eyes on stalks! A mouth on the belly! A tail with a hand on! Done! It walks funny! Perfect!
+G The spare eye | pop | sph | Eye | A spare eye pops onto a creature. Now it's got seven.
+G The spare leg | spin | cyl | GemPink | A spare leg spins round. Where to stick it?
+R THE LITTLE TOWN ROOM | for Townscaper: tap the water and a little colourful town grows | water | GlowOrange
+H Town Tapper Tilda Tarsal | F1k | Tap the sea! A little house! Tap again! Another! A bridge! A tower! A seagull! No rules! No points! Just a pretty town!
+G The little house | grow | cube | GlowOrange | A little orange house grows up out of the water.
+G The seagull | fly | sph | GemWhite | A seagull flies over the little town.
+S THE LIGHTHOUSE TOWER | the tallest bit of the little town | ruins | GemWhite
+H Lighthouse Keeper Leander Lacrimal | M3k | Tap tap tap! A lighthouse! The tallest thing in town! The light goes round! There's no ships! I keep it on anyway!
+G The lighthouse lamp | spin | sph | GlowYellow | A lighthouse lamp spins round, sweeping the room.
+G The washing line | flip | cube | GiftBlue | A washing line flips in the breeze between two houses.

@@ -1,0 +1,97 @@
+FLOOR THE MULTIPLAYER PARTY GAMES FLOOR | stripe:#f0e0ff | checker:#ffffff
+R THE PLATFORM BRAWL ROOM | for Super Smash Bros.: everybody's favourite heroes knock each other off a stage | stage | GlowRed
+H Ledge Grabber Leonie Lambdoid | F1s | Knock them off the stage! The more you hit them, the further they fly! I got hit once! I flew into the sky! I'm a twinkle now! Ding!
+G The floating stage | grow | cube | Stone | A floating stage grows in the middle of the room, edges very slippery.
+G The twinkle | grow | sph | GemWhite | A little twinkle appears in the sky. Somebody's been knocked very far.
+S THE ITEM BOX CUPBOARD | where all the random items come from | crates | GlowGold
+H Item Dropper Ivor Incus | M2n | Hammers! Bombs! Party balls! A fan! A banana skin! I drop them in at random! Everyone fights over the hammer! Nobody wants the fan!
+G The hammer | spin | cyl | DeskWood | A big hammer spins in the air. Everybody runs for it.
+G The banana skin | drop | cap | GlowYellow | A banana skin drops on the stage. Somebody slips.
+R THE HERO SQUAD ROOM | for Overwatch: a team of heroes, each with one special power | space | GlowOrange
+H Payload Pusher Petunia Pterygoid | F1k | Push the cart! Everybody on the cart! Nobody's on the cart! They're all fighting somewhere else! I'm on the cart! Alone! Pushing!
+G The payload cart | slide | cube | Metal | A big metal cart slides slowly forward. Somebody's pushing it alone.
+G The healing beam | grow | cyl | GlowYellow | A yellow healing beam grows between two skeletons.
+S THE HERO SELECT ROOM | everyone wants to be the same hero | stage | GiftBlue
+H Hero Picker Horatio Hamate | M3k | Five people! Five heroes! Everyone picks the same one! Nobody picks the healer! I picked the healer! They all said thank you! They didn't!
+G The hero card | flip | cube | GiftBlue | A hero card flips over. Locked in.
+G The countdown | spin | cyl | GlowRed | A countdown spins: five, four, three... still no healer.
+R THE HAT FORTRESS ROOM | for Team Fortress 2: two teams, nine classes and a lot of hats | ruins | GiftRed
+H Hat Collector Hilda Hyoid | F1o | Red team! Blue team! Capture the point! Or just collect hats! Silly hats! I've got three hundred hats! One skull!
+G The silly hat | spin | cyl | GemPurple | A very silly purple hat spins on a stand.
+G The capture point | grow | cyl | GlowRed | A red capture point glows on the floor. Stand on it!
+S THE BIG SANDWICH TABLE | the big man's sandwich | dining | Bun
+H Sandwich Maker Stanislaw Sacrum | M2g | The big man loves his sandwich! It heals him! He shares it sometimes! I made it! Ham! Cheese! Lettuce! An olive on a stick!
+G The big sandwich | grow | cube | Bun | A big sandwich with an olive on a stick grows on a plate.
+G The lunch box | shake | cube | Metal | A metal lunch box shakes. Somebody's hungry.
+R THE CRAZY BUNNY ROOM | for Rabbids: crazy rabbits who scream and ruin everything | party | GemWhite
+H Bunny Wrangler Basil Bicuspid | M3s | They scream! They run! They put plungers on their heads! They break everything! I tried to catch one! It screamed at me! I screamed back!
+G The screaming rabbit | pop | cap | GemWhite | A white rabbit pops up and screams at the top of its voice.
+G The plunger | flip | cyl | GiftRed | A red plunger flips through the air and sticks to the wall.
+S THE WASHING MACHINE | the rabbits use it as a time machine | machines | GemWhite
+H Time Washer Theodora Trapezoid | F1s | They think the washing machine is a time machine! They get in! Spin! They come out dizzy! And wet! I needed to do my washing!
+G The washing machine | spin | cyl | GemWhite | A washing machine spins very fast. Something's screaming inside.
+G The wet sock | drop | cube | GiftBlue | A wet sock drops out of the machine.
+R THE MICROGAME ROOM | for WarioWare: tiny games that last five seconds each | arcade | GlowYellow
+H Microgame Player Myrtle Mastoid | F1k | Pick the nose! Catch the fish! Dodge the ball! Five seconds each! Faster! Faster! Pick the nose! I haven't got one! Fail!
+G The big nose | grow | sph | GemPink | A big nose grows on the screen. Pick it! Quick!
+G The bomb timer | shake | cyl | Black | A little bomb shakes with a fuse. Four, three, two...
+S THE GARLIC FACTORY | the greedy man loves garlic | dining | GemWhite
+H Garlic Peeler Gaspard Gnathion | M2s | He loves garlic! He eats it raw! He breathes on everyone! I'm a skeleton! I can't smell it! I'm the only one who'll work here!
+G The garlic bulb | pop | sph | GemWhite | A garlic bulb pops up. Everyone holds their nose.
+G The motorbike | slide | cube | GlowYellow | A yellow motorbike slides past, very loud.
+R THE PARTY PACK ROOM | for The Jackbox Party Pack: play silly quizzes on your phone with friends | party | GemPurple
+H Phone Typer Philomena Phalanx | F1o | Everybody types an answer on their phone! Funny ones! Then everybody votes! I wrote the funniest answer! Nobody voted for it! I voted for it!
+G The phone | flip | cube | Black | A phone flips over. A silly question on the screen.
+G The vote bar | grow | cube | GemPurple | A purple bar grows. Votes are coming in.
+S THE DRAWING ROOM | draw a picture on your phone, everybody guesses | stage | Paper
+H Phone Artist Pamela Patella | F1k | Draw a dog! On my phone! With my finger! It looks like a potato! Everyone guessed potato! I got no points!
+G The phone drawing | flip | cube | Paper | A drawing flips round. Is it a dog? It's a potato.
+G The stylus | spin | cyl | Metal | A stylus spins on the table.
+R THE WOBBLY FIGHT ROOM | for Gang Beasts: wobbly jelly people try to throw each other off things | arcade | GlowOrange
+H Wobble Wrestler Winston Wing | M2n | They're made of jelly! They wobble! They grab! They throw each other off a lorry! I grabbed someone! I wobbled! We both fell off!
+G The jelly person | shake | cap | GlowOrange | A jelly person wobbles from side to side, arms up.
+G The lorry | slide | cube | Metal | A lorry slides past with jelly people on the roof.
+S THE MEAT GRINDER ROOM | the level everyone avoids | machines | Metal
+H Danger Sign Painter Dorothea Dorsal | F1s | Every level has a danger! A grinder! A truck! A ferris wheel! I paint the danger signs! Nobody reads them! They wobble in!
+G The danger sign | flip | cube | GlowYellow | A yellow danger sign flips round. DANGER. Somebody wobbles past it anyway.
+G The spinning roller | spin | cyl | Metal | A big roller spins. Keep back.
+R THE FLOPPY PUZZLE ROOM | for Human: Fall Flat: a floppy person solves puzzles in a dreamy world | ruins | GemWhite
+H Floppy Climber Florian Frontal | M3k | He's floppy! He can grab with each hand! He climbs! He falls! He swings! He falls! I helped! We fell together! It's a team game!
+G The floppy person | flip | cap | GemWhite | A floppy white person flips over a wall, all arms.
+G The lever | slide | cube | Metal | A lever slides. A door opens. Somewhere.
+S THE CATAPULT ROOM | throw your friend across the gap | ruins | DeskWood
+H Catapult Loader Clementine Carpal | F1o | Get in the catapult! I pull it back! Whoosh! You fly! You land! Next! It's always quicker than the bridge!
+G The catapult | flip | cube | DeskWood | A wooden catapult flips forward. Somebody flies across the room.
+G The flying friend | fly | cap | GemWhite | A floppy friend flies across the room and lands in a heap.
+R THE WAR WORMS ROOM | for Worms: little worms with big weapons take turns | garden | GemPink
+H Worm Commander Wilfred Wormian | M2g | It's my turn! I pick the banana bomb! I throw it! The wind takes it! It bounces back! I blow up my own worm! Every time!
+G The banana bomb | fly | cap | GlowYellow | A banana flies across the room and bounces off a wall.
+G The worm | pop | cap | GemPink | A little pink worm pops out of the ground in a helmet.
+S THE HOLY GRENADE CHAPEL | a very special weapon | pillars | GlowGold
+H Choir Singer Cecily Coracoid | F1k | When you throw the special one, the choir sings! Hallelujah! Then boom! I'm in the choir! I sing every time! It's very short!
+G The golden grenade | spin | sph | GlowGold | A golden grenade spins slowly. The choir takes a breath.
+G The choir book | flip | cube | Paper | A choir book flips open. One word. Sing it loud.
+R THE BOMB MAZE ROOM | for Bomberman: drop bombs in a maze to trap your friends | arcade | GiftBlue
+H Bomb Placer Bettina Brachium | F1s | Drop a bomb! Run! Boom in a cross shape! The walls break! Power-ups! Bigger bombs! I trapped myself! In a corner! With my own bomb! Boom!
+G The round bomb | grow | sph | Black | A round black bomb grows with a little fuse. Run!
+G The brick wall | drop | cube | Brick | A brick wall drops away. A power-up underneath.
+S THE POWER-UP SHELF | fire, bombs and roller skates | shelves | GlowGold
+H Power Up Polisher Percival Pollex | M3s | Bigger fire! More bombs! Roller skates! A glove to throw bombs! A boot to kick bombs! I put them all on! I'm very fast and very dangerous!
+G The roller skate | slide | cube | GiftRed | A roller skate slides along the shelf.
+G The fire up | spin | cube | GlowFlame | A little fire power-up spins on the shelf.
+R THE PENGUIN ISLAND ROOM | for Club Penguin: an online island full of chatting penguins | snow | Snow
+H Igloo Decorator Isadora Ischium | F1o | Everyone's a penguin! You chat! You dance! You decorate your igloo! You adopt a little fluffy pet! I adopted one! It ate my sofa!
+G The penguin | pop | cap | GiftBlue | A blue penguin pops up and does a little dance.
+G The fluffy pet | slide | sph | GemPink | A little pink fluffy pet rolls across the floor.
+S THE PIZZA PARLOUR | penguins work in the pizza shop | dining | GlowRed
+H Pizza Chef Pedro Pterion | M2n | Make the pizza! Sauce! Cheese! Fish! Squid! Sprinkles! Penguins love fish on pizza! And sprinkles! Together!
+G The fish pizza | spin | cyl | GlowRed | A pizza spins with fish and sprinkles on it.
+G The order bell | shake | cyl | Brass | An order bell rings. Another pizza!
+R THE REMOVALS ROOM | for Moving Out: a team of removal workers who throw everything | bedroom | GlowYellow
+H Sofa Thrower Sophronia Scapula | F1k | Throw the box out the window! Into the van! Throw the sofa! Throw the fish tank! Throw the lamp! Don't throw the lamp! Too late!
+G The flying sofa | fly | cube | GiftRed | A sofa flies across the room, aimed at the van.
+G The fragile box | shake | cube | Cardboard | A box marked fragile shakes. Somebody's going to throw it.
+S THE REMOVAL VAN | everything goes in the van eventually | crates | GiftBlue
+H Van Packer Valentine Vertebra | M3k | Every box in the van! In two minutes! Tetris it! Squash it! The fridge on the bottom! The goldfish on top!
+G The van door | slide | cube | GiftBlue | The back door of the removals van slides up.
+G The goldfish bowl | spin | cyl | Glass | A goldfish bowl spins on top of the pile.

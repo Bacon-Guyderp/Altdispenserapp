@@ -1,0 +1,97 @@
+FLOOR THE ANIMATED MOVIES FLOOR | stripe:#fff0d8 | carpet:#5a3a2a
+R THE CLOWNFISH REEF ROOM | for Finding Nemo: a dad swims across the whole ocean for his son | water | GlowOrange
+H Reef Swimmer Rosalind Radius | F1s | He swam across the whole ocean! Past the jellyfish! Through the whale! All for his little boy! I can't swim! I just sink! Very dramatic though!
+G The clownfish | slide | sph | GlowOrange | An orange striped fish wiggles across the room and hides in a frilly bit of plant.
+G The sea anemone | grow | cyl | GemPink | A pink frilly sea plant grows up and waves its little arms.
+S THE DENTIST'S FISH TANK | the fish tank in the dentist's waiting room | water | Glass
+H Tank Escapee Tobias Turbinate | M3s | The plan is simple! Block the filter! Wait till the tank's dirty! Get put in a bag! Roll out the window! Into the sea! It's foolproof! Nearly!
+G The bubbling diver | shake | cap | Brass | A little brass diver in the tank shakes and lets out a big bubble.
+G The plastic bag | fly | cube | Glass | A see-through bag full of water and a hopeful fish floats across the room.
+R THE SUPER FAMILY ROOM | for The Incredibles: a whole family with superpowers, in matching suits | stage | HeroRed
+H Super Suit Fan Stephanie Scaphoid | F1k | The dad's strong! The mum's stretchy! The girl goes invisible! The boy's fast! The baby's everything! I'm a skeleton! That's my power! I'm bones!
+G The super suit | flip | cube | HeroRed | A red super suit flips round on a hanger. Very sleek. Nothing to snag.
+G The stretchy arm | grow | cyl | HeroRed | A long red arm stretches out across the room and grabs a biscuit.
+S THE SUIT DESIGNER'S STUDIO | the tiny lady who makes the super suits | office | GemWhite
+H Suit Stitcher Esme Ethmoid | F1o | Nothing floaty! Floaty things get caught in jet engines! Doors! Escalators! I've made you a sleek suit. You're welcome. Go.
+G The sketch pad | flip | cube | Paper | A sketch pad flips over and there's a drawing of a very stylish suit. Nothing floaty.
+G The test dummy | shake | cap | GemWhite | A test dummy in a super suit shakes. It's being tested for fire, ice and bullets. It's fine.
+R THE SCARE FACTORY ROOM | for Monsters Inc.: monsters scare children to power their city | machines | GlowGreen
+H Scare Floor Scott Sigmoid | M2g | Through the cupboard door! Into the bedroom! Roar! The scream goes in the can! That powers the city! I tried it! The child laughed at me! I'm a skeleton! I'm not scary!
+G The scream can | grow | cyl | GlowYellow | A yellow can fills up with glowing scream and the lights get brighter.
+G The cupboard door | slide | cube | DoorWood | A cupboard door slides along on a track and stops. Somebody's going through.
+S THE DOOR VAULT | thousands of cupboard doors, hanging on rails | machines | DoorWood
+H Door Sorter Dora Dactyl | F1s | Every door goes to a bedroom somewhere! I sort them! Blue doors, pink doors, doors with flowers on! One goes to a bedroom with a cuckoo clock! I want to go there!
+G The door on a rail | fly | cube | DoorWood | A door zooms past on a rail. Then another. Then four hundred more.
+G The laughing button | pop | cyl | GlowYellow | A yellow button pops up. Laughs are ten times more powerful than screams. Make them laugh.
+R THE BALLOON HOUSE ROOM | for Up: a little old man ties balloons to his house and flies away | party | GiftRed
+H Balloon Tier Barnaby Basion | M3k | Nine thousand balloons! All tied to the chimney! The house took off! I was in the garden! I watched it go! I waved!
+G The balloon bunch | fly | sph | GiftRed | A big bunch of colourful balloons floats up past the window, with a chimney attached.
+G The garden hose | spin | cyl | GiftGreen | A green garden hose spins round, trying to pull a whole house back down.
+S THE WILDERNESS BADGES ROOM | the boy scout's sash, full of badges | bedroom | GiftGreen
+H Badge Earner Rhys Rostrum | M2s | I have every badge! Except one! Helping the elderly! It's the hardest one! You have to actually do it! Who knew!
+G The badge | pop | cyl | GlowGold | A gold badge pops onto a green sash. One more. Just one more.
+G The talking collar | shake | cyl | GiftBlue | A dog collar shakes and translates the dog: I like you! Then it goes quiet again.
+R THE RACING CARS ROOM | for Cars: a world of talking cars and one very fast red one | stage | GiftRed
+H Pit Stop Penelope Parietal | F1o | Four new tyres in three seconds! Me and the forklift! The forklift does most of it! I hold the tyre! He takes it! I cheer!
+G The tyre | spin | cyl | Black | A black tyre rolls across the room on its own, very fast, with a squeal.
+G The chequered flag | flip | cube | Board | A chequered flag flips round. The race is over. The tractor is still going.
+S THE TRACTOR FIELD | the sleeping tractors that fall over if you honk | farm | GrassBlock
+H Tractor Tipper Tilly Talus | F1k | You creep up on the tractors! They're asleep! You honk! They fall over! On their backs! Like beetles! Then the big angry one comes!
+G The sleepy tractor | flip | cube | GiftRed | A little red tractor snores, gets honked at, and flips right over onto its back.
+G The big angry machine | grow | cube | GlowRed | A huge red harvester grows up behind the tractors, very cross.
+R THE RAT CHEF ROOM | for Ratatouille: a rat who wants to be a chef | dining | GiftBlue
+H Kitchen Hand Horace Hamulus | M2n | There's a rat under my hat! He pulls my hair! I cook! The food's amazing! I can't cook! It's all the rat! I'm wearing a rat!
+G The chef's hat | pop | cyl | GemWhite | A white chef's hat pops up, and something underneath it waves a little paw.
+G The soup pot | shake | cyl | Metal | A soup pot bubbles and rattles. Something tiny is adding herbs.
+S THE FOOD CRITIC'S TABLE | the scary food critic is coming | dining | Black
+H Food Critic Ignatius Ilium | M3s | I don't like food. I love it. If I don't love it, I don't swallow. Bring me something. Anything. Make me smile. Make me remember.
+G The vegetable stew | grow | cyl | GiftRed | A little plate of vegetable stew grows bigger, steaming, smelling of childhood.
+G The critic's pen | spin | cyl | Black | A black pen spins over a notepad. The review's being written. Gulp.
+R THE ROBOT TIDY UP ROOM | for WALL-E: a little robot tidies up a whole planet on his own | ruins | Cardboard
+H Rubbish Cuber Rupert Rib | M2g | He squashes the rubbish into cubes! He stacks the cubes! Into towers! As tall as buildings! For seven hundred years! On his own! Then he falls in love! Ahh!
+G The rubbish cube | drop | cube | Cardboard | A neat cube of squashed rubbish drops onto a growing pile of other neat cubes.
+G The little plant | grow | cyl | GiftGreen | A tiny green sprout grows in an old boot. It's the most important thing on Earth.
+S THE SPACESHIP LOUNGE | everyone floats on chairs and drinks from cups | space | GiftBlue
+H Floating Chair Flora Fovea | F1s | I haven't stood up in ten years! The chair takes me everywhere! I drink lunch from a cup! I've never seen the pool! It's right there!
+G The floating chair | slide | cube | Seat | A comfy floating chair glides past with nobody steering.
+G The cup with a straw | spin | cyl | GiftBlue | A big blue cup with a straw spins slowly. Lunch. In a cup.
+R THE ICE PALACE ROOM | for Frozen: a queen with ice powers and a sister who won't give up | snow | Snow
+H Ice Castle Isadora Ischium | F1o | She sang a song and built an ice castle! In one song! I've been building this shed for two years! With wood! It's not even finished!
+G The ice staircase | grow | cube | Snow | An ice staircase grows up, step by step, sparkling.
+G The snowman | pop | sph | Snow | A little snowman pops up out of the snow, waves, and wants a hug.
+S THE SAUNA ROOM | the little shop in the woods, with a sauna | bedroom | DeskWood
+H Shopkeeper Oskar Os | M3k | Hello hello! Everything half price! Would you like a carrot? A sauna? A rope? I have all three! Family in the sauna! Say hello!
+G The sauna door | slide | cube | DeskWood | The sauna door slides open and a big cloud of steam rolls out.
+G The carrot | flip | cyl | GlowOrange | A carrot flips through the air. For the reindeer. Or the snowman's nose.
+R THE PRIDE ROCK ROOM | for The Lion King: a young lion becomes king | stage | GlowOrange
+H Lion Cub Lifter Lewis Lunate | M2s | I stood at the top of the big rock! I held up the cub! Everybody bowed! The cub sneezed! Everyone still bowed! Very loyal animals!
+G The big rock | grow | cube | Stone | A big rock grows out of the floor, pointing out over everything. Very dramatic.
+G The sunrise | grow | sph | GlowWarm | A golden sun rises slowly behind the rock while everyone sings.
+S THE BUG BUFFET | the jungle friends eat bugs. slimy yet satisfying | garden | GiftGreen
+H Bug Eater Barry Bicuspid | M3s | No worries! Bugs for dinner! Slimy ones! Crunchy ones! I've got no stomach! They fall straight through me! I eat them anyway!
+G The grub | slide | cap | GlowYellow | A fat yellow grub wriggles across a log, very nervous about dinner.
+G The log | shake | cyl | DeskWood | A hollow log shakes and three bugs crawl out and run for it.
+R THE YELLOW HELPERS ROOM | for Despicable Me: a villain, three girls and a lot of little yellow helpers | lab | GlowYellow
+H Helper Herder Hamish Humerus | M2g | The little yellow ones! They love bananas! They speak gibberish! They work in the lab! They broke everything in the lab! I love them!
+G The banana | fly | cap | GlowYellow | A banana flies across the room. Three little yellow helpers chase it.
+G The freeze ray | spin | cyl | Metal | A big silver ray gun spins on a stand and fires a puff of frost.
+S THE STOLEN MOON ROOM | he shrank the moon and put it in his pocket | space | GemWhite
+H Moon Holder Monica Mandible | F1k | He shrank it! Down to the size of a tennis ball! He put it in his pocket! The tides went funny! The sea went all the way out! I lost my bucket!
+G The tiny moon | spin | sph | GemWhite | A tiny white moon spins in the air, all craters, about the size of a grape.
+G The shrink ray | grow | cyl | GiftBlue | A blue shrink ray grows bigger. Wait. That's not how it's supposed to work.
+R THE NOODLE SHOP ROOM | for Kung Fu Panda: a noodle shop panda becomes a kung fu master | dining | GemWhite
+H Dumpling Champion Duncan Dens | M3k | He learned kung fu with dumplings! Every time he got a dumpling, he learned a move! I've eaten ninety dumplings! I've learned nothing!
+G The dumpling | pop | sph | GemWhite | A white dumpling pops out of a bamboo steamer. Grab it with chopsticks. Fast!
+G The noodle bowl | spin | cyl | GiftRed | A red bowl of noodles spins, the noodles flying out in a long loop.
+S THE PEACH BLOSSOM TERRACE | the old tortoise teacher's thinking spot | garden | GemPink
+H Tortoise Teacher Thaddeus Trochanter | M2n | Sit. Breathe. Watch the blossom fall. Don't rush the blossom. The blossom is never late. I say that a lot.
+G The falling blossom | drop | sph | GemPink | A pink blossom petal falls slowly, slowly, and lands on a skeleton's nose.
+G The walking stick | spin | cyl | DeskWood | A wooden walking stick spins in the air and lands upright.
+R THE VIKING DRAGON ROOM | for How to Train Your Dragon: a boy makes friends with a dragon | cave | Black
+H Dragon Rider Delia Deltoid | F1s | Everyone in the village fights dragons! He made friends with one! He fixed its tail! They fly together! I tried! I made friends with a duck!
+G The black dragon | fly | cap | Black | A sleek black dragon swoops through the room, smiling with no teeth.
+G The tail fin | flip | cube | GiftRed | A red leather tail fin flips round on a hinge. Left. Right. Up we go.
+S THE DRAGON ACADEMY | the training ring where the dragons are taught | ruins | Stone
+H Ring Master Rufus Ramus | M2s | Students in the ring! Dragon in the cage! Ready! Open the door! Everybody run! That's lesson one. Run!
+G The cage door | slide | cube | Metal | A big cage door slides open. Something inside is breathing very loudly.
+G The shield | spin | cyl | DeskWood | A wooden shield spins on the floor after being knocked out of someone's hands.

@@ -1,0 +1,72 @@
+@ THE GIANT METAL FRIEND ROOM
+Farmer | M2s | My tractor's gone! Bite marks! Big ones!
+Government Agent | F1s | There's no giant robot. Nothing to see. Move along.
+@ THE SCRAPYARD
+Sculptor | M3s | I make art out of scrap. He keeps eating my art.
+Junk Dog | F1o | Woof! There's a giant! Woof!
+@ THE SOFT ROBOT ROOM
+Nurse | F1k | Does it hurt? A bit? Have a lollipop.
+Patient | M2g | I'm fine! I'm fine! He keeps hugging me.
+@ THE MICROBOT LAB
+Inventor | M2n | Faster! Smaller! More robots!
+Lab Student | F1s | I've got microbots in my lunch. Again.
+@ THE ALIVE ROBOT ROOM
+Book Shop Owner | F1o | He read every book in the shop! In ten minutes!
+Robot Engineer | M3k | He's not supposed to be alive! Turn him off! He won't!
+@ THE BUTTERFLY MEADOW
+Meadow Bee | M2s | Bzzz. A robot. In the meadow. Bzzz.
+Flower Picker | F1k | He picked me a flower. Very gently.
+@ THE POLICE ROBOT ROOM
+Photocopier | M2g | Clunk clunk. He's coming. Clunk clunk.
+Police Chief | F1s | Best officer we've got. Very shiny.
+@ THE STAIR ROBOT ROOM
+Stair Fitter | M3s | Twelve stairs. Very normal stairs. Very effective.
+Lift Engineer | F1o | We should put in a lift. For the robot.
+@ THE GIANT MECH ROOM
+Wall Builder | M2n | Build a wall! Keep the monsters out! Monsters got in.
+Jet Mechanic | F1k | Bolt it, weld it, ready to punch.
+@ THE MONSTER LAB
+Maths Scientist | M3k | Numbers! Numbers! The numbers say big monster!
+Jar Labeller | F1s | Monster brain. Monster tooth. Monster toe.
+@ THE RESCUE ROCKETS ROOM
+Strings Untangler | F1o | Every puppet, every string. Every day.
+Mission Control | M2s | Launch! Launch! Somebody needs rescuing!
+@ THE PINK CAR GARAGE
+Pink Paint Supplier | F1k | Pink paint, pink polish, pink tyres. Very pink.
+Mechanic | M2g | Six wheels to change. Every time.
+@ THE FLYING CAR ROOM
+Grandpa | M3s | I went to sea in a shed! Then in a car! Lovely!
+Sweet Maker | F1s | Toot! Whistling sweets! The dogs love them!
+@ THE CHILD CATCHER'S CAGE
+Toy Maker | M2n | I hide the children in the cellar. With the toys.
+Baron | F1o | No children! I hate children! I'm a big baby!
+@ THE TALKING CAR ROOM
+Car Wash | M3k | Very shiny car. Very chatty car.
+Bad Car | F1k | I'm the evil twin car. I'm also very shiny.
+@ THE MOBILE GARAGE
+Mechanic | M2s | Oil change while you drive. On the motorway. Hold still.
+Map Reader | F1s | Turn left! Turn left! The lorry can't turn left!
+@ THE LOVE BUG ROOM
+Rival Racer | M2g | That little car beat me! Again! It's not fair!
+Car Painter | F1o | White with stripes. And a number. Lovely.
+@ THE RACE TRACK PITS
+Tyre Stacker | F1k | Fresh tyres! Fresh tyres! He burns through them!
+Crowd | M3s | Go little car! Go! Go!
+@ THE ROBOT FIGHT ARENA
+Referee | M2n | Robots ready? Fight! Oh. Flipped.
+Shed Builder | F1s | Every robot was built in a shed. Every one.
+@ THE HOUSE ROBOTS' GARAGE
+Oil Can | M3k | Squeak. Oil. Better. Squeak. Oil.
+Saw Sharpener | F1o | Sharp saw! Scary robot!
+@ THE GIANT SUIT ROOM
+Paint Brush | M2s | Little details. Little stripes. Very small brush.
+Pilot | F1k | Get in the robot! Get in the robot! I'm fourteen!
+@ THE MODEL KIT SHOP
+Sprue Snipper | M2g | Snip the piece off. Sand it down. Next piece.
+Shelf Stacker | F1s | Big boxes on the bottom. Small boxes on top.
+@ THE FIVE LIONS ROOM
+Lion Mechanic | M3s | Arm goes here. Leg goes there. Head on top.
+Princess | F1o | Form up! Join up! Big robot!
+@ THE LION HANGAR
+Lion Feeder | F1k | They don't eat. They're robots. I feed them anyway.
+Bay Cleaner | M2n | Five bays. Five lions. Lots of oil.
