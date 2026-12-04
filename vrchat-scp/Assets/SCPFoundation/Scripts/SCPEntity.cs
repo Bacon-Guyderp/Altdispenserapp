@@ -70,6 +70,15 @@ public class SCPEntity : UdonSharpBehaviour
     public bool touchHeals;                 // SCP-999 (and 1048): its hug patches you up
     private float _lull, _auraAcc, _auraNear, _nextStare, _nextWarn;
     private Renderer[] _renderers;
+
+    // SCP-939: it calls out in the voices of people it has killed
+    public AudioSource mimic;
+    public AudioClip[] mimicClips;
+    public string[] mimicLines;
+    [UdonSynced] public int mimicSeq, mimicIdx;
+    [UdonSynced] public string lastVictim = "";
+    private int _heardSeq = -1;
+    private float _nextMimic;
     private bool _shown = true;
 
     [UdonSynced] public int state;
@@ -397,8 +406,45 @@ public class SCPEntity : UdonSharpBehaviour
     /// <summary>A sudden flash (SCP-978's camera) near an SCP that fears light.</summary>
     public void Flash()
     {
-        if (!lightFlee || state == CONTAINED || freeRoam) return;
+        if (state == CONTAINED || freeRoam) return;
+        if (kind == K939 && state == BREACHED)
+        {
+            // it can't stand bright light: the flash stuns it for a few seconds
+            TakeOwner();
+            state = STUNNED;
+            _stateEnd = Time.time + 6f;
+            _hasGoal = false;
+            Tell("The flash makes SCP-939 recoil and cower.");
+            return;
+        }
+        if (!lightFlee) return;
         Recontain("fled the camera flash back into its dark cell");
+    }
+
+    public bool FearsLight() { return lightFlee || kind == K939; }
+
+    private void PlayMimic()
+    {
+        if (mimicClips == null || mimicIdx < 0 || mimicIdx >= mimicClips.Length) return;
+        if (mimic != null) { mimic.clip = mimicClips[mimicIdx]; mimic.Play(); }
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        SCPPlayer p = Me();
+        if (lp == null || p == null) return;
+        if (Vector3.Distance(lp.GetPosition(), transform.position) > 30f) return;
+        string line = mimicLines != null && mimicIdx < mimicLines.Length ? mimicLines[mimicIdx] : "Help me...";
+        p.ShowFor("<i>\"" + line + "\"</i>\n<size=70%>" + (lastVictim != "" ? "It sounds like <b>" + lastVictim + "</b>." : "It sounds like someone who needs help.") + "</size>", 3.5f);
+    }
+
+    /// <summary>SCP-2521: someone wrote its number. It comes for them.</summary>
+    public void Summon()
+    {
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        if (lp == null) return;
+        TakeOwner();
+        if (state == CONTAINED) { state = BREACHED; hp = MaxHp(); restraint = 0; roused = false; }
+        targetId = lp.playerId;
+        AppearBehind(lp, true);
+        if (facility != null) facility.Announce("<color=#ff3030>" + Name() + "</color> has appeared. Somebody wrote its number.");
     }
 
     public void NetHit()
@@ -499,6 +545,7 @@ public class SCPEntity : UdonSharpBehaviour
         LocalChecks();
         Animate();
         UpdateVisibility();
+        if (mimicSeq != _heardSeq) { bool skip = _heardSeq < 0; _heardSeq = mimicSeq; if (!skip) PlayMimic(); }
         if (Time.time > _nextLabel || _shownState != state)
         {
             _nextLabel = Time.time + 1f;
@@ -564,7 +611,14 @@ public class SCPEntity : UdonSharpBehaviour
                 if (st == BREACHED && dist < 2.4f) p.Die("SCP-682");
                 break;
             case K939:
-                if (st == BREACHED && dist < 1.6f) p.Die("SCP-939");
+                if (st == BREACHED && dist < 6f) p.Amnesia(30f);          // AMN-C227 on its breath
+                if (st == BREACHED && dist < 1.6f)
+                {
+                    // it learns your voice
+                    Networking.SetOwner(lp, gameObject);
+                    lastVictim = lp.displayName;
+                    p.Die("SCP-939");
+                }
                 break;
             case KGEN:
                 if (st == BREACHED) CanonChecks(p, lp, me, dist);
@@ -772,6 +826,16 @@ public class SCPEntity : UdonSharpBehaviour
 
     private void OwnerTick()
     {
+        if (kind == K939 && mimicClips != null && mimicClips.Length > 0 && state != STUNNED && Time.time > _nextMimic)
+        {
+            bool first = _nextMimic == 0f;
+            _nextMimic = Time.time + (state == CONTAINED ? Random.Range(25f, 50f) : Random.Range(9f, 18f));
+            if (!first)
+            {
+                mimicIdx = Random.Range(0, mimicClips.Length);
+                mimicSeq++;
+            }
+        }
         if (state == CONTAINED)
         {
             if (kind == K096)
@@ -1118,22 +1182,36 @@ public class SCPEntity : UdonSharpBehaviour
         {
             VRCPlayerApi pl = _players[(start + k) % _playerCount];
             if (pl == null || !pl.IsValid() || Hidden(pl)) continue;
-            Vector3 feet = pl.GetPosition();
-            if (InPocket(feet)) continue;
-            VRCPlayerApi.TrackingData head = pl.GetTrackingData(VRCPlayerApi.TrackingDataType.Head);
-            Vector3 fwd = head.rotation * Vector3.forward;
-            fwd.y = 0f;
-            if (fwd.sqrMagnitude < 0.01f) continue;
-            fwd.Normalize();
-            Vector3 spot = feet - fwd * 1.1f;
-            Vector3 chest = feet + Vector3.up * 1.2f;
-            if (!LineClear(chest, spot + Vector3.up * 1.2f)) continue;              // a wall right behind them
+            if (AppearBehind(pl, false)) return true;
+        }
+        return false;
+    }
+
+    private bool AppearBehind(VRCPlayerApi pl, bool force)
+    {
+        Vector3 feet = pl.GetPosition();
+        if (InPocket(feet)) return false;
+        VRCPlayerApi.TrackingData head = pl.GetTrackingData(VRCPlayerApi.TrackingDataType.Head);
+        Vector3 fwd = head.rotation * Vector3.forward;
+        fwd.y = 0f;
+        if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward;
+        fwd.Normalize();
+        Vector3 chest = feet + Vector3.up * 1.2f;
+        for (int a = 0; a < 4; a++)
+        {
+            // behind them first; if a wall is there, beside them
+            Vector3 dir = Quaternion.Euler(0f, 180f + a * 90f, 0f) * fwd;
+            Vector3 spot = feet + dir * 1.1f;
+            if (!LineClear(chest, spot + Vector3.up * 1.2f)) continue;
             if (!Physics.Raycast(spot + Vector3.up * 1.2f, Vector3.down, 2.0f, LOS_MASK, QueryTriggerInteraction.Ignore)) continue;   // no floor there
-            transform.SetPositionAndRotation(spot, Quaternion.LookRotation(fwd));
+            transform.SetPositionAndRotation(spot, Quaternion.LookRotation(feet - spot));
             _hasGoal = false;
             return true;
         }
-        return false;
+        if (!force) return false;
+        transform.SetPositionAndRotation(feet - fwd * 1.1f, Quaternion.LookRotation(fwd));
+        _hasGoal = false;
+        return true;
     }
 
     // ------------------------------------------------------------------ senses

@@ -49,6 +49,7 @@ public class SCPPlayer : UdonSharpBehaviour
     private string _effect = "";
     private float _effectEnd, _sleepEnd, _nextRingCheck;
     private bool _ring, _sleeping;
+    private float _amnesiaEnd;
     private float _baseWalk = 2f, _baseRun = 4f, _baseStrafe = 2f, _baseJump = 3f, _appliedMove = -1f, _appliedJump = -1f;
 
     void Start()
@@ -86,7 +87,8 @@ public class SCPPlayer : UdonSharpBehaviour
         {
             float left = _infectEnd - Time.time;
             if (left <= 0f) { infected = false; Die(_infectCause); }
-            else status = "<color=#ff6060>INFECTED: take an SCP-500 pill  " + Mathf.CeilToInt(left) + " s</color>";
+            else status = Amnesic() ? "<color=#ff6060>INFECTED: take an SCP-500 pill. You can't remember how long you have.</color>"
+                                    : "<color=#ff6060>INFECTED: take an SCP-500 pill  " + Mathf.CeilToInt(left) + " s</color>";
         }
         if (inPocket) status = "<color=#c08060>SCP-106's pocket dimension: pick an exit</color>";
         UpdateEffects(lp);
@@ -105,6 +107,7 @@ public class SCPPlayer : UdonSharpBehaviour
             StartEffect("slow", 4f);
         }
         if (health < 100) status = "<color=" + (health < 35 ? "#ff5050" : "#ffd040") + ">HP " + health + "</color>" + (status != "" ? "   " + status : "");
+        if (status == "" && Amnesic()) status = "<color=#a0a0ff>AMN-C227: you can't hold on to your memories  " + Mathf.CeilToInt(_amnesiaEnd - Time.time) + " s</color>";
         if (status == "" && _effect != "") status = EffectText() + "  " + Mathf.CeilToInt(_effectEnd - Time.time) + " s";
         else if (status == "" && _ring) status = "<color=#7fd39a>SCP-714: drowsy, but protected from infection</color>";
         if (hudStatus != null && hudStatus.text != status) hudStatus.text = status;
@@ -134,6 +137,7 @@ public class SCPPlayer : UdonSharpBehaviour
 
     public string ZoneName(string z)
     {
+        if (Amnesic()) return "???  <size=70%>(you can't remember where you are)</size>";
         if (z == "EZ") return "Entrance Zone";
         if (z == "LCZ") return "Light Containment Zone";
         if (z == "HCZ") return "Heavy Containment Zone";
@@ -243,6 +247,16 @@ public class SCPPlayer : UdonSharpBehaviour
         _nextHaunt = Time.time + 3f;
         ShowFor("The cowbell rings with a dull, hollow clank.\n<color=#b090b0>You have the feeling you're being watched.</color>", 5f);
     }
+
+    /// <summary>SCP-939's breath (AMN-C227): memory loss while exposed, and for a while after.</summary>
+    public void Amnesia(float seconds)
+    {
+        bool was = Amnesic();
+        if (Time.time + seconds > _amnesiaEnd) _amnesiaEnd = Time.time + seconds;
+        if (!was) ShowFor("<color=#a0a0ff>A damp, sweet breath on your neck.\nWhere... where are you? What were you doing?</color>", 4f);
+    }
+
+    public bool Amnesic() { return Time.time < _amnesiaEnd; }
 
     public void StartEffect(string effect, float seconds)
     {

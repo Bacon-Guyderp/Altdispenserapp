@@ -180,7 +180,7 @@ public class SCPItem : UdonSharpBehaviour
             for (int i = 0; i < facility.entities.Length; i++)
             {
                 SCPEntity e = facility.entities[i];
-                if (e == null || !e.lightFlee) continue;
+                if (e == null || !e.FearsLight()) continue;
                 Vector3 te = e.transform.position + Vector3.up - transform.position;
                 if (te.magnitude < 15f && Vector3.Angle(transform.forward, te) < 30f) e.Flash();
             }

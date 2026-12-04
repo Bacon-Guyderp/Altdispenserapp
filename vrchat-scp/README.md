@@ -47,7 +47,7 @@ description and procedure) and a console showing the SCP's live status.
 | **SCP-049** "Plague Doctor" | Euclid | Chases anyone it can see. Its touch gives you "the Pestilence": you die in 45 s unless you take **SCP-500**. | 4 **stun gun** hits sedate it for 30 s, then press **Escort**. |
 | **SCP-106** "The Old Man" | Keter | Walks straight through walls and doors toward people. Its touch drags you to the **pocket dimension**: 8 exits, and only one leads back. | Stun guns do nothing. In SCP-106 Observation press **Broadcast Lure**. When it's back in its cell, press **Seal Containment** (you have 40 s). |
 | **SCP-682** "Hard-to-Destroy Reptile" | Keter | Fast, deadly, regenerates. | 20 stun-gun hits (it heals 1 every 3 s) knock it down for 40 s. Then press **Acid Vat Recall** in its observation room. |
-| **SCP-939** "With Many Voices" | Keter | Blind. It hears anyone **running** (or right next to it) and anything making noise. | Walk, don't run. Switch on a **Sound Decoy**, throw it into the cell, and press **Seal Cell** once 939 is inside. |
+| **SCP-939** "With Many Voices" | Keter | Blind. It hears anyone **running** (or right next to it) and anything making noise. It **calls out in the voices of people it has killed** to lure you, its breath (**AMN-C227**) wipes your memory (no zone names or infection timer for 30 s), and a **camera flash** makes it cower. | Walk, don't run. Switch on a **Sound Decoy**, throw it into the cell, and press **Seal Cell** once 939 is inside. |
 | **SCP-999** "Tickle Monster" | Safe | Needs no containment: it roams the site and hugs anyone hurt or unhappy. Its hugs **heal** you. | Nothing to do. Hold **candy** and press **Give Candy** and it follows you anywhere. |
 | **SCP-131** "Eye Pods" | Safe | Needs no containment: they roam the site. Near you, they **swarm your feet when a dangerous SCP is close**. | Nothing to do. Press **Call** and they follow you. |
 | **SCP-914** "The Clockwork" | Safe | Doesn't breach. | Put keycards in **Intake**, set the dial (Rough / Coarse / 1:1 / Fine / Very Fine) and press **Refine**. Fine upgrades a card by one level. |
@@ -87,7 +87,7 @@ ones that can breach, a live status screen above the plaque.
 | **SCP-2845** "The Deer" | Keter | HCZ North | A black deer-god with too many eyes. It heals between hits; its touch kills. | 20 hits, then press **Escort** while it is down. |
 | **SCP-1000** "Bigfoot" | Keter | SHCZ | Fast, strong and smart; its touch kills. | 12 hits, then press **Escort**. |
 | **SCP-1440** "The Old Man from Nowhere" | Keter | SHCZ | Means no harm and **avoids people**, but stay near him and **disasters build** until they kill you. | Press **Walk with him**, lead him home fast, and step away. |
-| **SCP-2521** "●●\|●●●●●\|●●\|●" | Keter | SHCZ | Takes anyone it reaches. Bullets do nothing. | Keep it in sight and press **Restrain** 3 times. |
+| **SCP-2521** "●●\|●●●●●\|●●\|●" | Keter | SHCZ | Takes anyone it reaches. Bullets do nothing. **Type its number on an incident terminal and it appears right behind you.** | Keep it in sight and press **Restrain** 3 times. |
 | **SCP-1983** "Doorway to Nowhere" | Keter | SHCZ | A shadow creature from beyond the doorway; its touch kills. | 8 hits, then press **Escort**. |
 | **SCP-017** "Shadow Person" | Keter | HCZ North | A small shadow figure; its touch kills. Bullets go straight through it. | Keep it in sight (in the light) and press **Restrain** 3 times. |
 

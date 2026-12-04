@@ -1691,6 +1691,12 @@ prop("item", -3.0, 260.3, W, item="medkit", y=0.79)
 prop("item", -3.0, 261.0, W, item="pill", y=0.79)
 prop("item", -3.0, 261.7, W, item="pill", y=0.79)
 
+# Incident terminals: type an SCP number to read its status. (Typing SCP-2521's number brings it to you.)
+prop("keypad", 7.6, 86.5, W)                      # LCZ storage
+prop("keypad", 1.2, 155.4, N)                     # HCZ security post
+prop("keypad", -1.8, 212.6, E)                    # SHCZ checkpoint
+prop("keypad", -6.5, 250.5, W, text="SCP-2521 INCIDENT LOG")
+
 # SCP-1499-1: a dark plain, huge black buildings, tall figures that watch you
 prop("mask_arrive", 332, -9, N)
 for x, z, w, h, d in ((324, 6, 3.0, 12.0, 3.0), (340, 3, 4.0, 13.5, 2.5), (330, 10, 2.0, 10.0, 2.0), (343, -6, 1.5, 9.0, 4.0), (321, -5, 1.6, 11.0, 2.4)):

@@ -151,7 +151,7 @@ public static class SCPWorldBuilder
     static void Reset()
     {
         mats.Clear(); entities.Clear(); scpLabels.Clear(); doors.Clear(); cellBlockDoors.Clear();
-        cards.Clear(); items.Clear(); objects.Clear(); cameras.Clear(); guns.Clear(); boards.Clear(); classDSpawns.Clear(); pendingButtons.Clear(); clips.Clear();
+        cards.Clear(); items.Clear(); objects.Clear(); cameras.Clear(); guns.Clear(); boards.Clear(); classDSpawns.Clear(); pendingButtons.Clear(); clips.Clear(); keypads.Clear();
         cellDoorsByScp.Clear(); pocketExits.Clear();
         facility = null; player = null; nav = null; scp914 = null; props = null; doorsRoot = null;
         pdExitIndex = 0;
@@ -794,6 +794,19 @@ public static class SCPWorldBuilder
         e.stare = s.stare;
         e.warns = s.warns;
         e.touchHeals = s.touchHeals;
+        // SCP-939's lures: the voices in Audio/939/, with what each one says
+        string voiceDir = Root + "/Audio/" + s.id;
+        if (s.kind == SCPEntity.K939 && Directory.Exists(voiceDir))
+        {
+            var voices = Directory.GetFiles(voiceDir).Where(f => f.EndsWith(".ogg") || f.EndsWith(".wav") || f.EndsWith(".mp3")).OrderBy(f => f)
+                .Select(f => AssetDatabase.LoadAssetAtPath<AudioClip>(f.Replace('\\', '/'))).Where(c => c != null).ToArray();
+            if (voices.Length > 0)
+            {
+                e.mimic = Audio(Child(t, "Mimic").gameObject, "", 1f, 30f);
+                e.mimicClips = voices;
+                e.mimicLines = MimicLines.Take(voices.Length).ToArray();
+            }
+        }
         if (generic)
         {
             float top = imported != null ? modelTop : ModelTop(s);
@@ -1573,6 +1586,7 @@ public static class SCPWorldBuilder
                 break;
             }
             case "console": BuildConsole(t, p); break;
+            case "keypad": BuildKeypad(t, p); break;
             case "keycard": BuildKeycard(t, p); break;
             case "item": BuildItem(t, p.item, p.y, p); break;
             case "gun": BuildGun(t, p.item, p.y); break;
@@ -2113,6 +2127,46 @@ public static class SCPWorldBuilder
         guns.Add(g);
     }
 
+    static readonly string[] MimicLines = { "Help me... please.", "Is anyone there?", "Over here. I'm hurt.",
+                                            "Hello? Can you hear me?", "Don't leave me here.", "I can't see. Where are you?" };
+
+    static readonly List<SCPKeypad> keypads = new List<SCPKeypad>();
+
+    /// <summary>An incident terminal with a number pad. Typing SCP-2521's number summons it.</summary>
+    static void BuildKeypad(Transform t, Prop p)
+    {
+        var dark = Mat("KeypadBody", C(0.16f, 0.17f, 0.19f));
+        var key = Mat("KeypadKey", C(0.55f, 0.57f, 0.6f));
+        var go = t.gameObject;
+        Box("Stand", t, new Vector3(0, 0.5f, -0.06f), new Vector3(0.12f, 1.0f, 0.12f), dark);
+        Box("Body", t, new Vector3(0, 1.3f, -0.03f), new Vector3(0.42f, 0.62f, 0.06f), dark);
+        var kp = Add<SCPKeypad>(go);
+        kp.display = Text("Display", t, new Vector3(0, 1.53f, 0.005f), new Vector2(0.38f, 0.12f), 0.9f, "ENTER SCP NUMBER");
+        kp.display.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+        var title = Text("Title", t, new Vector3(0, 1.66f, 0.005f), new Vector2(0.4f, 0.05f), 0.5f, string.IsNullOrEmpty(p.text) ? "INCIDENT TERMINAL" : p.text);
+        title.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+        string[] labels = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "CLR", "0", "ENT" };
+        string[] events = { "K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8", "K9", "Clear", "K0", "Enter" };
+        for (int i = 0; i < 12; i++)
+        {
+            float x = (1 - i % 3) * 0.11f, y = 1.4f - (i / 3) * 0.1f;
+            var b = new GameObject("Key " + labels[i]);
+            b.transform.SetParent(t, false);
+            b.transform.localPosition = new Vector3(x, y, 0.015f);
+            var size = new Vector3(0.09f, 0.08f, 0.03f);
+            b.AddComponent<BoxCollider>().size = size;
+            Box("Visual", b.transform, Vector3.zero, size, key, false);
+            var lab = Text("Label", b.transform, new Vector3(0, 0, 0.016f), new Vector2(0.08f, 0.06f), 0.6f, "<color=#101010>" + labels[i] + "</color>");
+            lab.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+            var sb = Add<SCPButton>(b);
+            sb.target = kp;
+            sb.eventName = events[i];
+            sb.click = Audio(b, "beep", 0.25f, 4f);
+            InteractText(sb, labels[i]);
+        }
+        keypads.Add(kp);
+    }
+
     static void BuildAmmo(Transform t)
     {
         var green = Mat("AmmoCrate", C(0.25f, 0.3f, 0.2f), 0.25f, 0.3f);
@@ -2334,6 +2388,11 @@ public static class SCPWorldBuilder
             e.cellDoors = cellDoorsByScp.TryGetValue(kv.Key, out var cd) ? cd.ToArray() : new SCPDoor[0];
             e.statusLabels = scpLabels.TryGetValue(kv.Key, out var labels) ? labels.ToArray() : new TextMeshPro[0];
         }
+        foreach (var kp in keypads)
+        {
+            kp.facility = facility;
+            kp.summon = entities.TryGetValue("2521", out var e2521) ? e2521 : null;
+        }
         foreach (var pb in pendingButtons)
         {
             SCPButton b = pb.Item1;
@@ -2383,7 +2442,7 @@ public static class SCPWorldBuilder
     // ------------------------------------------------------------------ UdonSharp glue (reflection keeps this working across U# versions)
 
     internal static readonly string[] Scripts = { "SCPFacility", "SCPEntity", "SCPDoor", "SCPKeycard", "SCPItem", "SCPPlayer",
-                                                  "SCPNav", "SCPButton", "SCP914", "SCPPocketExit", "SCPObject", "SCPGun", "SCPGunNet" };
+                                                  "SCPNav", "SCPButton", "SCPKeypad", "SCP914", "SCPPocketExit", "SCPObject", "SCPGun", "SCPGunNet" };
 
     /// <summary>Makes the U# program asset for each script. created = true when any were new (they compile first).</summary>
     internal static bool EnsureProgramAssets(out bool created)
