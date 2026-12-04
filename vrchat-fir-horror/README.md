@@ -64,6 +64,16 @@ At the far end of every corridor (all 25 floors), a gold **BACK TO THE STAIRS** 
 straight back to the start of that corridor, on the landing by the stairs and the directory. On ground floors it's
 beside the garden door.
 
+### Sound
+
+Every sound in the manor is spatial: a 3D AudioSource (Spatial Blend 1) with its **Spatialize** box ticked and a
+**VRC Spatial Audio Source** on it,
+so you hear each skeleton, gag and game from where it is. The spatial component uses each AudioSource's own volume
+curve and range (Near = the AudioSource's Min Distance, Far = its Max Distance, Gain 0 dB), so nothing reaches further
+or plays louder than before. The builder sets all of this, so there's nothing to tick by hand. The teleport whoosh
+moves to where you land before it plays, and the all-secrets-found fanfare plays where you're standing, so you still
+hear both.
+
 ### Games
 
 **Every room except the foyer has a game, and no two rooms play the same one.** Each room's game is one of fifteen

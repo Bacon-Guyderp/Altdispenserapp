@@ -14,7 +14,8 @@ public class FirTeleport : UdonSharpBehaviour
     {
         VRCPlayerApi lp = Networking.LocalPlayer;
         if (!Utilities.IsValid(lp) || destination == null) return;
-        if (sfx != null) sfx.Play();
+        // (the sound is 3D: it goes with you, so you hear it where you land)
+        if (sfx != null) { sfx.transform.position = destination.position + new Vector3(0f, 1.5f, 0f); sfx.Play(); }
         if (culler != null) culler.WakeAt(destination.position);
         lp.TeleportTo(destination.position, destination.rotation);
     }

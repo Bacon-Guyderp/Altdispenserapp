@@ -143,6 +143,7 @@ public static partial class FirCheckBuilder
         report.Add("Movement: walk " + move.walkSpeed + ", run " + move.runSpeed + " m/s, jumping on (impulse " + move.jumpImpulse + ")");
         MansionOptimize(root);
 
+        MansionSpatialAudio(root);
         foreach (var b in root.GetComponentsInChildren<UdonSharpBehaviour>(true)) Sync(b);
         SetupDescriptor(mSpawn);
         var desc = Object.FindObjectOfType<VRCSceneDescriptor>();
@@ -1094,6 +1095,56 @@ public static partial class FirCheckBuilder
     }
 
     // =================================================================== keeping it quick (Quest)
+
+    /// <summary>
+    /// Every sound in the manor is 3D (it comes from where it is, fading with distance) and has VRChat's spatial audio
+    /// component, which keeps each source's own fade (its volume curve, near and far) so nothing gets louder or reaches
+    /// further than it was set to. The few that need to reach you wherever you are (the teleport whoosh, the secret-room
+    /// fanfare) are moved to you before they play.
+    /// </summary>
+    static void MansionSpatialAudio(Transform root)
+    {
+        var sas = SpatialAudioType();
+        int n = 0, made2D = 0;
+        foreach (var a in root.GetComponentsInChildren<AudioSource>(true))
+        {
+            if (a.spatialBlend < 0.99f) made2D++;
+            a.spatialBlend = 1f;
+            a.spatialize = true;     // the Spatialize box, on every one
+            if (a.maxDistance < 8f) a.maxDistance = 8f;
+            if (sas == null) continue;
+            var c = a.gameObject.GetComponent(sas);
+            if (c == null) c = a.gameObject.AddComponent(sas);
+            SetF(c, "EnableSpatialization", true); SetF(c, "UseAudioSourceVolumeCurve", true);
+            SetF(c, "Gain", 0f); SetF(c, "Near", a.minDistance); SetF(c, "Far", a.maxDistance); SetF(c, "VolumetricRadius", 0f);
+            n++;
+        }
+        if (sas == null) report.Add("problem: couldn't find VRChat's spatial audio component (is the VRChat SDK imported?): the sounds are 3D, but without it");
+        report.Add("Sound: all " + root.GetComponentsInChildren<AudioSource>(true).Length + " sources are 3D with Spatialize on (" + made2D + " were 2D), " + n + " with VRChat spatial audio");
+    }
+
+    static Type mSpatialType; static bool mSpatialLooked;
+    /// <summary>VRChat's spatial audio component, found by name (it has lived in different SDK assemblies).</summary>
+    static Type SpatialAudioType()
+    {
+        if (mSpatialLooked) return mSpatialType;
+        mSpatialLooked = true;
+        foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            Type[] ts;
+            try { ts = asm.GetTypes(); } catch (System.Reflection.ReflectionTypeLoadException e) { ts = e.Types.Where(t => t != null).ToArray(); } catch (Exception) { continue; }
+            foreach (var t in ts)
+                if (t.Name == "VRCSpatialAudioSource" && !t.IsAbstract && typeof(Component).IsAssignableFrom(t))
+                    if (mSpatialType == null || (t.Namespace ?? "").Contains("SDK3")) mSpatialType = t;
+        }
+        return mSpatialType;
+    }
+
+    static void SetF(object o, string field, object v)
+    {
+        var f = o.GetType().GetField(field, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+        if (f != null) f.SetValue(o, v);
+    }
 
     static void MansionOptimize(Transform root)
     {

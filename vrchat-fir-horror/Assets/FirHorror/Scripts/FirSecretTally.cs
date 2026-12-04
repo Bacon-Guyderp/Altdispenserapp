@@ -1,6 +1,7 @@
 using TMPro;
 using UdonSharp;
 using UnityEngine;
+using VRC.SDKBase;
 
 /// <summary>Counts the secret rooms this player has opened (each player's own count; nothing is synced) and shows it.</summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
@@ -16,7 +17,13 @@ public class FirSecretTally : UdonSharpBehaviour
     public void Found()
     {
         found++;
-        if (found == total && fanfare != null) fanfare.Play();
+        if (found == total && fanfare != null)
+        {
+            // (the fanfare is 3D: it plays right where you are)
+            VRCPlayerApi lp = Networking.LocalPlayer;
+            if (Utilities.IsValid(lp)) fanfare.transform.position = lp.GetPosition() + new Vector3(0f, 1.5f, 0f);
+            fanfare.Play();
+        }
         Show();
     }
 

@@ -409,6 +409,24 @@ public static class SimMansion {
       Sim.Press(A, t); Sim.Run(0.6f);
       Check(Vector3.Distance(A.player.pos, t.destination.position) < 0.3f, "the directory sends Alice to " + name);
     }
+    // every sound is 3D, with VRChat's spatial audio keeping its own range
+    {
+      var srcs = root.GetComponentsInChildren<AudioSource>(true);
+      int flat = srcs.Count(q => q.spatialBlend < 0.99f), noSpat = srcs.Count(q => !q.spatialize), noSas = 0, badRange = 0;
+      foreach (var q in srcs)
+      {
+        var sas = q.gameObject.GetComponent<VRC.SDK3.Components.VRCSpatialAudioSource>();
+        if (sas == null || !sas.EnableSpatialization) noSas++;
+        else if (!sas.UseAudioSourceVolumeCurve || Mathf.Abs(sas.Far - q.maxDistance) > 0.01f || sas.Gain != 0f) badRange++;
+      }
+      Check(srcs.Length > 3000 && flat == 0 && noSpat == 0 && noSas == 0 && badRange == 0, "every sound is spatial: all " + srcs.Length + " sources are 3D, have Spatialize ticked, and VRChat spatial audio keeping their own range (" + flat + " flat, " + noSpat + " not spatialized, " + noSas + " without it, " + badRange + " off)");
+      // a teleport's whoosh plays where you land, so you still hear it
+      var tp = All<FirTeleport>(A).First(t => t.name.StartsWith("Back to the stairs"));
+      Sim.Press(A, tp);
+      Check(Vector3.Distance(tp.sfx.transform.position, tp.destination.position) < 2f, "the teleport whoosh is 3D and plays where you land");
+      A.player.pos = spawn; Sim.Run(0.3f);
+    }
+
     // the button at the end of every corridor takes you back to its start, by the stairs
     var backs = All<FirTeleport>(A).Where(t => t.name.StartsWith("Back to the stairs")).ToList();
     int backOk = 0;

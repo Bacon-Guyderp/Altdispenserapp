@@ -60,7 +60,7 @@ namespace UnityEngine {
     public bool activeInHierarchy { get { return activeSelf && (transform.parent == null || transform.parent.gameObject.activeInHierarchy); } }
     public void SetActive(bool b) { activeSelf = b; }
     public T AddComponent<T>() where T : Component { var c = (T)Activator.CreateInstance(typeof(T)); c.go = this; comps.Add(c); return c; }
-    public T GetComponent<T>() where T : class { foreach (var c in comps) if (c is T) return c as T; return null; }
+    public T GetComponent<T>() where T : class { foreach (var c in comps) if (c is T) return c as T; return null; } public Component GetComponent(Type t) { foreach (var c in comps) if (t.IsInstanceOfType(c)) return c; return null; }
     public Component AddComponent(Type t) { var c = (Component)Activator.CreateInstance(t); c.go = this; comps.Add(c); return c; }
     public T[] GetComponentsInChildren<T>(bool inactive) where T : class {
       var r = new List<T>(); Collect(transform, r, inactive); return r.ToArray();
@@ -207,7 +207,7 @@ namespace UnityEngine {
   }
   public class AudioClip : Object { public float length = 1.5f; }
   public class AudioSource : Behaviour {
-    public AudioClip clip; public bool loop, playOnAwake; public float volume = 1, pitch = 1, spatialBlend, minDistance, maxDistance, dopplerLevel; public AudioRolloffMode rolloffMode;
+    public AudioClip clip; public bool loop, playOnAwake; public float volume = 1, pitch = 1, spatialBlend, minDistance, maxDistance, dopplerLevel; public AudioRolloffMode rolloffMode; public bool spatialize, spatializePostEffects;
     float until;
     public bool isPlaying { get { return Time.time < until; } }
     public void Play() { until = Time.time + (clip != null ? clip.length : 1f); Sim.Log("sound", go.name + (clip != null ? " " + clip.name : "")); }
@@ -371,6 +371,7 @@ namespace VRC.SDKBase {
 namespace VRC.SDK3.Components {
   public class VRCStation : VRC.SDKBase.VRCStation { }
   public class VRCPickup : VRC.SDKBase.VRC_Pickup { }
+  public class VRCSpatialAudioSource : UnityEngine.MonoBehaviour { public float Gain = 10f, Far = 40f, Near = 0f, VolumetricRadius = 0f; public bool EnableSpatialization = true, UseAudioSourceVolumeCurve = false; }
   public class VRCSceneDescriptor : VRC.SDKBase.VRC_SceneDescriptor { }
   public class VRCObjectSync : UnityEngine.MonoBehaviour {
     internal UnityEngine.Vector3 home; internal UnityEngine.Quaternion homeRot = UnityEngine.Quaternion.identity; internal bool homeSet;

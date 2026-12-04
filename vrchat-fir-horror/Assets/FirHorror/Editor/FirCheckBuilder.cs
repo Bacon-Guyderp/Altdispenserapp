@@ -1793,6 +1793,7 @@ public static partial class FirCheckBuilder
         var a = go.AddComponent<AudioSource>();
         a.clip = clip; a.loop = loop; a.spatialBlend = spatial; a.volume = vol; a.playOnAwake = playOnAwake;
         a.rolloffMode = AudioRolloffMode.Linear; a.minDistance = 1f; a.maxDistance = maxDist; a.dopplerLevel = 0;
+        a.spatialize = true;     // the AudioSource's Spatialize box: VRChat's spatializer (head-related, so you can tell where it is)
         return a;
     }
 
