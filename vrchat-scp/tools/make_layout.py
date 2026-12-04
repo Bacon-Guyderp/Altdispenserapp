@@ -919,7 +919,7 @@ NEW_SCPS = [
      "Tall, featherless, flesh-coloured creatures with many eyes. They are aggressive, very hard to kill, and they breed.",
      "Wear it down with 12 stun gun hits (it recovers), then press <b>Escort</b> while it is subdued."),
     ("457", "Euclid", "Burning Man", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while extinguished)",
-        lethal=True, hp=5, weapon="extinguisher", chase=3.0, wander=1.4, sense=18, voice="growl", death="SCP-457 (burned)"),
+        lethal=True, hp=5, weapon="extinguisher", chase=3.0, wander=1.4, sense=18, voice="growl", death="SCP-457 (burned)", fx="fire"),
      "A sentient fire in roughly human shape. It is intelligent, always hungry, and grows by burning what it touches.",
      "Stun guns do nothing. Spray it 5 times with a <b>fire extinguisher</b> (end of the HCZ East Wing), then press <b>Escort</b>."),
     ("966", "Euclid", "Sleep Killer", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
@@ -1004,7 +1004,7 @@ MODELS["019"] = [Sp((0, 0.4, 0), (0.9, 0.55, 1.1), "#5a1a14"), Sp((0, 0.65, 0.45
 MODELS["280"] = [Cp((0, 1.2, 0), (0.7, 1.0, 0.5), "#030304"), Sp((0, 2.1, 0), (0.6, 0.5, 0.5), "#030304")] \
                 + EYES(2.15, 0.24, col="#f4f4ff", dx=0.13, size=0.09)
 MODELS["268"] = pedestal(1.0, 0.5)
-MODELS["207"] = [B((0, 0.3, 0), (0.8, 0.6, 0.6), "#8a6a3a")] + [
+MODELS["207"] = [B((0, 0.3, 0), (0.8, 0.6, 0.6), "#8a6a3a", tag="base")] + [
     Cy((-0.28 + 0.14 * i, 0.72, -0.15 + 0.15 * (i % 2)), (0.06, 0.12, 0.06), "#2a120a") for i in range(5)]
 MODELS["018"] = pedestal(1.0, 0.5)
 MODELS["1499"] = pedestal(1.0, 0.5)
@@ -1049,7 +1049,7 @@ NEW_SCPS += [
      "A god in the shape of a black deer with too many eyes. It is held by a binding ritual, and wants very badly to be free.",
      "It heals between hits. 20 hits, then press <b>Escort</b> while it is down: the binding has to be redone at once."),
     ("017", "Keter", "Shadow Person", dict(kind=KGEN, ai="hunt", recon="restrain", press="Restrain (keep light on it)",
-        lethal=True, chase=2.6, wander=1.2, sense=16, voice="scrape", death="SCP-017 (consumed by its shadow)"),
+        lethal=True, chase=2.6, wander=1.2, sense=16, voice="scrape", death="SCP-017 (consumed by its shadow)", fx="smoke"),
      "A short humanoid made of shadow. Anything that its shadow falls on is consumed, and it only moves where there's darkness.",
      "Bullets go straight through it. Keep it in sight (in the light) and press <b>Restrain</b> 3 times."),
 ]
@@ -1229,7 +1229,7 @@ OBJ_FUNC = {
     "2295": dict(omode="heal"),
     "085": dict(omode="tracker", press="Ask Cassy where the SCPs are"),
     "079": dict(omode="ai"),
-    "1981": dict(omode="tv", press="Play / stop the tape"),
+    "1981": dict(omode="tv", press="Play / stop the tape", video="https://www.youtube.com/watch?v=veFiFo7vBSU"),
     "002": dict(omode="pod", hazard=(0, 0, 1.55), hrange=0.9),
     "055": dict(omode="forget"),
     "895": dict(omode="feed"),
@@ -1243,7 +1243,7 @@ OBJ_FUNC = {
     "148": dict(omode="display", press="Look at the pedestal", pickup=stock("telekill")),
     "513": dict(omode="display", press="Look at the pedestal", pickup=stock("cowbell")),
     "207": dict(omode="dispenser", tray=(0, 0.62, 0.42), press="Take a bottle", pool=[
-        stock("food", "a bottle of SCP-207 cola", "boost", "can", "#2a120a") for _ in range(3)]),
+        stock("food", "a bottle of SCP-207 cola", "boost", "bottle", "#2a120a") for _ in range(3)]),
     "1025": dict(omode="read", press="Read a page"),
     "2317": dict(omode="pod", hazard=(0, 0, 0.15), hrange=0.55),
     "1548": dict(omode="feed"),
@@ -1284,8 +1284,9 @@ MODELS["005"] = pedestal(1.0, 0.5)
 MODELS["978"] = pedestal(1.0, 0.5)
 MODELS["714"] = pedestal(1.0, 0.5)
 MODELS["662"] = [Cy((0, 0.45, 0), (0.35, 0.45, 0.35), "#555a60")]
-MODELS["1981"] = [B((0, 0.3, 0), (1.0, 0.6, 0.5), "#333333"), B((0, 0.875, 0), (0.7, 0.55, 0.5), "#2b2b2b"),
-                  B((0, 0.875, 0.255), (0.55, 0.42, 0.01), "#101215", m=1, tag="screen"),
+# the stand stays under the downloaded TV, and the screen panel (where the tape plays) sits on its glass
+MODELS["1981"] = [B((0, 0.3, 0), (1.0, 0.6, 0.5), "#333333", tag="base"), B((0, 0.875, 0), (0.7, 0.55, 0.5), "#2b2b2b"),
+                  B((-0.07, 0.906, 0.295), (0.44, 0.36, 0.01), "#101215", m=1, tag="screen"),
                   B((0.3, 0.615, 0.15), (0.19, 0.025, 0.1), "#0c0c0c")]
 MODELS["294"] = MODELS["294"][:-1]       # the cup comes out of the machine for real now
 
@@ -1337,14 +1338,14 @@ for sid, (cid, side, x0, z0, x1, z1, zone) in zip(WING_ORDER, wing_cells):
              chase=beh.get("chase", 3.0), wander=beh.get("wander", 1.4), sense=beh.get("sense", 15.0),
              touchRange=beh.get("touch_range", 1.3), sight=True, weapon=beh.get("weapon", "stungun"),
              touchText=beh.get("touch", ""), death=beh.get("death", ""), followText=beh.get("follow", ""),
-             voice=beh.get("voice", "sting"), wing=side)
+             voice=beh.get("voice", "sting"), wing=side, fx=beh.get("fx", ""), video="")
     f = OBJ_FUNC.get(sid)
     if f:
         if "press" in f:
             s["press"] = f["press"]
         s.update(omode=OM[f["omode"]], pool=f.get("pool", []), tray=list(f.get("tray", (0, 1, 0.5))),
                  hazard=list(f.get("hazard", (0, 0, 0))), hrange=f.get("hrange", 0.0),
-                 maxTakes=f.get("max_takes", 0), swap=f.get("swap", False))
+                 maxTakes=f.get("max_takes", 0), swap=f.get("swap", False), video=f.get("video", ""))
         if "pickup" in f:
             pk = dict(f["pickup"])
             pk.update(x=cx, z=cz, y=PICKUP_Y[sid], rot=FACE_YAW[side])

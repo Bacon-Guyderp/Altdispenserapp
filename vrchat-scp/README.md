@@ -286,20 +286,24 @@ attribution.
 
 ### 3D models
 
-28 SCPs use downloaded 3D models from Sketchfab, in `Assets/SCPFoundation/Models/`. Each one
+42 SCPs use downloaded 3D models (Sketchfab, plus a cat model the world owner supplied), in `Assets/SCPFoundation/Models/`. Each one
 was rescaled to metres, given its feet at 0 and its front on +z, reduced to 12,000 triangles or
 fewer (SCP-2521: 16,000, its strands fused into one surface) with textures of 1024 px or smaller, and baked into a single static mesh for Quest. **Build
 Facility** uses `Models/SCP-<id>.fbx` whenever it exists, and draws it with the `SCP/Model` shader
 so it's lit like the rest of the site. Delete a file to go back to the primitive version. Pickups can have one too:
-`Models/Item-<shape>.fbx` replaces a food item of that shape (SCP-426's toast is `Item-toast.fbx`). The
+`Models/Item-<shape>.fbx` replaces a food item of that shape (SCP-426's toast is `Item-toast.fbx`), and `Item-bell`, `Item-cowbell` and `Item-mask` replace SCP-662, SCP-513 and SCP-1499. SCP-500's jar is `Item-pillbottle.fbx`.
+
+SCP-247 and SCP-529 use the "Standard Cat" model ripped by Centrixe (The Models Resource), which the world owner supplied; SCP-529 is its front half. It isn't openly licensed, so credit the ripper as their readme asks and leave it out of anything you redistribute if that matters to you. SCP-457 burns with a particle fire that goes out while it's subdued; SCP-017 uses the same figure trailing black smoke. SCP-1981's TV streams its tape through the VRChat video player (YouTube links may not play on Quest; it falls back to the static flicker). The
 lobby credits board lists these too.
 
 | SCP | Model | Author | License |
 |---|---|---|---|
 | SCP-008 | [【SCP SL】SCP-049-2](https://sketchfab.com/3d-models/scp-slscp-049-2-5e1fee488f0c4a92999ae52d3d559827) | Northwood Studios (SCP: Secret Laboratory), uploaded by KeterDivision | CC BY-SA 3.0 |
 | SCP-012 | [Music Stand](https://sketchfab.com/3d-models/music-stand-fc4c522152594bd8a7f18ad3dc8997f5) + [Sheet Music](https://sketchfab.com/3d-models/sheet-music-d444261c68464623b1b2e08ec8ae62f3) | Kroko.blend (stand), cScott (sheet music) | CC BY 4.0 |
+| SCP-017 | [SCP-457 (SCP: Containment Breach), reused as a shadow figure](https://sketchfab.com/3d-models/scp-457-scp-containment-breach-a87f628aedb54d5fa3885d6ab228157d) | Undertow Games (SCP - Containment Breach), uploaded by masonloves2eat096shy | CC BY-SA 3.0 |
 | SCP-035 | [SCP-035 Victim](https://sketchfab.com/3d-models/scp-035-victim-bdcc1567be69492694c621dc505da419) | Undertow Games (SCP - Containment Breach), uploaded by ThatJamGuy | CC BY-SA 3.0 |
 | SCP-049 | [SCP-049](https://sketchfab.com/3d-models/scp-049-33e2fbfe2a6a4b2493dac57582d0550b) | Northwood Studios (SCP: Secret Laboratory), uploaded by JCD12345 | CC BY-SA 3.0 |
+| SCP-053 | [LITTLE GIRL STYLIZED LOW POLY](https://sketchfab.com/3d-models/little-girl-stylized-low-poly-cb727c7d0dd0493e9ee36062857a01e7) | micaelsampaio | CC BY 4.0 |
 | SCP-066 | [SCP-066](https://sketchfab.com/3d-models/scp-066-f512b9f42ab547f683dad26de943ca4b) | ELCartoonCat | CC BY 4.0 |
 | SCP-076 | [scp_076](https://sketchfab.com/3d-models/scp-076-2e2c52f76db445dcab3a475139eaf42a) | lenargenitno | CC BY 4.0 |
 | SCP-079 | [SCP-079](https://sketchfab.com/3d-models/scp-079-7bcd8caed88040a696589a8f1b1d34e7) | Undertow Games (SCP - Containment Breach), uploaded by Mr Cheese | CC BY-SA 3.0 |
@@ -307,18 +311,30 @@ lobby credits board lists these too.
 | SCP-106 | [【SCP SL】SCP 106](https://sketchfab.com/3d-models/scp-slscp-106-5cee960b66524f1582a6c859c1b2aeec) | Northwood Studios (SCP: Secret Laboratory), uploaded by KeterDivision | CC BY-SA 3.0 |
 | SCP-131 | [SCP-131-B (Not Rigged)](https://sketchfab.com/3d-models/scp-131-b-not-rigged-a95a4403af3c47ce80c89bb91d8ecfd0) | rosytoonz | CC BY 4.0 |
 | SCP-173 | [scp173](https://sketchfab.com/3d-models/scp173-f4b07b7f40454d3f8c2b719a40a4a46b) | popop (mesh from SCP: Secret Laboratory, Northwood Studios) | CC BY 4.0 / CC BY-SA 3.0 |
+| SCP-207 | [Glass Bottle (five arranged as a crate of soda)](https://sketchfab.com/3d-models/glass-bottle-f1018bef8ced4fd282a8b94ccd2a91b2) | mshtk | CC BY 4.0 |
+| SCP-247 | [Standard Cat (scaled up)](https://www.models-resource.com/submitter/Centrixe/) | Ripped by Centrixe (The Models Resource) | Not openly licensed (game rip supplied by the world owner) |
+| SCP-261 | [Cold Drinks Vending Machine - Low Poly](https://sketchfab.com/3d-models/cold-drinks-vending-machine-low-poly-4756c2d305b54bb89bad080a63562e42) | JCarpenter_48 | CC BY 4.0 |
 | SCP-294 | [SCP-294 "The Coffee Machine"](https://sketchfab.com/3d-models/scp-294-the-coffee-machine-e77649f939274487b9ede76908a2f1bf) | Anquietas System | CC BY 4.0 |
 | SCP-330 | [SCP-330 (SCP: Containment Breach)](https://sketchfab.com/3d-models/scp-330-scp-containment-breach-9729795a0afe4558b93ccff9fe51d3ea) | Undertow Games (SCP - Containment Breach), uploaded by masonloves2eat096shy | CC BY-SA 3.0 |
 | SCP-372 | [SCP-372](https://sketchfab.com/3d-models/scp-372-05d38f84336c40dca1b2822bd29d4ed3) | Undertow Games (SCP - Containment Breach), uploaded by Edward Johnson 3 | CC BY-SA 3.0 |
 | SCP-426 | [Toaster](https://sketchfab.com/3d-models/toaster-372be60a809e48f3a0059618cc09cddb) | hoschu | CC BY 4.0 |
 | SCP-426 | [Slice Of Bread (its toast)](https://sketchfab.com/3d-models/slice-of-bread-18bea2aaddf04a1e81e0fca5213b6dca) | GetDeadEntertainment | CC BY 4.0 |
+| SCP-457 | [SCP-457 (SCP: Containment Breach)](https://sketchfab.com/3d-models/scp-457-scp-containment-breach-a87f628aedb54d5fa3885d6ab228157d) | Undertow Games (SCP - Containment Breach), uploaded by masonloves2eat096shy | CC BY-SA 3.0 |
+| SCP-458 | [PIZZA AND PIZZA BOX FREE](https://sketchfab.com/3d-models/pizza-and-pizza-box-free-0ffdb015302b47c8afc8d6496b65c24c) + [A slice of pizza](https://sketchfab.com/3d-models/a-slice-of-pizza-2ee2003561cd42789f6346ed1b65b2ef) | AMMediaGames + Aaron XR Dev | CC BY 4.0 |
+| SCP-500 | [Simple Pill Bottle](https://sketchfab.com/3d-models/simple-pill-bottle-21f392ee64fb4297a578a1ae210dcb33) | Blender3D | CC BY 4.0 |
+| SCP-513 | [COWBELL (recoloured, logo removed)](https://sketchfab.com/3d-models/cowbell-d79edff9ab1b4220a1c0f52647835edd) | Dave.Maak | CC BY 4.0 |
+| SCP-529 | [Standard Cat (front half)](https://www.models-resource.com/submitter/Centrixe/) | Ripped by Centrixe (The Models Resource) | Not openly licensed (game rip supplied by the world owner) |
 | SCP-650 | [Faceless SCP-650](https://sketchfab.com/3d-models/faceless-scp-650-2d7a6c9301684a13a126c6351f7b49d8) | Logan_12352u | CC BY 4.0 |
+| SCP-662 | [Hand Bell](https://sketchfab.com/3d-models/hand-bell-15e050f94f7c401c88d203d66493921c) | YieldingMist206 | CC BY 4.0 |
 | SCP-682 | [SCP-682 low-poly style](https://sketchfab.com/3d-models/scp-682-low-poly-style-e40059dbf3334081a1577602b8d98335) | CommunicationNode | CC BY-SA 4.0 |
 | SCP-939 | [SCP-939-53](https://sketchfab.com/3d-models/scp-939-53-cb9bf2d00115472b99f6b26c01dac8bf) | Yanez Designs | CC BY 4.0 |
 | SCP-966 | [SCP-966](https://sketchfab.com/3d-models/scp-966-6887eeb2cafc4d04891ca38717ee456e) | Undertow Games (SCP - Containment Breach), uploaded by ThatJamGuy | CC BY-SA 3.0 |
 | SCP-999 | [SCP-999 - The Tickle Monster](https://sketchfab.com/3d-models/scp-999-the-tickle-monster-d3476f1b07584ed2a267dc694c5fb61c) | Toustik | CC BY 4.0 |
 | SCP-1000 | [Scp 1000](https://sketchfab.com/3d-models/scp-1000-b5cdd18e675b402d92434f3d23e5b209) | toro ardido modelos 3d | CC BY 4.0 |
 | SCP-1048 | [SCP-1048](https://sketchfab.com/3d-models/scp-1048-c977066fe17e4e3fbd931bb7b277aea4) | Undertow Games (SCP - Containment Breach), uploaded by Maxime66410 | CC BY-SA 3.0 |
+| SCP-1440 | [Village head](https://sketchfab.com/3d-models/village-head-600e821c90e74cc8ae1bb078609327f0) | Hipuff | CC BY 4.0 |
+| SCP-1499 | [Russian GP-5 Gas Mask - (Filter Damaged)](https://sketchfab.com/3d-models/russian-gp-5-gas-mask-filter-damaged-a4cea22eddbf4e3fa7dd8d622642e635) | MattMakesSwords | CC BY 4.0 |
+| SCP-1981 | [Old Television](https://sketchfab.com/3d-models/old-television-86c2567eddd0460cb3127be05cc66450) | Nathan Sioui | CC BY 4.0 |
 | SCP-1983 | [SCP](https://sketchfab.com/3d-models/scp-ea44add7acec4e2dbc906c9b1806b29a) | Cloudyfloat | CC BY 4.0 |
 | SCP-2295 | [SCP 2295](https://sketchfab.com/3d-models/scp-2295-048dc99c156c4522910415a3bb2e1511) | Parafuzzo | CC BY 4.0 |
 | SCP-2521 | [SCP-2521](https://sketchfab.com/3d-models/scp-2521-174d928814004fdab2994e89495758c9) + [Request](https://sketchfab.com/3d-models/request-401cf0dfe38c4400a60dca5b51698f90) | Marmar3 (sculpt), PedroValente (lighter version) | CC BY 4.0 |

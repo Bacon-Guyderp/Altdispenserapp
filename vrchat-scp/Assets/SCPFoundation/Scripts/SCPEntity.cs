@@ -37,6 +37,8 @@ public class SCPEntity : UdonSharpBehaviour
     public string homeZone = "LCZ";
     public SCPDoor[] cellDoors;
     public Transform visual;                // animated model
+    public ParticleSystem fx;               // SCP-457's fire, SCP-017's smoke (stops while it's subdued)
+    private bool _fxOn = true;
     public Transform face;                  // SCP-096: the face you must not see; others: eye height
     public TextMeshPro[] statusLabels;      // plaques and consoles
     public AudioSource voice;               // scream / growl / scrape
@@ -419,6 +421,11 @@ public class SCPEntity : UdonSharpBehaviour
     void Update()
     {
         if (!_init) return;
+        if (fx != null && _fxOn == (state == STUNNED))
+        {
+            _fxOn = state != STUNNED;
+            if (_fxOn) fx.Play(); else fx.Stop();
+        }
         if (Networking.IsOwner(gameObject))
         {
             OwnerTick();

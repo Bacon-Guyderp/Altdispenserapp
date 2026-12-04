@@ -2,6 +2,8 @@ using UdonSharp;
 using UnityEngine;
 using VRC.SDKBase;
 using VRC.SDK3.Components;
+using VRC.SDK3.Components.Video;
+using VRC.SDK3.Video.Components.Base;
 
 /// <summary>
 /// An SCP that never leaves its cell, and what it does (set by <see cref="mode"/>):
@@ -52,6 +54,10 @@ public class SCPObject : UdonSharpBehaviour
     public Transform outside;           // SCP-055: where you "come to"
     public SCPDoor cellDoor;            // SCP-079 can shut it on you
     public Renderer screen;             // SCP-1981's TV
+    public BaseVRCVideoPlayer video;    // ...and the tape itself, streamed from a URL onto the screen
+    public VRCUrl videoUrl;
+    public Material screenVideo;
+    private bool _videoOk;
     public Material screenOff, screenA, screenB;
 
     private int _takes, _last = -1;
@@ -276,6 +282,18 @@ public class SCPObject : UdonSharpBehaviour
         _shaken = false;
         _playStart = Time.time;
         _playEnd = Time.time + 30f;
+        _videoOk = false;
+        if (video != null && videoUrl != null)
+        {
+            if (_playing)
+            {
+                video.PlayURL(videoUrl);
+                _videoOk = true;
+                _playEnd = Time.time + 3600f;              // until the video ends
+                if (screen != null && screenVideo != null) screen.sharedMaterial = screenVideo;
+            }
+            else video.Stop();
+        }
         if (!_playing && screen != null) screen.sharedMaterial = screenOff;
         p.ShowFor(Head() + (_playing ? Line() + "\n<size=70%>(Watching the whole tape is not recommended.)</size>" : "You stop the tape."), 5f);
     }
@@ -291,6 +309,20 @@ public class SCPObject : UdonSharpBehaviour
         }
         if (outside != null) lp.TeleportTo(outside.position, outside.rotation);
         p.ShowFor(Head() + Line() + "\n<size=70%>You're standing in the corridor. Did you drop something?</size>", 6f);
+    }
+
+    public override void OnVideoEnd()
+    {
+        if (!_playing) return;
+        _playing = false;
+        if (screen != null) screen.sharedMaterial = screenOff;
+    }
+
+    /// <summary>The video couldn't load (no internet, blocked URL, Quest...): the screen just flickers instead.</summary>
+    public override void OnVideoError(VideoError videoError)
+    {
+        _videoOk = false;
+        if (_playing) _playEnd = Time.time + 30f;
     }
 
     /// <summary>Walk up and a random song starts; another follows if you stay; walk away and it stops.</summary>
@@ -320,7 +352,7 @@ public class SCPObject : UdonSharpBehaviour
         if (mode == TV && _playing && screen != null)
         {
             if (Time.time > _playEnd) { _playing = false; screen.sharedMaterial = screenOff; }
-            else if (Time.time > _nextFlicker)
+            else if (!_videoOk && Time.time > _nextFlicker)
             {
                 _nextFlicker = Time.time + Random.Range(0.05f, 0.4f);
                 screen.sharedMaterial = Random.value < 0.6f ? screenA : screenB;

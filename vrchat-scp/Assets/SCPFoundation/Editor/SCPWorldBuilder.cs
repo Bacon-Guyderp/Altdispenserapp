@@ -42,6 +42,7 @@ public static class SCPWorldBuilder
         public Part[] model; public string press, weapon, touchText, death, followText, voice; public string[] lines;
         public int mode, ai, recon, hp; public bool lethal, regen, sight, infects, behind; public float chase, wander, sense, touchRange;
         // in-cell SCPs (SCPObject): what they do
+        public string video, fx;
         public int omode, maxTakes; public bool swap; public float hrange; public float[] tray, hazard, outside;
         public Prop[] pool; public Prop pickup;
     }
@@ -758,6 +759,7 @@ public static class SCPWorldBuilder
         float modelTop;
         var imported = ImportedModel(s, vis, t, out modelTop);
         e.face = imported ?? (generic ? BuildModel(s, vis, t) : BuildVisual(s.kind, vis, t));
+        if (!string.IsNullOrEmpty(s.fx)) e.fx = BuildFx(vis, s.fx, modelTop > 0 ? modelTop : ModelTop(s));
         if (generic)
         {
             e.aiMode = s.ai;
@@ -873,6 +875,7 @@ public static class SCPWorldBuilder
             o.screenOff = o.screen.sharedMaterial;
             o.screenA = Unlit("TapeA", C(0.55f, 0.6f, 0.7f));
             o.screenB = Unlit("TapeB", C(0.5f, 0.12f, 0.1f));
+            if (!string.IsNullOrEmpty(s.video)) BuildVideo(o, t, s);
         }
 
         // a dispenser's stock waits on a hidden shelf under the cell floor
@@ -924,6 +927,11 @@ public static class SCPWorldBuilder
         string path = Root + "/Models/SCP-" + s.id + ".fbx";
         if (!File.Exists(path)) return null;
         var mi = AssetImporter.GetAtPath(path) as ModelImporter;
+        if (mi != null && !string.IsNullOrEmpty(s.fx) && !mi.isReadable)
+        {
+            mi.isReadable = true;                  // the particles are emitted from its mesh
+            mi.SaveAndReimport();
+        }
         if (mi != null && (mi.importAnimation || mi.animationType != ModelImporterAnimationType.None || mi.importCameras || mi.importLights))
         {
             mi.importAnimation = false;
@@ -933,14 +941,15 @@ public static class SCPWorldBuilder
         }
         var src = AssetDatabase.LoadAssetAtPath<GameObject>(path);
         if (src == null) return null;
-        // parts tagged "base" in layout.json (a desk, a pedestal) stay, and the model stands on them
+        // parts tagged "base" in layout.json (a desk, a pedestal) stay, and the model stands on them;
+        // a "screen" part stays too, where it is (SCP-1981's tape plays on it)
         float lift = 0f;
-        if (s.model != null && s.model.Any(p => p.tag == "base"))
+        if (s.model != null && s.model.Any(p => p.tag == "base" || p.tag == "screen"))
         {
-            var keep = s.model.Where(p => p.tag == "base").ToArray();
             var saved = s.model;
-            s.model = keep;
-            lift = ModelTop(s);
+            s.model = saved.Where(p => p.tag == "base").ToArray();
+            lift = s.model.Length > 0 ? ModelTop(s) : 0f;
+            s.model = saved.Where(p => p.tag == "base" || p.tag == "screen").ToArray();
             BuildModel(s, v, rootT);
             s.model = saved;
             var eyes = rootT.Find("Eyes");
@@ -978,6 +987,115 @@ public static class SCPWorldBuilder
         var face = Child(rootT, "Eyes");
         face.localPosition = new Vector3(0, Mathf.Max(0.4f, top - 0.15f), Mathf.Clamp(b.max.z - 0.1f, 0.1f, 1.5f));
         return face;
+    }
+
+    /// <summary>
+    /// Fire or black smoke rising off an SCP's body. Emitted from its downloaded mesh when it has one
+    /// (else from a body-sized box), in world space so it trails behind as it walks. Mobile particle
+    /// shaders and a 64 px soft dot keep it cheap enough for Quest.
+    /// </summary>
+    static ParticleSystem BuildFx(Transform vis, string fx, float height)
+    {
+        bool fire = fx == "fire";
+        var go = new GameObject(fire ? "Fire" : "Smoke");
+        go.transform.SetParent(vis, false);
+        var ps = go.AddComponent<ParticleSystem>();
+        var main = ps.main;
+        main.loop = true;
+        main.playOnAwake = true;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = fire ? 220 : 160;
+        main.startLifetime = fire ? new ParticleSystem.MinMaxCurve(0.45f, 1.0f) : new ParticleSystem.MinMaxCurve(1.6f, 3.0f);
+        main.startSpeed = fire ? new ParticleSystem.MinMaxCurve(0.1f, 0.4f) : new ParticleSystem.MinMaxCurve(0.05f, 0.2f);
+        main.startSize = fire ? new ParticleSystem.MinMaxCurve(0.12f, 0.38f) : new ParticleSystem.MinMaxCurve(0.3f, 0.7f);
+        main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
+        main.startColor = fire ? new ParticleSystem.MinMaxGradient(new Color(1f, 0.85f, 0.4f), new Color(1f, 0.5f, 0.1f))
+                               : new ParticleSystem.MinMaxGradient(new Color(0.02f, 0.02f, 0.025f, 0.85f), new Color(0.08f, 0.08f, 0.09f, 0.7f));
+        var em = ps.emission;
+        em.rateOverTime = fire ? 140f : 45f;
+        var shape = ps.shape;
+        var mr = vis.GetComponentsInChildren<MeshRenderer>().FirstOrDefault(r => r.name != "Fire" && r.GetComponent<MeshFilter>() != null
+                                                                              && r.GetComponent<MeshFilter>().sharedMesh != null && r.GetComponent<MeshFilter>().sharedMesh.isReadable);
+        if (mr != null)
+        {
+            shape.shapeType = ParticleSystemShapeType.MeshRenderer;
+            shape.meshRenderer = mr;
+        }
+        else
+        {
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(0.45f, height * 0.9f, 0.3f);
+            shape.position = new Vector3(0, height * 0.5f, 0);
+        }
+        var vel = ps.velocityOverLifetime;
+        vel.enabled = true;
+        vel.space = ParticleSystemSimulationSpace.World;
+        vel.x = new ParticleSystem.MinMaxCurve(-0.1f, 0.1f);
+        vel.y = fire ? new ParticleSystem.MinMaxCurve(0.9f, 1.6f) : new ParticleSystem.MinMaxCurve(0.25f, 0.55f);
+        vel.z = new ParticleSystem.MinMaxCurve(-0.1f, 0.1f);
+        var col = ps.colorOverLifetime;
+        col.enabled = true;
+        var g = new Gradient();
+        if (fire)
+            g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.95f, 0.6f), 0f), new GradientColorKey(new Color(1f, 0.45f, 0.08f), 0.4f), new GradientColorKey(new Color(0.6f, 0.08f, 0.02f), 1f) },
+                      new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.6f, 0.6f), new GradientAlphaKey(0f, 1f) });
+        else
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                      new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.9f, 0.15f), new GradientAlphaKey(0.5f, 0.6f), new GradientAlphaKey(0f, 1f) });
+        col.color = new ParticleSystem.MinMaxGradient(g);
+        var size = ps.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f, fire ? new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, 1f), new Keyframe(1f, 0.2f))
+                                                         : new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(1f, 1.8f)));
+        var pr = go.GetComponent<ParticleSystemRenderer>();
+        pr.renderMode = ParticleSystemRenderMode.Billboard;
+        pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        pr.receiveShadows = false;
+        string mname = fire ? "FxFire" : "FxSmoke";
+        if (!mats.TryGetValue(mname, out var m))
+        {
+            var sh = Shader.Find(fire ? "Mobile/Particles/Additive" : "Mobile/Particles/Alpha Blended")
+                     ?? Shader.Find(fire ? "Legacy Shaders/Particles/Additive" : "Legacy Shaders/Particles/Alpha Blended");
+            m = MakeMat(mname, sh, Color.white);
+            m.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Textures/ParticleSoft.png");
+            mats[mname] = m;
+        }
+        pr.sharedMaterial = m;
+        return ps;
+    }
+
+    static void SetObj(SerializedObject so, string n, Object v) { var p = so.FindProperty(n); if (p != null) p.objectReferenceValue = v; }
+    static void SetInt(SerializedObject so, string n, int v) { var p = so.FindProperty(n); if (p != null) p.intValue = v; }
+    static void SetBool(SerializedObject so, string n, bool v) { var p = so.FindProperty(n); if (p != null) p.boolValue = v; }
+
+    /// <summary>
+    /// A video player on the SCP (so its OnVideoEnd/OnVideoError reach SCPObject) that renders into a
+    /// texture shown on the screen while the tape plays, with its sound coming from the TV.
+    /// </summary>
+    static void BuildVideo(SCPObject o, Transform t, Scp s)
+    {
+        string rtPath = Gen + "/SCP" + s.id + "_Video.renderTexture";
+        var rt = AssetDatabase.LoadAssetAtPath<RenderTexture>(rtPath);
+        if (rt == null) { rt = new RenderTexture(640, 480, 0); AssetDatabase.CreateAsset(rt, rtPath); }
+        var vp = t.gameObject.AddComponent<VRC.SDK3.Video.Components.VRCUnityVideoPlayer>();
+        var speaker = Child(t, "TV Speaker");
+        speaker.position = o.screen.transform.position;
+        var audio = Audio(speaker.gameObject, "", 1f, 15f);
+        var so = new SerializedObject(vp);
+        SetInt(so, "renderMode", 0);                       // render texture
+        SetObj(so, "targetTexture", rt);
+        SetBool(so, "autoPlay", false);
+        SetBool(so, "loop", false);
+        SetInt(so, "maximumResolution", 480);
+        var srcs = so.FindProperty("targetAudioSources");
+        if (srcs != null) { srcs.arraySize = 1; srcs.GetArrayElementAtIndex(0).objectReferenceValue = audio; }
+        so.ApplyModifiedPropertiesWithoutUndo();
+        var sh = Shader.Find("Unlit/Texture") ?? UnlitShader;
+        var m = MakeMat("SCP" + s.id + "_Video", sh, Color.white);
+        if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", rt);
+        o.video = vp;
+        o.videoUrl = new VRC.SDKBase.VRCUrl(s.video);
+        o.screenVideo = m;
     }
 
     /// <summary>Uses Models/Item-&lt;name&gt;.fbx for a pickup's look when it exists. Size is its bounding box.</summary>
@@ -1680,6 +1798,12 @@ public static class SCPWorldBuilder
                     Prim(PrimitiveType.Cylinder, "Drink", t, new Vector3(0, 0.115f, 0), new Vector3(0.07f, 0.004f, 0.07f), Unlit("Drink" + ColorUtility.ToHtmlStringRGB(col), col), false);
                     size = new Vector3(0.09f, 0.12f, 0.09f);
                 }
+                else if (shape == "bottle")
+                {
+                    Prim(PrimitiveType.Cylinder, "Bottle", t, new Vector3(0, 0.07f, 0), new Vector3(0.065f, 0.07f, 0.065f), m, false);
+                    Prim(PrimitiveType.Cylinder, "Neck", t, new Vector3(0, 0.19f, 0), new Vector3(0.025f, 0.05f, 0.025f), m, false);
+                    size = new Vector3(0.07f, 0.24f, 0.07f);
+                }
                 else if (shape == "can")
                 {
                     Prim(PrimitiveType.Cylinder, "Can", t, new Vector3(0, 0.06f, 0), new Vector3(0.065f, 0.06f, 0.065f), m, false);
@@ -1873,6 +1997,18 @@ public static class SCPWorldBuilder
                 Debug.LogWarning("SCP Foundation: unknown item " + type);
                 return null;
         }
+        // a downloaded model (Models/Item-<type>.fbx) replaces the primitive stand-in shapes
+        if ((type == "bell" || type == "mask" || type == "cowbell") && File.Exists(Root + "/Models/Item-" + type + ".fbx"))
+        {
+            foreach (var mf in t.GetComponentsInChildren<MeshFilter>())
+                if (mf.transform != t) Object.DestroyImmediate(mf.gameObject);
+            Vector3 size;
+            if (ItemModel(t, type, out size))
+            {
+                var bc = t.GetComponent<BoxCollider>();
+                if (bc != null) { bc.size = size; bc.center = new Vector3(0, size.y / 2, 0); }
+            }
+        }
         it.itemType = type;
         if (p != null)
         {
@@ -2062,10 +2198,17 @@ public static class SCPWorldBuilder
     static void Build500(Transform t)
     {
         Prim(PrimitiveType.Cylinder, "Pedestal", t, new Vector3(0, 0.5f, 0), new Vector3(0.6f, 0.5f, 0.6f), Mat("Pedestal", C(0.75f, 0.75f, 0.78f)), true);
-        Prim(PrimitiveType.Cylinder, "Jar", t, new Vector3(0.12f, 1.1f, 0.1f), new Vector3(0.16f, 0.1f, 0.16f), glassMat, false);
-        Prim(PrimitiveType.Cylinder, "Lid", t, new Vector3(0.12f, 1.21f, 0.1f), new Vector3(0.17f, 0.012f, 0.17f), Mat("Lid", C(0.8f, 0.1f, 0.1f)), false);
-        for (int i = 0; i < 6; i++)
-            Prim(PrimitiveType.Capsule, "Pill", t, new Vector3(0.08f + 0.02f * i, 1.03f, 0.08f + 0.01f * (i % 3)), new Vector3(0.025f, 0.02f, 0.025f), Unlit("Pill", C(0.85f, 0.08f, 0.08f)), false);
+        var jar = Child(t, "Pill Bottle");
+        jar.localPosition = new Vector3(0.12f, 1.0f, 0.1f);
+        Vector3 jarSize;
+        if (!ItemModel(jar, "pillbottle", out jarSize))
+        {
+            Object.DestroyImmediate(jar.gameObject);
+            Prim(PrimitiveType.Cylinder, "Jar", t, new Vector3(0.12f, 1.1f, 0.1f), new Vector3(0.16f, 0.1f, 0.16f), glassMat, false);
+            Prim(PrimitiveType.Cylinder, "Lid", t, new Vector3(0.12f, 1.21f, 0.1f), new Vector3(0.17f, 0.012f, 0.17f), Mat("Lid", C(0.8f, 0.1f, 0.1f)), false);
+            for (int i = 0; i < 6; i++)
+                Prim(PrimitiveType.Capsule, "Pill", t, new Vector3(0.08f + 0.02f * i, 1.03f, 0.08f + 0.01f * (i % 3)), new Vector3(0.025f, 0.02f, 0.025f), Unlit("Pill", C(0.85f, 0.08f, 0.08f)), false);
+        }
         var pt = Place("SCP-500 Pill", props, t.position.x - 0.12f, 0, t.position.z - 0.08f, 0);
         BuildItem(pt, "pill", 1.0f);
     }
