@@ -1,6 +1,14 @@
 {
  "models": [
   {
+   "id": "008",
+   "name": "【SCP SL】SCP-049-2",
+   "author": "Northwood Studios (SCP: Secret Laboratory), uploaded by KeterDivision",
+   "user": "y23313518",
+   "license": "CC BY-SA 3.0",
+   "url": "https://sketchfab.com/3d-models/scp-slscp-049-2-5e1fee488f0c4a92999ae52d3d559827"
+  },
+  {
    "id": "035",
    "name": "SCP-035 Victim",
    "author": "Undertow Games (SCP - Containment Breach), uploaded by ThatJamGuy",
@@ -11,10 +19,10 @@
   {
    "id": "049",
    "name": "SCP-049",
-   "author": "Undertow Games (SCP - Containment Breach), uploaded by ThatJamGuy",
-   "user": "ThatJamGuy",
+   "author": "Northwood Studios (SCP: Secret Laboratory), uploaded by JCD12345",
+   "user": "JCD12345",
    "license": "CC BY-SA 3.0",
-   "url": "https://sketchfab.com/3d-models/scp-049-4e55f9971a2143f19cc7683ecfb91222"
+   "url": "https://sketchfab.com/3d-models/scp-049-33e2fbfe2a6a4b2493dac57582d0550b"
   },
   {
    "id": "066",
@@ -43,18 +51,18 @@
   {
    "id": "096",
    "name": "SCP-096",
-   "author": "Mm123",
+   "author": "Mm123 (mesh from SCP: Secret Laboratory, Northwood Studios)",
    "user": "Mm123",
-   "license": "CC BY-SA 4.0",
+   "license": "CC BY-SA 4.0 / CC BY-SA 3.0",
    "url": "https://sketchfab.com/3d-models/scp-096-7074212c3ba54d0d959c48c55b8fefce"
   },
   {
    "id": "106",
-   "name": "SCP-106",
-   "author": "Undertow Games (SCP - Containment Breach), uploaded by ThatJamGuy",
-   "user": "ThatJamGuy",
+   "name": "【SCP SL】SCP 106",
+   "author": "Northwood Studios (SCP: Secret Laboratory), uploaded by KeterDivision",
+   "user": "y23313518",
    "license": "CC BY-SA 3.0",
-   "url": "https://sketchfab.com/3d-models/scp-106-21296abb0a224acea2bce6cdd6005289"
+   "url": "https://sketchfab.com/3d-models/scp-slscp-106-5cee960b66524f1582a6c859c1b2aeec"
   },
   {
    "id": "131",
@@ -67,9 +75,9 @@
   {
    "id": "173",
    "name": "scp173",
-   "author": "popop",
+   "author": "popop (mesh from SCP: Secret Laboratory, Northwood Studios)",
    "user": "gseongjun437",
-   "license": "CC BY 4.0",
+   "license": "CC BY 4.0 / CC BY-SA 3.0",
    "url": "https://sketchfab.com/3d-models/scp173-f4b07b7f40454d3f8c2b719a40a4a46b"
   },
   {
@@ -114,11 +122,11 @@
   },
   {
    "id": "939",
-   "name": "SCP-939-53",
-   "author": "Yanez Designs",
-   "user": "Yanez-Designs",
-   "license": "CC BY 4.0",
-   "url": "https://sketchfab.com/3d-models/scp-939-53-cb9bf2d00115472b99f6b26c01dac8bf"
+   "name": "[SCP:SL] SCP-939 Mesh & Tex & Anim remaster",
+   "author": "Northwood Studios (SCP: Secret Laboratory), uploaded by 啥啊这-劲啊",
+   "user": "dyzz105",
+   "license": "CC BY-SA 3.0",
+   "url": "https://sketchfab.com/3d-models/scpsl-scp-939-mesh-tex-anim-remaster-b484362c1f724ae38cb5ba6e5a70353f"
   },
   {
    "id": "966",
