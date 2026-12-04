@@ -13,7 +13,7 @@ using VRC.SDK3.Video.Components.Base;
 ///              and you die), SCP-1162's random objects (it takes whatever you hold in exchange)
 ///   COMPEL     SCP-012: stand near it and you are slowed and pulled in; stay too long and you die
 ///   HEAL       SCP-2295: patches you up (cures the Pestilence and every bad effect)
-///   TRACKER    SCP-085: Cassy draws you where every breached SCP is right now
+///   TRACKER    SCP-179: it points toward every breached SCP
 ///   AI         SCP-079: talking to it may lock you in, or it may open another SCP's cell
 ///   TV         SCP-1981: plays the tape; watch it to the end and you are shaken (slowed)
 ///   POD        SCP-002: step through its door and you become part of the furniture
@@ -61,6 +61,7 @@ public class SCPObject : UdonSharpBehaviour
     public Material screenOff, screenA, screenB;
 
     private int _takes, _last = -1;
+    private float _lastVend = -100f;
     private float _nextPress, _armedUntil, _compel, _nextCheck, _playEnd, _playStart, _nextFlicker;
     private bool _playing, _shaken, _musicNear;
     private int _lastSong = -1;
@@ -95,8 +96,9 @@ public class SCPObject : UdonSharpBehaviour
             case TRACKER:
             {
                 string r = facility != null ? facility.BreachReport() : "";
-                p.ShowFor(Head() + (r == "" ? "Cassy draws a big smiley face: every SCP is in its cell."
-                                              : "Cassy sketches a map of the site and circles:\n<size=80%>" + r + "</size>"), 8f);
+                // SCP-179 points toward incoming threats (and grows more arms when there are several)
+                p.ShowFor(Head() + (r == "" ? "On the solar feed, SCP-179 floats with its arms at rest. No threats."
+                                              : "On the solar feed, SCP-179 raises its arms and points. The tracking overlay reads:\n<size=80%>" + r + "</size>"), 8f);
                 return;
             }
             case AI: TalkToAI(p); return;
@@ -181,9 +183,18 @@ public class SCPObject : UdonSharpBehaviour
         if (p == null || pool == null || pool.Length == 0 || tray == null) return;
         if (maxTakes > 0)
         {
-            if (_takes >= maxTakes) { _takes = 0; p.Die(deathCause); return; }
+            if (_takes >= maxTakes) { _takes = 0; HandsOff(p); return; }
             _takes++;
         }
+        if (scpId == "261" && Time.time - _lastVend < 8f)
+        {
+            // SCP-261: rush it and it vends something wrong
+            _lastVend = Time.time;
+            p.Damage(25, "SCP-261 (something you shouldn't have eaten)");
+            p.ShowFor(Head() + "You punch in codes too fast. It drops a can that's warm, ticking, and leaking. It bursts in your hand.\n<size=70%>Slow down: rapid use makes it vend dangerous things.</size>", 6f);
+            return;
+        }
+        _lastVend = Time.time;
         string lost = "";
         if (swap) lost = TakeHeld();
         Transform t = Pick(tag);
@@ -235,6 +246,20 @@ public class SCPObject : UdonSharpBehaviour
         t.SetPositionAndRotation(tray.position + tray.rotation * jitter, tray.rotation);
         Rigidbody rb = (Rigidbody)t.GetComponent(typeof(Rigidbody));
         if (rb != null) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
+    }
+
+    /// <summary>SCP-330: a third candy takes both your hands, clean off at the wrists.</summary>
+    private void HandsOff(SCPPlayer p)
+    {
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        for (int h = 0; h < 2; h++)
+        {
+            VRC_Pickup pk = lp.GetPickupInHand(h == 0 ? VRC_Pickup.PickupHand.Left : VRC_Pickup.PickupHand.Right);
+            if (pk != null) pk.Drop();
+        }
+        p.Damage(75, deathCause);
+        if (p.health > 0)
+            p.ShowFor(Head() + "<color=#ff4040>You took a third piece. Both your hands are gone at the wrists.</color>\n<size=70%>Everything you held hits the floor. Get to the infirmary.</size>", 7f);
     }
 
     /// <summary>SCP-1162: whatever you hold vanishes (back to where it came from). Returns its name.</summary>
@@ -376,7 +401,20 @@ public class SCPObject : UdonSharpBehaviour
             {
                 _compel += 0.25f;
                 p.StartEffect("slow", 1f);
-                if (_compel >= 6f) { _compel = 0f; p.Die(deathCause); return; }
+                if (_compel >= 6f)
+                {
+                    _compel = 0f;
+                    if (scpId == "140")
+                    {
+                        // SCP-140 doesn't kill: the blood rewrites history, and you're left bleeding and sick
+                        p.Damage(40, deathCause);
+                        p.StartEffect("slow", 30f);
+                        p.ShowFor(Head() + "<color=#ff6060>Your blood soaks into the page. New lines of the Daevas' history write themselves.</color>\n<size=70%>Somewhere, the world is a little worse. You feel sick and paranoid.</size>", 6f);
+                        return;
+                    }
+                    p.Die(deathCause);
+                    return;
+                }
                 p.ShowFor("<color=#ff6060>" + (scpId == "140" ? "You feel compelled to write in it, in your own blood..." : "You feel compelled to finish the composition...") + "</color>\n<b>" + Mathf.CeilToInt(6f - _compel) + "</b>  <size=70%>Walk away!</size>", 1f);
             }
             else _compel = 0f;

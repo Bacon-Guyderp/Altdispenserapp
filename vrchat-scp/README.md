@@ -36,6 +36,8 @@ description and procedure) and a console showing the SCP's live status.
 
 ## The SCPs
 
+**Canon behaviour.** Each SCP's abilities follow its article on the SCP Wiki. A few timings are shortened for play (SCP-247's seven minutes are 90 seconds here). SCP-1162 uses the classic "hole in the wall" version, which the wiki has since archived.
+
 **In containment they're alive, not frozen.** Each SCP paces its cell, stops and looks around, then moves on. Walk into a cell and it reacts the way it would on a breach: hunters go for you and their touch is just as deadly, friendly ones come over, timid ones back into a corner, SCP-173 moves whenever nobody's looking, and SCP-106 rises out of the floor. Leave the cell and it goes back to pacing. Movement is procedural (step bob, sway, weight shift, leaning forward with speed and into turns, breathing, looking around), because the models are single static meshes.
 
 | SCP | Class | When it breaches | How to recontain it |
@@ -46,8 +48,8 @@ description and procedure) and a console showing the SCP's live status.
 | **SCP-106** "The Old Man" | Keter | Walks straight through walls and doors toward people. Its touch drags you to the **pocket dimension**: 8 exits, and only one leads back. | Stun guns do nothing. In SCP-106 Observation press **Broadcast Lure**. When it's back in its cell, press **Seal Containment** (you have 40 s). |
 | **SCP-682** "Hard-to-Destroy Reptile" | Keter | Fast, deadly, regenerates. | 20 stun-gun hits (it heals 1 every 3 s) knock it down for 40 s. Then press **Acid Vat Recall** in its observation room. |
 | **SCP-939** "With Many Voices" | Keter | Blind. It hears anyone **running** (or right next to it) and anything making noise. | Walk, don't run. Switch on a **Sound Decoy**, throw it into the cell, and press **Seal Cell** once 939 is inside. |
-| **SCP-999** "Tickle Monster" | Safe | Harmless and happy. It wanders up to people and hugs them. | Hold **candy** and press **Give Candy**. It follows you, so walk it back into its cell. |
-| **SCP-131** "Eye Pods" | Safe | Curious. They follow people around. | Press **Call**. They follow you, so walk them home. |
+| **SCP-999** "Tickle Monster" | Safe | Needs no containment: it roams the site and hugs anyone hurt or unhappy. Its hugs **heal** you. | Nothing to do. Hold **candy** and press **Give Candy** and it follows you anywhere. |
+| **SCP-131** "Eye Pods" | Safe | Needs no containment: they roam the site. Near you, they **swarm your feet when a dangerous SCP is close**. | Nothing to do. Press **Call** and they follow you. |
 | **SCP-914** "The Clockwork" | Safe | Doesn't breach. | Put keycards in **Intake**, set the dial (Rough / Coarse / 1:1 / Fine / Very Fine) and press **Refine**. Fine upgrades a card by one level. |
 | **SCP-500** "Panacea" | Safe | Doesn't breach. | Take a pill (pull the trigger while holding it) to cure SCP-049's Pestilence, or an SCP-008 or SCP-610 infection. |
 
@@ -62,29 +64,29 @@ ones that can breach, a live status screen above the plaque.
 
 | SCP | Class | Wing | When it breaches | How to recontain it |
 |---|---|---|---|---|
-| **SCP-529** "Josie the Half-Cat" | Safe | LCZ | Wanders up to people. Harmless. | Harmless. She wanders out to look for company. Press **Pet her**: she follows you. Walk her back into her cell. |
+| **SCP-529** "Josie the Half-Cat" | Safe | LCZ | Needs no containment: she roams the site. Harmless. | Nothing to do. Pet her if you like. |
 | **SCP-066** "Eric's Toy" | Euclid | LCZ | Wanders up to people. Harmless. | Its music is loud but harmless here. Press **Tell it you're not Eric**: it follows you. Walk it back into its cell. |
-| **SCP-053** "Young Girl" | Euclid | LCZ | Wanders up to people. Harmless. | She is harmless herself. Press **Hold her hand**: she follows you. Walk her back into her room. |
+| **SCP-053** "Young Girl" | Euclid | LCZ | Wanders up to people. Harmless herself, but **anyone who hurts her dies** seconds later, and she heals at once. | Never shoot her. Press **Hold her hand** and walk her back to her room. |
 | **SCP-650** "Startling Statue" | Euclid | LCZ | Moves only while nobody looks. Once out, every minute or so it turns up **right behind a random player, anywhere in the site**. Harmless. | It is harmless, just startling. Keep it in sight and press **Restrain** on it 3 times: it is carried back. |
-| **SCP-372** "Peripheral Jumper" | Euclid | LCZ | Runs away from people. Harmless. | It runs from you. Corner it and press **Grab it**: it is caught and returned to its cell. |
+| **SCP-372** "Peripheral Jumper" | Euclid | LCZ | Lives in your blind spots: moves only when unseen, turns up behind people and **lashes out (20 HP)**. | Keep it in sight and press **Grab it**. |
 | **SCP-035** "Possessive Mask" | Keter | HCZ | Hunts anyone it sees; its touch kills. | Stun the host 6 times with stun guns, then press **Escort** on it while it is subdued. Never let it touch you. |
-| **SCP-076** "Able" | Keter | HCZ | Hunts anyone it sees; its touch kills. | Subdue him with 15 stun gun hits (he recovers between hits), then press **Escort** while he is down. Run if you are alone. |
+| **SCP-076** "Able" | Keter | HCZ | Very fast; hunts anyone it sees; its touch kills. | **Only death stops him**: shoot him down (15 hits, he recovers between hits) and he crumbles, then reforms in his coffin. |
 | **SCP-3199** "Humans, Refuted" | Keter | HCZ | Hunts anyone it sees; its touch kills. | Wear it down with 12 stun gun hits (it recovers), then press **Escort** while it is subdued. |
 | **SCP-457** "Burning Man" | Euclid | HCZ | Hunts anyone it sees; its touch kills. | Stun guns do nothing. Spray it 5 times with a **fire extinguisher** (end of the HCZ East Wing), then press **Escort**. |
-| **SCP-966** "Sleep Killer" | Euclid | HCZ | Hunts anyone it sees; its touch kills. | Hard to see: look for the shimmer. Stun it 4 times, then press **Escort** while it is subdued. |
-| **SCP-1048** "Builder Bear" | Keter | HCZ | Runs away from people. Harmless. | It runs away from people. Corner it and press **Grab it**: it is caught and returned to its cell. |
+| **SCP-966** "Sleep Killer" | Euclid | HCZ | **Invisible** unless it's right next to you. Being within 10 m **drains you** (no sleep, you collapse). | 4 stun hits, then press **Escort**. |
+| **SCP-1048** "Builder Bear" | Keter | HCZ | Affectionate: it toddles up to people and **its hugs heal** you. | Press **Pick it up** and walk it back to its cell. |
 | **SCP-2006** "Too Spooky" | Keter | HCZ | Wanders up to people. Harmless. | It isn't hostile, just very excited. Press **Promise it a scary movie**: it follows you. Walk it back into its cell. |
 | **SCP-019** "The Monster Pot" | Keter | HCZ North | A creature from the pot hunts anyone it sees; its touch kills. | 6 hits from stun guns or firearms, then press **Escort** while it is subdued. |
-| **SCP-280** "Eyes in the Dark" | Euclid | HCZ North | A fast shadow with glowing eyes; hunts anyone it sees, and its touch kills. | 8 hits from stun guns or firearms, then press **Escort** while it is subdued. |
+| **SCP-280** "Eyes in the Dark" | Euclid | HCZ North | A shadow with glowing eyes; hunts anyone it sees, and its touch kills. | It hates light: **any muzzle flash or SCP-978's camera flash** sends it fleeing back into its dark cell. |
 | **SCP-008** "Zombie Plague" | Keter | HCZ North | An infected host hunts people. Its bite **infects** you: 45 s to take SCP-500. | 5 hits, then press **Escort** while it is subdued. |
 | **SCP-610** "The Flesh that Hates" | Keter | HCZ North | A slow mass of flesh; its touch **infects** you (45 s to take SCP-500). | 8 hits, then press **Escort**. |
-| **SCP-247** "A 'Kitten'" | Euclid | HCZ North | A tiger that thinks it's a kitten. The fastest thing in the site; its touch kills. | Don't try to outrun it. 4 hits, then press **Escort**. |
-| **SCP-811** "Swamp Woman" | Euclid | HCZ North | Hunts anyone it sees; her acid touch kills. | 6 hits, then press **Escort**. |
-| **SCP-1013** "Cockatrice" | Euclid | HCZ North | Small and quick; its touch turns you to stone. | 3 hits, then press **Escort**. |
-| **SCP-4666** "The Yule Man" | Keter | HCZ North | Tall, fast and it heals between hits; its touch kills. | 14 hits (bring rifles or shotguns), then press **Escort** while it is down. |
+| **SCP-247** "A 'Kitten'" | Euclid | HCZ North | A tiger whose psychic field makes it look like a **harmless kitten**. It wants to play; **stay close for 90 s and it kills you**. Holding SCP-148 shows you what it really is. | 4 stun hits, then press **Escort**. |
+| **SCP-811** "Swamp Woman" | Euclid | HCZ North | Hunts anyone it sees and **spits tar from 3.5 m: it infects** (take SCP-500). | 6 hits, then press **Escort**. |
+| **SCP-1013** "Cockatrice" | Euclid | HCZ North | **Meet its eyes and you're paralysed**; its bite turns you to stone. | Don't look it in the eye. 3 hits, then press **Escort**. |
+| **SCP-4666** "The Yule Man" | Keter | HCZ North | Tall, and it **crosses the site almost instantly**, turning up right behind people. It heals between hits; its touch kills. | 14 hits (bring rifles or shotguns), then press **Escort**. |
 | **SCP-2845** "The Deer" | Keter | HCZ North | A black deer-god with too many eyes. It heals between hits; its touch kills. | 20 hits, then press **Escort** while it is down. |
 | **SCP-1000** "Bigfoot" | Keter | SHCZ | Fast, strong and smart; its touch kills. | 12 hits, then press **Escort**. |
-| **SCP-1440** "The Old Man from Nowhere" | Keter | SHCZ | Slow, but senses you from far away, heals between hits and never stops coming. | 10 hits, then press **Escort** while he is down. |
+| **SCP-1440** "The Old Man from Nowhere" | Keter | SHCZ | Means no harm and **avoids people**, but stay near him and **disasters build** until they kill you. | Press **Walk with him**, lead him home fast, and step away. |
 | **SCP-2521** "●●\|●●●●●\|●●\|●" | Keter | SHCZ | Takes anyone it reaches. Bullets do nothing. | Keep it in sight and press **Restrain** 3 times. |
 | **SCP-1983** "Doorway to Nowhere" | Keter | SHCZ | A shadow creature from beyond the doorway; its touch kills. | 8 hits, then press **Escort**. |
 | **SCP-017** "Shadow Person" | Keter | HCZ North | A small shadow figure; its touch kills. Bullets go straight through it. | Keep it in sight (in the light) and press **Restrain** 3 times. |
@@ -96,14 +98,14 @@ items you can carry, and some are traps. Open the cell (each has its own keycard
 |---|---|---|---|
 | **SCP-294** "The Coffee Machine" | Euclid | LCZ | Use the console: **Coffee** (run faster), **Cola** (jump higher), **Hot chocolate** (cures you) or **Surprise me**. Pull the trigger to drink. |
 | **SCP-1162** "Hole in the Wall" | Safe | LCZ | Reach in for a random object. Whatever you are holding disappears in exchange. |
-| **SCP-261** "Pan-dimensional Vending" | Safe | LCZ | Press it for a snack and pull the trigger to eat it. Most are good for you. Not all. |
+| **SCP-261** "Pan-dimensional Vending" | Safe | LCZ | Press it for a snack and pull the trigger to eat it. **Rush it and it vends something dangerous.** |
 | **SCP-458** "The Never-Ending Pizza Box" | Safe | LCZ | Open it for a slice of pizza. Eating it makes you run faster for a while. |
-| **SCP-330** "Take Only Two" | Euclid | LCZ | Take up to two candies (SCP-999 loves them). **Never take a third.** |
+| **SCP-330** "Take Only Two" | Euclid | LCZ | Take up to two candies (SCP-999 loves them). **A third takes both your hands** (you drop everything, 75 damage). |
 | **SCP-005** "Skeleton Key" | Safe | LCZ | Take the key from the pedestal: it opens any door, even during a lockdown. Return it when done. |
 | **SCP-2295** "The Bear with a Heart of Patchwork" | Safe | LCZ | Press it: it cures the Pestilence (SCP-049) and anything else wrong with you. |
 | **SCP-978** "Desire Camera" | Safe | LCZ | Take the camera, point it at someone and pull the trigger to see what they want most. Never use it near SCP-895. |
 | **SCP-662** "Butler's Hand Bell" | Safe | LCZ | Take the bell and ring it (trigger): Mr. Deeds opens the nearest door for you, except containment cells. Nowhere near a door? He brings tea. |
-| **SCP-085** "Hand-drawn 'Cassy'" | Safe | LCZ | Ask Cassy: she draws where every breached SCP is right now. |
+| **SCP-085** "Hand-drawn 'Cassy'" | Safe | LCZ | A living drawing: say hello and she answers by drawing and writing. |
 | **SCP-012** "A Bad Composition" | Euclid | LCZ | Do not stand next to it: you are compelled to finish it, and it kills in seconds. View it through the window. Come near and one of its songs starts playing (a random one each time). |
 | **SCP-079** "Old AI" | Euclid | LCZ | Talking to it is risky: it may lock you in its cell, or open another SCP's cell. |
 | **SCP-426** "I am a Toaster" | Euclid | LCZ | Make toast. Eating it makes you lighter on your feet. |
@@ -114,7 +116,7 @@ items you can carry, and some are traps. Open the cell (each has its own keycard
 | **SCP-002** "The 'Living' Room" | Euclid | HCZ | Never step through its door. |
 | **SCP-2317** "A Door to Another World" | Keter | SHCZ | Never step through the door: you don't come back. |
 | **SCP-1548** "The Star, the Hateful" | Keter | SHCZ | Watching its solar feed twice in a row kills. |
-| **SCP-140** "An Incomplete Chronicle" | Keter | SHCZ | Stand next to it too long and you're compelled to write in it, fatally. SCP-148 protects you. |
+| **SCP-140** "An Incomplete Chronicle" | Keter | SHCZ | Stand next to it too long and you're compelled to bleed into it, writing new history (40 damage, sick and slowed). SCP-148 protects you. |
 | **SCP-2718** "What Happens After" | Keter | SHCZ | Reading the file twice in a row kills. |
 | **SCP-268** "Cap of Neglect" | Safe | LCZ | Take the cap: while you hold it, SCPs ignore you completely. |
 | **SCP-207** "Cola Bottles" | Safe | LCZ | Take a bottle and drink it: you're twice as fast for 30 s, but each bottle costs 15 HP. |
@@ -137,7 +139,7 @@ The Foundation fights them with **Thaumiel** SCPs, the anomalies it uses to cont
 | **SCP-4005** "The Holy and Heavenly City of Fabled China" | Apollyon | A lamp. Look into it twice in a row and you leave on a pilgrimage you don't come back from. |
 | **SCP-2000** "Deus Ex Machina" | Thaumiel | **Resets the site**: every breached SCP, Apollyon included, is back in its cell. Needs 2 minutes to cycle. |
 | **SCP-1968** "Global Retrocausality Torus" | Thaumiel | **Rewrites history** so the worst current breach (Apollyon first) never happened. Needs 1 minute. |
-| **SCP-179** "Sauelsuesor" | Thaumiel | Watch her feed: she points out every breached SCP. |
+| **SCP-179** "Sauelsuesor" | Thaumiel | Watch the solar feed: she points toward every breached SCP. |
 | **SCP-122** "no more monstɘrs" | Thaumiel | Switch on the night light: nothing can hurt you for 30 s. (Its plaque in the world spells the title "no more monsters", since the font has no ɘ.) |
 | **SCP-3000** "Anantashesha" | Thaumiel | Take a dose of Y-909: it cures infections and anything else wrong with you. |
 

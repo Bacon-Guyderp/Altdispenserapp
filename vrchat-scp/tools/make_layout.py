@@ -1200,6 +1200,67 @@ def cups(tag, n, effect, label, color):
     return [stock("food", label, effect, "cup", color, tag) for _ in range(n)]
 
 
+# Canon behaviours, from each SCP's wiki article (scp-wiki.wikidot.com, CC BY-SA 3.0)
+CANON_DEFAULTS = dict(retaliates=False, killReset=False, freeRoam=False, lightFlee=False, auraGrows=False,
+                      invisible=False, stare=False, warns=False, touchHeals=False,
+                      lullTime=0.0, auraDps=0.0, auraRange=0.0, touchDamage=0)
+CANON = {
+    # a toddler who makes the people around her violent toward her; anyone who hurts her dies, and she heals at once
+    "053": dict(retaliates=True),
+    # Able: only death stops him, and he reforms in his coffin. Very fast.
+    "076": dict(killReset=True, _chase=5.5),
+    # needs no containment: Josie, SCP-999 and the eye pods roam the site
+    "529": dict(freeRoam=True),
+    "999": dict(freeRoam=True, touchHeals=True),
+    "131": dict(freeRoam=True, warns=True),
+    # a tiger whose psychic field makes it look like a harmless kitten; it plays with you, then kills you
+    "247": dict(_press="Escort (while subdued)", lullTime=90.0, _ai=2, _lethal=False,
+                _touchText="The kitten purrs and rubs its head against you."),
+    # a sudden bright light makes it flee
+    "280": dict(lightFlee=True),
+    # lives in your blind spots and darts at you
+    "372": dict(touchDamage=20, _ai=1, _behind=True, _touchText="Something lashes you from the edge of your vision. When you turn, nothing's there."),
+    # invisible except in infrared; its waves stop you sleeping until you collapse
+    "966": dict(invisible=True, auraDps=4.0, auraRange=10.0, _lethal=False,
+                _touchText="<color=#c0a0ff>Your eyes sting and your thoughts slur. You haven't slept in... how long?</color>"),
+    # not hostile and avoids people, but stay near him and disasters build until you're destroyed
+    "1440": dict(_press="Walk with him", auraDps=2.0, auraRange=6.0, auraGrows=True, _ai=3, _recon=1, _lethal=False,
+                 _touchText="<color=#ff9040>Lights burst, a pipe splits, the ceiling groans. Things keep going wrong near him.</color>",
+                 _followText="He nods and walks with you, keeping his distance. Lead him back to his cell, quickly."),
+    # its stare paralyses, then it bites and you turn to stone
+    "1013": dict(stare=True),
+    # spits tar at your face: the infection kills unless treated
+    "811": dict(_infects=True, _touchRange=3.5,
+                _touchText="SCP-811 spits a glob of black tar into your face. It burns. Get treated (SCP-500) before it spreads."),
+    # an affectionate little bear (its copies are the dangerous part)
+    "1048": dict(_press="Pick it up", touchHeals=True, _ai=2, _recon=1,
+                 _touchText="SCP-1048 hugs your leg. You feel a lot better.",
+                 _followText="SCP-1048 waves and toddles after you. Walk it back to its cell."),
+    # travels almost instantly between places
+    "4666": dict(_behind=True),
+}
+CANON_PROC = {
+    "053": "She is harmless. <b>Never hurt her</b>: anyone who does dies seconds later, and she heals at once. Press <b>Hold her hand</b> and walk her back to her room.",
+    "076": "Only death stops Able. Shoot him down (15 hits; he recovers between hits) and he crumbles, then reforms in his coffin. Run if you're alone.",
+    "529": "Needs no containment: she roams the site. Pet her if you like.",
+    "999": "Needs no containment: it roams the site and hugs anyone who's hurt or unhappy. Its hugs heal you. It loves candy.",
+    "131": "Needs no containment: they roam the site. Stay near them: they swarm your feet when something dangerous is close.",
+    "247": "It looks like a harmless kitten and it wants to play. <b>Don't stay near it</b>: after a while it kills. Holding SCP-148 shows you what it really is. 4 stun hits, then <b>Escort</b> while it's subdued.",
+    "280": "It hates light. A muzzle flash or SCP-978's camera flash sends it fleeing back into its dark cell.",
+    "372": "It hides in your blind spots and lashes out. Keep it in sight and press <b>Grab it</b>.",
+    "966": "Invisible unless it's right next to you. Being near one drains you (you can't sleep, you collapse). 4 stun hits, then <b>Escort</b> while it's subdued.",
+    "1440": "He means no harm and avoids people, but the longer you stay near him the worse things get. Press <b>Walk with him</b>, lead him home fast, and step away.",
+    "1013": "<b>Don't meet its eyes</b>: you'll be paralysed while it comes for you. 3 hits, then <b>Escort</b> while it's subdued.",
+    "811": "She spits tar from a few metres away: it infects (take SCP-500). 6 hits, then <b>Escort</b> while she's subdued.",
+    "1048": "It's affectionate and its hugs make you feel better. Press <b>Pick it up</b> and walk it back to its cell.",
+    "4666": "It crosses the site almost instantly and turns up right behind people. It heals between hits: 14 hits with rifles or shotguns, then <b>Escort</b> while it's down. Never alone.",
+    "330": "Does not breach. Take two pieces at most. A third takes both your hands.",
+    "140": "Keep away from it: stand next to it too long and you'll bleed into it, writing new history.",
+    "261": "Does not breach. Use it slowly: rushing it makes it vend dangerous things.",
+    "085": "Does not breach. Say hello: she answers by drawing and writing.",
+    "179": "Watch the solar feed: SCP-179 points toward every breached SCP.",
+}
+
 OBJ_FUNC = {
     "294": dict(omode="dispenser", tray=(-0.12, 0.5, 0.6), press="Look at the machine", pool=
                 cups("coffee", 2, "speed", "a cup of coffee from SCP-294", "#4a2c18")
@@ -1227,7 +1288,6 @@ OBJ_FUNC = {
         stock("", level=1, type_="keycard"), stock("", level=2, type_="keycard")]),
     "012": dict(omode="compel", hazard=(0, 0, 0), hrange=2.2),
     "2295": dict(omode="heal"),
-    "085": dict(omode="tracker", press="Ask Cassy where the SCPs are"),
     "079": dict(omode="ai"),
     "1981": dict(omode="tv", press="Play / stop the tape", video="https://www.youtube.com/watch?v=veFiFo7vBSU"),
     "002": dict(omode="pod", hazard=(0, 0, 1.55), hrange=0.9),
@@ -1266,7 +1326,6 @@ OBJ_PROC = {
     "1162": "Reach in for a random object. Whatever you are holding disappears in exchange.",
     "012": "Do not stand next to it: you are compelled to finish it, and it kills in seconds. View it through the window.",
     "2295": "Press it: it cures the Pestilence (SCP-049) and anything else wrong with you.",
-    "085": "Ask Cassy: she draws where every breached SCP is right now.",
     "079": "Talking to it is risky: it may lock you in its cell, or open another SCP's cell.",
     "1981": "Play the tape. Watch it to the end and you will be shaken (slowed) for a while.",
     "002": "Never step through its door.",
@@ -1327,7 +1386,7 @@ for sid, (cid, side, x0, z0, x1, z1, zone) in zip(WING_ORDER, wing_cells):
         obs = (x0, z0, x0 + OBS_DEPTH, z1); x0 += OBS_DEPTH
     cr.update(x0=x0, z0=z0, x1=x1, z1=z1)
     room(cid + "_obs", f"SCP-{sid} Observation", zone, *obs, h=cr["h"])
-    proc = OBJ_PROC.get(sid, proc)
+    proc = CANON_PROC.get(sid, OBJ_PROC.get(sid, proc))
     rooms[room_index[cid]]["name"] = f"SCP-{sid} Containment Cell"
     cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
     s = dict(id=sid, kind=beh["kind"], cls=cls, title=title, room=cid, x=cx, z=cz, yaw=FACE_YAW[side],
@@ -1339,6 +1398,10 @@ for sid, (cid, side, x0, z0, x1, z1, zone) in zip(WING_ORDER, wing_cells):
              touchRange=beh.get("touch_range", 1.3), sight=True, weapon=beh.get("weapon", "stungun"),
              touchText=beh.get("touch", ""), death=beh.get("death", ""), followText=beh.get("follow", ""),
              voice=beh.get("voice", "sting"), wing=side, fx=beh.get("fx", ""), video="")
+    canon = dict(CANON_DEFAULTS); canon.update(CANON.get(sid, {}))
+    for k, v in canon.items():
+        if k.startswith("_"): s[k[1:]] = v      # overrides of the usual fields (chase, touch text, ...)
+        else: s[k] = v
     f = OBJ_FUNC.get(sid)
     if f:
         if "press" in f:
@@ -1986,6 +2049,13 @@ for p in props:
 for s in scps:
     if not any(o["scp"] == s["id"] for o in openings) and s["breach"]:
         fail(f"SCP-{s['id']} has no cell door")
+
+# canon behaviours for every SCP, including the ones with their own scripts (999, 131, ...)
+for sc in scps:
+    for k, v in CANON_DEFAULTS.items(): sc.setdefault(k, v)
+    for k, v in CANON.get(sc["id"], {}).items():
+        if not k.startswith("_"): sc[k] = v
+    if sc["id"] in CANON_PROC: sc["proc"] = CANON_PROC[sc["id"]]
 
 layout = dict(rooms=rooms, openings=openings, props=props, scps=scps,
               navX=[n[0] for n in nodes], navZ=[n[1] for n in nodes], navRoom=node_room,

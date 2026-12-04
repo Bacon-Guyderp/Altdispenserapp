@@ -41,6 +41,7 @@ public static class SCPWorldBuilder
         // east-wing SCPs: model, and behaviour (generic SCPEntity) or lines (SCPObject)
         public Part[] model; public string press, weapon, touchText, death, followText, voice; public string[] lines;
         public int mode, ai, recon, hp; public bool lethal, regen, sight, infects, behind; public float chase, wander, sense, touchRange;
+        public bool retaliates, killReset, freeRoam, lightFlee, auraGrows, invisible, stare, warns, touchHeals; public float lullTime, auraDps, auraRange; public int touchDamage;
         // in-cell SCPs (SCPObject): what they do
         public string video, fx;
         public int omode, maxTakes; public bool swap; public float hrange; public float[] tray, hazard, outside;
@@ -779,6 +780,20 @@ public static class SCPWorldBuilder
             e.deathCause = s.death;
             e.followText = s.followText;
         }
+        // canon behaviours (any kind)
+        e.retaliates = s.retaliates;
+        e.killReset = s.killReset;
+        e.freeRoam = s.freeRoam;
+        e.lightFlee = s.lightFlee;
+        e.lullTime = s.lullTime;
+        e.touchDamage = s.touchDamage;
+        e.auraDps = s.auraDps;
+        e.auraRange = s.auraRange;
+        e.auraGrows = s.auraGrows;
+        e.invisible = s.invisible;
+        e.stare = s.stare;
+        e.warns = s.warns;
+        e.touchHeals = s.touchHeals;
         if (generic)
         {
             float top = imported != null ? modelTop : ModelTop(s);

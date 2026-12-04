@@ -55,6 +55,23 @@ public class SCPEntity : UdonSharpBehaviour
     public string weapon = "stungun";       // what subdues it: stungun | extinguisher
     public string touchText = "", deathCause = "", followText = "";
 
+    // canon behaviours (from each SCP's wiki article)
+    public bool retaliates;                 // SCP-053: whoever hurts her dies seconds later
+    public bool killReset;                  // SCP-076: only death stops it, and it reforms in its coffin
+    public bool freeRoam;                   // SCP-529, 999, 131: need no containment and wander the site
+    public float lullTime;                  // SCP-247: seems a harmless kitten; kills after this long close by
+    public bool lightFlee;                  // SCP-280: a sudden bright light (gunfire) sends it back into its dark cell
+    public int touchDamage;                 // SCP-372: a hit that hurts instead of killing
+    public float auraDps, auraRange;        // SCP-966 (sleep loss), SCP-1440 (escalating disasters)
+    public bool auraGrows;                  // SCP-1440: the longer you stay near, the worse it gets
+    public bool invisible;                  // SCP-966: only visible in infrared (you glimpse it up close)
+    public bool stare;                      // SCP-1013: eye contact paralyses
+    public bool warns;                      // SCP-131: swarms your feet when something dangerous is near
+    public bool touchHeals;                 // SCP-999 (and 1048): its hug patches you up
+    private float _lull, _auraAcc, _auraNear, _nextStare, _nextWarn;
+    private Renderer[] _renderers;
+    private bool _shown = true;
+
     [UdonSynced] public int state;
     [UdonSynced] public Vector3 netPos;
     [UdonSynced] public float netYaw;
@@ -90,11 +107,12 @@ public class SCPEntity : UdonSharpBehaviour
         _path = new int[256];
         _players = new VRCPlayerApi[100];
         if (visual != null) { _visualBase = visual.localPosition; _visualScale = visual.localScale; }
+        if (invisible && visual != null) _renderers = visual.GetComponentsInChildren<Renderer>();
         _lastPos = transform.position;
         _lastYaw = transform.eulerAngles.y;
         if (Networking.IsOwner(gameObject))
         {
-            state = CONTAINED;
+            state = freeRoam ? BREACHED : CONTAINED;
             hp = MaxHp();
             transform.SetPositionAndRotation(homePos, Quaternion.Euler(0f, homeYaw, 0f));
             netPos = homePos;
@@ -116,9 +134,9 @@ public class SCPEntity : UdonSharpBehaviour
 
     public string Name() { return "SCP-" + scpId; }
 
-    public bool IsBreached() { return state != CONTAINED; }
+    public bool IsBreached() { return state != CONTAINED && !(freeRoam && state != FOLLOWING); }
 
-    public bool IsHostile() { return kind == KGEN ? lethal : (kind != K999 && kind != K131); }
+    public bool IsHostile() { return kind == KGEN ? (lethal || lullTime > 0f || auraDps > 0f || touchDamage > 0) : (kind != K999 && kind != K131); }
 
     private bool IsStatue() { return kind == K173 || (kind == KGEN && aiMode == AI_STATUE); }
 
@@ -134,6 +152,7 @@ public class SCPEntity : UdonSharpBehaviour
 
     public string StateText()
     {
+        if (freeRoam) return "<color=#5fe35f>FREE TO ROAM</color> <size=70%>(no containment needed)</size>";
         if (state == CONTAINED) return "<color=#5fe35f>CONTAINED</color>";
         if (state == STUNNED)
         {
@@ -157,7 +176,7 @@ public class SCPEntity : UdonSharpBehaviour
 
     public void Breach()
     {
-        if (state != CONTAINED) return;
+        if (state != CONTAINED || freeRoam) return;
         TakeOwner();
         state = BREACHED;
         roused = false;
@@ -190,6 +209,7 @@ public class SCPEntity : UdonSharpBehaviour
         if (cellDoors != null)
             for (int i = 0; i < cellDoors.Length; i++)
                 if (cellDoors[i] != null) cellDoors[i].SetOpen(false);
+        if (freeRoam) { state = BREACHED; return; }       // home again, and free to wander off
         if (facility != null && how != "")
             facility.Announce("<color=#5fe35f>RECONTAINED</color>: " + Name() + " " + how + ".");
     }
@@ -319,7 +339,9 @@ public class SCPEntity : UdonSharpBehaviour
     /// <summary>A bullet hit (hits = how hard the gun hits). Guns wear down the same SCPs a stun gun does.</summary>
     public void ShotByGun(SCPPlayer p, int hits)
     {
+        if (Retaliate(p)) return;
         if (state == CONTAINED) return;
+        if (lightFlee) { Recontain("fled the muzzle flash back into its dark cell"); return; }
         bool works = (kind == KGEN && reconMode == R_SUBDUE && weapon == "stungun") || kind == K049 || kind == K682 || kind == K939;
         if (!works)
         {
@@ -340,7 +362,9 @@ public class SCPEntity : UdonSharpBehaviour
     /// <summary>A hit from a stun gun or fire extinguisher, fired by the local player.</summary>
     public void ShotWith(SCPPlayer p, string w)
     {
+        if (Retaliate(p)) return;
         if (state == CONTAINED) return;
+        if (lightFlee && w == "stungun") { Recontain("fled the flash back into its dark cell"); return; }
         if (kind == KGEN)
         {
             if (reconMode != R_SUBDUE) { Tell("No effect on " + Name() + "."); return; }
@@ -362,11 +386,31 @@ public class SCPEntity : UdonSharpBehaviour
         else if (kind == K939) Tell(left > 0 ? "Hit! SCP-939 " + left + " / 6" : "SCP-939 is stunned for a few seconds.");
     }
 
+    /// <summary>SCP-053: attack her and your heart gives out. She heals at once.</summary>
+    private bool Retaliate(SCPPlayer p)
+    {
+        if (!retaliates) return false;
+        if (p != null) p.Die(Name() + " (your heart stopped seconds after you hurt her)");
+        return true;
+    }
+
+    /// <summary>A sudden flash (SCP-978's camera) near an SCP that fears light.</summary>
+    public void Flash()
+    {
+        if (!lightFlee || state == CONTAINED || freeRoam) return;
+        Recontain("fled the camera flash back into its dark cell");
+    }
+
     public void NetHit()
     {
         if (state == CONTAINED || state == STUNNED) return;
         if (kind != K049 && kind != K682 && kind != K939 && !(kind == KGEN && reconMode == R_SUBDUE)) return;
         hp--;
+        if (hp <= 0 && killReset)
+        {
+            Recontain("was killed. Its body crumbles and it begins to reform inside its coffin");
+            return;
+        }
         if (hp <= 0)
         {
             hp = 0;
@@ -454,6 +498,7 @@ public class SCPEntity : UdonSharpBehaviour
         }
         LocalChecks();
         Animate();
+        UpdateVisibility();
         if (Time.time > _nextLabel || _shownState != state)
         {
             _nextLabel = Time.time + 1f;
@@ -522,23 +567,124 @@ public class SCPEntity : UdonSharpBehaviour
                 if (st == BREACHED && dist < 1.6f) p.Die("SCP-939");
                 break;
             case KGEN:
+                if (st == BREACHED) CanonChecks(p, lp, me, dist);
                 if (st != BREACHED || (aiMode == AI_STATUE && observed) || dist >= touchRange) break;
+                if (lullTime > 0f) break;                     // SCP-247 handles its own touch
+                if (touchDamage > 0)
+                {
+                    if (Time.time > _touchCooldown) { _touchCooldown = Time.time + 2.5f; p.Damage(touchDamage, Name()); if (touchText != "") p.ShowFor(touchText, 3f); }
+                    break;
+                }
                 if (lethal && infects) p.InfectWith(Name(), touchText != "" ? touchText : Name() + " touched you. You're infected.");
                 else if (lethal) p.Die(deathCause != "" ? deathCause : Name());
                 else if (touchText != "" && Time.time > _touchCooldown)
                 {
                     _touchCooldown = Time.time + 12f;
                     p.ShowFor(touchText, 5f);
+                    if (touchHeals) p.HealHp();
                 }
                 break;
             case K999:
                 if (dist < 1.5f && Time.time > _touchCooldown)
                 {
                     _touchCooldown = Time.time + 15f;
-                    p.Show("SCP-999 hugs you. You can't stop laughing!\n<size=70%>(You feel happier.)</size>");
+                    p.HealHp();
+                    p.Show("SCP-999 hugs you. You can't stop laughing!\n<size=70%>(You feel happier, and your wounds don't hurt any more.)</size>");
                 }
                 break;
+            case K131:
+                if (dist < 4f) WarnOfDanger(p, me);
+                break;
         }
+    }
+
+    /// <summary>Per-player canon effects of a generic SCP that's loose (or that you walked in on).</summary>
+    private void CanonChecks(SCPPlayer p, VRCPlayerApi lp, Vector3 me, float dist)
+    {
+        float dt = Time.deltaTime;
+        // SCP-247: its psychic field says "harmless kitten" while it plays with you... then it kills
+        if (lullTime > 0f)
+        {
+            if (dist < 2.5f)
+            {
+                bool clear = p.Shielded();                 // SCP-148 blocks the field
+                _lull += dt * (clear ? 3f : 1f);
+                if (_lull >= lullTime) { _lull = 0f; p.Die(deathCause != "" ? deathCause : Name()); return; }
+                if (Time.time > _touchCooldown)
+                {
+                    _touchCooldown = Time.time + 10f;
+                    p.ShowFor(clear ? "<color=#ff6060>Through SCP-148's quiet you see it as it is: a full-grown tiger, sizing you up. Get away from it!</color>"
+                                    : (touchText != "" ? touchText : Name() + " purrs.") + "\n<size=70%>It's so sweet. Surely it's harmless.</size>", 4f);
+                }
+            }
+            else if (dist > 6f) _lull = 0f;
+        }
+        // SCP-966 (sleep loss) and SCP-1440 (bad luck): hurts while you're close
+        if (auraDps > 0f)
+        {
+            if (dist < auraRange)
+            {
+                _auraNear += dt;
+                float rate = auraDps * (auraGrows ? 1f + _auraNear / 8f : 1f);
+                _auraAcc += rate * dt;
+                if (_auraAcc >= 1f)
+                {
+                    int n = (int)_auraAcc;
+                    _auraAcc -= n;
+                    p.Damage(n, deathCause != "" ? deathCause : Name());
+                }
+                if (Time.time > _touchCooldown && touchText != "") { _touchCooldown = Time.time + 8f; p.ShowFor(touchText, 4f); }
+            }
+            else { _auraNear = 0f; _auraAcc = 0f; }
+        }
+        // SCP-1013: meet its eyes and you're paralysed
+        if (stare && dist < 25f && Time.time > _nextStare)
+        {
+            VRCPlayerApi.TrackingData head = lp.GetTrackingData(VRCPlayerApi.TrackingDataType.Head);
+            Vector3 eye = (face != null ? face.position : transform.position + Vector3.up);
+            Vector3 to = eye - head.position;
+            Vector3 back = -to; back.y = 0f;
+            if (Vector3.Angle(head.rotation * Vector3.forward, to) < 15f && Vector3.Dot(transform.forward, back.normalized) > 0.4f && LineClear(head.position, eye))
+            {
+                _nextStare = Time.time + 20f;
+                p.Sleep(8f);
+                p.ShowFor("<color=#ff6060>You met " + Name() + "'s eyes. You can't move.</color>", 6f);
+            }
+        }
+    }
+
+    /// <summary>SCP-131: the eye pods swarm your feet when a dangerous SCP is close to you.</summary>
+    private void WarnOfDanger(SCPPlayer p, Vector3 me)
+    {
+        if (Time.time < _nextWarn || facility == null || facility.entities == null) return;
+        _nextWarn = Time.time + 1f;
+        for (int i = 0; i < facility.entities.Length; i++)
+        {
+            SCPEntity e = facility.entities[i];
+            if (e == null || e == this || !e.IsBreached() || !e.IsHostile()) continue;
+            Vector3 d = e.transform.position - me;
+            if (d.magnitude > 14f) continue;
+            _nextWarn = Time.time + 10f;
+            p.ShowFor("<color=#ffd040>SCP-131 spins around your feet, squeaking frantically. Something dangerous is close: " + e.Name() + ".</color>", 4f);
+            return;
+        }
+    }
+
+    /// <summary>SCP-966: only seen in infrared. With bare eyes you glimpse it up close, or for a flicker.</summary>
+    private void UpdateVisibility()
+    {
+        if (!invisible || _renderers == null) return;
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        bool show = false;
+        if (lp != null)
+        {
+            Vector3 d = lp.GetPosition() - transform.position;
+            show = d.magnitude < 2.2f || Random.value < 0.004f;
+        }
+        if (show == _shown) return;
+        _shown = show;
+        for (int i = 0; i < _renderers.Length; i++)
+            if (_renderers[i] != null) _renderers[i].enabled = show;
     }
 
     /// <summary>
@@ -951,6 +1097,7 @@ public class SCPEntity : UdonSharpBehaviour
             default:
             {
                 if (lethal && Time.time < _stateEnd) return;
+                if (appearsBehind && TryAppearBehind()) return;
                 VRCPlayerApi t = NearestPlayer(senseRange, needsSight);
                 if (t != null) { SetGoal(t.GetPosition(), false); _speed = chaseSpeed; }
                 else { Wander(); _speed = wanderSpeed; }

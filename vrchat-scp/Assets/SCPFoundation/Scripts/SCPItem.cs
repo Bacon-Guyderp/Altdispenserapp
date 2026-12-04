@@ -175,6 +175,15 @@ public class SCPItem : UdonSharpBehaviour
             p.Die("SCP-895 (it disrupted the photo, and you)");
             return;
         }
+        // the flash: SCP-280 can't stand a sudden bright light
+        if (facility != null && facility.entities != null)
+            for (int i = 0; i < facility.entities.Length; i++)
+            {
+                SCPEntity e = facility.entities[i];
+                if (e == null || !e.lightFlee) continue;
+                Vector3 te = e.transform.position + Vector3.up - transform.position;
+                if (te.magnitude < 15f && Vector3.Angle(transform.forward, te) < 30f) e.Flash();
+            }
         VRCPlayerApi[] all = new VRCPlayerApi[100];
         VRCPlayerApi.GetPlayers(all);
         int n = VRCPlayerApi.GetPlayerCount();
