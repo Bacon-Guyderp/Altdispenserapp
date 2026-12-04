@@ -1,6 +1,22 @@
 {
  "models": [
   {
+   "id": "035",
+   "name": "SCP-035 Victim",
+   "author": "Undertow Games (SCP - Containment Breach), uploaded by ThatJamGuy",
+   "user": "ThatJamGuy",
+   "license": "CC BY-SA 3.0",
+   "url": "https://sketchfab.com/3d-models/scp-035-victim-bdcc1567be69492694c621dc505da419"
+  },
+  {
+   "id": "049",
+   "name": "SCP-049",
+   "author": "Undertow Games (SCP - Containment Breach), uploaded by ThatJamGuy",
+   "user": "ThatJamGuy",
+   "license": "CC BY-SA 3.0",
+   "url": "https://sketchfab.com/3d-models/scp-049-4e55f9971a2143f19cc7683ecfb91222"
+  },
+  {
    "id": "066",
    "name": "SCP-066",
    "author": "ELCartoonCat",
@@ -17,12 +33,28 @@
    "url": "https://sketchfab.com/3d-models/scp-076-2e2c52f76db445dcab3a475139eaf42a"
   },
   {
+   "id": "079",
+   "name": "SCP-079",
+   "author": "Undertow Games (SCP - Containment Breach), uploaded by Mr Cheese",
+   "user": "11122333",
+   "license": "CC BY-SA 3.0",
+   "url": "https://sketchfab.com/3d-models/scp-079-7bcd8caed88040a696589a8f1b1d34e7"
+  },
+  {
    "id": "096",
    "name": "SCP-096",
    "author": "Mm123",
    "user": "Mm123",
    "license": "CC BY-SA 4.0",
    "url": "https://sketchfab.com/3d-models/scp-096-7074212c3ba54d0d959c48c55b8fefce"
+  },
+  {
+   "id": "106",
+   "name": "SCP-106",
+   "author": "Undertow Games (SCP - Containment Breach), uploaded by ThatJamGuy",
+   "user": "ThatJamGuy",
+   "license": "CC BY-SA 3.0",
+   "url": "https://sketchfab.com/3d-models/scp-106-21296abb0a224acea2bce6cdd6005289"
   },
   {
    "id": "131",
@@ -49,6 +81,22 @@
    "url": "https://sketchfab.com/3d-models/scp-294-the-coffee-machine-e77649f939274487b9ede76908a2f1bf"
   },
   {
+   "id": "330",
+   "name": "SCP-330 (SCP: Containment Breach)",
+   "author": "Undertow Games (SCP - Containment Breach), uploaded by masonloves2eat096shy",
+   "user": "masonloves2eat096shy",
+   "license": "CC BY-SA 3.0",
+   "url": "https://sketchfab.com/3d-models/scp-330-scp-containment-breach-9729795a0afe4558b93ccff9fe51d3ea"
+  },
+  {
+   "id": "372",
+   "name": "SCP-372",
+   "author": "Undertow Games (SCP - Containment Breach), uploaded by Edward Johnson 3",
+   "user": "sirenhead1929",
+   "license": "CC BY-SA 3.0",
+   "url": "https://sketchfab.com/3d-models/scp-372-05d38f84336c40dca1b2822bd29d4ed3"
+  },
+  {
    "id": "650",
    "name": "Faceless SCP-650",
    "author": "Logan_12352u",
@@ -73,6 +121,14 @@
    "url": "https://sketchfab.com/3d-models/scp-939-53-cb9bf2d00115472b99f6b26c01dac8bf"
   },
   {
+   "id": "966",
+   "name": "SCP-966",
+   "author": "Undertow Games (SCP - Containment Breach), uploaded by ThatJamGuy",
+   "user": "ThatJamGuy",
+   "license": "CC BY-SA 3.0",
+   "url": "https://sketchfab.com/3d-models/scp-966-6887eeb2cafc4d04891ca38717ee456e"
+  },
+  {
    "id": "999",
    "name": "SCP-999 - The Tickle Monster",
    "author": "Toustik",
@@ -87,6 +143,14 @@
    "user": "toro_ardido_modelos_3d",
    "license": "CC BY 4.0",
    "url": "https://sketchfab.com/3d-models/scp-1000-b5cdd18e675b402d92434f3d23e5b209"
+  },
+  {
+   "id": "1048",
+   "name": "SCP-1048",
+   "author": "Undertow Games (SCP - Containment Breach), uploaded by Maxime66410",
+   "user": "Maxime66410",
+   "license": "CC BY-SA 3.0",
+   "url": "https://sketchfab.com/3d-models/scp-1048-c977066fe17e4e3fbd931bb7b277aea4"
   },
   {
    "id": "2295",

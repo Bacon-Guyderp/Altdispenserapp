@@ -920,9 +920,22 @@ public static class SCPWorldBuilder
         }
         var src = AssetDatabase.LoadAssetAtPath<GameObject>(path);
         if (src == null) return null;
+        // parts tagged "base" in layout.json (a desk, a pedestal) stay, and the model stands on them
+        float lift = 0f;
+        if (s.model != null && s.model.Any(p => p.tag == "base"))
+        {
+            var keep = s.model.Where(p => p.tag == "base").ToArray();
+            var saved = s.model;
+            s.model = keep;
+            lift = ModelTop(s);
+            BuildModel(s, v, rootT);
+            s.model = saved;
+            var eyes = rootT.Find("Eyes");
+            if (eyes != null) Object.DestroyImmediate(eyes.gameObject);
+        }
         var go = Object.Instantiate(src, v, false);
         go.name = "Model";
-        go.transform.localPosition = Vector3.zero;
+        go.transform.localPosition = new Vector3(0, lift, 0);
         foreach (var c in go.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
         foreach (var an in go.GetComponentsInChildren<Animator>()) Object.DestroyImmediate(an);
         foreach (var r in go.GetComponentsInChildren<Renderer>())

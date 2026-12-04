@@ -286,7 +286,7 @@ attribution.
 
 ### 3D models
 
-15 SCPs use downloaded 3D models from Sketchfab, in `Assets/SCPFoundation/Models/`. Each one
+23 SCPs use downloaded 3D models from Sketchfab, in `Assets/SCPFoundation/Models/`. Each one
 was rescaled to metres, given its feet at 0 and its front on +z, reduced to 12,000 triangles or
 fewer with textures of 1024 px or smaller, and baked into a single static mesh for Quest. **Build
 Facility** uses `Models/SCP-<id>.fbx` whenever it exists, and draws it with the `SCP/Model` shader
@@ -295,25 +295,37 @@ lobby credits board lists these too.
 
 | SCP | Model | Author | License |
 |---|---|---|---|
+| SCP-035 | [SCP-035 Victim](https://sketchfab.com/3d-models/scp-035-victim-bdcc1567be69492694c621dc505da419) | Undertow Games (SCP - Containment Breach), uploaded by ThatJamGuy | CC BY-SA 3.0 |
+| SCP-049 | [SCP-049](https://sketchfab.com/3d-models/scp-049-4e55f9971a2143f19cc7683ecfb91222) | Undertow Games (SCP - Containment Breach), uploaded by ThatJamGuy | CC BY-SA 3.0 |
 | SCP-066 | [SCP-066](https://sketchfab.com/3d-models/scp-066-f512b9f42ab547f683dad26de943ca4b) | ELCartoonCat | CC BY 4.0 |
 | SCP-076 | [scp_076](https://sketchfab.com/3d-models/scp-076-2e2c52f76db445dcab3a475139eaf42a) | lenargenitno | CC BY 4.0 |
+| SCP-079 | [SCP-079](https://sketchfab.com/3d-models/scp-079-7bcd8caed88040a696589a8f1b1d34e7) | Undertow Games (SCP - Containment Breach), uploaded by Mr Cheese | CC BY-SA 3.0 |
 | SCP-096 | [SCP-096](https://sketchfab.com/3d-models/scp-096-7074212c3ba54d0d959c48c55b8fefce) | Mm123 | CC BY-SA 4.0 |
+| SCP-106 | [SCP-106](https://sketchfab.com/3d-models/scp-106-21296abb0a224acea2bce6cdd6005289) | Undertow Games (SCP - Containment Breach), uploaded by ThatJamGuy | CC BY-SA 3.0 |
 | SCP-131 | [SCP-131-B (Not Rigged)](https://sketchfab.com/3d-models/scp-131-b-not-rigged-a95a4403af3c47ce80c89bb91d8ecfd0) | rosytoonz | CC BY 4.0 |
 | SCP-173 | [scp173](https://sketchfab.com/3d-models/scp173-f4b07b7f40454d3f8c2b719a40a4a46b) | popop | CC BY 4.0 |
 | SCP-294 | [SCP-294 "The Coffee Machine"](https://sketchfab.com/3d-models/scp-294-the-coffee-machine-e77649f939274487b9ede76908a2f1bf) | Anquietas System | CC BY 4.0 |
+| SCP-330 | [SCP-330 (SCP: Containment Breach)](https://sketchfab.com/3d-models/scp-330-scp-containment-breach-9729795a0afe4558b93ccff9fe51d3ea) | Undertow Games (SCP - Containment Breach), uploaded by masonloves2eat096shy | CC BY-SA 3.0 |
+| SCP-372 | [SCP-372](https://sketchfab.com/3d-models/scp-372-05d38f84336c40dca1b2822bd29d4ed3) | Undertow Games (SCP - Containment Breach), uploaded by Edward Johnson 3 | CC BY-SA 3.0 |
 | SCP-650 | [Faceless SCP-650](https://sketchfab.com/3d-models/faceless-scp-650-2d7a6c9301684a13a126c6351f7b49d8) | Logan_12352u | CC BY 4.0 |
 | SCP-682 | [SCP-682 low-poly style](https://sketchfab.com/3d-models/scp-682-low-poly-style-e40059dbf3334081a1577602b8d98335) | CommunicationNode | CC BY-SA 4.0 |
 | SCP-939 | [SCP-939-53](https://sketchfab.com/3d-models/scp-939-53-cb9bf2d00115472b99f6b26c01dac8bf) | Yanez Designs | CC BY 4.0 |
+| SCP-966 | [SCP-966](https://sketchfab.com/3d-models/scp-966-6887eeb2cafc4d04891ca38717ee456e) | Undertow Games (SCP - Containment Breach), uploaded by ThatJamGuy | CC BY-SA 3.0 |
 | SCP-999 | [SCP-999 - The Tickle Monster](https://sketchfab.com/3d-models/scp-999-the-tickle-monster-d3476f1b07584ed2a267dc694c5fb61c) | Toustik | CC BY 4.0 |
 | SCP-1000 | [Scp 1000](https://sketchfab.com/3d-models/scp-1000-b5cdd18e675b402d92434f3d23e5b209) | toro ardido modelos 3d | CC BY 4.0 |
+| SCP-1048 | [SCP-1048](https://sketchfab.com/3d-models/scp-1048-c977066fe17e4e3fbd931bb7b277aea4) | Undertow Games (SCP - Containment Breach), uploaded by Maxime66410 | CC BY-SA 3.0 |
 | SCP-2295 | [SCP 2295](https://sketchfab.com/3d-models/scp-2295-048dc99c156c4522910415a3bb2e1511) | Parafuzzo | CC BY 4.0 |
 | SCP-2845 | [SCP-2845 - The Deer God](https://sketchfab.com/3d-models/scp-2845-the-deer-god-498a8d0af9d94ae18d51c6ce9861c343) | Yni Viar | CC BY-SA 4.0 |
 | SCP-3000 | [SCP-3000 ( H&H ) / ( Rig + Animation )](https://sketchfab.com/3d-models/scp-3000-hh-rig-animation-f46eec85aef948d29c0f2b65ea992ed1) | Hank657 | CC BY 4.0 |
 | SCP-3199 | [Scp 3199](https://sketchfab.com/3d-models/scp-3199-82c82a95d52f4f38b438e2714949c6d5) | Pepeelgrillo2842 | CC BY 4.0 |
 
-The CC BY-SA models are shared under the same license here. Every other SCP is still built from
-primitives, either because no suitably licensed original model was found, because the models
-that exist are ripped from games, or because the SCP is a small item. SCP-173's model is an
+Eight of them come from the game **SCP – Containment Breach** by Undertow Games, which is
+released under CC BY-SA 3.0. The CC BY-SA models are shared under the same license here.
+Models from SCP: Secret Laboratory are not used: Northwood Studios hasn't released them under an
+open license. Where a cell's desk or pedestal is tagged `base` in `make_layout.py`, it stays and the
+model stands on it. Every other SCP is still built from
+primitives, either because no openly licensed model was found, because the ones that exist
+don't fit (wrong look, no visible effect), or because the SCP is a small item. SCP-173's model is an
 original fan interpretation; **the well-known sculpture photo is not used**, since that artwork isn't
 under the CC license. The plaque texts and procedures
 are written fresh for this world, the layout is original, and every sound is synthesized.
