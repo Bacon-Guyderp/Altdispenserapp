@@ -1569,7 +1569,14 @@ def mansion_lines():
         if p[0] == "E": ei += 1
         v, speed, pitch, rate, kind = WING4_VOICES[voice]
         filt = AREA_FILTERS[kind].replace("{v:.3f}", f"{1.8 * SKELETON_BOOST:.3f}")
-        yield (name, v, speed, pitch, text, f"asetrate=16000*{rate},aresample=22050," + filt)
+        yield (name, v, speed, pitch, text, f"asetrate=16000*{rate},aresample=22050," + filt + "," + MANSION_TRIM)
+
+
+# Rattlebone Manor has ~10 hours of lines: trim the silence espeak leaves before and after each line, and shorten
+# any pause longer than a quarter of a second (no words are lost; it's ~15% shorter, so ~15% smaller everywhere)
+MANSION_TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+                "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+                "silenceremove=stop_periods=-1:stop_duration=0.25:stop_threshold=-45dB")
 
 
 def _render_one(args):
@@ -1577,8 +1584,13 @@ def _render_one(args):
     wav = os.path.join(tmp, name.replace("/", "_") + ".wav")
     subprocess.run(["espeak-ng", "-v", voice, "-s", str(speed), "-p", str(pitch), "-w", wav, text], check=True)
     out = os.path.join(OUT, name + ".ogg")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", filt + ",apad=pad_dur=0.25",
-                    "-ac", "1", "-c:a", "libvorbis", "-q:a", "4", out], check=True)
+    if name.startswith("Mansion/"):
+        # the manor's lines: speech at 16 kHz, more compression (Unity re-encodes them smaller still: FirAudioImport)
+        enc, pad = ["-ar", "16000", "-c:a", "libvorbis", "-q:a", "1"], 0.1
+    else:
+        enc, pad = ["-c:a", "libvorbis", "-q:a", "4"], 0.25
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", filt + f",apad=pad_dur={pad}",
+                    "-ac", "1"] + enc + [out], check=True)
     os.remove(wav)
     return name
 

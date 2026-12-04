@@ -163,8 +163,10 @@ Rattlebone Manor is built to run on Quest as well as PC:
 * **Room-by-room sleeping:** each of the 569 rooms sleeps unless you're in it, or passing it in the corridor. That
   means its skeletons, gags, furniture, puzzle, game and secret door are switched off, so standing in a room only
   that room is drawn and about 25 scripts run.
-* **Smaller voices on Quest:** the voice lines import at 11 kHz there (16 kHz on PC), so the Android build stays well
-  under VRChat's 100 MB limit.
+* **Smaller voices on Quest:** there are about 5,800 voice lines (eight and a half hours). They're recorded with the
+  silence trimmed off, and on Quest they import as telephone-quality speech (8 kHz, Vorbis quality 0.1: about 63 MB in
+  all) where PC gets 16 kHz, so the Android build should come in under VRChat's 100 MB limit. Check the size the
+  VRChat SDK reports after an Android build; if it's over, lower `q.quality` in `Editor/FirAudioImport.cs` to 0.
 * **No realtime lights or shadows.** Fullbright materials with GPU instancing, ASTC textures on Android, static
   batching for everything that doesn't move, and a 220 m draw distance.
 * **Synced balls and pins never sleep,** so their sync is never lost.
@@ -182,10 +184,10 @@ To upload for Quest, switch the build target to Android (File > Build Settings) 
   * Run `python tools/mansion/gen.py` to write
   `Assets/FirHorror/Data/mansion.txt` (it also checks that every material, style, voice and routine exists, and
   that nothing mentions a tree).
-  * Then run `python tools/make_voices.py --mansion` to record the 2,845 lines into `Audio/Mansion/` and add their
+  * Then run `python tools/make_voices.py --mansion` to record the 5,845 lines into `Audio/Mansion/` and add their
     captions.
-  * Unity compresses these lines a little harder than the rest (FirAudioImport), so the world stays small enough to
-    upload.
+  * They're recorded with the silence trimmed off (15% shorter), at 16 kHz, and Unity compresses them harder than the
+    rest (FirAudioImport: 8 kHz on Quest), so the world stays small enough to upload.
 * **The textures:** `tools/mansion/make_textures.py` draws the manor's own (a skull damask, stripes,
   panelling, parquet, checker tiles, stone, slate and a neutral carpet). Then run `python tools/bake_textures.py`.
 * **The builder:** `Editor/FirMansion.cs` builds the house: grounds, floors, rooms, secret doors, the stair
@@ -707,7 +709,7 @@ restaurant sleeps like any other area when you're not in it (the synced night-sh
   marked static). They're also marked as occluders, so occlusion culling can be baked in Unity
   (Window > Rendering > Occlusion Culling > Bake) for a further gain.
 * **Audio loading.** The voice lines load in the background when first needed rather than all at start-up
-  (`Editor/FirAudioImport.cs`). Their quality is untouched, and sound effects and music keep Unity's defaults so
+  (`Editor/FirAudioImport.cs`). Sound effects and music keep Unity's defaults so
   scares are never late.
 
 ## The remaster

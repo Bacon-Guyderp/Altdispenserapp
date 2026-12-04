@@ -18,18 +18,19 @@ public class FirAudioImport : AssetPostprocessor
         var s = imp.defaultSampleSettings;
         s.loadType = AudioClipLoadType.CompressedInMemory;
         s.preloadAudioData = false;
-        // Rattlebone Manor's 1,700 voice lines: a little more compression, so the world stays small enough to upload (and
-        // fits on Quest). They're narrow-band speech already, so they don't sound any different.
+        // Rattlebone Manor's ~5,800 voice lines (about eight and a half hours): more compression, so the world stays small
+        // enough to upload. They're narrow-band robot speech already, so PC sounds no different.
         if (assetPath.StartsWith("Assets/FirHorror/Audio/Mansion/"))
         {
             s.compressionFormat = AudioCompressionFormat.Vorbis;
             s.quality = 0.3f;
             s.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate;
             s.sampleRateOverride = 16000;
-            // Quest: speech at 11 kHz and a bit more compression keeps the world well under the 100 MB Android limit
+            // Quest: telephone-quality speech (8 kHz, Vorbis's lowest useful setting: about 17 kbps), so all the voices
+            // come to about 63 MB and the world fits under the 100 MB Android limit
             var q = s;
-            q.quality = 0.2f;
-            q.sampleRateOverride = 11025;
+            q.quality = 0.1f;
+            q.sampleRateOverride = 8000;
             imp.SetOverrideSampleSettings("Android", q);
         }
         imp.defaultSampleSettings = s;
