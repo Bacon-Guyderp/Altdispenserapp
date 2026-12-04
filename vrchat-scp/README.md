@@ -286,9 +286,9 @@ attribution.
 
 ### 3D models
 
-27 SCPs use downloaded 3D models from Sketchfab, in `Assets/SCPFoundation/Models/`. Each one
+28 SCPs use downloaded 3D models from Sketchfab, in `Assets/SCPFoundation/Models/`. Each one
 was rescaled to metres, given its feet at 0 and its front on +z, reduced to 12,000 triangles or
-fewer with textures of 1024 px or smaller, and baked into a single static mesh for Quest. **Build
+fewer (SCP-2521: 16,000, its strands fused into one surface) with textures of 1024 px or smaller, and baked into a single static mesh for Quest. **Build
 Facility** uses `Models/SCP-<id>.fbx` whenever it exists, and draws it with the `SCP/Model` shader
 so it's lit like the rest of the site. Delete a file to go back to the primitive version. Pickups can have one too:
 `Models/Item-<shape>.fbx` replaces a food item of that shape (SCP-426's toast is `Item-toast.fbx`). The
@@ -321,6 +321,7 @@ lobby credits board lists these too.
 | SCP-1048 | [SCP-1048](https://sketchfab.com/3d-models/scp-1048-c977066fe17e4e3fbd931bb7b277aea4) | Undertow Games (SCP - Containment Breach), uploaded by Maxime66410 | CC BY-SA 3.0 |
 | SCP-1983 | [SCP](https://sketchfab.com/3d-models/scp-ea44add7acec4e2dbc906c9b1806b29a) | Cloudyfloat | CC BY 4.0 |
 | SCP-2295 | [SCP 2295](https://sketchfab.com/3d-models/scp-2295-048dc99c156c4522910415a3bb2e1511) | Parafuzzo | CC BY 4.0 |
+| SCP-2521 | [SCP-2521](https://sketchfab.com/3d-models/scp-2521-174d928814004fdab2994e89495758c9) + [Request](https://sketchfab.com/3d-models/request-401cf0dfe38c4400a60dca5b51698f90) | Marmar3 (sculpt), PedroValente (lighter version) | CC BY 4.0 |
 | SCP-2845 | [SCP-2845 - The Deer God](https://sketchfab.com/3d-models/scp-2845-the-deer-god-498a8d0af9d94ae18d51c6ce9861c343) | Yni Viar | CC BY-SA 4.0 |
 | SCP-3000 | [SCP-3000 ( H&H ) / ( Rig + Animation )](https://sketchfab.com/3d-models/scp-3000-hh-rig-animation-f46eec85aef948d29c0f2b65ea992ed1) | Hank657 | CC BY 4.0 |
 | SCP-3199 | [Scp 3199](https://sketchfab.com/3d-models/scp-3199-82c82a95d52f4f38b438e2714949c6d5) | Pepeelgrillo2842 | CC BY 4.0 |
