@@ -326,7 +326,7 @@ majority" of the game's assets under CC BY-SA 3.0, with some third-party excepti
 game's license.txt). The CC BY-SA models are shared under the same license here. Where a cell's desk or pedestal is tagged `base` in `make_layout.py`, it stays and the
 model stands on it. Every other SCP is still built from
 primitives, either because no openly licensed model was found, because the ones that exist
-don't fit (wrong look, no visible effect), or because the SCP is a small item. SCP-173's model is an
-original fan interpretation; **the well-known sculpture photo is not used**, since that artwork isn't
+don't fit (wrong look, no visible effect), or because the SCP is a small item. SCP-173's model is SCP: Secret
+Laboratory's own design; **the well-known sculpture photo is not used**, since that artwork isn't
 under the CC license. The plaque texts and procedures
 are written fresh for this world, the layout is original, and every sound is synthesized.
