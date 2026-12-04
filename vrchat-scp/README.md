@@ -310,7 +310,7 @@ lobby credits board lists these too.
 | SCP-372 | [SCP-372](https://sketchfab.com/3d-models/scp-372-05d38f84336c40dca1b2822bd29d4ed3) | Undertow Games (SCP - Containment Breach), uploaded by Edward Johnson 3 | CC BY-SA 3.0 |
 | SCP-650 | [Faceless SCP-650](https://sketchfab.com/3d-models/faceless-scp-650-2d7a6c9301684a13a126c6351f7b49d8) | Logan_12352u | CC BY 4.0 |
 | SCP-682 | [SCP-682 low-poly style](https://sketchfab.com/3d-models/scp-682-low-poly-style-e40059dbf3334081a1577602b8d98335) | CommunicationNode | CC BY-SA 4.0 |
-| SCP-939 | [[SCP:SL] SCP-939 Mesh & Tex & Anim remaster](https://sketchfab.com/3d-models/scpsl-scp-939-mesh-tex-anim-remaster-b484362c1f724ae38cb5ba6e5a70353f) | Northwood Studios (SCP: Secret Laboratory), uploaded by 啥啊这-劲啊 | CC BY-SA 3.0 |
+| SCP-939 | [SCP-939-53](https://sketchfab.com/3d-models/scp-939-53-cb9bf2d00115472b99f6b26c01dac8bf) | Yanez Designs | CC BY 4.0 |
 | SCP-966 | [SCP-966](https://sketchfab.com/3d-models/scp-966-6887eeb2cafc4d04891ca38717ee456e) | Undertow Games (SCP - Containment Breach), uploaded by ThatJamGuy | CC BY-SA 3.0 |
 | SCP-999 | [SCP-999 - The Tickle Monster](https://sketchfab.com/3d-models/scp-999-the-tickle-monster-d3476f1b07584ed2a267dc694c5fb61c) | Toustik | CC BY 4.0 |
 | SCP-1000 | [Scp 1000](https://sketchfab.com/3d-models/scp-1000-b5cdd18e675b402d92434f3d23e5b209) | toro ardido modelos 3d | CC BY 4.0 |
