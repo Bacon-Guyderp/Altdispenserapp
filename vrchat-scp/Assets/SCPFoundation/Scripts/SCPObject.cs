@@ -34,6 +34,9 @@ public class SCPObject : UdonSharpBehaviour
     public int mode;
     public string deathCause = "";
     public AudioSource sound;
+    public AudioSource music;           // songs that play when someone comes near (SCP-012)
+    public AudioClip[] musicClips;
+    public float musicRange = 6f;
 
     // dispensers
     public Transform[] pool;            // its stock (items and keycards), kept in a stash under the floor
@@ -53,7 +56,8 @@ public class SCPObject : UdonSharpBehaviour
 
     private int _takes, _last = -1;
     private float _nextPress, _armedUntil, _compel, _nextCheck, _playEnd, _playStart, _nextFlicker;
-    private bool _playing, _shaken;
+    private bool _playing, _shaken, _musicNear;
+    private int _lastSong = -1;
 
     private SCPPlayer Me() { return facility != null ? facility.player : null; }
 
@@ -289,6 +293,28 @@ public class SCPObject : UdonSharpBehaviour
         p.ShowFor(Head() + Line() + "\n<size=70%>You're standing in the corridor. Did you drop something?</size>", 6f);
     }
 
+    /// <summary>Walk up and a random song starts; another follows if you stay; walk away and it stops.</summary>
+    void UpdateMusic(Vector3 me)
+    {
+        Vector3 d = transform.position - me;
+        bool sameFloor = Mathf.Abs(d.y) < 3f;
+        d.y = 0f;
+        float dist = d.magnitude;
+        if (!_musicNear && sameFloor && dist < musicRange) { _musicNear = true; PlaySong(); }
+        else if (_musicNear && (!sameFloor || dist > musicRange + 1.5f)) { _musicNear = false; music.Stop(); }
+        else if (_musicNear && !music.isPlaying) PlaySong();
+    }
+
+    void PlaySong()
+    {
+        int n = musicClips.Length;
+        int i = Random.Range(0, n);
+        if (n > 1 && i == _lastSong) i = (i + 1 + Random.Range(0, n - 1)) % n;
+        _lastSong = i;
+        music.clip = musicClips[i];
+        music.Play();
+    }
+
     void Update()
     {
         if (mode == TV && _playing && screen != null)
@@ -302,8 +328,9 @@ public class SCPObject : UdonSharpBehaviour
         }
         if (Time.time < _nextCheck) return;
         _nextCheck = Time.time + 0.25f;
-        SCPPlayer p = Me();
         VRCPlayerApi lp = Networking.LocalPlayer;
+        if (music != null && musicClips != null && musicClips.Length > 0 && lp != null) UpdateMusic(lp.GetPosition());
+        SCPPlayer p = Me();
         if (p == null || lp == null || !p.CanBeHurt()) { _compel = 0f; return; }
         Vector3 me = lp.GetPosition();
 

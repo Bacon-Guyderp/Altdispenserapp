@@ -838,6 +838,19 @@ public static class SCPWorldBuilder
         o.hazardRange = s.hrange;
         o.sound = Audio(t.gameObject, s.omode == SCPObject.AI || s.omode == SCPObject.FEED ? "beep" : "click", 0.5f, 8f);
         InteractText(o, string.IsNullOrEmpty(s.press) ? "Inspect" : s.press, 3f);
+        // songs in Audio/<id>/ play when someone comes near
+        string musicDir = Root + "/Audio/" + s.id;
+        if (Directory.Exists(musicDir))
+        {
+            var songs = Directory.GetFiles(musicDir).Where(f => f.EndsWith(".mp3") || f.EndsWith(".ogg") || f.EndsWith(".wav")).OrderBy(f => f)
+                .Select(f => AssetDatabase.LoadAssetAtPath<AudioClip>(f.Replace('\\', '/'))).Where(c => c != null).ToArray();
+            if (songs.Length > 0)
+            {
+                var mgo = Child(t, "Music").gameObject;
+                o.music = Audio(mgo, "", 0.8f, 12f);
+                o.musicClips = songs;
+            }
+        }
 
         if (s.tray != null && s.tray.Length == 3)
         {
@@ -965,6 +978,43 @@ public static class SCPWorldBuilder
         var face = Child(rootT, "Eyes");
         face.localPosition = new Vector3(0, Mathf.Max(0.4f, top - 0.15f), Mathf.Clamp(b.max.z - 0.1f, 0.1f, 1.5f));
         return face;
+    }
+
+    /// <summary>Uses Models/Item-&lt;name&gt;.fbx for a pickup's look when it exists. Size is its bounding box.</summary>
+    static bool ItemModel(Transform t, string name, out Vector3 size)
+    {
+        size = Vector3.zero;
+        string path = Root + "/Models/Item-" + name + ".fbx";
+        if (!File.Exists(path)) return false;
+        var src = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (src == null) return false;
+        var go = Object.Instantiate(src, t, false);
+        go.name = "Model";
+        go.transform.localPosition = Vector3.zero;
+        foreach (var c in go.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+        foreach (var an in go.GetComponentsInChildren<Animator>()) Object.DestroyImmediate(an);
+        foreach (var r in go.GetComponentsInChildren<Renderer>())
+        {
+            r.sharedMaterials = r.sharedMaterials.Select(m => ModelMat("Item" + name, m)).ToArray();
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+        }
+        var b = new Bounds(Vector3.zero, Vector3.zero);
+        bool any = false;
+        foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+        {
+            if (mf.sharedMesh == null) continue;
+            var mb = mf.sharedMesh.bounds;
+            for (int i = 0; i < 8; i++)
+            {
+                var corner = mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                var p = t.InverseTransformPoint(mf.transform.TransformPoint(corner));
+                if (!any) { b = new Bounds(p, Vector3.zero); any = true; }
+                else b.Encapsulate(p);
+            }
+        }
+        size = any ? new Vector3(Mathf.Max(0.03f, b.size.x), Mathf.Max(0.03f, b.size.y), Mathf.Max(0.03f, b.size.z)) : new Vector3(0.1f, 0.1f, 0.1f);
+        return true;
     }
 
     /// <summary>An imported material, redone with SCP/Model so it is lit like the rest of the facility.</summary>
@@ -1623,7 +1673,8 @@ public static class SCPWorldBuilder
                 string shape = p?.shape ?? "";
                 var m = Mat("Food" + ColorUtility.ToHtmlStringRGB(col), col);
                 Vector3 size;
-                if (shape == "cup")
+                if (!string.IsNullOrEmpty(shape) && ItemModel(t, shape, out size)) { }
+                else if (shape == "cup")
                 {
                     Prim(PrimitiveType.Cylinder, "Cup", t, new Vector3(0, 0.06f, 0), new Vector3(0.08f, 0.06f, 0.08f), Mat("Paper", C(0.95f, 0.95f, 0.92f)), false);
                     Prim(PrimitiveType.Cylinder, "Drink", t, new Vector3(0, 0.115f, 0), new Vector3(0.07f, 0.004f, 0.07f), Unlit("Drink" + ColorUtility.ToHtmlStringRGB(col), col), false);

@@ -40,7 +40,9 @@ def meta(path, g, is_dir):
         return head + texture_importer(os.path.basename(path)) + tail
     if ext in (".ogg", ".mp3", ".wav"):
         # Vorbis. Short effects are decompressed on load so they play instantly; the long ones stay compressed.
-        load = 1 if os.path.basename(path).startswith(("machine", "siren", "scream")) else 0
+        # songs (in a folder under Audio/, e.g. Audio/012/) stay compressed too
+        song = os.path.basename(os.path.dirname(path)) != "Audio"
+        load = 1 if song or os.path.basename(path).startswith(("machine", "siren", "scream")) else 0
         return head + ("AudioImporter:\n  externalObjects: {}\n  serializedVersion: 7\n  defaultSettings:\n"
                        f"    serializedVersion: 2\n    loadType: {load}\n    sampleRateSetting: 0\n    sampleRateOverride: 44100\n"
                        "    compressionFormat: 1\n    quality: 0.5\n    conversionMode: 0\n    preloadAudioData: 0\n"

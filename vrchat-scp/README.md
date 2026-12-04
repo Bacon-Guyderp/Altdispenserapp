@@ -102,7 +102,7 @@ items you can carry, and some are traps. Open the cell (each has its own keycard
 | **SCP-978** "Desire Camera" | Safe | LCZ | Take the camera, point it at someone and pull the trigger to see what they want most. Never use it near SCP-895. |
 | **SCP-662** "Butler's Hand Bell" | Safe | LCZ | Take the bell and ring it (trigger): Mr. Deeds opens the nearest door for you, except containment cells. Nowhere near a door? He brings tea. |
 | **SCP-085** "Hand-drawn 'Cassy'" | Safe | LCZ | Ask Cassy: she draws where every breached SCP is right now. |
-| **SCP-012** "A Bad Composition" | Euclid | LCZ | Do not stand next to it: you are compelled to finish it, and it kills in seconds. View it through the window. |
+| **SCP-012** "A Bad Composition" | Euclid | LCZ | Do not stand next to it: you are compelled to finish it, and it kills in seconds. View it through the window. Come near and one of its songs starts playing (a random one each time). |
 | **SCP-079** "Old AI" | Euclid | LCZ | Talking to it is risky: it may lock you in its cell, or open another SCP's cell. |
 | **SCP-426** "I am a Toaster" | Euclid | LCZ | Make toast. Eating it makes you lighter on your feet. |
 | **SCP-1981** "RONALD REAGAN CUT UP WHILE TALKING" | Euclid | LCZ | Play the tape. Watch it to the end and you will be shaken (slowed) for a while. |
@@ -286,11 +286,12 @@ attribution.
 
 ### 3D models
 
-26 SCPs use downloaded 3D models from Sketchfab, in `Assets/SCPFoundation/Models/`. Each one
+27 SCPs use downloaded 3D models from Sketchfab, in `Assets/SCPFoundation/Models/`. Each one
 was rescaled to metres, given its feet at 0 and its front on +z, reduced to 12,000 triangles or
 fewer with textures of 1024 px or smaller, and baked into a single static mesh for Quest. **Build
 Facility** uses `Models/SCP-<id>.fbx` whenever it exists, and draws it with the `SCP/Model` shader
-so it's lit like the rest of the site. Delete a file to go back to the primitive version. The
+so it's lit like the rest of the site. Delete a file to go back to the primitive version. Pickups can have one too:
+`Models/Item-<shape>.fbx` replaces a food item of that shape (SCP-426's toast is `Item-toast.fbx`). The
 lobby credits board lists these too.
 
 | SCP | Model | Author | License |
@@ -309,6 +310,8 @@ lobby credits board lists these too.
 | SCP-294 | [SCP-294 "The Coffee Machine"](https://sketchfab.com/3d-models/scp-294-the-coffee-machine-e77649f939274487b9ede76908a2f1bf) | Anquietas System | CC BY 4.0 |
 | SCP-330 | [SCP-330 (SCP: Containment Breach)](https://sketchfab.com/3d-models/scp-330-scp-containment-breach-9729795a0afe4558b93ccff9fe51d3ea) | Undertow Games (SCP - Containment Breach), uploaded by masonloves2eat096shy | CC BY-SA 3.0 |
 | SCP-372 | [SCP-372](https://sketchfab.com/3d-models/scp-372-05d38f84336c40dca1b2822bd29d4ed3) | Undertow Games (SCP - Containment Breach), uploaded by Edward Johnson 3 | CC BY-SA 3.0 |
+| SCP-426 | [Toaster](https://sketchfab.com/3d-models/toaster-372be60a809e48f3a0059618cc09cddb) | hoschu | CC BY 4.0 |
+| SCP-426 | [Slice Of Bread (its toast)](https://sketchfab.com/3d-models/slice-of-bread-18bea2aaddf04a1e81e0fca5213b6dca) | GetDeadEntertainment | CC BY 4.0 |
 | SCP-650 | [Faceless SCP-650](https://sketchfab.com/3d-models/faceless-scp-650-2d7a6c9301684a13a126c6351f7b49d8) | Logan_12352u | CC BY 4.0 |
 | SCP-682 | [SCP-682 low-poly style](https://sketchfab.com/3d-models/scp-682-low-poly-style-e40059dbf3334081a1577602b8d98335) | CommunicationNode | CC BY-SA 4.0 |
 | SCP-939 | [SCP-939-53](https://sketchfab.com/3d-models/scp-939-53-cb9bf2d00115472b99f6b26c01dac8bf) | Yanez Designs | CC BY 4.0 |
