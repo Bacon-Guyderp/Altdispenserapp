@@ -631,7 +631,7 @@ def Cy(*a, **k): return part("cylinder", *a, **k)
 
 
 def pedestal(h=0.9, w=0.6, col="#5a5d63"):
-    return [B((0, h / 2, 0), (w, h, w), col)]
+    return [B((0, h / 2, 0), (w, h, w), col, tag="base")]
 
 
 def humanoid(skin, body, h=1.0, extra=()):
