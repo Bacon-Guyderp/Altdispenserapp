@@ -1,6 +1,3 @@
 SCPFoundation-folder.zip
 tools/__pycache__/
 
-# private, user-supplied game-ripped models: keep out of this public repo
-Assets/SCPFoundation/Models/SCP-4666.fbx
-Assets/SCPFoundation/Models/Textures/SCP-4666_*

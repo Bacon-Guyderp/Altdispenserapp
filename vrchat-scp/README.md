@@ -286,14 +286,14 @@ attribution.
 
 ### 3D models
 
-42 SCPs use downloaded 3D models (Sketchfab, plus a cat model the world owner supplied), in `Assets/SCPFoundation/Models/`. Each one
+43 SCPs use downloaded 3D models (Sketchfab, plus a cat model the world owner supplied), in `Assets/SCPFoundation/Models/`. Each one
 was rescaled to metres, given its feet at 0 and its front on +z, reduced to 12,000 triangles or
 fewer (SCP-2521: 16,000, its strands fused into one surface) with textures of 1024 px or smaller, and baked into a single static mesh for Quest. **Build
 Facility** uses `Models/SCP-<id>.fbx` whenever it exists, and draws it with the `SCP/Model` shader
 so it's lit like the rest of the site. Delete a file to go back to the primitive version. Pickups can have one too:
 `Models/Item-<shape>.fbx` replaces a food item of that shape (SCP-426's toast is `Item-toast.fbx`), and `Item-bell`, `Item-cowbell` and `Item-mask` replace SCP-662, SCP-513 and SCP-1499. SCP-500's jar is `Item-pillbottle.fbx`.
 
-SCP-247 and SCP-529 use the "Standard Cat" model ripped by Centrixe (The Models Resource), which the world owner supplied; SCP-529 is its front half. It isn't openly licensed, so credit the ripper as their readme asks and leave it out of anything you redistribute if that matters to you. SCP-4666 can use a private add-on model (`SCP-4666-Titan-addon.unitypackage`, imported after the main package). It isn't in this repository because it's a game rip; `.gitignore` keeps it out. Without it, 4666 uses the primitive figure. SCP-457 burns with a particle fire that goes out while it's subdued; SCP-017 uses the same figure trailing black smoke. SCP-1981's TV streams its tape through the VRChat video player (YouTube links may not play on Quest; it falls back to the static flicker). The
+SCP-247 and SCP-529 use the "Standard Cat" model ripped by Centrixe (The Models Resource), which the world owner supplied; SCP-529 is its front half. It isn't openly licensed, so credit the ripper as their readme asks and leave it out of anything you redistribute if that matters to you. SCP-457 burns with a particle fire that goes out while it's subdued; SCP-017 uses the same figure trailing black smoke. SCP-1981's TV streams its tape through the VRChat video player (YouTube links may not play on Quest; it falls back to the static flicker). The
 lobby credits board lists these too.
 
 | SCP | Model | Author | License |
@@ -341,6 +341,7 @@ lobby credits board lists these too.
 | SCP-2845 | [SCP-2845 - The Deer God](https://sketchfab.com/3d-models/scp-2845-the-deer-god-498a8d0af9d94ae18d51c6ce9861c343) | Yni Viar | CC BY-SA 4.0 |
 | SCP-3000 | [SCP-3000 ( H&H ) / ( Rig + Animation )](https://sketchfab.com/3d-models/scp-3000-hh-rig-animation-f46eec85aef948d29c0f2b65ea992ed1) | Hank657 | CC BY 4.0 |
 | SCP-3199 | [Scp 3199](https://sketchfab.com/3d-models/scp-3199-82c82a95d52f4f38b438e2714949c6d5) | Pepeelgrillo2842 | CC BY 4.0 |
+| SCP-4666 | [Krampus Low](https://sketchfab.com/3d-models/krampus-low-0559207abf144556a28e62d80abe78ba) | EmpDevTeam | CC BY 4.0 |
 
 Several come from two SCP games whose assets are released under CC BY-SA 3.0: **SCP – Containment
 Breach** (Undertow Games) and **SCP: Secret Laboratory** (Northwood Studios; its EULA puts "the
