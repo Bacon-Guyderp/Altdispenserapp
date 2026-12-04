@@ -45,6 +45,8 @@ public static class SCPWorldBuilder
         public int omode, maxTakes; public bool swap; public float hrange; public float[] tray, hazard, outside;
         public Prop[] pool; public Prop pickup;
     }
+    [Serializable] public class ModelCredit { public string id, name, author, user, license, url; }
+    [Serializable] public class ModelCredits { public ModelCredit[] models; }
     [Serializable] public class Layout
     {
         public Room[] rooms; public Opening[] openings; public Prop[] props; public Scp[] scps;
@@ -753,7 +755,9 @@ public static class SCPWorldBuilder
         var vis = Child(t, "Visual");
         e.visual = vis;
         bool generic = s.kind == SCPEntity.KGEN;
-        e.face = generic ? BuildModel(s, vis, t) : BuildVisual(s.kind, vis, t);
+        float modelTop;
+        var imported = ImportedModel(s, vis, t, out modelTop);
+        e.face = imported ?? (generic ? BuildModel(s, vis, t) : BuildVisual(s.kind, vis, t));
         if (generic)
         {
             e.aiMode = s.ai;
@@ -775,7 +779,7 @@ public static class SCPWorldBuilder
         }
         if (generic)
         {
-            float top = ModelTop(s);
+            float top = imported != null ? modelTop : ModelTop(s);
             var cc = t.gameObject.AddComponent<CapsuleCollider>();
             cc.isTrigger = true;
             cc.height = Mathf.Max(0.8f, top);
@@ -814,7 +818,7 @@ public static class SCPWorldBuilder
         if (props == null) props = Child(root, "Props");
         var t = Place("SCP-" + s.id, root, s.x, 0, s.z, s.yaw);
         var vis = Child(t, "Visual");
-        BuildModel(s, vis, t);
+        if (ImportedModel(s, vis, t, out _) == null) BuildModel(s, vis, t);
         var rends = vis.GetComponentsInChildren<Renderer>();
         var bounds = rends.Length > 0 ? rends[0].bounds : new Bounds(t.position + Vector3.up * 0.5f, Vector3.one * 0.5f);
         foreach (var r in rends) bounds.Encapsulate(r.bounds);
@@ -893,6 +897,79 @@ public static class SCPWorldBuilder
         }
         objects.Add(o);
         MarkStatic(vis);
+    }
+
+    // ------------------------------------------------------------------ downloaded models
+
+    /// <summary>
+    /// Uses Models/SCP-&lt;id&gt;.fbx when it exists (a downloaded, credited model, already scaled to metres
+    /// with its front on +z and its feet at 0). Returns its eye point, or null to fall back to primitives.
+    /// </summary>
+    static Transform ImportedModel(Scp s, Transform v, Transform rootT, out float top)
+    {
+        top = 0f;
+        string path = Root + "/Models/SCP-" + s.id + ".fbx";
+        if (!File.Exists(path)) return null;
+        var mi = AssetImporter.GetAtPath(path) as ModelImporter;
+        if (mi != null && (mi.importAnimation || mi.animationType != ModelImporterAnimationType.None || mi.importCameras || mi.importLights))
+        {
+            mi.importAnimation = false;
+            mi.animationType = ModelImporterAnimationType.None;
+            mi.importCameras = mi.importLights = false;
+            mi.SaveAndReimport();
+        }
+        var src = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (src == null) return null;
+        var go = Object.Instantiate(src, v, false);
+        go.name = "Model";
+        go.transform.localPosition = Vector3.zero;
+        foreach (var c in go.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+        foreach (var an in go.GetComponentsInChildren<Animator>()) Object.DestroyImmediate(an);
+        foreach (var r in go.GetComponentsInChildren<Renderer>())
+        {
+            r.sharedMaterials = r.sharedMaterials.Select(m => ModelMat(s.id, m)).ToArray();
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+        }
+        // its size in the SCP's own space, from the meshes' corners
+        var b = new Bounds(Vector3.up * 0.5f, Vector3.zero);
+        bool any = false;
+        foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+        {
+            if (mf.sharedMesh == null) continue;
+            var mb = mf.sharedMesh.bounds;
+            for (int i = 0; i < 8; i++)
+            {
+                var corner = mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                var p = rootT.InverseTransformPoint(mf.transform.TransformPoint(corner));
+                if (!any) { b = new Bounds(p, Vector3.zero); any = true; }
+                else b.Encapsulate(p);
+            }
+        }
+        top = Mathf.Max(0.5f, b.max.y);
+        var face = Child(rootT, "Eyes");
+        face.localPosition = new Vector3(0, Mathf.Max(0.4f, top - 0.15f), Mathf.Clamp(b.max.z - 0.1f, 0.1f, 1.5f));
+        return face;
+    }
+
+    /// <summary>An imported material, redone with SCP/Model so it is lit like the rest of the facility.</summary>
+    static Material ModelMat(string id, Material src)
+    {
+        if (src == null) return Mat("ModelGrey", C(0.5f, 0.5f, 0.5f));
+        string name = "SCP" + id + "_" + new string(src.name.Select(ch => char.IsLetterOrDigit(ch) ? ch : '_').ToArray());
+        if (mats.TryGetValue(name, out var cached)) return cached;
+        var shader = Shader.Find("SCP/Model") ?? Shader.Find("Unlit/Texture");
+        Texture tex = null;
+        foreach (var prop in new[] { "_MainTex", "_BaseMap", "_BaseColorMap" })
+            if (tex == null && src.HasProperty(prop)) tex = src.GetTexture(prop);
+        var col = src.HasProperty("_Color") ? src.GetColor("_Color") : src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : Color.white;
+        col.a = 1f;
+        var m = MakeMat(name, shader, col);
+        if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", tex);
+        mats[name] = m;
+        return m;
     }
 
     /// <summary>The highest point of a data-driven model.</summary>
@@ -1939,6 +2016,16 @@ public static class SCPWorldBuilder
         sb.Append(string.Join(",  ", L.scps.OrderBy(s => int.Parse(s.id)).Select(s => "SCP-" + s.id + " \"" + s.title + "\"")));
         sb.Append("\nEach one's article: scp-wiki.wikidot.com/scp-<number> (e.g. scp-wiki.wikidot.com/scp-173).\n");
         sb.Append("Authors of each article are listed on its page. This world and its derived content are shared under CC BY-SA 3.0.");
+        var mc = AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "/Data/model_credits.json");
+        if (mc != null)
+        {
+            var list = JsonUtility.FromJson<ModelCredits>(mc.text);
+            if (list?.models != null && list.models.Length > 0)
+            {
+                sb.Append("\n\n3D models from Sketchfab (sketchfab.com), used under their Creative Commons licences, rescaled and reduced for Quest:\n");
+                sb.Append(string.Join(";  ", list.models.Select(m => "SCP-" + m.id + ": \"" + m.name + "\" by " + m.author + " (" + m.license + ")")));
+            }
+        }
         sb.Append("</size>");
         return sb.ToString();
     }

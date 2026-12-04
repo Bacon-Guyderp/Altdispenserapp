@@ -46,6 +46,14 @@ def meta(path, g, is_dir):
                        "    compressionFormat: 1\n    quality: 0.5\n    conversionMode: 0\n    preloadAudioData: 0\n"
                        "  platformSettingOverrides: {}\n  forceToMono: 0\n  normalize: 1\n  loadInBackground: 1\n"
                        "  ambisonic: 0\n  3D: 1\n") + tail
+    if ext == ".fbx":
+        # a static model: no rig, animation, cameras or lights; materials embedded, textures found next to it
+        return head + ("ModelImporter:\n  serializedVersion: 22200\n  internalIDToNameTable: []\n  externalObjects: {}\n"
+                       "  materials:\n    materialImportMode: 2\n    materialName: 0\n    materialSearch: 1\n    materialLocation: 1\n"
+                       "  animations:\n    importAnimation: 0\n  meshes:\n    globalScale: 1\n    meshCompression: 1\n"
+                       "    addColliders: 0\n    isReadable: 0\n    importCameras: 0\n    importLights: 0\n"
+                       "    importBlendShapes: 0\n    useFileScale: 1\n    optimizeMeshPolygons: 1\n    optimizeMeshVertices: 1\n"
+                       "  animationType: 0\n") + tail
     if ext == ".mat":
         return head + "NativeFormatImporter:\n  externalObjects: {}\n  mainObjectFileID: 2100000\n" + tail
     return head + "DefaultImporter:\n  externalObjects: {}\n" + tail

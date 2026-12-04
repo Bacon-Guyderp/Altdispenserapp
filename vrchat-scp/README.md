@@ -240,7 +240,7 @@ there when you die or respawn.
 No realtime lights or shadows: the `SCP/Surface` shader fakes the lighting, adds the floor-tile
 and wall-panel grid in world space, and uses fog for depth. All the level geometry is marked for
 static batching. The sounds are small synthesized clips (1 MB total), and there's one 1024×1536
-map texture.
+map texture. The downloaded SCP models are 2,700–12,000 triangles each.
 
 ## Changing the facility
 
@@ -284,6 +284,34 @@ Based on the **SCP Foundation** (https://scpwiki.com). Its content is licensed u
 Each article's authors are listed on its page. The credits board in the lobby shows the same
 attribution.
 
-The models are simple shapes built from primitives. In particular, **the well-known SCP-173
-sculpture photo is not used**: it isn't under the CC license. The plaque texts and procedures
+### 3D models
+
+14 SCPs use downloaded 3D models from Sketchfab, in `Assets/SCPFoundation/Models/`. Each one
+was rescaled to metres, given its feet at 0 and its front on +z, reduced to 12,000 triangles or
+fewer with textures of 1024 px or smaller, and baked into a single static mesh for Quest. **Build
+Facility** uses `Models/SCP-<id>.fbx` whenever it exists, and draws it with the `SCP/Model` shader
+so it's lit like the rest of the site. Delete a file to go back to the primitive version. The
+lobby credits board lists these too.
+
+| SCP | Model | Author | License |
+|---|---|---|---|
+| SCP-066 | [SCP-066](https://sketchfab.com/3d-models/scp-066-f512b9f42ab547f683dad26de943ca4b) | ELCartoonCat | CC BY 4.0 |
+| SCP-076 | [scp_076](https://sketchfab.com/3d-models/scp-076-2e2c52f76db445dcab3a475139eaf42a) | lenargenitno | CC BY 4.0 |
+| SCP-096 | [SCP-096](https://sketchfab.com/3d-models/scp-096-7074212c3ba54d0d959c48c55b8fefce) | Mm123 | CC BY-SA 4.0 |
+| SCP-131 | [SCP-131-B (Not Rigged)](https://sketchfab.com/3d-models/scp-131-b-not-rigged-a95a4403af3c47ce80c89bb91d8ecfd0) | rosytoonz | CC BY 4.0 |
+| SCP-294 | [SCP-294 "The Coffee Machine"](https://sketchfab.com/3d-models/scp-294-the-coffee-machine-e77649f939274487b9ede76908a2f1bf) | Anquietas System | CC BY 4.0 |
+| SCP-650 | [Faceless SCP-650](https://sketchfab.com/3d-models/faceless-scp-650-2d7a6c9301684a13a126c6351f7b49d8) | Logan_12352u | CC BY 4.0 |
+| SCP-682 | [SCP-682 low-poly style](https://sketchfab.com/3d-models/scp-682-low-poly-style-e40059dbf3334081a1577602b8d98335) | CommunicationNode | CC BY-SA 4.0 |
+| SCP-939 | [SCP-939-53](https://sketchfab.com/3d-models/scp-939-53-cb9bf2d00115472b99f6b26c01dac8bf) | Yanez Designs | CC BY 4.0 |
+| SCP-999 | [SCP-999 - The Tickle Monster](https://sketchfab.com/3d-models/scp-999-the-tickle-monster-d3476f1b07584ed2a267dc694c5fb61c) | Toustik | CC BY 4.0 |
+| SCP-1000 | [Scp 1000](https://sketchfab.com/3d-models/scp-1000-b5cdd18e675b402d92434f3d23e5b209) | toro ardido modelos 3d | CC BY 4.0 |
+| SCP-2295 | [SCP 2295](https://sketchfab.com/3d-models/scp-2295-048dc99c156c4522910415a3bb2e1511) | Parafuzzo | CC BY 4.0 |
+| SCP-2845 | [SCP-2845 - The Deer God](https://sketchfab.com/3d-models/scp-2845-the-deer-god-498a8d0af9d94ae18d51c6ce9861c343) | Yni Viar | CC BY-SA 4.0 |
+| SCP-3000 | [SCP-3000 ( H&H ) / ( Rig + Animation )](https://sketchfab.com/3d-models/scp-3000-hh-rig-animation-f46eec85aef948d29c0f2b65ea992ed1) | Hank657 | CC BY 4.0 |
+| SCP-3199 | [Scp 3199](https://sketchfab.com/3d-models/scp-3199-82c82a95d52f4f38b438e2714949c6d5) | Pepeelgrillo2842 | CC BY 4.0 |
+
+The CC BY-SA models are shared under the same license here. Every other SCP is still built from
+primitives, either because no suitably licensed original model was found, because the models
+that exist are ripped from games, or because the SCP is a small item. In particular, **SCP-173
+has no model and the well-known sculpture photo is not used**: that artwork isn't under the CC license. The plaque texts and procedures
 are written fresh for this world, the layout is original, and every sound is synthesized.
