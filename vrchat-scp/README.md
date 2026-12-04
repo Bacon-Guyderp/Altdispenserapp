@@ -36,6 +36,8 @@ description and procedure) and a console showing the SCP's live status.
 
 ## The SCPs
 
+**In containment they're alive, not frozen.** Each SCP paces its cell, stops and looks around, then moves on. Walk into a cell and it reacts the way it would on a breach: hunters go for you and their touch is just as deadly, friendly ones come over, timid ones back into a corner, SCP-173 moves whenever nobody's looking, and SCP-106 rises out of the floor. Leave the cell and it goes back to pacing. Movement is procedural (step bob, sway, weight shift, leaning forward with speed and into turns, breathing, looking around), because the models are single static meshes.
+
 | SCP | Class | When it breaches | How to recontain it |
 |---|---|---|---|
 | **SCP-173** "The Sculpture" | Euclid | Moves only while **nobody is looking**: it jumps toward the nearest player and snaps their neck. | Keep it in sight. While someone watches it, press **Restrain** on it 5 times. |

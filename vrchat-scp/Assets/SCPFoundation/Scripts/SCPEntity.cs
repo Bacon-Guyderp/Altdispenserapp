@@ -62,6 +62,11 @@ public class SCPEntity : UdonSharpBehaviour
     [UdonSynced] public bool observed;
     [UdonSynced] public int hp;
     [UdonSynced] public int restraint;
+    [UdonSynced] public bool roused;        // contained, but someone walked into its cell
+
+    // procedural animation (every client works it out from how the SCP actually moves)
+    private Vector3 _lastPos, _postPos, _postRot, _visualScale = Vector3.one;
+    private float _vel, _phase, _lastYaw, _yawRate, _nextPace;
 
     // owner-only simulation
     private float _nextBehind;
@@ -84,7 +89,9 @@ public class SCPEntity : UdonSharpBehaviour
     {
         _path = new int[256];
         _players = new VRCPlayerApi[100];
-        if (visual != null) _visualBase = visual.localPosition;
+        if (visual != null) { _visualBase = visual.localPosition; _visualScale = visual.localScale; }
+        _lastPos = transform.position;
+        _lastYaw = transform.eulerAngles.y;
         if (Networking.IsOwner(gameObject))
         {
             state = CONTAINED;
@@ -153,6 +160,7 @@ public class SCPEntity : UdonSharpBehaviour
         if (state != CONTAINED) return;
         TakeOwner();
         state = BREACHED;
+        roused = false;
         hp = MaxHp();
         restraint = 0;
         targetId = -1;
@@ -170,6 +178,7 @@ public class SCPEntity : UdonSharpBehaviour
     {
         TakeOwner();
         state = CONTAINED;
+        roused = false;
         hp = MaxHp();
         restraint = 0;
         targetId = -1;
@@ -468,11 +477,17 @@ public class SCPEntity : UdonSharpBehaviour
     /// <summary>Each player checks whether this SCP has got *them*.</summary>
     private void LocalChecks()
     {
-        if (state == CONTAINED) return;
         SCPPlayer p = Me();
         VRCPlayerApi lp = Networking.LocalPlayer;
         if (p == null || lp == null || !p.CanBeHurt()) return;
         Vector3 me = lp.GetPosition();
+        int st = state;
+        if (state == CONTAINED)
+        {
+            // still in containment, but it's just as dangerous to anyone who walks into its cell
+            if (!InCell(me)) return;
+            st = BREACHED;
+        }
         Vector3 d = me - transform.position;
         d.y = 0f;
         float dist = d.magnitude;
@@ -480,17 +495,17 @@ public class SCPEntity : UdonSharpBehaviour
         switch (kind)
         {
             case K173:
-                if (state == BREACHED && !observed && dist < 1.3f) p.Die("SCP-173 (neck snapped)");
+                if (st == BREACHED && !observed && dist < 1.3f) p.Die("SCP-173 (neck snapped)");
                 break;
             case K096:
-                if (state == ENRAGED && targetId == lp.playerId && dist < 1.6f)
+                if (st == ENRAGED && targetId == lp.playerId && dist < 1.6f)
                 {
                     p.Die("SCP-096");
                     SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Owner, "NetTargetDown");
                 }
                 break;
             case K049:
-                if (state == BREACHED && dist < 1.3f && Time.time > _touchCooldown)
+                if (st == BREACHED && dist < 1.3f && Time.time > _touchCooldown)
                 {
                     _touchCooldown = Time.time + 8f;
                     p.Infect();
@@ -498,16 +513,16 @@ public class SCPEntity : UdonSharpBehaviour
                 }
                 break;
             case K106:
-                if ((state == BREACHED) && dist < 1.3f) p.SendToPocket();
+                if ((st == BREACHED) && dist < 1.3f) p.SendToPocket();
                 break;
             case K682:
-                if (state == BREACHED && dist < 2.4f) p.Die("SCP-682");
+                if (st == BREACHED && dist < 2.4f) p.Die("SCP-682");
                 break;
             case K939:
-                if (state == BREACHED && dist < 1.6f) p.Die("SCP-939");
+                if (st == BREACHED && dist < 1.6f) p.Die("SCP-939");
                 break;
             case KGEN:
-                if (state != BREACHED || (aiMode == AI_STATUE && observed) || dist >= touchRange) break;
+                if (st != BREACHED || (aiMode == AI_STATUE && observed) || dist >= touchRange) break;
                 if (lethal && infects) p.InfectWith(Name(), touchText != "" ? touchText : Name() + " touched you. You're infected.");
                 else if (lethal) p.Die(deathCause != "" ? deathCause : Name());
                 else if (touchText != "" && Time.time > _touchCooldown)
@@ -526,45 +541,85 @@ public class SCPEntity : UdonSharpBehaviour
         }
     }
 
+    /// <summary>
+    /// The models are single static meshes, so the motion is procedural: a gait (bob, sway, weight
+    /// shift, forward lean) driven by how fast the SCP really moves, leaning into turns, idle
+    /// breathing and looking around, and smooth changes of posture (crouching, falling when subdued).
+    /// </summary>
     private void Animate()
     {
         if (visual == null) return;
-        _animT += Time.deltaTime;
-        Vector3 pos = _visualBase;
-        Quaternion rot = Quaternion.identity;
-        bool moving = state != CONTAINED && state != STUNNED;
+        float dt = Mathf.Max(Time.deltaTime, 0.0001f);
+        _animT += dt;
+        Vector3 here = transform.position;
+        Vector3 d = here - _lastPos;
+        d.y = 0f;
+        _lastPos = here;
+        float v = d.magnitude / dt;
+        if (v > 20f) v = 0f;                                         // a teleport, not a step
+        _vel = Mathf.Lerp(_vel, v, 1f - Mathf.Exp(-8f * dt));
+        float yaw = transform.eulerAngles.y;
+        float yr = Mathf.Clamp(Mathf.DeltaAngle(_lastYaw, yaw) / dt, -400f, 400f);
+        _lastYaw = yaw;
+        _yawRate = Mathf.Lerp(_yawRate, yr, 1f - Mathf.Exp(-6f * dt));
+
+        if (IsStatue()) { visual.localPosition = _visualBase; visual.localRotation = Quaternion.identity; return; }   // never seen moving
+
+        bool quad = kind == K939 || kind == K682;
+        bool stunned = state == STUNNED;
+        float gait = stunned ? 0f : Mathf.Clamp01(_vel / 2.2f);
+        float stride = quad ? 1.3f : 0.85f;                          // metres per step
+        _phase += _vel / stride * Mathf.PI * dt;
+        float idle = 1f - gait;
+
+        // posture: where the body settles (smoothed, so changes never snap)
+        Vector3 postPos = Vector3.zero, postRot = Vector3.zero;
+        if (stunned) postRot = new Vector3(0f, 0f, 70f * (kind == K682 ? 0.4f : 1f));
+        else if (kind == K096 && state == CONTAINED) { postPos.y = -0.6f; postRot.x = 25f; }   // crouched in the corner
+        else if (kind == K106 && state == CONTAINED && !roused) postPos.y = -1.7f;            // sunk into the floor
+        float k = 1f - Mathf.Exp(-5f * dt);
+        _postPos = Vector3.Lerp(_postPos, postPos, k);
+        _postRot = Vector3.Lerp(_postRot, postRot, k);
+
+        // gait and idle on top
+        float s1 = Mathf.Sin(_phase);
+        Vector3 pos = _visualBase + _postPos;
+        Vector3 rot = _postRot;
+        if (!stunned)
+        {
+            pos.y += Mathf.Abs(s1) * (quad ? 0.05f : 0.07f) * gait;                    // step bob
+            pos.x += s1 * (quad ? 0.01f : 0.025f) * gait;                              // weight shift
+            rot.z += s1 * (quad ? 1.5f : 4.5f) * gait;                                 // sway
+            rot.z -= Mathf.Clamp(_yawRate * 0.04f, -12f, 12f) * gait;                  // lean into turns
+            rot.x += Mathf.Min(_vel * 2.5f, 14f);                                      // lean forward with speed
+            if (quad) rot.x += Mathf.Sin(_phase * 2f) * 2.5f * gait;                   // rocking lope
+            rot.y += (Mathf.Sin(_animT * 0.37f) * 9f + Mathf.Sin(_animT * 1.13f) * 3f) * idle;   // looking around
+            rot.x += Mathf.Sin(_animT * 0.5f) * 1.5f * idle;
+        }
+        Vector3 scale = _visualScale;
+        float breathe = 1f + Mathf.Sin(_animT * 1.8f) * 0.015f * (stunned ? 0.5f : idle);
+        scale.y *= breathe;
+
         switch (kind)
         {
             case K096:
-                if (state == TRIGGERED) pos += new Vector3(Mathf.Sin(_animT * 61f), 0f, Mathf.Cos(_animT * 53f)) * 0.04f;
-                else if (state == CONTAINED) { pos.y -= 0.6f; rot = Quaternion.Euler(25f, 0f, 0f); }   // crouched in the corner
-                else if (moving) pos.y += Mathf.Abs(Mathf.Sin(_animT * (state == ENRAGED ? 14f : 4f))) * 0.08f;
+                if (state == TRIGGERED) pos += new Vector3(Mathf.Sin(_animT * 61f), 0f, Mathf.Cos(_animT * 53f)) * 0.04f;   // screaming fit
                 break;
             case K106:
-                if (state == CONTAINED) pos.y -= 1.7f;   // sunk into the floor up to its head
-                else pos.y += Mathf.Sin(_animT * 2f) * 0.03f;
+                pos.y += Mathf.Sin(_animT * 2f) * 0.03f;
+                rot.z += Mathf.Sin(_animT * 0.9f) * 3f;                                // a slow, wrong lurch
                 break;
             case K999:
-                float s = 1f + Mathf.Sin(_animT * 3f) * 0.08f;
-                visual.localScale = new Vector3(s, 2f - s, s);
+                float sq = 1f + Mathf.Sin(_animT * 3f + _phase) * 0.08f;               // jelly wobble
+                scale = new Vector3(_visualScale.x * sq, _visualScale.y * (2f - sq), _visualScale.z * sq);
                 break;
             case K131:
                 pos.y += Mathf.Abs(Mathf.Sin(_animT * 7f)) * 0.12f;
                 break;
-            case K173:
-                break;
-            case KGEN:
-                if (aiMode == AI_STATUE) break;
-                if (state == STUNNED) rot = Quaternion.Euler(0f, 0f, 70f);
-                else if (moving) pos.y += Mathf.Abs(Mathf.Sin(_animT * (aiMode == AI_FLEE ? 12f : 6f))) * 0.05f;
-                break;
-            default:
-                if (state == STUNNED) rot = Quaternion.Euler(0f, 0f, 70f * (kind == K682 ? 0.4f : 1f));
-                else if (moving) pos.y += Mathf.Abs(Mathf.Sin(_animT * 6f)) * 0.05f;
-                break;
         }
         visual.localPosition = pos;
-        visual.localRotation = rot;
+        visual.localRotation = Quaternion.Euler(rot);
+        visual.localScale = scale;
     }
 
     // ------------------------------------------------------------------ owner simulation
@@ -573,12 +628,23 @@ public class SCPEntity : UdonSharpBehaviour
     {
         if (state == CONTAINED)
         {
-            if (kind == K096 && Time.time > _nextThink)
+            if (kind == K096)
             {
-                _nextThink = Time.time + 0.25f;
-                int viewer = FindFaceViewer(12f);
-                if (viewer >= 0) { Breach(); Trigger(viewer); }
+                if (Time.time > _nextThink)
+                {
+                    _nextThink = Time.time + 0.25f;
+                    int viewer = FindFaceViewer(12f);
+                    if (viewer >= 0) { Breach(); Trigger(viewer); }
+                }
+                return;
             }
+            if (Time.time > _nextThink)
+            {
+                _nextThink = Time.time + 0.2f;
+                ThinkCell();
+            }
+            Move();
+            KeepInCell();
             return;
         }
         if (_stateEnd == 0f && (state == STUNNED || state == TRIGGERED)) _stateEnd = Time.time + 10f;   // inherited without a timer
@@ -594,6 +660,101 @@ public class SCPEntity : UdonSharpBehaviour
             if (facility != null) facility.OpenDoorsNear(transform.position, 2.2f);
         }
         Move();
+    }
+
+    // ------------------------------------------------------------------ life inside the cell
+
+    /// <summary>A contained SCP paces its cell, and goes for anyone who walks in.</summary>
+    private void ThinkCell()
+    {
+        _playerCount = VRCPlayerApi.GetPlayerCount();
+        VRCPlayerApi.GetPlayers(_players);
+        _speed = 0f;
+        _direct = true;
+        if (IsStatue())
+        {
+            observed = ComputeObserved();
+            if (restraint > 0 && !observed) restraint = 0;
+            if (observed) return;
+        }
+        Vector3 pos = transform.position;
+        VRCPlayerApi t = CellIntruder();
+        roused = t != null;
+        if (t != null)
+        {
+            Vector3 tp = t.GetPosition();
+            if (kind == KGEN && aiMode == AI_FLEE)
+            {
+                // back into the far corner
+                Vector3 c = new Vector3(tp.x < (cellMin.x + cellMax.x) / 2f ? cellMax.x : cellMin.x, 0f,
+                                        tp.z < (cellMin.z + cellMax.z) / 2f ? cellMax.z : cellMin.z);
+                SetGoal(c, false);
+                _speed = chaseSpeed;
+                return;
+            }
+            bool keepsDistance = !IsHostile() && kind != K049;
+            if (keepsDistance && Flat(tp - pos) < 1.2f) return;
+            SetGoal(tp, false);
+            _speed = CellChaseSpeed();
+            return;
+        }
+        if (_hasGoal && !_goalIsWander) { _hasGoal = false; _nextPace = Time.time + Random.Range(1f, 3f); }   // they left: give up
+        if (IsStatue()) return;                       // statues only move toward someone
+        if (kind == K106) return;                     // sunk into the floor until someone comes in
+        // nobody here: pace, stop, look around, pace again
+        if (_hasGoal) { _speed = PaceSpeed(); return; }
+        if (Time.time < _nextPace) return;
+        _nextPace = Time.time + Random.Range(2f, 6f);
+        Vector3 g = new Vector3(Random.Range(cellMin.x + 0.8f, cellMax.x - 0.8f), 0f, Random.Range(cellMin.z + 0.8f, cellMax.z - 0.8f));
+        SetGoal(g, true);
+        _pathLen = 0;
+        _speed = PaceSpeed();
+    }
+
+    private VRCPlayerApi CellIntruder()
+    {
+        VRCPlayerApi best = null;
+        float bestD = 1e9f;
+        for (int i = 0; i < _playerCount && i < _players.Length; i++)
+        {
+            VRCPlayerApi pl = _players[i];
+            if (pl == null || !pl.IsValid() || Hidden(pl)) continue;
+            Vector3 pp = pl.GetPosition();
+            if (!InCell(pp) || Mathf.Abs(pp.y - transform.position.y) > 3f) continue;
+            float d = Flat(pp - transform.position);
+            if (d < bestD) { bestD = d; best = pl; }
+        }
+        return best;
+    }
+
+    private float CellChaseSpeed()
+    {
+        switch (kind)
+        {
+            case K173: return 12f;
+            case K049: return 3.1f;
+            case K106: return 1.7f;
+            case K682: return 3.7f;
+            case K939: return 4.2f;
+            case K999: return 1.6f;
+            case K131: return 2.6f;
+        }
+        return Mathf.Max(chaseSpeed, 1f);
+    }
+
+    private float PaceSpeed()
+    {
+        if (kind == KGEN) return Mathf.Clamp(wanderSpeed * 0.8f, 0.6f, 1.6f);
+        if (kind == K131 || kind == K939) return 1.4f;
+        return 1.0f;
+    }
+
+    private void KeepInCell()
+    {
+        Vector3 p = transform.position;
+        float x = Mathf.Clamp(p.x, Mathf.Min(cellMin.x + 0.3f, homePos.x), Mathf.Max(cellMax.x - 0.3f, homePos.x));
+        float z = Mathf.Clamp(p.z, Mathf.Min(cellMin.z + 0.3f, homePos.z), Mathf.Max(cellMax.z - 0.3f, homePos.z));
+        if (x != p.x || z != p.z) transform.position = new Vector3(x, p.y, z);
     }
 
     private void Trigger(int playerId)
