@@ -1,4 +1,4 @@
-# SCP Foundation: Site-19, a VRChat world
+# SCP Foundation: Site Phoenix, a VRChat world
 
 A playable SCP Foundation facility for VRChat (PC and Quest). It has department offices, Light and
 Heavy Containment, a full Class-D Containment Zone, and **74 official SCPs**. Thirty-six of them can **breach**,

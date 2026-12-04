@@ -1,4 +1,4 @@
-"""Site-19-style facility layout for the SCP Foundation VRChat world.
+"""Site Phoenix facility layout for the SCP Foundation VRChat world.
 
 Writes:
   Assets/SCPFoundation/Data/layout.json     read by the Unity builder (SCP > Build Facility)
@@ -1393,7 +1393,7 @@ for k, (rid, title, text, evt, at) in enumerate(ROLES):
     if at:
         prop("role_spawn", at[0], at[1], at[2], item=rid)
 prop("sign", 370, 7.75, N, w=12, h=0.55, y=3.7, text="<b>PERSONNEL INTAKE</b>  -  choose your role. You'll respawn at your post.")
-prop("sign", 370, -7.75, S, w=8, h=0.6, y=2.6, text="<b>SITE-19</b>  <size=70%>Secure. Contain. Protect.</size>")
+prop("sign", 370, -7.75, S, w=8, h=0.6, y=2.6, text="<b>SITE PHOENIX</b>  <size=70%>Secure. Contain. Protect.</size>")
 prop("plant", 361, -7, N)
 prop("plant", 379, -7, N)
 prop("respawn", -8, 34, E)            # medical bay
