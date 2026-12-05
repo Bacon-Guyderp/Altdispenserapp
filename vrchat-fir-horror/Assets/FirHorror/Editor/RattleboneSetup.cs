@@ -28,6 +28,8 @@ public static class RattleboneSetup
     static RattleboneSetup()
     {
         EditorApplication.delayCall += OnEditorLoaded;
+        EditorApplication.delayCall += AutoFixSounds;
+        EditorSceneManager.sceneOpened += (scene, mode) => EditorApplication.delayCall += AutoFixSounds;
     }
 
     static void OnEditorLoaded()
@@ -43,6 +45,22 @@ public static class RattleboneSetup
                 "You can also run it later from Rattlebone Manor > One-Click Setup.",
                 "Set it up", "Later"))
             Run();
+    }
+
+    /// <summary>
+    /// Whenever the mansion's scene is open (after Unity loads or the scene is opened), gives any sound without VRChat's
+    /// spatial audio component one, puts the spawn point back in the scene descriptor if it's missing, and saves the
+    /// scene, so the SDK's Review Any Alerts doesn't flag them. Does nothing when nothing needs it.
+    /// </summary>
+    static void AutoFixSounds()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+        try
+        {
+            if (FirCheckBuilder.FixUploadAlerts(false))
+                Debug.Log("Rattlebone Manor: gave every sound VRChat's spatial audio component and checked the spawn point (scene saved)");
+        }
+        catch (Exception e) { Debug.LogWarning("Rattlebone Manor: couldn't check the sounds: " + e.Message); }
     }
 
     [MenuItem("Rattlebone Manor/One-Click Setup", priority = 0)]

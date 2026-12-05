@@ -172,18 +172,42 @@ public static partial class FirCheckBuilder
     [MenuItem("Rattlebone Manor/Fix Upload Alerts", priority = 2)]
     public static void FixUploadAlertsMenu()
     {
-        var root = GameObject.Find("RattleboneManor");
-        if (root == null)
+        if (GameObject.Find("RattleboneManor") == null)
         {
             EditorUtility.DisplayDialog("Rattlebone Manor", "The mansion isn't in this scene. Open the scene 'Rattlebone Manor' (in Assets/FirHorror), " +
                 "or run Rattlebone Manor > One-Click Setup.", "OK");
             return;
         }
-        report.Clear(); mSpawn = null; mSpatialLooked = false;
-        MansionUploadFixes(root.transform);
-        EditorSceneManager.SaveScene(root.scene);
+        FixUploadAlerts(true);
         EditorUtility.DisplayDialog("Rattlebone Manor", "Fixed and saved the scene:\n\n- the spawn point (the front lawn) is in the scene descriptor\n- " +
             report.LastOrDefault() + "\n\nThe two 'unsupported shader' notes are only advice and don't stop an upload.", "OK");
+    }
+
+    /// <summary>
+    /// True when the open scene has the mansion and something the SDK would flag: a sound without VRChat's spatial audio
+    /// component, or no spawn point in the scene descriptor.
+    /// </summary>
+    public static bool NeedsUploadFixes()
+    {
+        var root = GameObject.Find("RattleboneManor");
+        if (root == null) return false;
+        mSpatialLooked = false;
+        var sas = SpatialAudioType();
+        if (sas != null && Object.FindObjectsOfType<AudioSource>(true).Any(a => a.gameObject.scene == root.scene && a.gameObject.GetComponent(sas) == null)) return true;
+        var descs = Object.FindObjectsOfType<VRCSceneDescriptor>(true);
+        return descs.Length != 1 || descs[0].spawns == null || descs[0].spawns.Length == 0 || descs[0].spawns.Any(t => t == null);
+    }
+
+    /// <summary>Applies the upload fixes to the mansion in the open scene and saves it (force: even if nothing looks wrong).</summary>
+    public static bool FixUploadAlerts(bool force)
+    {
+        var root = GameObject.Find("RattleboneManor");
+        if (root == null || (!force && !NeedsUploadFixes())) return false;
+        report.Clear(); mSpawn = null; mSpatialLooked = false;
+        MansionUploadFixes(root.transform);
+        if (!string.IsNullOrEmpty(root.scene.path)) EditorSceneManager.SaveScene(root.scene);   // an unsaved scene: left marked as changed
+        foreach (var r in report) Debug.Log("Rattlebone Manor: " + r);
+        return true;
     }
 
     static void BuildMansionParts(Transform root)
@@ -1196,10 +1220,23 @@ public static partial class FirCheckBuilder
             Type[] ts;
             try { ts = asm.GetTypes(); } catch (System.Reflection.ReflectionTypeLoadException e) { ts = e.Types.Where(t => t != null).ToArray(); } catch (Exception) { continue; }
             foreach (var t in ts)
-                if (t.Name == "VRCSpatialAudioSource" && !t.IsAbstract && typeof(Component).IsAssignableFrom(t))
-                    if (mSpatialType == null || (t.Namespace ?? "").Contains("SDK3")) mSpatialType = t;
+                if (!t.IsAbstract && typeof(Component).IsAssignableFrom(t) && IsSpatialAudioType(t))
+                {
+                    // a world's one: never the avatar SDK's, and SDK3's over older ones
+                    string ns = t.Namespace ?? "";
+                    if (ns.Contains("Avatars")) continue;
+                    if (mSpatialType == null || (ns.Contains("SDK3") && !(mSpatialType.Namespace ?? "").Contains("SDK3"))) mSpatialType = t;
+                }
         }
         return mSpatialType;
+    }
+
+    /// <summary>VRChat's spatial audio component, or anything built on its base (VRC_SpatialAudioSource), which is what the SDK checks for.</summary>
+    static bool IsSpatialAudioType(Type t)
+    {
+        if (t.Name == "VRCSpatialAudioSource") return true;
+        for (var b = t.BaseType; b != null; b = b.BaseType) if (b.Name == "VRC_SpatialAudioSource") return true;
+        return false;
     }
 
     static void SetF(object o, string field, object v)
