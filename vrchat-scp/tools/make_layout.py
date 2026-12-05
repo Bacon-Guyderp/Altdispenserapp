@@ -2001,7 +2001,7 @@ prop("windowwall", -42.1, 30.0, E, w=18.0, h=3.0, y=1.0)
 TOP_ZONES = ("EZ", "PRISON") + FAR
 SUBLEVELS = ("LCZ", "HCZ", "SHCZ", "UHCZ")
 SUBLEVEL_NAME = {"LCZ": "Sub-level 1", "HCZ": "Sub-level 2", "SHCZ": "Sub-level 3", "UHCZ": "Sub-level 4"}
-# the main hallways are tall arched tunnels (the builder vaults them): give them the headroom
+# the main hallways get a little headroom for their chamfered ceilings and braced pilasters
 MODERN = ("EZ", "INTAKE", "LCZ", "HCZ", "SHCZ", "UHCZ")
 # the briefing rooms (where each role spawns) get the security hall's headroom for its chamfered ceiling
 for r in rooms:
@@ -2010,8 +2010,8 @@ for r in rooms:
 for r in rooms:
     w_, d_ = r["x1"] - r["x0"], r["z1"] - r["z0"]
     if r["zone"] in MODERN and r["y"] < 0.5 and min(w_, d_) >= 4 and max(w_, d_) >= 2.8 * min(w_, d_) and r.get("style") != "CHECKPOINT":
-        # Light Containment's hallways have flat chamfered ceilings instead (the Site Phoenix footage): lower
-        r["h"] = max(r["h"], 4.0) if r["zone"] == "LCZ" else max(r["h"], 5.4 if min(w_, d_) >= 7 else 4.4)
+        # flat chamfered ceilings with braced pilasters everywhere (the Site Phoenix purge footage)
+        r["h"] = max(r["h"], 4.4)
 FLOOR_Y = {z: 0.0 for z in TOP_ZONES}
 _y = 0.0
 for z in SUBLEVELS:

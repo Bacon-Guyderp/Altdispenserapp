@@ -706,16 +706,7 @@ public static class SCPWorldBuilder
         }
 
         // a water cooler in the first clear corner (the security office places its own)
-        if (r.id != "security")
-            for (int k = 0; k < 4; k++)
-            {
-                float x = k % 2 == 0 ? r.x0 + WallT + 0.35f : r.x1 - WallT - 0.35f;
-                float z = k < 2 ? r.z0 + WallT + 0.35f : r.z1 - WallT - 0.35f;
-                if (PropIn(r, x - 0.9f, x + 0.9f, z - 0.9f, z + 0.9f)) continue;
-                if (L.openings.Any(o => Mathf.Abs(o.y - r.y) < 1f && Mathf.Abs(o.x - x) < o.width / 2f + 1.2f && Mathf.Abs(o.z - z) < o.width / 2f + 1.2f)) continue;
-                WaterCooler(t, new Vector3(x, r.y, z));
-                break;
-            }
+        if (r.id != "security") CornerCooler(t, r);
     }
 
     /// <summary>Light Containment's hallways, after the Site Phoenix footage: a flat ceiling with 45-degree chamfers
@@ -728,6 +719,13 @@ public static class SCPWorldBuilder
         float top = r.y + r.h;
         string side = alongX ? "x" : "z", endAxis = alongX ? "z" : "x";
         float doors = OpeningTop(r, side, alongX ? r.z0 : r.x0, alongX ? r.z1 : r.x1);
+        // keep the chamfer clear of signs and anything else hung on the long walls
+        foreach (var p in L.props)
+        {
+            if (p.x < r.x0 - 0.3f || p.x > r.x1 + 0.3f || p.z < r.z0 - 0.3f || p.z > r.z1 + 0.3f || p.y <= r.y + 0.5f || p.y >= top) continue;
+            float pv = alongX ? p.z - r.z0 : p.x - r.x0;
+            if (pv < 0.8f || pv > wid - 0.8f) doors = Mathf.Max(doors, p.y + p.h / 2f);
+        }
         float c = Mathf.Clamp(top - Mathf.Max(doors, r.y + 2.4f) - 0.15f, 0.3f, 0.75f);
         var wallCol = StyleOf(r.zone).wall;
         var chamferMat = NoiseMat(r.zone + "Chamfer", wallCol * 0.93f, 0f, 0f, 0.05f);
@@ -763,11 +761,38 @@ public static class SCPWorldBuilder
                 Box("Pilaster", t, pc + Vector3.up * (ph / 2f), S(0.42f, ph, 0.34f), pierMat);
                 Box("PilasterCap", t, pc + Vector3.up * (ph - 0.08f), S(0.52f, 0.16f, 0.4f), pierMat, false);
                 Box("PilasterBase", t, pc + Vector3.up * 0.06f, S(0.5f, 0.12f, 0.4f), pierMat, false);
+                // diagonal braces in the wall plane, from the pilaster up to the chamfer either side
+                float bl = Mathf.Min(1.0f, ph * 0.3f);
+                for (int e = -1; e <= 1; e += 2)
+                {
+                    var b = Box("Brace", t, pc + Vector3.up * (ph - bl / 2f) + (alongX ? Vector3.right : Vector3.forward) * (e * bl / 2f),
+                                S(0.16f, bl * 1.4142f, 0.24f), pierMat, false);
+                    b.transform.rotation = alongX ? Quaternion.Euler(0, 0, -e * 45f) : Quaternion.Euler(e * 45f, 0, 0);
+                }
             }
+            // a beam across the ceiling over each pair of pilasters
+            Box("CeilingBeam", t, P(u, top - 0.16f, wid / 2f), S(0.32f, 0.32f, wid - 2f * WallT), pierMat, false);
+        }
+
+        // the SCP emblem on the side walls near each end, where the wall is clear
+        for (int e = 0; e < 2; e++)
+        {
+            float u = e == 0 ? 1.4f : len - 1.4f;
+            int sd = (e + Mathf.Abs(r.id.GetHashCode())) % 2;
+            float at = alongX ? (sd == 0 ? r.z0 : r.z1) : (sd == 0 ? r.x0 : r.x1);
+            float along = (alongX ? r.x0 : r.z0) + u;
+            if (len < 8f || WallOpenings(side, at, r).Any(o => Mathf.Abs(o.x - along) < o.y + 0.6f)) continue;
+            var ec = P(u, r.y + 1.9f, sd == 0 ? WallT + 0.02f : wid - WallT - 0.02f);
+            if (PropIn(r, ec.x - 0.6f, ec.x + 0.6f, ec.z - 0.6f, ec.z + 0.6f)) continue;
+            var em = Child(t, "SCP Emblem");
+            em.position = ec;
+            // +z into the wall
+            em.rotation = Quaternion.Euler(0, alongX ? (sd == 0 ? 180f : 0f) : (sd == 0 ? -90f : 90f), 0);
+            Emblem(em, 0.55f);
         }
 
         // long fluorescent tubes across the ceiling, in a housing
-        int nl = Mathf.Max(1, Mathf.RoundToInt(len / 3.6f));
+        int nl = np;                          // one between each pair of ceiling beams
         float tl = Mathf.Min(2.2f, wid - 2f * c - 0.6f);
         for (int i = 0; i < nl; i++)
         {
@@ -1208,6 +1233,41 @@ public static class SCPWorldBuilder
         Box("Handle", l, new Vector3(0.15f, 1.05f, 0.26f), new Vector3(0.03f, 0.14f, 0.025f), Mat("CaseLatch", C(0.55f, 0.56f, 0.58f), 0f), false);
     }
 
+    /// <summary>The Foundation emblem on a wall: a pale disc, a dark ring and three arrows pointing in.
+    /// Faces away from +z of <paramref name="t"/>.</summary>
+    static void Emblem(Transform t, float size)
+    {
+        var pale = Mat("EmblemPale", C(0.78f, 0.78f, 0.77f), 0f);
+        var dark = Mat("EmblemDark", C(0.16f, 0.16f, 0.17f), 0f);
+        var disc = Prim(PrimitiveType.Cylinder, "Disc", t, new Vector3(0, 0, 0f), new Vector3(size, 0.01f, size), pale, false);
+        disc.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+        var ring = Prim(PrimitiveType.Cylinder, "Ring", t, new Vector3(0, 0, -0.012f), new Vector3(size * 0.72f, 0.003f, size * 0.72f), dark, false);
+        ring.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+        var hole = Prim(PrimitiveType.Cylinder, "Inner", t, new Vector3(0, 0, -0.016f), new Vector3(size * 0.56f, 0.003f, size * 0.56f), pale, false);
+        hole.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+        Prim(PrimitiveType.Sphere, "Hub", t, new Vector3(0, 0, -0.02f), new Vector3(size * 0.16f, size * 0.16f, 0.01f), dark, false);
+        for (int k = 0; k < 3; k++)
+        {
+            float a = (90f + k * 120f) * Mathf.Deg2Rad;
+            var arm = Box("Arrow", t, new Vector3(Mathf.Cos(a) * size * 0.36f, Mathf.Sin(a) * size * 0.36f, -0.022f), new Vector3(size * 0.08f, size * 0.36f, 0.006f), dark, false);
+            arm.transform.localRotation = Quaternion.Euler(0, 0, k * 120f);
+        }
+    }
+
+    /// <summary>A water cooler in the first clear corner of a room (none if every corner is taken).</summary>
+    static void CornerCooler(Transform t, Room r)
+    {
+        for (int k = 0; k < 4; k++)
+        {
+            float x = k % 2 == 0 ? r.x0 + WallT + 0.35f : r.x1 - WallT - 0.35f;
+            float z = k < 2 ? r.z0 + WallT + 0.35f : r.z1 - WallT - 0.35f;
+            if (PropIn(r, x - 0.9f, x + 0.9f, z - 0.9f, z + 0.9f)) continue;
+            if (L.openings.Any(o => Mathf.Abs(o.y - r.y) < 1f && Mathf.Abs(o.x - x) < o.width / 2f + 1.2f && Mathf.Abs(o.z - z) < o.width / 2f + 1.2f)) continue;
+            WaterCooler(t, new Vector3(x, r.y, z));
+            return;
+        }
+    }
+
     static void WaterCooler(Transform t, Vector3 c)
     {
         var w = Child(t, "Water Cooler");
@@ -1236,6 +1296,8 @@ public static class SCPWorldBuilder
         float wt = WallT;
         var host = L.scps.FirstOrDefault(x => x.room == r.id);
         if (host != null && host.id == "002") Chamber002(r, host);
+        // offices everywhere have a water cooler (the briefing rooms place their own)
+        if (r.style == "OFFICE" && r.zone != "PRISON" && r.id != "security" && !IsBriefing(r)) CornerCooler(Child(env, r.name + " Cooler"), r);
         switch (r.id)
         {
             case "hcz_store":
@@ -1649,9 +1711,8 @@ public static class SCPWorldBuilder
         float top = r.y + r.h;
         if (corridor && wid >= 4f && r.style != "CHECKPOINT")
         {
-            if (r.zone == "HCZ" || r.zone == "SHCZ" || r.zone == "UHCZ") SteelTunnel(t, r, w, d);
-            else if (r.zone == "LCZ") ChamferCorridor(t, r, w, d);
-            else VaultedCorridor(t, r, w, d);
+            // every zone's hallways after the Site Phoenix purge footage (VaultedCorridor and SteelTunnel are the older looks)
+            ChamferCorridor(t, r, w, d);
             return;
         }
         if (!corridor && Mathf.Min(w, d) >= 11f && r.style != "CELL")
