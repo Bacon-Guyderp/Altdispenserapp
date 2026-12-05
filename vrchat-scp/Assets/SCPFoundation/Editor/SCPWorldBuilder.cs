@@ -3066,17 +3066,22 @@ public static class SCPWorldBuilder
         list.Add(t);
     }
 
-    static GameObject MakePickup(Transform t, Vector3 colliderSize, Vector3 colliderCenter, string text)
+    /// <param name="physical">false: no gravity and no collisions (a trigger collider, kinematic body). It can
+    /// still be grabbed, and stays exactly where it's let go: it never falls, bounces, gets knocked about
+    /// or bumps into players.</param>
+    static GameObject MakePickup(Transform t, Vector3 colliderSize, Vector3 colliderCenter, string text, bool physical = true)
     {
         var go = t.gameObject;
         go.layer = LayerPickup;
         var bc = go.AddComponent<BoxCollider>();
         bc.size = colliderSize;
         bc.center = colliderCenter;
+        bc.isTrigger = !physical;
         var rb = go.AddComponent<Rigidbody>();
         rb.mass = 0.3f;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
-        rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
+        if (physical) rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
+        else { rb.isKinematic = true; rb.useGravity = false; }
         var pk = go.AddComponent<VRCPickup>();
         pk.AutoHold = VRC_Pickup.AutoHoldMode.Yes;
         pk.InteractionText = text;
@@ -3101,7 +3106,7 @@ public static class SCPWorldBuilder
         top.transform.localRotation = Quaternion.Euler(90f, 0, 0);
         var bottom = Text("LabelBottom", t, new Vector3(0, -0.0045f, -0.012f), new Vector2(0.11f, 0.04f), 0.5f, "LEVEL " + p.level);
         bottom.transform.localRotation = Quaternion.Euler(-90f, 180f, 0);
-        MakePickup(t, new Vector3(0.12f, 0.012f, 0.08f), Vector3.zero, "Keycard");
+        MakePickup(t, new Vector3(0.14f, 0.03f, 0.1f), Vector3.zero, "Keycard", physical: false);   // keycards are non-physical
         var k = Add<SCPKeycard>(t.gameObject);
         k.homeLevel = p.level;
         k.level = p.level;

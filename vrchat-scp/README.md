@@ -233,7 +233,9 @@ SCP-005, the skeleton key, opens every door like a Level 5 card. Keycards are on
 Engineering, Level 3 in Security, Level 4 in MTF, and Level 4 and 5 in Administration. Hold a
 card and press a door, or pull the trigger (click on desktop) while standing next to it. Each
 door's reader shows its level, and its light shows the state: green open, red closed, orange
-locked down.
+locked down. Keycards are **non-physical**: no gravity and no collisions, so
+a card you let go of stays exactly where it is (it never falls through a floor, rolls away or
+bumps into anyone).
 
 | Door | Level |
 |---|---|

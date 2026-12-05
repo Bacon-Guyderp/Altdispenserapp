@@ -5,7 +5,7 @@ using VRC.SDKBase;
 using VRC.SDK3.Components;
 
 /// <summary>
-/// A grabbable keycard. Hold it and press a door, or pull the trigger (click on desktop) next to a door.
+/// A grabbable keycard. It's non-physical (no gravity, no collisions): let go of it and it stays put. Hold it and press a door, or pull the trigger (click on desktop) next to a door.
 /// Its level is shared, because SCP-914 can change it.
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.Continuous)]
@@ -83,7 +83,7 @@ public class SCPKeycard : UdonSharpBehaviour
         if (sync != null) sync.FlagDiscontinuity();
         transform.SetPositionAndRotation(pos, rot);
         Rigidbody rb = (Rigidbody)GetComponent(typeof(Rigidbody));
-        if (rb != null) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
+        if (rb != null && !rb.isKinematic) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
     }
 
     public bool IsHeld()
