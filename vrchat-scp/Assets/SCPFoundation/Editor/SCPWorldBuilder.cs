@@ -647,7 +647,12 @@ public static class SCPWorldBuilder
         }
 
         // ---- caged lamps on every wall, on the 6 m grid the shader's light pools use
-        float ly = r.y + Mathf.Min(2.7f, r.h - 0.45f);
+        // (stairwells get a row over every landing too)
+        var lampRows = new List<float> { r.y + Mathf.Min(2.7f, r.h - 0.45f) };
+        foreach (var lp in L.props)
+            if (lp.type == "platform" && lp.x >= r.x0 && lp.x <= r.x1 && lp.z >= r.z0 && lp.z <= r.z1 && lp.y > r.y + 1f && lp.y + 2.2f < top - 0.4f)
+                if (!lampRows.Any(y => Mathf.Abs(y - (lp.y + 2.2f)) < 1.5f)) lampRows.Add(lp.y + 2.2f);
+        foreach (float ly in lampRows)
         for (int wi = 0; wi < 4; wi++)
         {
             string axis = wi < 2 ? "x" : "z";

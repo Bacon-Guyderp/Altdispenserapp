@@ -40,7 +40,15 @@ Below that, **checkpoint lifts** carry you between floors: from HCZ CP in Light 
 Entrance, from Heavy Containment's SHCZ checkpoint to Super Heavy, and from Super Heavy to Ultra Heavy.
 Step into the car and press its button, and everyone standing in it rides to the matching car on the
 other floor. Breached SCPs use the elevators too, so nothing is safe just because it's on another
-floor. SCP-106 doesn't bother with them; it sinks straight through the floors. The floor plan image
+floor. SCP-106 doesn't bother with them; it sinks straight through the floors.
+
+**Emergency stairs** run beside every lift, in case a lift is out: a tall brick stairwell, six flights
+with a landing and a lamp at each turn, and a green **EMERGENCY STAIRS** sign over both doors. One
+links the Entrance Zone's Main Elevator Hall to Light Containment's; one links HCZ CP to the HCZ
+Entrance; one links Heavy Containment's SHCZ checkpoint to Super Heavy's; one links Super Heavy's
+checkpoint to Ultra Heavy's. Super and Ultra Heavy sit straight under Heavy Containment's SHCZ
+checkpoint, so each stairwell goes straight down. The stairwells need the same clearance as the lift
+they shadow (none / none / 3 / 4), and breached SCPs climb them too. The floor plan image
 shows each zone on its own panel. The areas down the stairs are outlined in blue.
 
 | Zone | What's there |
@@ -254,6 +262,9 @@ the state: green open, red closed, orange locked down.
 | Light Containment chambers, the stairs to Research and Engineering's lower floors | 1–3 |
 | Class-D gate, CDC Checkpoint, Class-D cells, transfer rooms, the Gym Gate, the stairs to the CDC Viewing Room, LCZ test chambers, the HCZ test room, Elevator Control | 2 |
 | CDC Armory and Armory Counter, High Risk stairs, the Class-E Airlock and containment, Class-E and solitary cells, Security's interrogation stairs, the HCZ Panic Room | 3 |
+| Emergency stairs: EZ / LCZ and LCZ / HCZ | open |
+| Emergency stairs: HCZ / SHCZ | 3 |
+| Emergency stairs: SHCZ / UHCZ | 4 |
 | HCZ CP (the lift to Heavy Containment), SCP-096 Prep. Zone | 3 |
 | East-wing cells | Safe 1, Euclid 2 (LCZ) / 3 (HCZ), Keter 3 (LCZ) / 4 (HCZ); SCP-005 4 |
 | SHCZ Access | 3 |

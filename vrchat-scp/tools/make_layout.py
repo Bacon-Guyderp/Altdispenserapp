@@ -42,6 +42,18 @@ BASE = 0.0          # floor of the zone being laid out: prop / opening y is rela
 
 # ------------------------------------------------------------------ helpers
 
+# The two deep zones are laid out in their own coordinates and moved to sit right under Heavy Containment's
+# SHCZ checkpoint, so stairs can join them (see the emergency stairs).
+ZONE_SHIFT = {"SHCZ": (92.5, -284.0), "UHCZ": (80.9, -334.0)}
+WALL_IN = 0.2       # walls are this thick, inside each room's rectangle
+
+
+def deep(zone, x0, z0, x1, z1):
+    """A deep zone's rectangle, moved into place (ZONE_SHIFT)."""
+    dx, dz = ZONE_SHIFT[zone]
+    return x0 + dx, z0 + dz, x1 + dx, z1 + dz
+
+
 def room(rid, name, zone, x0, z0, x1, z1, h=3.2, style=None, y=0.0, cut=0.0):
     """A rectangular room (an octagon when cut > 0: the corners are cut off by that much).
     y = floor height above the zone's floor (-SUB: the storey below)."""
@@ -182,6 +194,79 @@ def stairwell(rid, name, zone, x0, z0, x1, z1, up, style="CHECKPOINT"):
         prop("stairs", x1 - 1.2, cz, W, w=across - 0.45, d=run, h=SUB, ya=lo_y)
         prop("platform", x0 + plat / 2, cz, W, w=plat, d=across - 0.4, ya=hi_y)
     return r
+
+
+# ------------------------------------------------------------------ emergency stairs
+# A brick stair tower beside each lift, in case the lifts fail: switchback flights in two lanes climbing the
+# 14 m between two zones' floors, a landing at each end of every flight, a railing between the lanes. Both doors
+# are on the landing at end A (the bottom one at the lower floor, the top one 14 m up).
+
+TOWERS = {}         # room id -> dict(lo, hi, chain=[(x, z, y), ...] from the bottom landing to the top one)
+
+
+def stair_tower(tid, name, zone_lo, zone_hi, x0, z0, x1, z1, end_a_at_max, flights=6):
+    lo, hi = FLOOR_Y[zone_lo], FLOOR_Y[zone_hi]
+    rise = hi - lo
+    room(tid, name, zone_lo, x0, z0, x1, z1, h=rise + 3.4, style="CHECKPOINT")
+    along_x = (x1 - x0) >= (z1 - z0)
+    L_, Wd = ((x1 - x0), (z1 - z0)) if along_x else ((z1 - z0), (x1 - x0))
+    hr = rise / flights
+    run = hr * STAIR_RUN
+    land = (L_ - 2 * WALL_IN - run) / 2
+    if land < 1.2:
+        raise SystemExit(f"LAYOUT ERROR: stair tower {tid} is too short")
+    lw = (Wd - 2 * WALL_IN - 0.3) / 2
+    lanes = (WALL_IN + lw / 2, Wd - WALL_IN - lw / 2)
+
+    def pt(u, v):
+        """u: metres in from end A, v: metres across from the low-coordinate side."""
+        if along_x:
+            return (x1 - u) if end_a_at_max else (x0 + u), z0 + v
+        return x0 + v, (z1 - u) if end_a_at_max else (z0 + u)
+    sgn = -1 if end_a_at_max else 1                         # world direction of +u along the long axis
+    rot_up = (E if sgn > 0 else W) if along_x else (N if sgn > 0 else S)
+    rot_down = (W if sgn > 0 else E) if along_x else (S if sgn > 0 else N)
+    ua, ub = WALL_IN + land / 2, L_ - WALL_IN - land / 2   # the landings' centres
+    chain = [(*pt(ua, Wd / 2), lo)]
+    for k in range(flights):
+        lane = lanes[k % 2]
+        fwd = k % 2 == 0                                    # even flights climb from end A towards end B
+        u0 = WALL_IN + land if fwd else L_ - WALL_IN - land
+        d_ = 1 if fwd else -1
+        y0 = lo + k * hr
+        fx, fz = pt(u0, lane)
+        rot = rot_up if fwd else rot_down
+        prop("stairs", fx, fz, rot, w=lw - 0.05, d=run, h=hr, ya=y0)
+        mx_, mz_ = pt(u0 + d_ * run / 2, Wd / 2)
+        prop("railing", mx_, mz_, rot - 90, w=run, h=hr, ya=y0)
+        for t_, yy in ((-0.3, y0), (run / 3, y0 + hr / 3), (2 * run / 3, y0 + 2 * hr / 3), (run + 0.3, y0 + hr)):
+            chain.append((*pt(u0 + d_ * t_, lane), yy))
+        uc = ub if fwd else ua
+        cx, cz = pt(uc, Wd / 2)
+        across, depth = Wd - 2 * WALL_IN, land
+        prop("platform", cx, cz, N, w=depth if along_x else across, d=across if along_x else depth, ya=y0 + hr)
+        chain.append((cx, cz, y0 + hr))
+    # door_u: where the doors go along the side walls (on the landing at end A): x when the tower runs along x, else z
+    TOWERS[tid] = dict(lo=lo, hi=hi, chain=chain, door_u=pt(ua, 0)[0] if along_x else pt(ua, 0)[1])
+    return R(tid)
+
+
+def tower_doors(tid, low_room, high_room, level):
+    """The tower's two doors, on its landing at end A, into a room on each floor (sharing a side wall with it)."""
+    u = TOWERS[tid]["door_u"]
+    t = R(tid)
+    for rid, title in ((low_room, ZONE_NAME[R(low_room)["zone"]]), (high_room, ZONE_NAME[R(high_room)["zone"]])):
+        o = link(tid, rid, "door", width=1.1, at=u, level=level, name="Emergency Stairs")
+        door_sign(o, rid, "<b>EMERGENCY STAIRS</b>", w=2.6)
+        # inside, on the landing: which floor this is
+        r = R(rid)
+        yy = o["y"] + 2.75
+        if abs(o["x"] - t["x0"]) < EPS or abs(o["x"] - t["x1"]) < EPS:
+            side = W if abs(o["x"] - t["x0"]) < EPS else E
+        else:
+            side = S if abs(o["z"] - t["z0"]) < EPS else N
+        wall_prop("sign", tid, side, u=u, w=1.6, h=0.5, ya=yy,
+                  text=f"<b>{title.upper()}</b>\n<size=70%>{SUBLEVEL_NAME[r['zone']]}</size>")
 
 
 class Plan:
@@ -682,12 +767,12 @@ link("hcz_tunnel", "hcz_gens", "door", width=2.4, level=2, name="HCZ Generator")
 
 # ================================================================== SUPER HEAVY / ULTRA HEAVY CONTAINMENT (sub-levels 3 and 4)
 BASE = FLOOR_Y["SHCZ"]
-room("shcz_chk", "Checkpoint HCZ / SHCZ", "SHCZ", -4, 208, 4, 214, h=3.6, style="CHECKPOINT")
-room("shcz", "Super Heavy Containment Corridor", "SHCZ", -3, 214, 3, 258, h=5.0)
+room("shcz_chk", "Checkpoint HCZ / SHCZ", "SHCZ", *deep("SHCZ", -4, 208, 4, 214), h=3.6, style="CHECKPOINT")
+room("shcz", "Super Heavy Containment Corridor", "SHCZ", *deep("SHCZ", -3, 214, 3, 258), h=5.0)
 link("shcz_chk", "shcz", "checkpoint", width=2.4, level=4, name="Checkpoint C")
 BASE = FLOOR_Y["UHCZ"]
-room("uhcz_chk", "Checkpoint SHCZ / UHCZ", "UHCZ", -4, 258, 4, 264, h=3.6, style="CHECKPOINT")
-room("uhcz", "Ultra Heavy Containment Corridor", "UHCZ", -3, 264, 3, 300, h=5.5)
+room("uhcz_chk", "Checkpoint SHCZ / UHCZ", "UHCZ", *deep("UHCZ", -4, 258, 4, 264), h=3.6, style="CHECKPOINT")
+room("uhcz", "Ultra Heavy Containment Corridor", "UHCZ", *deep("UHCZ", -3, 264, 3, 300), h=5.5)
 link("uhcz_chk", "uhcz", "checkpoint", width=2.4, level=5, name="Checkpoint D")
 
 # ================================================================== rooms brought back from the earlier layout
@@ -802,6 +887,16 @@ lift_pair(lift_end("lcz_checkpoint", S), lift_end("hcz_entr", N))
 lift_pair(lift_end("hcz_shcz_chk", S), lift_end("shcz_chk", S))
 lift_pair(lift_end("shcz", N), lift_end("uhcz_chk", S))
 
+# the emergency stairs beside each lift
+stair_tower("es_ez_lcz", "Emergency Stairs (EZ / LCZ)", "LCZ", "EZ", -57.1, 6.0, -53.5, 12.8, True)
+tower_doors("es_ez_lcz", "lcz_ml", "ez_ml", 0)
+stair_tower("es_lcz_hcz", "Emergency Stairs (LCZ / HCZ)", "HCZ", "LCZ", 24.0, -40.0, 30.8, -36.4, True)
+tower_doors("es_lcz_hcz", "hcz_s", "lcz_checkpoint", 0)
+stair_tower("es_hcz_shcz", "Emergency Stairs (HCZ / SHCZ)", "SHCZ", "HCZ", 96.5, -76.0, 100.1, -69.2, False)
+tower_doors("es_hcz_shcz", "shcz_chk", "hcz_shcz_chk", 3)
+stair_tower("es_shcz_uhcz", "Emergency Stairs (SHCZ / UHCZ)", "UHCZ", "SHCZ", 84.9, -76.8, 88.5, -70.0, True)
+tower_doors("es_shcz_uhcz", "uhcz_chk", "shcz_chk", 4)
+
 # ================================================================== the containment chambers of the SCPs in the wings
 
 wing_cells = []     # (sid, cell room id, corridor side N/S/E/W, x0, z0, x1, z1, zone, y, door position)
@@ -868,14 +963,14 @@ for k, px in enumerate((1290, 1365, 1440, 1575, 1650, 1725, 1800)):
 # SHCZ / UHCZ
 BASE = FLOOR_Y["SHCZ"]
 for k, sid in enumerate(("1000", "1440", "2521", "1983")):
-    wing_cell(sid, "SHCZ", -15, 216 + 10 * k, -3, 226 + 10 * k, E, 5.0)
+    wing_cell(sid, "SHCZ", *deep("SHCZ", -15, 216 + 10 * k, -3, 226 + 10 * k), E, 5.0)
 for k, sid in enumerate(("2317", "1548", "140", "2718")):
-    wing_cell(sid, "SHCZ", 3, 216 + 10 * k, 15, 226 + 10 * k, W, 5.0)
+    wing_cell(sid, "SHCZ", *deep("SHCZ", 3, 216 + 10 * k, 15, 226 + 10 * k), W, 5.0)
 BASE = FLOOR_Y["UHCZ"]
 for k, sid in enumerate(("4891", "3999", "4005", "2000")):
-    wing_cell(sid, "UHCZ", -15, 264 + 9 * k, -3, 273 + 9 * k, E, 5.0)
+    wing_cell(sid, "UHCZ", *deep("UHCZ", -15, 264 + 9 * k, -3, 273 + 9 * k), E, 5.0)
 for k, sid in enumerate(("1968", "179", "122", "3000")):
-    wing_cell(sid, "UHCZ", 3, 264 + 9 * k, 15, 273 + 9 * k, W, 5.0)
+    wing_cell(sid, "UHCZ", *deep("UHCZ", 3, 264 + 9 * k, 15, 273 + 9 * k), W, 5.0)
 BASE = 0.0
 
 # which way each of the original SCPs faces in its cell (towards its cell door)
@@ -2547,7 +2642,7 @@ for s_ in scps:
 # small rooms 0.6 m. (Not the areas down the stairs, which sit right under the floor above, the cells of the
 # two-tier cell block, or the lift cars and shaft.)
 for r in rooms:
-    if r["zone"] in FAR or r["style"] in ("LIFT", "SHAFT", "DCELL", "SOFT", "CELL106"):
+    if r["zone"] in FAR or r["style"] in ("LIFT", "SHAFT", "DCELL", "SOFT", "CELL106") or r["id"] in TOWERS:
         continue
     if abs(r["y"] - FLOOR_Y[r["zone"]]) > 0.05:
         continue
@@ -2653,7 +2748,7 @@ for p in props:
     if p["type"] != "stairs":
         continue
     for i, r in enumerate(rooms):
-        if (r["id"] not in NAV_NO_STAIRS and walkable(r) and abs(r["y"] - p["y"]) < 0.1
+        if (r["id"] not in NAV_NO_STAIRS and r["id"] not in TOWERS and walkable(r) and abs(r["y"] - p["y"]) < 0.1
                 and r["x0"] - EPS <= p["x"] <= r["x1"] + EPS and r["z0"] - EPS <= p["z"] <= r["z1"] + EPS):
             stair_of[i] = p
 
@@ -2663,6 +2758,9 @@ def stand_y(ri, y):
     r = rooms[ri]
     if abs(y - r["y"]) < 0.5:
         return r["y"]
+    tw = TOWERS.get(r["id"])
+    if tw is not None and abs(y - tw["hi"]) < 0.5:
+        return tw["hi"]
     p = stair_of.get(ri)
     if p is not None and abs(y - (p["y"] + p["h"])) < 0.5:
         return p["y"] + p["h"]
@@ -2670,7 +2768,7 @@ def stand_y(ri, y):
 
 
 for i, r in enumerate(rooms):
-    if walkable(r) and i not in stair_of:
+    if walkable(r) and i not in stair_of and r["id"] not in TOWERS:
         add_node((r["x0"] + r["x1"]) / 2, (r["z0"] + r["z1"]) / 2, i)
 for o in openings:
     if o["kind"] == "window" or not (walkable(rooms[o["a"]]) and walkable(rooms[o["b"]])):
@@ -2698,6 +2796,18 @@ for ri, ns in room_nodes.items():
         for b in ns:
             if a < b and abs(node_y[a] - node_y[b]) < 0.5:
                 edges.add((a, b))
+# up the emergency stairs: every flight and landing, from the bottom door to the top one
+for tid, tw in TOWERS.items():
+    ri = rid_index[tid]
+    door_nodes = list(room_nodes[ri])
+    chain = [add_node(x, z, ri, y) for (x, z, y) in tw["chain"]]
+    for a, b in zip(chain, chain[1:]):
+        edges.add(tuple(sorted((a, b))))
+    for n in door_nodes:
+        if abs(node_y[n] - tw["lo"]) < 0.5:
+            edges.add(tuple(sorted((n, chain[0]))))
+        elif abs(node_y[n] - tw["hi"]) < 0.5:
+            edges.add(tuple(sorted((n, chain[-1]))))
 # up the stairs: the foot (on the landing), two points on the steps, the top (on the platform)
 for ri, p in stair_of.items():
     lo, hi = p["y"], p["y"] + p["h"]
