@@ -126,6 +126,68 @@ public static partial class FirCheckBuilder
         MakeMaterials();
         MansionMaterials();
 
+        try { BuildMansionParts(root); }
+        catch (Exception e)
+        {
+            // still leave the scene uploadable-looking parts right (a spawn point, spatial audio), then say what broke
+            Debug.LogException(e);
+            try { MansionUploadFixes(root); } catch (Exception) { }
+            EditorUtility.DisplayDialog("Rattlebone Manor: the build stopped", "The build stopped partway with this error:\n\n" + e.GetType().Name + ": " + e.Message +
+                "\n\nThe full error is in the Console (the first red line). Send it over and it can be fixed.", "OK");
+            return false;
+        }
+        int rooms = mLevels.Sum(l => l.north.Count(r => r.kind == 'R') + l.south.Count(r => r.kind == 'R'));
+        int hosts = root.GetComponentsInChildren<FirRainbowSkeleton>(true).Length, gags = root.GetComponentsInChildren<FirGag>(true).Length;
+        report.Add("Games: every one different (" + mDesignSigs.Count + " rule sets, " + mDesignNames.Count + " names)");
+        report.Add("Games: " + mGamesBuilt.Count + " rooms have one (" + string.Join(", ", mGameUse.OrderByDescending(k => k.Value).Select(k => k.Key + " " + k.Value)) + ")");
+        report.Insert(0, "Rattlebone Manor: " + mBuildings.Count + " buildings, " + mLevels.Count + " floors, " + rooms + " rooms and " + mSecretsBuilt.Count + " secret rooms; " + hosts + " skeletons (at least three in every room) and " + gags + " gags");
+        AssetDatabase.SaveAssets();
+        Selection.activeGameObject = root.gameObject;
+        foreach (var r in report) Debug.Log("Rattlebone Manor: " + r);
+        if (!quiet) EditorUtility.DisplayDialog("Rattlebone Manor", "Built the mansion.\n\n" + string.Join("\n", report.Take(12)), "OK");
+        return true;
+    }
+
+    /// <summary>
+    /// What the SDK's upload checks want: one scene descriptor with the front-lawn spawn point in its list, and every
+    /// sound in the scene (not only the mansion's) with VRChat's spatial audio component.
+    /// </summary>
+    static void MansionUploadFixes(Transform root)
+    {
+        if (mSpawn == null) mSpawn = root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Spawn");
+        if (mSpawn == null) mSpawn = Group(root, "Spawn", V(0, 0.05f, 0));
+        if (mSpawn.parent != root) mSpawn.SetParent(root, true);   // straight under the root: never inside a culled area
+        mSpawn.gameObject.SetActive(true);
+        MansionSpatialAudio(root);
+        SetupDescriptor(mSpawn);
+        var desc = Object.FindObjectOfType<VRCSceneDescriptor>();
+        if (desc != null && desc.ReferenceCamera != null)
+        {
+            var cam = desc.ReferenceCamera.GetComponent<Camera>();
+            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.05f, 0.06f, 0.14f); cam.farClipPlane = 220f; }
+        }
+        EditorSceneManager.MarkSceneDirty(root.gameObject.scene);
+    }
+
+    [MenuItem("Rattlebone Manor/Fix Upload Alerts", priority = 2)]
+    public static void FixUploadAlertsMenu()
+    {
+        var root = GameObject.Find("RattleboneManor");
+        if (root == null)
+        {
+            EditorUtility.DisplayDialog("Rattlebone Manor", "The mansion isn't in this scene. Open the scene 'Rattlebone Manor' (in Assets/FirHorror), " +
+                "or run Rattlebone Manor > One-Click Setup.", "OK");
+            return;
+        }
+        report.Clear(); mSpawn = null; mSpatialLooked = false;
+        MansionUploadFixes(root.transform);
+        EditorSceneManager.SaveScene(root.scene);
+        EditorUtility.DisplayDialog("Rattlebone Manor", "Fixed and saved the scene:\n\n- the spawn point (the front lawn) is in the scene descriptor\n- " +
+            report.LastOrDefault() + "\n\nThe two 'unsupported shader' notes are only advice and don't stop an upload.", "OK");
+    }
+
+    static void BuildMansionParts(Transform root)
+    {
         WestX = mBuildings[0].west;                           // the grounds line up with the house's front door
         BuildGrounds(root);                                   // the lawn, the path, the gate, the front of the house
         foreach (var b in mBuildings)
@@ -143,28 +205,11 @@ public static partial class FirCheckBuilder
         report.Add("Movement: walk " + move.walkSpeed + ", run " + move.runSpeed + " m/s, jumping on (impulse " + move.jumpImpulse + ")");
         MansionOptimize(root);
 
-        MansionSpatialAudio(root);
         foreach (var b in root.GetComponentsInChildren<UdonSharpBehaviour>(true)) Sync(b);
-        SetupDescriptor(mSpawn);
-        var desc = Object.FindObjectOfType<VRCSceneDescriptor>();
-        if (desc != null && desc.ReferenceCamera != null)
-        {
-            var cam = desc.ReferenceCamera.GetComponent<Camera>();
-            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.05f, 0.06f, 0.14f); cam.farClipPlane = 220f; }
-        }
+        MansionUploadFixes(root);
         RenderSettings.skybox = null;
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.ambientLight = new Color(0.3f, 0.3f, 0.3f);
-        int rooms = mLevels.Sum(l => l.north.Count(r => r.kind == 'R') + l.south.Count(r => r.kind == 'R'));
-        int hosts = root.GetComponentsInChildren<FirRainbowSkeleton>(true).Length, gags = root.GetComponentsInChildren<FirGag>(true).Length;
-        report.Add("Games: every one different (" + mDesignSigs.Count + " rule sets, " + mDesignNames.Count + " names)");
-        report.Add("Games: " + mGamesBuilt.Count + " rooms have one (" + string.Join(", ", mGameUse.OrderByDescending(k => k.Value).Select(k => k.Key + " " + k.Value)) + ")");
-        report.Insert(0, "Rattlebone Manor: " + mBuildings.Count + " buildings, " + mLevels.Count + " floors, " + rooms + " rooms and " + mSecretsBuilt.Count + " secret rooms; " + hosts + " skeletons (at least three in every room) and " + gags + " gags");
-        AssetDatabase.SaveAssets();
-        Selection.activeGameObject = root.gameObject;
-        foreach (var r in report) Debug.Log("Rattlebone Manor: " + r);
-        if (!quiet) EditorUtility.DisplayDialog("Rattlebone Manor", "Built the mansion.\n\n" + string.Join("\n", report.Take(12)), "OK");
-        return true;
     }
 
     static bool LoadMansion()
@@ -1122,7 +1167,8 @@ public static partial class FirCheckBuilder
     {
         var sas = SpatialAudioType();
         int n = 0, made2D = 0;
-        foreach (var a in root.GetComponentsInChildren<AudioSource>(true))
+        var all = Object.FindObjectsOfType<AudioSource>(true).Where(a => a.gameObject.scene == root.gameObject.scene).ToArray();
+        foreach (var a in all)
         {
             if (a.spatialBlend < 0.99f) made2D++;
             a.spatialBlend = 1f;
@@ -1136,7 +1182,7 @@ public static partial class FirCheckBuilder
             n++;
         }
         if (sas == null) report.Add("problem: couldn't find VRChat's spatial audio component (is the VRChat SDK imported?): the sounds are 3D, but without it");
-        report.Add("Sound: all " + root.GetComponentsInChildren<AudioSource>(true).Length + " sources are 3D with Spatialize on (" + made2D + " were 2D), " + n + " with VRChat spatial audio");
+        report.Add("Sound: all " + all.Length + " sources are 3D with Spatialize on (" + made2D + " were 2D), " + n + " with VRChat spatial audio");
     }
 
     static Type mSpatialType; static bool mSpatialLooked;

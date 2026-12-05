@@ -24,6 +24,7 @@ namespace UnityEngine {
     }
     static Sim.Client Here { get { return Sim.Building ?? Sim.Current; } }
     public static T[] FindObjectsOfType<T>() where T : Object { var r = new List<T>(); if (Here != null) foreach (var g in Here.objects) if (!g.destroyed && g.activeInHierarchy) foreach (var c in g.comps) if (c is T) r.Add(c as T); return r.ToArray(); }
+    public static T[] FindObjectsOfType<T>(bool inactive) where T : Object { if (!inactive) return FindObjectsOfType<T>(); var r = new List<T>(); if (Here != null) foreach (var g in Here.objects) if (!g.destroyed) foreach (var c in g.comps) if (c is T) r.Add(c as T); return r.ToArray(); }
     public static T FindObjectOfType<T>() where T : Object { var a = FindObjectsOfType<T>(); return a.Length > 0 ? a[0] : null; }
   }
 
@@ -47,6 +48,7 @@ namespace UnityEngine {
     public Transform transform;
     public bool activeSelf = true;
     public int layer;
+    public UnityEngine.SceneManagement.Scene scene { get { return default(UnityEngine.SceneManagement.Scene); } }
     internal readonly List<Component> comps = new List<Component>();
     internal int netId;
     internal Sim.Client client;
@@ -292,7 +294,7 @@ namespace UnityEngine {
       t = t0; return true;
     }
   }
-  public static class Debug { public static readonly List<string> Warnings = new List<string>(); public static void Log(object o) { Sim.BuildLog.Add(o.ToString()); } public static void LogWarning(object o) { Warnings.Add(o.ToString()); } public static void LogWarning(object o, Object c) { Warnings.Add(o.ToString()); } public static void LogError(object o, Object c) { LogError(o); } public static void LogError(object o) { Sim.Fail("Debug.LogError: " + o); } }
+  public static class Debug { public static readonly List<string> Warnings = new List<string>(); public static void Log(object o) { Sim.BuildLog.Add(o.ToString()); } public static void LogWarning(object o) { Warnings.Add(o.ToString()); } public static void LogWarning(object o, Object c) { Warnings.Add(o.ToString()); } public static void LogError(object o, Object c) { LogError(o); } public static void LogError(object o) { Sim.Fail("Debug.LogError: " + o); } public static void LogException(System.Exception e) { Sim.Fail("Debug.LogException: " + e); } }
   public class Material : Object {
     public Material() { } public Material(Shader s) { shader = s; } public Material(Material m) { shader = m.shader; mainTexture = m.mainTexture; foreach (var kv in m.floats) floats[kv.Key] = kv.Value; foreach (var kv in m.colors) colors[kv.Key] = kv.Value; }
     public Shader shader; public Texture mainTexture; public bool enableInstancing;

@@ -39,7 +39,7 @@ public static class RattleboneSetup
         EditorPrefs.SetBool(AskedKey, true);
         if (EditorUtility.DisplayDialog("Rattlebone Manor",
                 "Set up Rattlebone Manor now?\n\nThis creates the scene 'Rattlebone Manor' with the whole mansion built in " +
-                "(308 rooms and 261 secret rooms), ready to test and upload. It takes a few minutes.\n\n" +
+                "(608 rooms and 561 secret rooms), ready to test and upload. It takes a few minutes.\n\n" +
                 "You can also run it later from Rattlebone Manor > One-Click Setup.",
                 "Set it up", "Later"))
             Run();
@@ -118,7 +118,7 @@ public static class RattleboneSetup
             ? EditorSceneManager.OpenScene(path, OpenSceneMode.Single)
             : EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         EditorSceneManager.SaveScene(scene, path);
-        EditorUtility.DisplayProgressBar("Rattlebone Manor", "Building the mansion (308 rooms, 261 secret rooms)... this takes a few minutes", 0.5f);
+        EditorUtility.DisplayProgressBar("Rattlebone Manor", "Building the mansion (608 rooms, 561 secret rooms)... this takes a few minutes", 0.5f);
         bool ok;
         try { ok = FirCheckBuilder.BuildMansion(true); }
         catch (Exception e) when (StillCompiling(e))

@@ -2071,9 +2071,14 @@ public static partial class FirCheckBuilder
 
     static void SetupDescriptor(Transform spawn)
     {
-        var desc = Object.FindObjectOfType<VRCSceneDescriptor>();
+        // one scene descriptor, even inactive ones count: a second (say a VRCWorld prefab dragged in) is what the SDK
+        // might check, with an empty spawn list
+        var all = Object.FindObjectsOfType<VRCSceneDescriptor>(true);
+        var desc = all.FirstOrDefault(d => d.gameObject.activeInHierarchy) ?? all.FirstOrDefault();
+        foreach (var extra in all) if (extra != desc) Undo.DestroyObjectImmediate(extra);
         if (desc == null) desc = new GameObject("VRCWorld").AddComponent<VRCSceneDescriptor>();
-        desc.spawns = new[] { spawn };
+        desc.gameObject.SetActive(true); desc.enabled = true;
+        desc.spawns = spawn != null ? new[] { spawn } : new[] { desc.transform };
         desc.RespawnHeightY = -20f;
         // the reference camera: nothing in any area is ever more than ~260 m away in a straight line, and every area is
         // walled in, so drawing stops at 300 m and nothing visible is lost

@@ -777,6 +777,13 @@ Late joiners get the current state quietly: no teleport, no replayed gags. They 
    Settings. The build takes a few minutes.
 4. **VRChat SDK > Show Control Panel > Builder > Build & Test**.
 
+If the SDK's **Review Any Alerts** says the scene has no spawn point, or that a 3D audio source has no VRC Spatial
+Audio component, use **Rattlebone Manor > Fix Upload Alerts**. It puts the front-lawn spawn point in the scene
+descriptor (removing any extra descriptor, such as a dragged-in VRCWorld prefab), gives every sound in the scene
+VRChat's spatial audio component, and saves the scene. The build does the same at its end, and still does it if the
+build stops partway (the error then shows in a dialog and in the Console). The two "unsupported shader" notes
+(FirHorror/Lantern and TextMeshPro's mobile text shader) are advice only and don't block an upload.
+
 In the full Fir Warning package, the first dialog offers Rattlebone Manor too. **Rattlebone Manor > Rebuild In This
 Scene** rebuilds it in whatever scene is open.
 
