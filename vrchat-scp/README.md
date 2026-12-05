@@ -47,8 +47,11 @@ The floor plan image shows every floor's footprint on one sheet (they don't over
 
 **The look.** All hallways are 8 m wide. Everything outside the Class-D zone is grey panelled concrete with a two-line coloured stripe
 near the floor in the zone's colour (green: Entrance, yellow: Light, red: Heavy, bright red: Super Heavy,
-purple: Ultra Heavy), tiled floors, fluorescent light fittings, and in the corridors ductwork, a pipe and
-small wall lamps along the ceiling. Doors are heavy grey X-braced double doors in steel frames, with
+purple: Ultra Heavy) and tiled floors. The main hallways are **arched tunnels**: a concrete barrel vault
+with ribs every few metres standing on pilasters, a strip light along the crown and small lamps where the
+vault springs (it rises above the tallest door in the hallway). Big halls have square concrete pillars
+along their long walls, and other rooms have fluorescent light fittings. Both cafeterias (the Staff Cafe
+and the Class-D cafeteria) have a big **white tree** in a concrete planter and a tall gridded window wall. Doors are heavy grey X-braced double doors in steel frames, with
 keycard readers either side; concrete barriers sit along corridors and in test rooms.
 
 The **Class-D zone** is a grey industrial block. The big halls (the lobby and the courtyard) have an open,

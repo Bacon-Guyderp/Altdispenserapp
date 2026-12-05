@@ -479,6 +479,190 @@ public static class SCPWorldBuilder
                L.scps.Any(s => s.x > x0 && s.x < x1 && s.z > z0 && s.z < z1 && Mathf.Abs(s.y - r.y) < 0.5f);
     }
 
+    /// <summary>Square concrete pillars (with a wider base and cap) along the long walls of a big hall,
+    /// every 6 m or so, wherever there's no doorway, prop or SCP in the way. Returns where they went.</summary>
+    static List<Vector3> WallPillars(Transform t, Room r, float w, float d, Material concrete)
+    {
+        var pillars = new List<Vector3>();
+        bool alongX = w >= d;
+        float len = alongX ? w : d, wid = alongX ? d : w;
+        if (wid < 11f || len < 6f) return pillars;
+        int np = Mathf.Max(1, Mathf.RoundToInt((len - 4f) / 6f));
+        for (int side = 0; side < 2; side++)
+        {
+            float v = side == 0 ? WallT + 0.3f : wid - WallT - 0.3f;
+            string axis = alongX ? "x" : "z";
+            float at = alongX ? (side == 0 ? r.z0 : r.z1) : (side == 0 ? r.x0 : r.x1);
+            var ops = WallOpenings(axis, at, r);
+            for (int i = 0; i < np; i++)
+            {
+                float u = np == 1 ? len / 2f : 2f + (len - 4f) * i / (np - 1);
+                float along = (alongX ? r.x0 : r.z0) + u;
+                if (ops.Any(o => Mathf.Abs(o.x - along) < o.y + 0.9f)) continue;
+                var c = alongX ? new Vector3(r.x0 + u, r.y, r.z0 + v) : new Vector3(r.x0 + v, r.y, r.z0 + u);
+                if (PropIn(r, c.x - 0.8f, c.x + 0.8f, c.z - 0.8f, c.z + 0.8f)) continue;
+                Box("Pillar", t, c + Vector3.up * (r.h / 2f), new Vector3(0.7f, r.h, 0.7f), concrete);
+                Box("PillarBase", t, c + Vector3.up * 0.25f, new Vector3(0.92f, 0.5f, 0.92f), concrete, false);
+                Box("PillarCap", t, c + Vector3.up * (r.h - 0.15f), new Vector3(0.86f, 0.3f, 0.86f), concrete, false);
+                pillars.Add(c);
+            }
+        }
+        return pillars;
+    }
+
+    /// <summary>The top of the highest door or window in a room's walls along one axis (the corridor's sides).</summary>
+    static float OpeningTop(Room r, string axis, float at0, float at1)
+    {
+        float top = r.y;
+        foreach (var o in L.openings)
+        {
+            if (o.axis != axis) continue;
+            float at = axis == "x" ? o.z : o.x, along = axis == "x" ? o.x : o.z;
+            float a0 = axis == "x" ? r.x0 : r.z0, a1 = axis == "x" ? r.x1 : r.z1;
+            if ((Mathf.Abs(at - at0) > 0.01f && Mathf.Abs(at - at1) > 0.01f) || along < a0 - 0.01f || along > a1 + 0.01f) continue;
+            float lo = o.kind == "window" ? o.y + 1.0f : o.y;
+            if (lo > r.y + r.h - 0.1f || lo + o.height < r.y + 0.1f) continue;
+            top = Mathf.Max(top, lo + o.height);
+        }
+        return top;
+    }
+
+    /// <summary>A hallway roofed with a concrete barrel vault, after the reference footage: ribs (and pilasters
+    /// under them) every few metres, a strip light along the crown and small lamps where the vault springs.</summary>
+    static void VaultedCorridor(Transform t, Room r, float w, float d)
+    {
+        bool alongX = w >= d;
+        float len = alongX ? w : d, wid = alongX ? d : w;
+        float top = r.y + r.h;
+        string side = alongX ? "x" : "z";
+        float doors = OpeningTop(r, side, alongX ? r.z0 : r.x0, alongX ? r.z1 : r.x1);
+        float spring = Mathf.Max(top - 1.3f, doors + 0.12f);
+        float rise = top - 0.03f - spring;
+        var vaultMat = NoiseMat(r.zone + "Vault", StyleOf(r.zone).wall * 0.97f, 0f, 0f, 0.05f);
+        var ribMat = NoiseMat(r.zone + "Rib", StyleOf(r.zone).wall * 0.86f, 0f, 0f, 0.05f);
+        var wallLamp = Unlit("WallLamp", C(1f, 0.98f, 0.92f));
+        Func<float, float, float, Vector3> P = (u, y, v) => alongX ? new Vector3(r.x0 + u, y, r.z0 + v) : new Vector3(r.x0 + v, y, r.z0 + u);
+        Func<float, float, float, Vector3> S = (su, sy, sv) => alongX ? new Vector3(su, sy, sv) : new Vector3(sv, sy, su);
+
+        // the ribs (and the pilasters under them) every 4 m or so
+        int nr = Mathf.Max(2, Mathf.RoundToInt(len / 4f));
+        var ribs = new List<float>();
+        for (int i = 0; i <= nr; i++) ribs.Add(Mathf.Clamp(len * i / nr, 0.15f, len - 0.15f));
+
+        if (rise > 0.35f)
+        {
+            float span = wid - 2f * WallT;
+            float R = (span * span / 4f + rise * rise) / (2f * rise);
+            float th0 = Mathf.Asin(Mathf.Clamp(span / 2f / R, -1f, 1f));
+            float cy = top - 0.03f - R, cv = wid / 2f;
+            int ns = 12;
+            for (int k = 0; k < ns; k++)
+            {
+                float a0 = -th0 + 2f * th0 * k / ns, a1 = -th0 + 2f * th0 * (k + 1) / ns;
+                float v0 = cv + R * Mathf.Sin(a0), y0 = cy + R * Mathf.Cos(a0);
+                float v1 = cv + R * Mathf.Sin(a1), y1 = cy + R * Mathf.Cos(a1);
+                float chord = Mathf.Sqrt((v1 - v0) * (v1 - v0) + (y1 - y0) * (y1 - y0)) + 0.02f;
+                float ang = Mathf.Atan2(y1 - y0, v1 - v0) * Mathf.Rad2Deg;
+                var rot = alongX ? Quaternion.Euler(-ang, 0, 0) : Quaternion.Euler(0, 0, ang);
+                // the shell, offset outward a little so its inner face sits on the arc
+                float am = (a0 + a1) / 2f;
+                float ov = Mathf.Sin(am) * 0.06f, oy = Mathf.Cos(am) * 0.06f;
+                Box("Vault", t, P(len / 2f, (y0 + y1) / 2f + oy, (v0 + v1) / 2f + ov), S(len, 0.12f, chord), vaultMat, false).transform.rotation = rot;
+                foreach (float u in ribs)
+                    Box("Rib", t, P(u, (y0 + y1) / 2f - oy, (v0 + v1) / 2f - ov), S(0.32f, 0.14f, chord), ribMat, false).transform.rotation = rot;
+            }
+        }
+        // a strip light along the crown, and lamps at the springing line
+        Box("CrownLight", t, P(len / 2f, top - 0.09f - (rise > 0.35f ? 0f : 0f), wid / 2f), S(Mathf.Max(0.5f, len - 1f), 0.04f, 0.16f), lampMat, false);
+        int nwl = Mathf.Max(1, Mathf.RoundToInt(len / 6f));
+        for (int i = 0; i < nwl; i++)
+        {
+            float u = (i + 0.5f) / nwl * len;
+            for (int sd = 0; sd < 2; sd++)
+            {
+                float v = sd == 0 ? WallT + 0.04f : wid - WallT - 0.04f;
+                var lc = P(u, spring - 0.3f, v);
+                if (BlockedByOpening(lc)) continue;
+                Box("WallLamp", t, lc, new Vector3(0.14f, 0.08f, 0.14f), wallLamp, false);
+            }
+        }
+        // pilasters under the ribs, where the wall is clear
+        foreach (float u in ribs)
+            for (int sd = 0; sd < 2; sd++)
+            {
+                float at = alongX ? (sd == 0 ? r.z0 : r.z1) : (sd == 0 ? r.x0 : r.x1);
+                float along = (alongX ? r.x0 : r.z0) + u;
+                if (WallOpenings(side, at, r).Any(o => Mathf.Abs(o.x - along) < o.y + 0.45f)) continue;
+                float v = sd == 0 ? WallT + 0.14f : wid - WallT - 0.14f;
+                var c = P(u, r.y, v);
+                if (PropIn(r, c.x - 0.5f, c.x + 0.5f, c.z - 0.5f, c.z + 0.5f)) continue;
+                Box("Pilaster", t, c + Vector3.up * ((spring - r.y) / 2f), S(0.32f, spring - r.y, 0.28f), ribMat);
+            }
+    }
+
+    /// <summary>A white tree in a concrete planter (the cafes, after the reference footage).</summary>
+    static void BuildTree(Transform t, Prop p)
+    {
+        var rnd = new System.Random((int)(p.x * 31f + p.z * 17f));
+        Func<float, float, float> Rn = (a, b) => a + (float)rnd.NextDouble() * (b - a);
+        var bark = Mat("TreeBark", C(0.9f, 0.9f, 0.88f), 0f);
+        var leaves = Mat("TreeCanopy", C(0.97f, 0.97f, 0.96f), 0f);
+        var concrete = NoiseMat("Planter", C(0.55f, 0.55f, 0.56f), 0f, 0f, 0.08f);
+        float H = p.h > 0f ? p.h : 3.3f;
+        Box("Planter", t, new Vector3(0, 0.25f, 0), new Vector3(2.2f, 0.5f, 2.2f), concrete);
+        Box("PlanterLedge", t, new Vector3(0, 0.52f, 0), new Vector3(2.4f, 0.05f, 2.4f), concrete, false);
+        Box("Soil", t, new Vector3(0, 0.53f, 0), new Vector3(1.9f, 0.02f, 1.9f), Mat("Soil", C(0.16f, 0.14f, 0.13f), 0f), false);
+        // the trunk, tapering, in three pieces
+        float th = H * 0.5f;
+        Vector3 basePt = new Vector3(0, 0.5f, 0);
+        Vector3 lean = new Vector3(Rn(-0.08f, 0.08f), 1f, Rn(-0.08f, 0.08f)).normalized;
+        float seg = (th - 0.5f) / 3f;
+        Vector3 cur = basePt;
+        for (int i = 0; i < 3; i++)
+        {
+            float rad = Mathf.Lerp(0.3f, 0.16f, i / 2f);
+            var tr = Prim(PrimitiveType.Cylinder, "Trunk", t, cur + lean * seg / 2f, new Vector3(rad, seg / 2f + 0.03f, rad), bark, i == 0);
+            tr.transform.localRotation = Quaternion.FromToRotation(Vector3.up, lean);
+            cur += lean * seg;
+        }
+        // branches spreading up and out, each ending in a cloud of white leaves
+        int nb = 5;
+        float reach = Mathf.Min(H * 0.32f, 1.5f);
+        for (int b = 0; b < nb; b++)
+        {
+            float yaw = b * 360f / nb + Rn(-20f, 20f);
+            float tilt = Rn(32f, 55f);
+            Vector3 dir = Quaternion.Euler(0, yaw, 0) * Quaternion.Euler(tilt, 0, 0) * Vector3.up;
+            Vector3 from = basePt + lean * Rn(th * 0.55f, th - 0.3f);
+            float bl = reach * Rn(0.85f, 1.15f);
+            var br = Prim(PrimitiveType.Cylinder, "Branch", t, from + dir * bl / 2f, new Vector3(0.09f, bl / 2f, 0.09f), bark, false);
+            br.transform.localRotation = Quaternion.FromToRotation(Vector3.up, dir);
+            Vector3 tip = from + dir * bl;
+            float cs = Rn(1.1f, 1.5f) * Mathf.Min(1f, H / 3.6f);
+            tip.y = Mathf.Min(tip.y, H - cs * 0.4f);
+            Prim(PrimitiveType.Sphere, "Leaves", t, tip, new Vector3(cs, cs * 0.75f, cs), leaves, false);
+        }
+        float crown = Mathf.Min(1.9f, H * 0.5f);
+        Prim(PrimitiveType.Sphere, "Crown", t, basePt + lean * (th - 0.4f) + Vector3.up * (H - 0.5f - crown * 0.38f - (th - 0.4f)) * 0.55f,
+             new Vector3(crown, crown * 0.75f, crown), leaves, false);
+        Prim(PrimitiveType.Sphere, "Crown", t, new Vector3(0, H - crown * 0.36f, 0), new Vector3(crown * 0.9f, crown * 0.7f, crown * 0.9f), leaves, false);
+    }
+
+    /// <summary>A tall window wall with a dark mullion grid in front of a pale, lit glazing.</summary>
+    static void BuildWindowWall(Transform t, Prop p)
+    {
+        var glow = Unlit("WindowGlow", C(0.74f, 0.77f, 0.8f));
+        var frame = Mat("WindowFrame", C(0.18f, 0.19f, 0.2f), 0f);
+        float W = p.w, Hh = p.h;
+        Box("Glazing", t, new Vector3(0, Hh / 2f, 0.015f), new Vector3(W, Hh, 0.02f), glow, false);
+        int nv = Mathf.Max(1, Mathf.RoundToInt(W / 1.2f)), nh = Mathf.Max(1, Mathf.RoundToInt(Hh / 1.0f));
+        for (int i = 0; i <= nv; i++)
+            Box("Mullion", t, new Vector3(-W / 2f + W * i / nv, Hh / 2f, 0.05f), new Vector3(0.07f, Hh + 0.07f, 0.06f), frame, false);
+        for (int k = 0; k <= nh; k++)
+            Box("Transom", t, new Vector3(0, Hh * k / nh, 0.05f), new Vector3(W + 0.07f, 0.06f, 0.06f), frame, false);
+        Box("Sill", t, new Vector3(0, -0.04f, 0.12f), new Vector3(W + 0.2f, 0.06f, 0.24f), frame, false);
+    }
+
     /// <summary>The Class-D zone, after the reference footage: big halls with an open dark ceiling of steel trusses,
     /// purlins and ductwork, hanging industrial lamps, square concrete pillars, chain-link fencing on steel posts
     /// above concrete jersey barriers along the walls, and yellow lines painted on the floor.
@@ -564,30 +748,7 @@ public static class SCPWorldBuilder
         }
 
         // ---- pillars along the long walls of the biggest halls
-        var pillars = new List<Vector3>();
-        if (wid >= 11f)
-        {
-            int np = Mathf.Max(1, Mathf.RoundToInt((len - 4f) / 6f));
-            for (int side = 0; side < 2; side++)
-            {
-                float v = side == 0 ? WallT + 0.3f : wid - WallT - 0.3f;
-                string axis = alongX ? "x" : "z";
-                float at = alongX ? (side == 0 ? r.z0 : r.z1) : (side == 0 ? r.x0 : r.x1);
-                var ops = WallOpenings(axis, at, r);
-                for (int i = 0; i < np; i++)
-                {
-                    float u = np == 1 ? len / 2f : 2f + (len - 4f) * i / (np - 1);
-                    float along = (alongX ? r.x0 : r.z0) + u;
-                    if (ops.Any(o => Mathf.Abs(o.x - along) < o.y + 0.9f)) continue;
-                    var c = P(u, r.y, v);
-                    if (PropIn(r, c.x - 0.8f, c.x + 0.8f, c.z - 0.8f, c.z + 0.8f)) continue;
-                    Box("Pillar", t, c + Vector3.up * (r.h / 2f), new Vector3(0.7f, r.h, 0.7f), concrete);
-                    Box("PillarBase", t, c + Vector3.up * 0.25f, new Vector3(0.92f, 0.5f, 0.92f), concrete, false);
-                    Box("PillarCap", t, c + Vector3.up * (r.h - 0.15f), new Vector3(0.86f, 0.3f, 0.86f), concrete, false);
-                    pillars.Add(c);
-                }
-            }
-        }
+        var pillars = WallPillars(t, r, w, d, concrete);
 
         if (r.style != "PRISON") return;
 
@@ -658,6 +819,9 @@ public static class SCPWorldBuilder
         float len = alongX ? w : d, wid = alongX ? d : w;
         bool corridor = wid <= 8.5f && len >= 2.8f * wid;     // long and narrow (hallways, observation rooms)
         float top = r.y + r.h;
+        if (corridor && wid >= 4f && r.style != "CHECKPOINT") { VaultedCorridor(t, r, w, d); return; }
+        if (!corridor && Mathf.Min(w, d) >= 11f && r.style != "CELL")
+            WallPillars(t, r, w, d, NoiseMat(r.zone + "Pillar", StyleOf(r.zone).wall * 0.92f, 0f, 0f, 0.06f));
 
         // fixtures: a frame with three tubes, along the long axis
         int nl = Mathf.Max(1, Mathf.RoundToInt(len / (corridor ? 3.2f : 4f)));
@@ -1823,6 +1987,8 @@ public static class SCPWorldBuilder
             case "console": BuildConsole(t, p); break;
             case "keypad": BuildKeypad(t, p); break;
             case "lift": BuildLift(t, p); break;
+            case "tree": BuildTree(t, p); break;
+            case "windowwall": BuildWindowWall(t, p); break;
             case "keycard": BuildKeycard(t, p); break;
             case "item": BuildItem(t, p.item, p.y, p); break;
             case "gun": BuildGun(t, p.item, p.y); break;

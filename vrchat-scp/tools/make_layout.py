@@ -1945,6 +1945,13 @@ for p in props:
     if p["type"] in WALL_PROPS:
         snap_to_wall(p)
 
+# ------------------------------------------------------------------ the cafes: a white tree and a window wall
+# (after the Site Phoenix reference footage: the cafeteria has a big white tree in it)
+prop("tree", 12.0, -18.0, N, h=3.3)                                   # Staff Cafe (Entrance Zone)
+prop("windowwall", 17.8, -18.5, W, w=9.0, h=2.2, y=0.9)
+prop("tree", -34.0, 17.3, N, h=4.6)                                   # Cafeteria (Class-D zone)
+prop("windowwall", -42.1, 30.0, E, w=18.0, h=3.0, y=1.0)
+
 # ------------------------------------------------------------------ floors
 # The spawn areas (Personnel Intake, the Entrance Zone and the Class-D block) are the top floor.
 # The containment zones are sub-levels underneath, each deeper than the last, and every passage
