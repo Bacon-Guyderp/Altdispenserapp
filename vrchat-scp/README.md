@@ -55,17 +55,17 @@ shows each zone on its own panel. The areas down the stairs are outlined in blue
 | **Pocket dimension** | Where SCP-106 takes its victims. |
 | **SCP-1499-1** | Where SCP-1499's gas mask takes you: a dark plain with huge black buildings and tall figures. |
 
-**The look** (after the Site Phoenix reference footage, mainly the Full Site Purge video). All hallways are 8 m
-wide and 4.4 m high. Walls everywhere are concrete block, two-tone: a darker painted lower band with a thin
-line in the zone's colour on top of it (green: Entrance, yellow: Light, red: Heavy, bright red: Super Heavy,
-purple: Ultra Heavy). Every zone's hallways have a **flat chamfered ceiling**: 45-degree chamfers where the
-ceiling meets the walls, square concrete pilasters along both walls with **diagonal braces** up to the chamfer
-and a **beam across the ceiling** over each pair, long fluorescent tubes between the beams, a segmental
-**arch portal** at each end, and the Foundation **emblem** on the wall near the ends. Big halls have square
-concrete pillars with diagonal braces up to ceiling beams. The **briefing rooms** (Personnel Intake and the
-department rooms each role spawns in: Security, Research, MTF, Engineering, Administration) look like the Site
-Phoenix security hall: 4 m+ ceilings chamfered down to the walls, long tube lights set at angles, a row of
-square pillars down the middle of the intake hall with benches along its wall. Offices and briefing rooms each
+**The look**: the whole site is an old **brick cell block**, after the reference screenshot of Medium Risk
+Containment. Walls are worn brick laid in running bond, with mortar joints, brick-to-brick colour, soot
+streaks and grime along the bottom, on a dark stone plinth with a thin worn line in the zone's colour
+(green: Entrance, yellow: Light, red: Heavy, bright red: Super Heavy, purple: Ultra Heavy). The brick gets
+darker the deeper you go; offices are whitewashed brick and the cafes cream. Every room is roofed with a
+**brick barrel vault** along its length, springing from a heavy stone cornice above its doors and signs, with
+stone ribs every 4.5 m over **brick piers**. Low rooms get a flat ceiling on steel beams instead. Strip lights
+hang on rods down the crown, and **caged lamps** on the walls throw warm pools of light, so the vaults fade
+into darkness overhead. Big halls have their **name stencilled** on both long walls in faded paint
+("MEDIUM RISK CONTAINMENT", "ENTRANCE ZONE ATRIUM", ...). Floors are worn concrete, the fog is a dim warm
+haze, and stairs and catwalks have **brass handrails** on dark iron posts. Offices and briefing rooms each
 have a **water cooler**. Every SCP cell door has a
 **hazard label** beside it: a warning triangle, "SCP-xxx" and its class in red. Checkpoints close with white riveted **blast gates** in steel frames. Room names hang over the doors on dark grey
 **name plaques** with rounded ends. Entrance Zone offices have plain grey **double doors** with a narrow window in
@@ -82,14 +82,8 @@ the zone's name is painted big on the wall ("SITE PHOENIX / LIGHT CONTAINMENT ZO
 (the Entrance Zone's and the CDC Cafeteria) have a big **white tree** in a concrete planter. Outside the Entrance Zone, doors are heavy grey X-braced double doors in steel frames, with
 badge readers either side; concrete barriers sit along corridors and in test rooms.
 
-The **Class-D zone** is a grey industrial block. The big halls (the CDC Checkpoint, the Assembly Line, the junction) have an open,
-dark ceiling of steel trusses, purlins and a round duct, with industrial lamps hanging under the trusses,
-square concrete pillars along the long walls, and chain-link fencing on steel posts above concrete jersey
-barriers wherever a wall is clear. The floor is worn dark concrete with yellow lines painted in front of
-the barriers, and the walls are two-tone concrete (a darker lower band). Smaller rooms and corridors
-have plain ceiling lights and exposed pipes. The chain-link is drawn by its own shader (`SCP/Fence`), so
-it needs no texture. **Medium Risk Containment** is red-brown brick instead, with "MEDIUM RISK CONTAINMENT"
-painted big on its walls, after the reference screenshot.
+Medium Risk Containment, the reference itself, is the tallest of them: two tiers of barred cells, catwalks
+and stairs with brass rails, its name painted above the upper tier and a high vault overhead.
 
 Each SCP chamber has an **observation room** with a window into the cell, a plaque (class,
 description and procedure) and a console showing the SCP's live status.
@@ -309,8 +303,10 @@ there when you die or respawn.
 `SCP Foundation` object.
 
 ### Why it runs on Quest
-No realtime lights or shadows: the `SCP/Surface` shader fakes the lighting, adds the floor-tile
-and wall-panel grid in world space, and uses fog for depth. All the level geometry is marked for
+No realtime lights or shadows: the `SCP/Surface` shader fakes the lighting (including the pools of
+lamplight on the walls, which line up with the caged lamps the builder hangs every 6 m), draws the
+brickwork, floor tiles and panels procedurally in world space (no textures; the mortar joints fade out
+with distance so nothing shimmers in VR) and uses fog for depth. All the level geometry is marked for
 static batching. The sounds are small synthesized clips (1 MB total), and there's one 1024×1536
 map texture. The downloaded SCP models are 2,700–12,000 triangles each.
 

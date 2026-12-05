@@ -440,6 +440,262 @@ public static class SCPWorldBuilder
 
     // ------------------------------------------------------------------ rooms
 
+    // ------------------------------------------------------------------ the brick cell-block look (every zone)
+    // After the reference: old brick walls with a stone plinth, a heavy cornice where the brick barrel vault
+    // springs, ribs over brick piers, warm caged lamps along the walls, strip lights hung down the crown and
+    // the room's name stencilled big on the brickwork. All of it is boxes in a few shared materials (merged per
+    // room), lit by the fake lighting in SCP/Surface, so it costs Quest nothing extra.
+
+    /// <summary>Rooms that get the brick look: the whole site (not the pocket dimension, SCP-1499-1's world,
+    /// SCP-002's living room, the padded cells, SCP-106's chamber or the lift cars).</summary>
+    static bool Bricked(Room r) =>
+        r.zone != "PD" && r.zone != "D1499" && r.zone != "D002" && r.style != "SOFT" && r.style != "CELL106" && r.style != "LIFT";
+
+    static Color ZoneBrick(string zone)
+    {
+        switch (zone)
+        {
+            case "EZ": case "INTAKE": return C(0.5f, 0.38f, 0.29f);
+            case "LCZ": return C(0.48f, 0.36f, 0.28f);
+            case "HCZ": return C(0.41f, 0.3f, 0.23f);
+            case "SHCZ": return C(0.35f, 0.26f, 0.21f);
+            case "UHCZ": return C(0.31f, 0.25f, 0.26f);
+        }
+        return C(0.47f, 0.35f, 0.27f);     // the Class-D block
+    }
+
+    static Material BrickMat(string name, Color c, float mode)
+    {
+        if (mats.TryGetValue(name, out var cached)) return cached;
+        var m = MakeMat(name, Surface, c);
+        if (m.HasProperty("_Grid")) m.SetFloat("_Grid", 0f);
+        if (m.HasProperty("_Panel")) m.SetFloat("_Panel", 0f);
+        if (m.HasProperty("_Noise")) m.SetFloat("_Noise", 0.035f);
+        if (m.HasProperty("_Brick")) m.SetFloat("_Brick", mode);
+        mats[name] = m;
+        return m;
+    }
+
+    /// <summary>The brick of a room's walls: the zone's brick, whitewashed in offices, cream in the cafes.</summary>
+    static Material BrickFor(Room r)
+    {
+        switch (r.style)
+        {
+            case "OFFICE": return BrickMat("BrickOffice", C(0.74f, 0.7f, 0.62f), 1f);
+            case "CAFE": return BrickMat("BrickCafe", C(0.72f, 0.62f, 0.48f), 1f);
+            case "GYM": return BrickMat("BrickGym", C(0.62f, 0.45f, 0.32f), 1f);
+        }
+        float k = r.style == "CELL" || r.style == "DCELL" ? 0.88f : r.style == "CHECKPOINT" ? 0.94f : 1f;
+        return BrickMat("Brick" + r.zone + (k < 1f ? (k < 0.9f ? "Cell" : "Chk") : ""), ZoneBrick(r.zone) * k, 1f);
+    }
+
+    static readonly string[] WallHung = { "sign", "status", "map", "credits", "plaque", "scpstatus", "paint", "keypad", "console" };
+
+    /// <summary>How high things reach on one wall of a room: doors and windows, signs and anything standing against it.</summary>
+    static float WallClear(Room r, string axis, float at)
+    {
+        float top = Mathf.Max(r.y + 2.2f, OpeningTop(r, axis, at, at));
+        foreach (var p in L.props)
+        {
+            if (p.y < r.y - 0.2f || p.y > r.y + r.h || p.x < r.x0 - 0.01f || p.x > r.x1 + 0.01f || p.z < r.z0 - 0.01f || p.z > r.z1 + 0.01f) continue;
+            float dist = axis == "x" ? Mathf.Abs(p.z - at) : Mathf.Abs(p.x - at);
+            bool hung = Array.IndexOf(WallHung, p.type) >= 0;
+            float reach = hung ? 0.6f : p.type == "stairs" || p.type == "platform" || p.type == "railing" ? 1.4f : 0.9f;
+            if (dist > reach) continue;
+            float pt = hung ? p.y + Mathf.Max(p.h, 0.4f) / 2f + 0.05f
+                     : p.type == "stairs" ? p.y + p.h + 2.2f
+                     : p.type == "platform" ? p.y + 2.3f
+                     : p.type == "railing" ? p.y + p.h + 1.1f
+                     : p.y + (p.h > 0f ? p.h : 2.1f);
+            top = Mathf.Max(top, pt);
+        }
+        return top;
+    }
+
+    /// <summary>Is a spot on a wall free for a lamp: no opening and nothing hung or standing there.</summary>
+    static bool WallSpotFree(Room r, Vector3 c, string axis, float halfAlong, float y0, float y1)
+    {
+        if (BlockedByOpening(c)) return false;
+        foreach (var o in L.openings)
+        {
+            if (o.axis != axis) continue;
+            float along = axis == "x" ? c.x - o.x : c.z - o.z, across = axis == "x" ? c.z - o.z : c.x - o.x;
+            if (Mathf.Abs(across) < 0.5f && Mathf.Abs(along) < o.width / 2f + halfAlong + 0.2f) return false;
+        }
+        foreach (var p in L.props)
+        {
+            if (p.y < r.y - 0.2f || p.y > r.y + r.h) continue;
+            float along = axis == "x" ? p.x - c.x : p.z - c.z, across = axis == "x" ? p.z - c.z : p.x - c.x;
+            if (Mathf.Abs(across) > 1.0f || Mathf.Abs(along) > halfAlong + Mathf.Max(p.w, 0.6f) / 2f + 0.15f) continue;
+            float top = Array.IndexOf(WallHung, p.type) >= 0 ? p.y + Mathf.Max(p.h, 0.4f) / 2f : p.y + (p.h > 0f ? p.h : 2.1f);
+            float bot = Array.IndexOf(WallHung, p.type) >= 0 ? p.y - Mathf.Max(p.h, 0.4f) / 2f : p.y;
+            if (top > y0 && bot < y1) return false;
+        }
+        return true;
+    }
+
+    static string Stencil(string name)
+    {
+        int k = name.IndexOf('(');
+        if (k > 0) name = name.Substring(0, k);
+        return name.Trim().ToUpperInvariant();
+    }
+
+    static void BrickHall(Transform t, Room r, float w, float d)
+    {
+        bool alongX = w >= d;
+        float len = alongX ? w : d, wid = alongX ? d : w;
+        float top = r.y + r.h;
+        string side = alongX ? "x" : "z";
+        float at0 = alongX ? r.z0 : r.x0, at1 = alongX ? r.z1 : r.x1;
+        Func<float, float, float, Vector3> P = (u, y, v) => alongX ? new Vector3(r.x0 + u, y, r.z0 + v) : new Vector3(r.x0 + v, y, r.z0 + u);
+        Func<float, float, float, Vector3> S = (su, sy, sv) => alongX ? new Vector3(su, sy, sv) : new Vector3(sv, sy, su);
+
+        var brick = BrickFor(r);
+        var vault = BrickMat("BrickVault" + r.zone + (alongX ? "X" : "Z"), ZoneBrick(r.zone) * 0.9f, alongX ? 1f : 2f);
+        var stone = NoiseMat("CorniceStone", C(0.42f, 0.4f, 0.37f), 0f, 0f, 0.09f);
+        var iron = Mat("Ironwork", C(0.16f, 0.16f, 0.17f), 0f);
+        var bulb = Unlit("CageBulb", C(1f, 0.8f, 0.5f));
+
+        // ---- how high the walls must stay plain: openings, signs, things against the long walls
+        float clear = Mathf.Max(WallClear(r, side, at0), WallClear(r, side, at1));
+        // (not where something is already painted on a long wall)
+        bool painted = len >= 14f && r.h >= 4.4f && !L.props.Any(p => p.type == "paint" && p.x >= r.x0 - 0.01f && p.x <= r.x1 + 0.01f && p.z >= r.z0 - 0.01f && p.z <= r.z1 + 0.01f
+                                                                    && p.y >= r.y && p.y <= top && Mathf.Min(Mathf.Abs((alongX ? p.z : p.x) - at0), Mathf.Abs((alongX ? p.z : p.x) - at1)) < 0.6f);
+        float span = wid - 2f * WallT;
+        float paintLo = clear + 0.2f, paintH = Mathf.Min(Mathf.Min(1.5f, wid * 0.16f + 0.6f), top - 0.03f - 0.3f - 0.37f - paintLo);
+        Func<float, float> RiseFrom = springMin => Mathf.Min(span / 2f - 0.05f, Mathf.Min(top - 0.03f - springMin, span * 0.42f));
+        float riseBare = RiseFrom(clear + 0.32f);
+        // the lettering only goes up where there's room for it and it doesn't flatten the vault too much
+        if (painted && (paintH < 0.9f || RiseFrom(paintLo + paintH + 0.37f) < Mathf.Min(1.0f, riseBare))) painted = false;
+        float rise = painted ? RiseFrom(paintLo + paintH + 0.37f) : riseBare;
+        bool vaulted = rise >= 0.3f;
+        float spring = vaulted ? top - 0.03f - rise : top;
+
+        // the vault's height above a point across the room (v from the wall)
+        float R = vaulted ? (span * span / 4f + rise * rise) / (2f * rise) : 0f;
+        float cy = top - 0.03f - R, cv = wid / 2f;
+        Func<float, float> VaultY = v => vaulted ? cy + Mathf.Sqrt(Mathf.Max(0f, R * R - (v - cv) * (v - cv))) : top;
+
+        // ---- ribs (and brick piers under them) every 4.5 m or so
+        int nr = Mathf.Max(1, Mathf.RoundToInt(len / 4.5f));
+        float bay = len / nr;
+        if (vaulted)
+        {
+            float th0 = Mathf.Asin(Mathf.Clamp(span / 2f / R, -1f, 1f));
+            int ns = Mathf.Clamp(Mathf.RoundToInt(span * 1.1f), 6, 16);
+            for (int k = 0; k < ns; k++)
+            {
+                float a0 = -th0 + 2f * th0 * k / ns, a1 = -th0 + 2f * th0 * (k + 1) / ns;
+                float v0 = cv + R * Mathf.Sin(a0), y0 = cy + R * Mathf.Cos(a0);
+                float v1 = cv + R * Mathf.Sin(a1), y1 = cy + R * Mathf.Cos(a1);
+                float chord = Mathf.Sqrt((v1 - v0) * (v1 - v0) + (y1 - y0) * (y1 - y0)) + 0.02f;
+                float ang = Mathf.Atan2(y1 - y0, v1 - v0) * Mathf.Rad2Deg;
+                var rot = alongX ? Quaternion.Euler(-ang, 0, 0) : Quaternion.Euler(0, 0, ang);
+                float am = (a0 + a1) / 2f, ov = Mathf.Sin(am) * 0.06f, oy = Mathf.Cos(am) * 0.06f;
+                Box("Vault", t, P(len / 2f, (y0 + y1) / 2f + oy, (v0 + v1) / 2f + ov), S(len, 0.12f, chord), vault, false).transform.rotation = rot;
+                if (len < 5f) continue;
+                for (int i = 1; i < nr; i++)
+                    Box("Rib", t, P(bay * i, (y0 + y1) / 2f - Mathf.Cos(am) * 0.1f, (v0 + v1) / 2f - Mathf.Sin(am) * 0.1f), S(0.38f, 0.2f, chord), stone, false).transform.rotation = rot;
+            }
+            // the cornice the vault springs from, along both long walls
+            for (int sd = 0; sd < 2; sd++)
+            {
+                float v = sd == 0 ? WallT + 0.09f : wid - WallT - 0.09f;
+                Box("Cornice", t, P(len / 2f, spring - 0.11f, v), S(len, 0.22f, 0.18f), stone, false);
+                Box("CorniceLip", t, P(len / 2f, spring + 0.02f, sd == 0 ? v + 0.04f : v - 0.04f), S(len, 0.06f, 0.26f), stone, false);
+            }
+            // brick piers under the ribs, wherever the wall is clear all the way up
+            bool stairs = L.props.Any(p => (p.type == "stairs" || p.type == "platform") && p.x >= r.x0 && p.x <= r.x1 && p.z >= r.z0 && p.z <= r.z1 && p.y >= r.y - 0.1f && p.y <= top);
+            if (len >= 5f && !stairs)
+                for (int i = 1; i < nr; i++)
+                    for (int sd = 0; sd < 2; sd++)
+                    {
+                        float at = sd == 0 ? at0 : at1, v = sd == 0 ? WallT + 0.13f : wid - WallT - 0.13f;
+                        var c = P(bay * i, r.y, v);
+                        var cw = P(bay * i, r.y, sd == 0 ? WallT : wid - WallT);
+                        if (!WallSpotFree(r, cw, side, 0.35f, r.y, spring)) continue;
+                        float ph = spring - 0.22f - r.y;
+                        Box("Pier", t, c + Vector3.up * (ph / 2f), S(0.55f, ph, 0.26f), brick, true);
+                        Box("PierBase", t, c + Vector3.up * 0.2f, S(0.68f, 0.4f, 0.34f), stone, false);
+                    }
+        }
+        else
+        {
+            // too low for a vault: a flat ceiling on steel beams
+            for (int i = 0; i <= nr; i++)
+                Box("Beam", t, P(Mathf.Clamp(bay * i, 0.15f, len - 0.15f), top - 0.12f, wid / 2f), S(0.16f, 0.24f, wid), iron, false);
+        }
+
+        // ---- strip lights hung down the crown (two rows in wide rooms)
+        int rows = wid > 10f ? 2 : 1;
+        int nl = Mathf.Max(1, Mathf.RoundToInt(len / 6f));
+        for (int k = 0; k < rows; k++)
+        {
+            float v = rows == 1 ? wid / 2f : wid * (k == 0 ? 0.3f : 0.7f);
+            float vy = VaultY(v) - 0.02f;
+            float hang = Mathf.Max(r.y + 2.45f, Mathf.Min(vy - 0.25f, top - (rise > 2.5f ? 1.6f : 0.55f)));
+            if (hang >= vy - 0.05f) hang = vy - 0.08f;
+            for (int i = 0; i < nl; i++)
+            {
+                float u = (i + 0.5f) * len / nl;
+                if (vy - hang > 0.12f)
+                    Box("LampRod", t, P(u, (vy + hang) / 2f, v), new Vector3(0.025f, vy - hang, 0.025f), iron, false);
+                Box("LampHousing", t, P(u, hang, v), S(1.3f, 0.08f, 0.2f), iron, false);
+                Box("LampTube", t, P(u, hang - 0.055f, v), S(1.2f, 0.035f, 0.09f), lampMat, false);
+            }
+        }
+
+        // ---- caged lamps on every wall, on the 6 m grid the shader's light pools use
+        float ly = r.y + Mathf.Min(2.7f, r.h - 0.45f);
+        for (int wi = 0; wi < 4; wi++)
+        {
+            string axis = wi < 2 ? "x" : "z";
+            float at = wi == 0 ? r.z0 : wi == 1 ? r.z1 : wi == 2 ? r.x0 : r.x1;
+            int inward = wi % 2 == 0 ? 1 : -1;
+            float from = axis == "x" ? r.x0 : r.z0, to = axis == "x" ? r.x1 : r.z1;
+            bool longWall = axis == side;
+            float lyy = longWall && vaulted ? Mathf.Min(ly, spring - 0.45f) : ly;
+            if (lyy < r.y + 2.0f) continue;
+            for (float g = Mathf.Ceil((from + 0.6f - 3f) / 6f) * 6f + 3f; g < to - 0.6f; g += 6f)
+            {
+                var cw = axis == "x" ? new Vector3(g, lyy, at) : new Vector3(at, lyy, g);
+                if (!WallSpotFree(r, cw, axis, 0.3f, lyy - 0.4f, lyy + 0.4f)) continue;
+                Func<float, Vector3> In = off => axis == "x" ? new Vector3(g, lyy, at + inward * (WallT + off)) : new Vector3(at + inward * (WallT + off), lyy, g);
+                Func<float, float, float, Vector3> sz = (along, hh, across) => axis == "x" ? new Vector3(along, hh, across) : new Vector3(across, hh, along);
+                Box("LampPlate", t, In(0.02f), sz(0.2f, 0.26f, 0.04f), iron, false);
+                Box("LampArm", t, In(0.09f) + Vector3.up * 0.06f, sz(0.04f, 0.04f, 0.12f), iron, false);
+                Box("LampBulb", t, In(0.17f), sz(0.12f, 0.16f, 0.12f), bulb, false);
+                Box("LampCage", t, In(0.17f), sz(0.16f, 0.02f, 0.16f), iron, false);
+                Box("LampCageV", t, In(0.17f), sz(0.02f, 0.2f, 0.17f), iron, false);
+                Box("LampCap", t, In(0.17f) + Vector3.up * 0.1f, sz(0.16f, 0.03f, 0.16f), iron, false);
+            }
+        }
+
+        // ---- the room's name stencilled on both long walls, above everything else on them
+        if (painted)
+        {
+            string text = "<b>" + Stencil(r.name) + "</b>";
+            float pw = Mathf.Min(len * 0.55f, 14f);
+            for (int sd = 0; sd < 2; sd++)
+            {
+                float at = sd == 0 ? at0 : at1;
+                int inward = sd == 0 ? 1 : -1;
+                float yaw = alongX ? (sd == 0 ? 180f : 0f) : (sd == 0 ? -90f : 90f);
+                var pos = alongX ? new Vector3(r.x0 + len / 2f, paintLo + paintH / 2f, at + inward * (WallT + 0.005f))
+                                 : new Vector3(at + inward * (WallT + 0.005f), paintLo + paintH / 2f, r.z0 + len / 2f);
+                var pt = Child(t, "Stencil");
+                pt.position = pos;
+                pt.rotation = Quaternion.Euler(0, yaw, 0);
+                Text("Stencil", pt, new Vector3(0, 0, -0.004f), new Vector2(pw, paintH), 40f, "<color=#8a6c44c8>" + text + "</color>");
+            }
+        }
+
+        // ---- big halls: brick piers along the walls; corridors: the usual pipes and crates
+        bool corridor = wid <= 8.5f && len >= 2.8f * wid;
+        if (corridor && r.h >= 3.0f && wid >= 3.5f) HallClutter(t, r, (vaulted ? spring : top) - 0.15f, bay);
+    }
+
     static void BuildRoom(Room r)
     {
         var st = StyleOf(r.style);
@@ -464,6 +720,13 @@ public static class SCPWorldBuilder
             ceilMat = Mat(r.style + "Ceiling", st.ceil, st.ceilGrid > 0f ? st.ceilGrid : 1f, st.ceilGrid > 0f ? 0.3f : 0.15f);
             wallMat = st.panel > 0f ? WallMat(r.style + "Wall", st.wall, st.panel) : Mat(r.style + "Wall", st.wall, st.wallGrid, 0.18f);
         }
+        if (Bricked(r))
+        {
+            wallMat = BrickFor(r);
+            ceilMat = Mat("VaultBack", C(0.14f, 0.13f, 0.12f), 0f);
+            if (r.style != "GYM" && r.style != "OFFICE" && r.style != "CAFE")
+                floorMat = NoiseMat("BrickFloor" + r.zone, r.zone == "PRISON" ? C(0.31f, 0.3f, 0.28f) : C(0.35f, 0.34f, 0.32f), 2.4f, 0.1f, 0.1f);
+        }
         Box("Floor", t, center + new Vector3(0, -0.05f, 0), new Vector3(w, 0.1f, d), floorMat);
         Box("Ceiling", t, center + new Vector3(0, r.h + 0.05f, 0), new Vector3(w, 0.1f, d), ceilMat);
         var trimMat = Mat(r.zone + "Trim", ZoneTrim(r.zone), 0f);
@@ -475,6 +738,7 @@ public static class SCPWorldBuilder
         Wall(t, r, "z", r.x1, r.z0, r.z1, -1, wallMat, trimMat);   // east edge
         if (r.cut > 0.05f) OctagonCorners(t, r, wallMat);
         if (r.style == "SHAFT") return;                            // the main elevator's shaft: bare walls
+        if (Bricked(r)) { BrickHall(t, r, w, d); return; }
 
         if (r.zone == "PD")
         {
@@ -1891,7 +2155,13 @@ public static class SCPWorldBuilder
         if (trimmed && y0 < r.y + 0.01f)
         {
             float ti = at + inward * (WallT + 0.01f);
-            if (Industrial(r) && y1 > r.y + 1.3f)
+            if (Bricked(r) && y1 > r.y + 0.5f)
+            {
+                // a dark stone plinth along the bottom of the brickwork, with the zone's colour as a thin worn line on it
+                Band(parent, axis, mid, len, ti + inward * 0.02f, r.y + 0.17f, 0.34f, NoiseMat("Plinth", C(0.27f, 0.26f, 0.25f), 0f, 0f, 0.1f));
+                Band(parent, axis, mid, len, ti + inward * 0.035f, r.y + 0.3f, 0.045f, Mat(r.zone + "TrimWorn", ZoneTrim(r.zone) * 0.65f, 0f));
+            }
+            else if (Industrial(r) && y1 > r.y + 1.3f)
             {
                 Band(parent, axis, mid, len, ti, r.y + 0.6f, 1.2f, Mat("IndWainscot", C(0.36f, 0.36f, 0.37f), 0f));
                 Band(parent, axis, mid, len, ti + inward * 0.01f, r.y + 1.22f, 0.05f, Mat("IndWainscotLine", C(0.22f, 0.22f, 0.23f), 0f));
@@ -2855,13 +3125,26 @@ public static class SCPWorldBuilder
             case "railing":
             {
                 // runs along local x; rises by h towards +x (h = 0: level)
-                var rail = Mat("Railing", C(0.75f, 0.62f, 0.12f));
+                // old brass handrails on dark iron posts, after the reference cell block
+                var rail = Mat("Railing", C(0.62f, 0.48f, 0.2f));
+                var post = Mat("Ironwork", C(0.16f, 0.16f, 0.17f), 0f);
                 float len = Mathf.Sqrt(p.w * p.w + p.h * p.h), ang = Mathf.Atan2(p.h, p.w) * Mathf.Rad2Deg;
-                var top = Box("Rail", t, new Vector3(0, p.h / 2f + 1.0f, 0), new Vector3(len, 0.06f, 0.06f), rail, false);
+                var top = Box("Rail", t, new Vector3(0, p.h / 2f + 1.0f, 0), new Vector3(len, 0.05f, 0.05f), rail, false);
                 top.transform.localRotation = Quaternion.Euler(0, 0, ang);
+                var midRail = Box("MidRail", t, new Vector3(0, p.h / 2f + 0.5f, 0), new Vector3(len, 0.035f, 0.035f), rail, false);
+                midRail.transform.localRotation = Quaternion.Euler(0, 0, ang);
+                int np = Mathf.Max(1, Mathf.RoundToInt(p.w / 1.2f));
+                for (int i = 0; i <= np; i++)
+                {
+                    float x = -p.w / 2f + p.w * i / np;
+                    float y = p.h * (x / p.w + 0.5f);
+                    Box("Post", t, new Vector3(x, y + 0.5f, 0), new Vector3(0.045f, 1.0f, 0.045f), post, false);
+                }
                 var panel = Box("Panel", t, new Vector3(0, p.h / 2f + 0.5f, 0), new Vector3(len, 1.0f, 0.04f), glassMat);
                 panel.transform.localRotation = Quaternion.Euler(0, 0, ang);
                 panel.layer = LayerEnvironment;
+                Object.DestroyImmediate(panel.GetComponent<MeshRenderer>());
+                Object.DestroyImmediate(panel.GetComponent<MeshFilter>());
                 break;
             }
             case "server":
@@ -2994,7 +3277,7 @@ public static class SCPWorldBuilder
             case "paint":
                 // big lettering painted straight onto the wall
                 t.position = new Vector3(p.x, p.y, p.z);
-                Text("Paint", t, new Vector3(0, 0, -0.004f), new Vector2(p.w, p.h), 14f, "<color=#3c3c3e>" + p.text + "</color>");
+                Text("Paint", t, new Vector3(0, 0, -0.004f), new Vector2(p.w, p.h), 14f, "<color=#8a6c44c8>" + p.text + "</color>");    // faded stencil paint
                 break;
             case "windowwall": BuildWindowWall(t, p.w, p.h, C(0.74f, 0.77f, 0.8f)); break;
             case "keycard": BuildKeycard(t, p); break;
@@ -3966,18 +4249,18 @@ public static class SCPWorldBuilder
         camGo.transform.SetParent(root, false);
         var cam = camGo.AddComponent<Camera>();
         cam.nearClipPlane = 0.02f;
-        cam.farClipPlane = 100f;     // the fog is solid by 90 m: nothing past it needs drawing
+        cam.farClipPlane = 80f;      // the fog is solid by 75 m: nothing past it needs drawing
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = new Color(0.02f, 0.02f, 0.025f);
+        cam.backgroundColor = new Color(0.035f, 0.03f, 0.026f);
         cam.enabled = false;
         desc.ReferenceCamera = camGo;
         EditorUtility.SetDirty(desc);
 
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Linear;
-        RenderSettings.fogColor = new Color(0.04f, 0.04f, 0.045f);
-        RenderSettings.fogStartDistance = 25f;
-        RenderSettings.fogEndDistance = 90f;
+        RenderSettings.fogColor = new Color(0.035f, 0.03f, 0.026f);     // a dim, dusty, warm haze
+        RenderSettings.fogStartDistance = 18f;
+        RenderSettings.fogEndDistance = 75f;
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.ambientLight = new Color(0.6f, 0.6f, 0.6f);
         RenderSettings.skybox = null;

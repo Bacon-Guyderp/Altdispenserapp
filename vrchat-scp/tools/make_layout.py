@@ -438,7 +438,7 @@ DP.room("cdz_al_e", "Assembly Corridor", 900, 400, 1090, 450, h=4.0)
 DP.room("cdz_junction", "CDC Junction", 580, 535, 840, 745, h=6.0, cut=6.0)
 DP.room("cdz_jn_n", "Assembly Line Hall", 700, 450, 760, 535, h=4.4)
 DP.room("cdz_jn_e", "CDC Corridor", 840, 610, 1090, 670, h=4.4)
-DP.room("cdz_mrc", "Medium Risk Containment", 220, 540, 545, 750, h=9.6, style="BRICK")
+DP.room("cdz_mrc", "Medium Risk Containment", 220, 540, 545, 750, h=10.4, style="BRICK")
 DP.room("cdz_mrc_exit", "Medium Risk Exit", 545, 600, 580, 690, h=4.4, style="BRICK")
 DP.room("cdz_tower", "Guard Tower", 150, 575, 220, 715, h=3.6, y=UP, style="OFFICE")
 DP.room("cdz_jn_s", "Cafeteria Hall", 690, 745, 760, 790, h=4.4)
@@ -2024,8 +2024,7 @@ prop("railing", (xa + xb) / 2, mrc["z0"] + CW, N, w=xb - xa, ya=UP)
 prop("railing", xa, (mrc["z0"] + mrc["z1"]) / 2, E, w=mrc["z1"] - mrc["z0"] - 2 * CW, ya=UP)
 prop("paint", mrc["x1"] - 0.21, (mrc["z0"] + mrc["z1"]) / 2, E, w=12.0, h=1.6, ya=6.6, text="MEDIUM RISK CONTAINMENT")
 prop("paint", mrc["x0"] + 0.21, (mrc["z0"] + mrc["z1"]) / 2, W, w=12.0, h=1.4, ya=2.6, text="MEDIUM RISK CONTAINMENT")
-prop("paint", (mrc["x0"] + mrc["x1"]) / 2 + 3, mrc["z1"] - 0.21, N, w=14.0, h=1.2, ya=8.2, text="MEDIUM RISK CONTAINMENT")
-prop("paint", (mrc["x0"] + mrc["x1"]) / 2 + 3, mrc["z0"] + 0.21, S, w=14.0, h=1.2, ya=8.2, text="MEDIUM RISK CONTAINMENT")
+# (the builder stencils the name along both long walls, above the upper tier, under the vault)
 P("console", "cdz_tower", 0.62, 0.5, E, text="CELL BLOCK CONTROL", buttons=[
     btn("Open all cells", "prison", "OpenCells"),
     btn("Close all cells", "prison", "CloseCells"),
@@ -2541,6 +2540,18 @@ for s_ in scps:
     r = R(s_["room"])
     s_["y"] = r["y"]
     if s_.get("pickup"): s_["pickup"]["y"] = round(s_["pickup"]["y"] + r["y"], 3)
+
+# ------------------------------------------------------------------ headroom for the vaults
+# Every room is built as an old brick cell block with a barrel vault springing from a cornice above its doors and
+# signs (see SCPWorldBuilder.BrickHall). Rooms on a zone's main floor get some extra height for it: halls 1.6 m,
+# small rooms 0.6 m. (Not the areas down the stairs, which sit right under the floor above, the cells of the
+# two-tier cell block, or the lift cars and shaft.)
+for r in rooms:
+    if r["zone"] in FAR or r["style"] in ("LIFT", "SHAFT", "DCELL", "SOFT", "CELL106"):
+        continue
+    if abs(r["y"] - FLOOR_Y[r["zone"]]) > 0.05:
+        continue
+    r["h"] = round(r["h"] + (1.6 if r["h"] >= 4.4 else 0.6), 3)
 
 # ------------------------------------------------------------------ checks + nav graph
 
