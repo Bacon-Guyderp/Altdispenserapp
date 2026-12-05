@@ -77,7 +77,7 @@ public static class SCPWorldBuilder
     static readonly List<TextMeshPro> boards = new List<TextMeshPro>();
     static readonly List<Transform> classDSpawns = new List<Transform>();
     static readonly List<(SCPButton b, string target)> pendingButtons = new List<(SCPButton, string)>();
-    static Transform lobbySpawn, medicalSpawn, pocketArrive, pocketEscape, maskArrive;
+    static Transform lobbySpawn, medicalSpawn, pocketArrive, pocketEscape, maskArrive, livingArrive;
     // same order as SCPPlayer's ROLE_ constants
     static readonly string[] RoleOrder = { "", "classd", "scientist", "security", "mtf", "medical", "engineer", "director" };
     static Transform[] roleSpawns = new Transform[8];
@@ -155,7 +155,7 @@ public static class SCPWorldBuilder
         cellDoorsByScp.Clear(); pocketExits.Clear();
         facility = null; player = null; nav = null; scp914 = null; props = null; doorsRoot = null;
         pdExitIndex = 0;
-        lobbySpawn = medicalSpawn = pocketArrive = pocketEscape = maskArrive = null;
+        lobbySpawn = medicalSpawn = pocketArrive = pocketEscape = maskArrive = livingArrive = null;
         roleSpawns = new Transform[RoleOrder.Length];
     }
 
@@ -293,6 +293,7 @@ public static class SCPWorldBuilder
             case "DCELL":      return new Style { floor = C(0.4f, 0.4f, 0.4f), wall = C(0.64f, 0.6f, 0.55f), ceil = C(0.5f, 0.5f, 0.5f), floorGrid = 1f, wallGrid = 0.5f };
             case "GYM":        return new Style { floor = C(0.62f, 0.45f, 0.26f), wall = C(0.78f, 0.72f, 0.62f), ceil = C(0.6f, 0.6f, 0.6f), floorGrid = 0.25f, wallGrid = 0.5f };
             case "CAFE":       return new Style { floor = C(0.75f, 0.74f, 0.7f), wall = C(0.84f, 0.78f, 0.62f), ceil = C(0.82f, 0.82f, 0.8f), floorGrid = 0.5f, wallGrid = 0f };
+            case "D002":       return new Style { floor = C(0.3f, 0.06f, 0.06f), wall = C(0.48f, 0.13f, 0.12f), ceil = C(0.34f, 0.08f, 0.08f), floorGrid = 0f, wallGrid = 0f };
             case "D1499":      return new Style { floor = C(0.1f, 0.1f, 0.12f), wall = C(0.05f, 0.05f, 0.07f), ceil = C(0.18f, 0.02f, 0.02f), floorGrid = 4f, wallGrid = 0f };
             case "LIFT":       return new Style { floor = C(0.3f, 0.31f, 0.33f), wall = C(0.66f, 0.68f, 0.7f), ceil = C(0.55f, 0.56f, 0.58f), floorGrid = 0.5f, wallGrid = 0.5f };
             case "PD":         return new Style { floor = C(0.09f, 0.06f, 0.05f), wall = C(0.14f, 0.1f, 0.08f), ceil = C(0.05f, 0.04f, 0.04f), floorGrid = 3f, wallGrid = 3f };
@@ -448,6 +449,7 @@ public static class SCPWorldBuilder
             return;
         }
         if (ind) { IndustrialRoom(t, r, w, d); return; }
+        if (r.zone == "D002") { LivingRoom002(t, r); return; }
         if (!modern)
         {
             // ceiling lights on a grid (the Class-D zone keeps its simple lights)
@@ -536,6 +538,103 @@ public static class SCPWorldBuilder
             top = Mathf.Max(top, lo + o.height);
         }
         return top;
+    }
+
+    /// <summary>Inside SCP-002: a small, ordinary-looking living room where everything is made of flesh. Dark red,
+    /// lit by a glowing window and a lamp; veins over the walls, lumps in the corners, tendrils hanging from the ceiling.</summary>
+    static void LivingRoom002(Transform t, Room r)
+    {
+        float w = r.x1 - r.x0, d = r.z1 - r.z0, y = r.y, top = r.y + r.h;
+        var flesh = Mat("Flesh", C(0.5f, 0.12f, 0.11f), 0f);
+        var fleshDark = Mat("FleshDark", C(0.3f, 0.05f, 0.05f), 0f);
+        var fleshPale = Mat("FleshPale", C(0.68f, 0.32f, 0.3f), 0f);
+        var vein = Mat("FleshVein", C(0.22f, 0.03f, 0.06f), 0f);
+        var glow = Unlit("FleshGlow", C(0.9f, 0.35f, 0.28f));
+        var dim = Unlit("FleshDim", C(0.35f, 0.06f, 0.05f));
+        float wt = WallT;
+        Func<float, float, Vector3> F = (x, z) => new Vector3(r.x0 + x, y, r.z0 + z);
+
+        // a rug, a sofa against the back wall, two armchairs, a coffee table
+        Box("Rug", t, F(w / 2f, d / 2f + 0.3f) + Vector3.up * 0.01f, new Vector3(4.2f, 0.02f, 3.0f), fleshDark, false);
+        var sofa = Child(t, "Sofa");
+        sofa.position = F(w / 2f, d - wt - 0.5f);
+        Box("Seat", sofa, new Vector3(0, 0.25f, 0), new Vector3(2.4f, 0.5f, 0.9f), flesh);
+        Box("Back", sofa, new Vector3(0, 0.65f, 0.35f), new Vector3(2.4f, 0.7f, 0.25f), flesh, false);
+        for (int e = -1; e <= 1; e += 2) Box("Arm", sofa, new Vector3(e * 1.15f, 0.45f, 0), new Vector3(0.25f, 0.5f, 0.9f), flesh, false);
+        for (int k = -1; k <= 1; k++) Prim(PrimitiveType.Sphere, "Cushion", sofa, new Vector3(k * 0.72f, 0.56f, -0.05f), new Vector3(0.68f, 0.18f, 0.66f), fleshPale, false);
+        for (int e = -1; e <= 1; e += 2)
+        {
+            var ch = Child(t, "Armchair");
+            ch.position = F(w / 2f + e * 2.6f, d / 2f + 0.3f);
+            ch.rotation = Quaternion.Euler(0, e * -90f, 0);    // facing the middle of the room
+            Box("Seat", ch, new Vector3(0, 0.25f, 0), new Vector3(0.9f, 0.5f, 0.85f), flesh);
+            Box("Back", ch, new Vector3(0, 0.7f, -0.35f), new Vector3(0.9f, 0.9f, 0.2f), flesh, false);
+            for (int a = -1; a <= 1; a += 2) Box("Arm", ch, new Vector3(a * 0.4f, 0.45f, 0), new Vector3(0.18f, 0.45f, 0.85f), flesh, false);
+            Prim(PrimitiveType.Sphere, "Cushion", ch, new Vector3(0, 0.55f, 0.05f), new Vector3(0.65f, 0.16f, 0.6f), fleshPale, false);
+        }
+        var table = Child(t, "Coffee Table");
+        table.position = F(w / 2f, d / 2f + 0.3f);
+        Box("Top", table, new Vector3(0, 0.42f, 0), new Vector3(1.3f, 0.07f, 0.7f), fleshPale);
+        for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2)
+            Prim(PrimitiveType.Cylinder, "Leg", table, new Vector3(a * 0.55f, 0.2f, b * 0.27f), new Vector3(0.07f, 0.2f, 0.07f), fleshDark, false);
+        Prim(PrimitiveType.Sphere, "Bowl", table, new Vector3(0.25f, 0.5f, 0), new Vector3(0.3f, 0.1f, 0.3f), vein, false);
+
+        // a floor lamp in a corner and a TV cabinet facing the sofa
+        var lamp = Child(t, "Floor Lamp");
+        lamp.position = F(wt + 1.1f, d - wt - 0.5f);
+        Prim(PrimitiveType.Cylinder, "Base", lamp, new Vector3(0, 0.03f, 0), new Vector3(0.35f, 0.03f, 0.35f), fleshDark, false);
+        Prim(PrimitiveType.Cylinder, "Stem", lamp, new Vector3(0, 0.8f, 0), new Vector3(0.05f, 0.8f, 0.05f), vein, false);
+        Prim(PrimitiveType.Cylinder, "Shade", lamp, new Vector3(0, 1.72f, 0), new Vector3(0.5f, 0.2f, 0.5f), glow, false);
+        var tv = Child(t, "TV Cabinet");
+        tv.position = F(w / 2f, wt + 0.35f);
+        Box("Cabinet", tv, new Vector3(0, 0.3f, 0), new Vector3(1.8f, 0.6f, 0.5f), flesh);
+        Box("TV", tv, new Vector3(0, 0.95f, 0), new Vector3(1.1f, 0.7f, 0.12f), fleshDark, false);
+        Box("Screen", tv, new Vector3(0, 0.95f, 0.065f), new Vector3(0.95f, 0.56f, 0.01f), dim, false);
+
+        // a bookshelf on a side wall, books of flesh
+        var shelf = Child(t, "Bookshelf");
+        shelf.position = F(w - wt - 0.2f, d - wt - 1.6f);
+        Box("Frame", shelf, new Vector3(0, 1.0f, 0), new Vector3(0.35f, 2.0f, 1.2f), fleshDark);
+        for (int k = 0; k < 4; k++)
+            for (int b = 0; b < 6; b++)
+                Box("Book", shelf, new Vector3(-0.04f, 0.25f + k * 0.45f, -0.5f + b * 0.19f), new Vector3(0.28f, 0.3f + 0.05f * ((k + b) % 3), 0.14f), (k + b) % 2 == 0 ? flesh : fleshPale, false);
+
+        // a window glowing red on the far wall, like the reference footage
+        var win = Child(t, "Window");
+        win.position = F(wt + 0.02f, d / 2f - 1.0f) + Vector3.up * 1.7f;
+        win.rotation = Quaternion.Euler(0, 90f, 0);
+        Box("Panes", win, Vector3.zero, new Vector3(1.0f, 1.3f, 0.02f), glow, false);
+        Box("Bar", win, new Vector3(0, 0, -0.02f), new Vector3(0.06f, 1.3f, 0.03f), vein, false);
+        Box("Bar", win, new Vector3(0, 0, -0.02f), new Vector3(1.0f, 0.06f, 0.03f), vein, false);
+        Box("Frame", win, new Vector3(0, 0, -0.01f), new Vector3(1.15f, 1.45f, 0.02f), fleshDark, false);
+        // a picture frame over the sofa
+        Box("Picture", t, F(w / 2f, d - wt - 0.02f) + Vector3.up * 1.9f, new Vector3(0.9f, 0.6f, 0.03f), fleshPale, false);
+
+        // veins over the walls, lumps in the corners, tendrils hanging from the ceiling
+        var rnd = new System.Random(2);
+        for (int i = 0; i < 26; i++)
+        {
+            int wall = i % 4;
+            float u = (float)rnd.NextDouble(), h = 0.2f + (float)rnd.NextDouble() * (r.h - 0.4f);
+            var c = wall == 0 ? F(u * w, wt + 0.02f) : wall == 1 ? F(u * w, d - wt - 0.02f) : wall == 2 ? F(wt + 0.02f, u * d) : F(w - wt - 0.02f, u * d);
+            var v = Prim(PrimitiveType.Cylinder, "Vein", t, c + Vector3.up * h, new Vector3(0.06f, 0.5f + (float)rnd.NextDouble() * 0.6f, 0.06f), vein, false);
+            v.transform.rotation = Quaternion.Euler(wall < 2 ? 0f : (float)rnd.NextDouble() * 80f - 40f, 0, wall < 2 ? (float)rnd.NextDouble() * 80f - 40f : 0f);
+        }
+        for (int k = 0; k < 4; k++)
+        {
+            var c = F(k % 2 == 0 ? wt + 0.3f : w - wt - 0.3f, k < 2 ? wt + 0.3f : d - wt - 0.3f);
+            Prim(PrimitiveType.Sphere, "Lump", t, c + Vector3.up * 0.35f, new Vector3(0.9f, 0.9f, 0.9f), fleshDark, false);
+            Prim(PrimitiveType.Sphere, "Lump", t, c + Vector3.up * (r.h - 0.3f), new Vector3(1.0f, 0.7f, 1.0f), flesh, false);
+        }
+        for (int i = 0; i < 9; i++)
+        {
+            float x = 0.8f + (float)rnd.NextDouble() * (w - 1.6f), z = 0.8f + (float)rnd.NextDouble() * (d - 1.6f);
+            float l = 0.3f + (float)rnd.NextDouble() * 0.5f;
+            Prim(PrimitiveType.Cylinder, "Tendril", t, F(x, z) + Vector3.up * (top - l), new Vector3(0.07f, l, 0.07f), vein, false);
+            Prim(PrimitiveType.Sphere, "Drip", t, F(x, z) + Vector3.up * (top - 2f * l), new Vector3(0.12f, 0.16f, 0.12f), flesh, false);
+        }
+        // a dim red glow from the ceiling
+        Box("CeilingGlow", t, F(w / 2f, d / 2f) + Vector3.up * (top - 0.02f), new Vector3(1.2f, 0.02f, 1.2f), dim, false);
     }
 
     /// <summary>A briefing room: where a role spawns (and Personnel Intake).</summary>
@@ -2547,6 +2646,7 @@ public static class SCPWorldBuilder
                 return;
             }
             case "mask_arrive": maskArrive = Place("SCP-1499 Arrival", root, p.x, p.y, p.z, p.rot); return;
+            case "living_arrive": livingArrive = Place("SCP-002 Arrival", root, p.x, p.y, p.z, p.rot); return;
         }
         bool dynamic = p.type == "keycard" || p.type == "item" || p.type == "console" || p.type == "status" || p.type == "plaque" || p.type == "scpstatus" ||
                        p.type == "scp914" || p.type == "scp500" || p.type == "pd_exit" || p.type == "gun" || p.type == "ammo";
@@ -3610,6 +3710,7 @@ public static class SCPWorldBuilder
         facility.cap = items.FirstOrDefault(i => i.itemType == "cap");
         foreach (var g in guns) { g.facility = facility; g.net.facility = facility; }
         player.maskArrive = maskArrive;
+        player.livingArrive = livingArrive;
         facility.boards = boards.ToArray();
         player.facility = facility;
         player.lobbySpawn = lobbySpawn;

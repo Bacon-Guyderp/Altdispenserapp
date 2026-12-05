@@ -423,7 +423,7 @@ public class SCPObject : UdonSharpBehaviour
         {
             Vector3 d = hazard.position - me;
             d.y = 0f;
-            if (d.magnitude < hazardRange) p.Die(deathCause);
+            if (d.magnitude < hazardRange) p.SendToLivingRoom();
         }
         else if (mode == TV && _playing && !_shaken && screen != null)
         {

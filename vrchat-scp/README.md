@@ -168,7 +168,7 @@ items you can carry, and some are traps. Open the cell (each has its own keycard
 | **SCP-895** "Camera Disruption" | Euclid | LCZ | Watching its camera feed twice in a row kills. Photographing anything near it with SCP-978 is fatal. |
 | **SCP-714** "The Jaded Ring" | Safe | LCZ | Take the ring: while you hold it you are drowsy and slower, but SCP-049 can't infect you. |
 | **SCP-055** "[unknown]" | Keter | HCZ | Press it and you forget: you drop whatever you hold and find yourself back in the corridor. |
-| **SCP-002** "The 'Living' Room" | Euclid | HCZ | Never step through its door. |
+| **SCP-002** "The 'Living' Room" | Euclid | HCZ | Never step through its door: you end up in a living room made of flesh (armchairs, sofa, lamp, a glowing red window) and die 20 seconds later. |
 | **SCP-2317** "A Door to Another World" | Keter | SHCZ | Never step through the door: you don't come back. |
 | **SCP-1548** "The Star, the Hateful" | Keter | SHCZ | Watching its solar feed twice in a row kills. |
 | **SCP-140** "An Incomplete Chronicle" | Keter | SHCZ | Stand next to it too long and you're compelled to bleed into it, writing new history (40 damage, sick and slowed). SCP-148 protects you. |

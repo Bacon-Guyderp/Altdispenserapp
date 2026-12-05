@@ -562,13 +562,16 @@ for k in range(5, 9):
 # ------------------------------------------------------------------ SCP-106's pocket dimension (no doors: you leave through the exits)
 
 room("pocket", "Pocket Dimension", "PD", 290, -12, 314, 12, h=6.0, style="PD")
-FAR = ("PD", "D1499", "INTAKE")     # not part of the site: no nav nodes, not on the map
+FAR = ("PD", "D1499", "D002", "INTAKE")     # not part of the site: no nav nodes, not on the map
 
 # ------------------------------------------------------------------ Personnel Intake: where everyone joins and picks a role
 room("intake", "Personnel Intake", "INTAKE", 360, -8, 380, 8, h=4.8, style="OFFICE")
 
 # ------------------------------------------------------------------ SCP-1499-1: where SCP-1499's gas mask takes you
 room("d1499", "SCP-1499-1", "D1499", 320, -12, 344, 12, h=14.0, style="D1499")
+
+# ------------------------------------------------------------------ inside SCP-002: a living room made of flesh
+room("living002", "Inside SCP-002", "D002", 290, 20, 300, 28, h=3.0, style="D002")
 
 # ------------------------------------------------------------------ the SCPs
 
@@ -1366,7 +1369,7 @@ OBJ_PROC = {
     "2295": "Press it: it cures the Pestilence (SCP-049) and anything else wrong with you.",
     "079": "Talking to it is risky: it may lock you in its cell, or open another SCP's cell.",
     "1981": "Play the tape. Watch it to the end and you will be shaken (slowed) for a while.",
-    "002": "Never step through its door.",
+    "002": "Never step through its door: it pulls you into a living room made of flesh, and 20 seconds later you're furniture.",
     "055": "Press it and you forget: you drop whatever you hold and find yourself back in the corridor.",
     "895": "Watching its camera feed twice in a row kills. Photographing anything near it with SCP-978 is fatal.",
     "005": "Take the key from the pedestal: it opens any door, even during a lockdown. Return it when done.",
@@ -1737,6 +1740,7 @@ prop("keypad", -6.5, 250.5, W, text="SCP-2521 INCIDENT LOG")
 
 # SCP-1499-1: a dark plain, huge black buildings, tall figures that watch you
 prop("mask_arrive", 332, -9, N)
+prop("living_arrive", 295, 21.2, N)
 for x, z, w, h, d in ((324, 6, 3.0, 12.0, 3.0), (340, 3, 4.0, 13.5, 2.5), (330, 10, 2.0, 10.0, 2.0), (343, -6, 1.5, 9.0, 4.0), (321, -5, 1.6, 11.0, 2.4)):
     prop("monolith", x, z, N, w=w, h=h, d=d)
 for x, z, rot in ((329, 2, 200), (336, 6, 160), (325, -2, 120), (340, -4, 230), (333, 9, 180)):
@@ -2253,7 +2257,7 @@ with open(os.path.join(ASSETS, "Data", "layout.json"), "w") as f:
 from PIL import Image, ImageDraw, ImageFont
 
 ZONE_COL = {"EZ": (214, 196, 150), "LCZ": (205, 210, 214), "HCZ": (150, 150, 160), "PRISON": (222, 160, 90),
-            "PD": (40, 30, 30), "D1499": (30, 30, 40), "SHCZ": (110, 100, 100), "UHCZ": (95, 85, 115)}
+            "PD": (40, 30, 30), "D1499": (30, 30, 40), "D002": (60, 15, 15), "SHCZ": (110, 100, 100), "UHCZ": (95, 85, 115)}
 DOOR_COL = {"door": (60, 120, 200), "checkpoint": (220, 160, 0), "cell": (220, 40, 40), "bars": (120, 70, 20),
             "arch": None, "window": (120, 200, 230)}
 

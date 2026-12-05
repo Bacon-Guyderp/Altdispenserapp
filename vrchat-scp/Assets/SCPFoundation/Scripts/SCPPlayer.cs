@@ -22,6 +22,7 @@ public class SCPPlayer : UdonSharpBehaviour
     public Transform[] classDSpawns;
     public Transform pocketArrive, pocketEscape;
     public Transform maskArrive;        // SCP-1499-1, where SCP-1499's gas mask takes you
+    public Transform livingArrive;      // inside SCP-002: the fleshy living room
     public AudioSource deathSound, stingSound;
 
     [HideInInspector] public bool classD;
@@ -36,10 +37,11 @@ public class SCPPlayer : UdonSharpBehaviour
     [HideInInspector] public int pocketGoodExit;
     [HideInInspector] public int health = 100;     // guns (and SCP-207) hurt; SCPs still kill outright
     [HideInInspector] public bool inMask;
+    [HideInInspector] public bool inLiving;       // inside SCP-002, until it finishes with you
 
     private string _infectCause = "the Pestilence (SCP-049)";
     private float _msgUntil, _infectEnd, _safeUntil, _nextZoneCheck, _pillCooldown;
-    private float _lastHurt, _nextRegen, _maskEnd, _hauntEnd, _nextHaunt;
+    private float _lastHurt, _nextRegen, _maskEnd, _hauntEnd, _nextHaunt, _livingEnd, _nextLivingLine;
     private Vector3 _maskReturn;
     private Quaternion _maskReturnRot;
     private string _zone = "";
@@ -98,6 +100,22 @@ public class SCPPlayer : UdonSharpBehaviour
             if (Time.time > _maskEnd) LeaveMask();
             else if (status == "") status = "<color=#9090c0>SCP-1499-1: back in " + Mathf.CeilToInt(_maskEnd - Time.time) + " s (or use the mask again)</color>";
         }
+        if (inLiving)
+        {
+            float left = _livingEnd - Time.time;
+            if (left <= 0f) { inLiving = false; _safeUntil = 0f; Die("SCP-002 (you became part of the furniture)"); }
+            else
+            {
+                status = "<color=#d05050>Inside SCP-002  " + Mathf.CeilToInt(left) + " s</color>";
+                if (Time.time > _nextLivingLine)
+                {
+                    _nextLivingLine = Time.time + 5f;
+                    string[] h = new string[] { "The walls are warm. They're breathing.", "The chair is soft. Too soft. It feels like skin.",
+                                                "There's no door behind you any more.", "The lamp has a pulse.", "The carpet is moving under your feet." };
+                    ShowFor("<color=#e07070>" + h[Random.Range(0, h.Length)] + "</color>", 4f);
+                }
+            }
+        }
         if (Time.time < _hauntEnd && Time.time > _nextHaunt)
         {
             _nextHaunt = Time.time + Random.Range(6f, 12f);
@@ -144,7 +162,7 @@ public class SCPPlayer : UdonSharpBehaviour
         if (z == "SHCZ") return "<color=#ff4040>Super Heavy Containment Zone</color>";
         if (z == "UHCZ") return "<color=#c060ff>Ultra Heavy Containment Zone</color>";
         if (z == "PRISON") return "Class-D Containment Zone";
-        if (z == "PD" || z == "D1499") return "???";
+        if (z == "PD" || z == "D1499" || z == "D002") return "???";
         if (z == "INTAKE") return "Personnel Intake";
         return z;
     }
@@ -400,6 +418,7 @@ public class SCPPlayer : UdonSharpBehaviour
         if (player == null || !player.isLocal) return;
         inPocket = false;
         inMask = false;
+        inLiving = false;
         if (role != ROLE_NONE)
         {
             Transform t = RoleSpawn();
@@ -444,7 +463,7 @@ public class SCPPlayer : UdonSharpBehaviour
 
     public bool CanBeHurt()
     {
-        return Time.time > _safeUntil && !inPocket && !inMask;
+        return Time.time > _safeUntil && !inPocket && !inMask && !inLiving;
     }
 
     public void Die(string cause)
@@ -459,6 +478,7 @@ public class SCPPlayer : UdonSharpBehaviour
         _hauntEnd = 0f;
         health = 100;
         inMask = false;
+        inLiving = false;
         Transform t = RoleSpawn();
         if (t != null) Networking.LocalPlayer.TeleportTo(t.position, t.rotation);
         if (deathSound != null) deathSound.Play();
@@ -499,6 +519,20 @@ public class SCPPlayer : UdonSharpBehaviour
             Show("<color=#60ff60>SCP-500 cured you.</color>\nThe Pestilence is gone.");
         }
         else Show("You take an SCP-500 pill. You feel perfectly healthy.");
+    }
+
+    /// <summary>SCP-002: you step through its door into a living room made of flesh. 20 seconds later you're furniture.</summary>
+    public void SendToLivingRoom()
+    {
+        if (inLiving || !CanBeHurt()) return;
+        if (livingArrive == null) { Die("SCP-002 (you became part of the furniture)"); return; }
+        inLiving = true;
+        infected = false;
+        _livingEnd = Time.time + 20f;
+        _nextLivingLine = Time.time + 6f;
+        Networking.LocalPlayer.TeleportTo(livingArrive.position, livingArrive.rotation);
+        if (stingSound != null) stingSound.Play();
+        ShowFor("<color=#e05050>You step through the door. It closes behind you.</color>\nA cosy living room. The walls, the chairs, the lamp... all of it is flesh.", 6f);
     }
 
     public void SendToPocket()
