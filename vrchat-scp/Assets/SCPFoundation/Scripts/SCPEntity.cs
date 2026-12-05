@@ -1392,8 +1392,11 @@ public class SCPEntity : UdonSharpBehaviour
                 // skip ahead when the goal itself is already in plain sight
                 next = nav.NodePos(_path[_pathIdx]);
                 if (_pathIdx == _pathLen - 1 && Mathf.Abs(_goal.y - pos.y) < 2f && LineClear(pos + Vector3.up, _goal + Vector3.up)) next = _goal;
-                // the next node is on another floor: this is an elevator, and it rides it
-                if (Mathf.Abs(next.y - pos.y) > 2f && Flat(next - pos) < 4.5f)
+                // the next node is on another floor: this is an elevator, and it rides it (the main elevator's
+                // landings are one above the other; a checkpoint lift's two cars can be far apart, so once it
+                // stands in one car it comes out of the other)
+                bool boarded = _pathIdx > 0 && Flat(nav.NodePos(_path[_pathIdx - 1]) - pos) < 1.0f;
+                if (Mathf.Abs(next.y - pos.y) > 2f && (Flat(next - pos) < 4.5f || boarded))
                 {
                     transform.position = next;
                     _pathIdx++;

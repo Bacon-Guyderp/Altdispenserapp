@@ -5,12 +5,17 @@ Writes:
   Assets/SCPFoundation/Textures/FacilityMap.png   the wall map shown in the world
   layout.png                                 the same plan with labels, for the README
 
-Everything in the world comes from this file: rooms (floor plan rectangles), the
-openings between them (archways, doors, checkpoints, cell doors, windows), the
-contained SCPs and their cells, props (desks, consoles, keycards, items, boards)
-and the navigation graph the breached SCPs walk along. It also checks the plan:
-every opening has to sit on the shared edge of exactly two rooms, every door
-level is valid, and every room must be reachable on the nav graph.
+Everything in the world comes from this file: rooms (floor plan rectangles, octagons where
+`cut` > 0), the openings between them (archways, doors, checkpoints, cell doors, windows,
+lift doors), the contained SCPs and their cells, props (desks, consoles, items, stairs,
+catwalks, boards) and the navigation graph the breached SCPs walk along. It also checks
+the plan: every opening has to sit on the shared wall of exactly two rooms, no two rooms
+overlap, every room can be walked to, and every SCP walker can reach the rest of its zone.
+
+The site follows the five reference plans (Class-D block, Entrance Zone, Light, Heavy
+Containment): each zone is one floor of its own, laid out from its plan at 1 px = 0.1 m,
+with diagonal walls squared off (octagonal rooms keep their cut corners). The striped
+stairs on the plans lead to small areas one storey below their zone's main floor.
 
   python make_layout.py
 """
@@ -24,29 +29,51 @@ ASSETS = os.path.join(PROJECT, "Assets", "SCPFoundation")
 rooms, openings, props, scps = [], [], [], []
 room_index = {}
 
+# Each zone is its own floor. The Entrance Zone and the Class-D block are the top floor; the
+# containment zones are sub-levels under them. The main elevator (a real car) runs EZ <-> LCZ;
+# the deeper zones are reached by the lifts at their checkpoints.
+FLOOR_Y = {"EZ": 0.0, "PRISON": 0.0, "LCZ": -14.0, "HCZ": -28.0, "SHCZ": -42.0, "UHCZ": -56.0,
+           "PD": 0.0, "D1499": 0.0, "D002": 0.0, "INTAKE": 0.0}
+FAR = ("PD", "D1499", "D002", "INTAKE")     # not part of the site: no nav nodes, not on the map
+SUB = 4.6           # the stair-linked areas are one storey below their zone's floor
+SUB_H = 4.2         # ... and this tall, so they stay clear of the floor above
+BASE = 0.0          # floor of the zone being laid out: prop / opening y is relative to it
+
 
 # ------------------------------------------------------------------ helpers
 
-def room(rid, name, zone, x0, z0, x1, z1, h=3.2, style=None, y=0.0):
-    """A rectangular room. y = floor height (0 = ground floor; upper floors are reached by stairs)."""
-    r = dict(id=rid, name=name, zone=zone, x0=x0, z0=z0, x1=x1, z1=z1, h=h, y=y, style=style or zone)
+def room(rid, name, zone, x0, z0, x1, z1, h=3.2, style=None, y=0.0, cut=0.0):
+    """A rectangular room (an octagon when cut > 0: the corners are cut off by that much).
+    y = floor height above the zone's floor (-SUB: the storey below)."""
+    if rid in room_index:
+        raise SystemExit(f"LAYOUT ERROR: duplicate room id {rid}")
+    r = dict(id=rid, name=name, zone=zone, x0=round(x0, 3), z0=round(z0, 3), x1=round(x1, 3), z1=round(z1, 3),
+             h=h, y=round(FLOOR_Y[zone] + y, 3), style=style or zone, cut=cut)
     room_index[rid] = len(rooms)
     rooms.append(r)
     return r
 
 
-def opening(x, z, kind="door", width=1.6, level=0, scp="", name="", height=0.0, y=0.0):
-    """kind: arch | door | checkpoint | cell | bars | window. level: keycard level needed (0 = none)."""
+def R(rid):
+    return rooms[room_index[rid]]
+
+
+def opening(x, z, kind="door", width=1.6, level=0, scp="", name="", height=0.0, y=0.0, ya=None):
+    """kind: arch | door | checkpoint | cell | bars | window | liftdoor. level: clearance needed (0 = none).
+    y is relative to the current zone's floor (BASE); ya is an absolute height."""
     if height == 0.0:
         height = {"window": 1.2, "arch": 2.9, "checkpoint": 2.8, "cell": 2.8}.get(kind, 2.4)
-    o = dict(id=len(openings), x=x, z=z, y=y, kind=kind, width=width, height=height, level=level,
-             scp=scp, name=name, axis="", a=-1, b=-1)
+    o = dict(id=len(openings), x=round(x, 3), z=round(z, 3), y=round(ya if ya is not None else BASE + y, 3), kind=kind,
+             width=width, height=height, level=level, scp=scp, name=name, axis="", a=-1, b=-1)
     openings.append(o)
     return o
 
 
 def prop(type_, x, z, rot=0, **kw):
-    p = dict(type=type_, x=x, z=z, y=kw.pop("y", 0.0), rot=rot, w=kw.pop("w", 0.0), h=kw.pop("h", 0.0),
+    ya = kw.pop("ya", None)
+    y = kw.pop("y", 0.0)
+    p = dict(type=type_, x=round(x, 3), z=round(z, 3), y=round(ya if ya is not None else BASE + y, 3), rot=rot,
+             w=kw.pop("w", 0.0), h=kw.pop("h", 0.0),
              d=kw.pop("d", 0.0), level=kw.pop("level", 0), text=kw.pop("text", ""), item=kw.pop("item", ""),
              scp=kw.pop("scp", ""), buttons=kw.pop("buttons", []), effect=kw.pop("effect", ""),
              shape=kw.pop("shape", ""), color=kw.pop("color", ""))
@@ -61,491 +88,694 @@ def btn(label, target, evt, level=0):
 
 
 def rect_center(rid):
-    r = rooms[room_index[rid]]
+    r = R(rid)
     return (r["x0"] + r["x1"]) / 2, (r["z0"] + r["z1"]) / 2
 
 
 # Viewing directions (prop "rot" = the way you face when you look at the prop).
 N, E, S, W = 0, 90, 180, -90
-
-# ------------------------------------------------------------------ Entrance Zone (first area: department offices)
-
-room("lobby", "Entrance Zone Lobby", "EZ", -12, 0, 12, 14, h=4.5)
-room("ez_hall", "Entrance Zone Hallway", "EZ", -2, 14, 2, 46, h=3.4)
-opening(0, 14, "arch", width=4)
-
-offices_w = [("admin", "Administration / Site Director", 14, 22, 3),
-             ("research", "Research Department", 22, 30, 0),
-             ("medical", "Medical Department", 30, 38, 0),
-             ("ethics", "Ethics Committee", 38, 42.5, 0)]     # north of it: the passage to the Class-D block
-offices_e = [("security", "Security Department", 14, 22, 0),
-             ("mtf", "Mobile Task Force Command", 22, 30, 0),
-             ("engineering", "Containment Engineering", 30, 38, 0),
-             ("archives", "Archives / RAISA", 38, 46, 0)]
-for rid, name, z0, z1, lvl in offices_w:
-    room(rid, name, "EZ", -14, z0, -2, z1, h=3.2, style="OFFICE")
-    opening(-2, (z0 + z1) / 2, "door", level=lvl, name=name)
-for rid, name, z0, z1, lvl in offices_e:
-    x1 = 10 if rid == "security" else 14
-    room(rid, name, "EZ", 2, z0, x1, z1, h=3.2, style="OFFICE")
-    opening(2, (z0 + z1) / 2, "door", level=lvl, name=name)
-room("armory", "Security Armory", "EZ", 10, 14, 14, 22, h=3.2, style="OFFICE")
-opening(10, 18, "door", level=3, name="Armory")
-# glass partitions into the security office, from the hallway and from the armory (reference footage)
-opening(2, 15.6, "window", width=2.0, height=1.3)
-opening(2, 20.4, "window", width=1.8, height=1.3)
-opening(10, 15.6, "window", width=2.0, height=1.3)
-
-room("ez_checkpoint", "Checkpoint EZ / LCZ", "EZ", -4, 46, 4, 52, h=3.6, style="CHECKPOINT")
-opening(0, 46, "checkpoint", width=2.4, level=1, name="Checkpoint A")
-opening(0, 52, "checkpoint", width=2.4, level=1, name="Checkpoint A")
-
-# ------------------------------------------------------------------ Light Containment Zone
-
-room("lcz_hall", "Light Containment Hallway", "LCZ", -2, 52, 2, 96, h=3.6)
-
-room("c173", "SCP-173 Observation", "LCZ", -8, 54, -2, 64)
-room("s173", "SCP-173 Containment Cell", "LCZ", -18, 54, -8, 64, h=3.6, style="CELL")
-opening(-2, 59, "door", level=1, name="SCP-173")
-opening(-8, 57, "cell", width=2.2, level=2, scp="173")
-opening(-8, 61, "window", width=2.4)
-
-room("r914", "SCP-914 Chamber", "LCZ", -20, 64, -2, 78, h=4.5, style="CELL")
-opening(-2, 71, "door", width=2.0, level=1, name="SCP-914")
-
-room("r500", "SCP-500 Storage", "LCZ", -10, 78, -2, 86, h=3.2, style="CELL")
-opening(-2, 82, "door", level=2, name="SCP-500")
-
-room("c999", "SCP-999 Observation", "LCZ", 2, 54, 8, 62)
-room("s999", "SCP-999 Containment Cell", "LCZ", 8, 54, 16, 62, h=3.4, style="SOFT")
-opening(2, 58, "door", level=1, name="SCP-999")
-opening(8, 56, "cell", width=2.0, level=1, scp="999")
-opening(8, 60, "window", width=2.4)
-
-room("c131", "SCP-131 Observation", "LCZ", 2, 62, 8, 70)
-room("s131", "SCP-131 Containment Cell", "LCZ", 8, 62, 16, 70, h=3.4, style="SOFT")
-opening(2, 66, "door", level=1, name="SCP-131")
-opening(8, 64, "cell", width=2.0, level=1, scp="131")
-opening(8, 68, "window", width=2.4)
-
-room("c049", "SCP-049 Observation", "LCZ", 2, 70, 8, 82)
-room("s049", "SCP-049 Containment Cell", "LCZ", 8, 70, 18, 82, h=3.6, style="CELL")
-opening(2, 76, "door", level=2, name="SCP-049")
-opening(8, 73, "cell", width=2.2, level=3, scp="049")
-opening(8, 79, "window", width=2.4)
-
-room("lcz_storage", "LCZ Storage", "LCZ", 2, 82, 10, 90)
-opening(2, 86, "door", level=1, name="Storage")
+EPS = 1e-6
 
 
-room("lcz_checkpoint", "Checkpoint LCZ / HCZ", "LCZ", -4, 96, 4, 102, h=3.6, style="CHECKPOINT")
-opening(0, 96, "checkpoint", width=2.4, level=3, name="Checkpoint B")
-opening(0, 102, "checkpoint", width=2.4, level=3, name="Checkpoint B")
-
-# ------------------------------------------------------------------ Entrance Zone, south side: everyday life of the site
-# (laid out after the Site-19 plan: server room, break room, cafe, Gate A / Gate B, garden, gym, shooting range, offices)
-
-room("ez_s", "Entrance Zone South Corridor", "EZ", -14, -4, 48, 0, h=3.4)
-opening(9, 0, "door", width=2.0, name="South Wing")
-# row 1, between the two corridors
-room("ez_server", "EZ Server Room", "EZ", -14, -18, -10, -4, h=3.4)
-opening(-12, -4, "door", level=2, name="Server Room")
-room("ez_link", "EZ Link Corridor", "EZ", -10, -18, -2, -4, h=3.4)
-opening(-6, -4, "arch", width=7)
-room("ez_break", "Break Room", "EZ", -2, -18, 6, -4, h=3.2, style="OFFICE")
-opening(2, -4, "door", name="Break Room")
-room("ez_cafe", "Staff Cafe", "EZ", 6, -18, 18, -4, h=3.6, style="CAFE")
-opening(12, -4, "door", width=2.0, name="Cafe")
-room("gate_a_rec", "Gate A Reception", "EZ", 18, -18, 30, -4, h=3.6)
-opening(24, -4, "door", width=2.0, name="Gate A Reception")
-room("gate_a", "Gate A", "EZ", 30, -18, 48, -4, h=6.0)
-opening(39, -4, "checkpoint", width=3.0, level=3, name="Gate A")
-opening(30, -11, "door", width=2.0, level=2, name="Gate A Security")
-# north row, off the corridor beside the lobby
-room("ez_conf", "Conference Room", "EZ", 12, 0, 20, 12, h=3.2, style="OFFICE")
-opening(16, 0, "door", name="Conference Room")
-room("ez_o5", "O5 Council Office", "EZ", 20, 0, 30, 12, h=3.4, style="OFFICE")
-opening(25, 0, "door", level=5, name="O5 Office")
-room("ez_comms", "Communications", "EZ", 30, 0, 38, 12, h=3.2)
-opening(34, 0, "door", level=3, name="Communications")
-room("ez_surv", "Surveillance", "EZ", 38, 0, 48, 12, h=3.2)
-opening(43, 0, "door", level=3, name="Surveillance")
-# second corridor and the outer row
-room("ez_s2", "Entrance Zone Outer Corridor", "EZ", -14, -22, 48, -18, h=3.4)
-opening(-6, -18, "arch", width=7)
-room("ez_garden", "Garden", "EZ", -14, -38, 4, -22, h=5.0)
-opening(-5, -22, "arch", width=3)
-room("ez_gym", "Staff Gym", "EZ", 4, -38, 18, -22, h=4.0, style="GYM")
-opening(11, -22, "door", width=2.0, name="Gym")
-room("ez_range", "Shooting Range", "EZ", 18, -38, 34, -22, h=3.6)
-opening(26, -22, "door", width=2.0, level=2, name="Shooting Range")
-room("gate_b", "Gate B", "EZ", 34, -38, 48, -22, h=6.0)
-opening(41, -22, "checkpoint", width=3.0, level=3, name="Gate B")
-
-prop("sign", 9, 0.05, N, w=3.2, h=0.5, y=2.75, text="<b>SOUTH WING</b>  <size=70%>Cafe - Gates - Gym</size>")
-for x, txt in ((-12, "SERVER ROOM"), (2, "BREAK ROOM"), (12, "CAFE"), (24, "GATE A RECEPTION"), (39, "<color=#ffd040>GATE A</color>  - TO TOPSIDE")):
-    prop("sign", x, -3.95, S, w=3.0 if len(txt) > 12 else 2.0, h=0.4, y=2.85, text="<b>" + txt + "</b>")
-for x, txt in ((16, "CONFERENCE"), (25, "O5 OFFICE"), (34, "COMMS"), (43, "SURVEILLANCE")):
-    prop("sign", x, -0.05, N, w=2.2, h=0.4, y=2.85, text="<b>" + txt + "</b>")
-for x, txt in ((-5, "GARDEN"), (11, "GYM"), (26, "SHOOTING RANGE"), (41, "<color=#ffd040>GATE B</color>  - TO TOPSIDE")):
-    prop("sign", x, -21.95, S, w=3.0 if len(txt) > 12 else 2.0, h=0.4, y=2.85, text="<b>" + txt + "</b>")
-prop("barrier", 30, -1.0, N, w=1.2)
-# server room
-for i in range(4):
-    prop("server", -13.3, -15 + i * 1.1, E)
-prop("desk", -12, -6.5, S, w=1.6, d=0.7, text="Network")
-# break room and cafe
-prop("couch", 2, -16.8, S, w=3.0)
-prop("table", 2, -14.5, N, w=1.4, d=0.8)
-prop("counter", 2, -5, S, w=4.0)
-prop("plant", -1, -5, N)
-prop("counter", 12, -16.9, N, w=8.0)
-for i, (x, z) in enumerate(((9, -8), (15, -8), (9, -12), (15, -12))):
-    prop("table", x, z, N, w=1.6, d=1.0)
-    prop("chair", x - 0.6, z - 0.8, N)
-    prop("chair", x + 0.6, z + 0.8, S)
-# Gate A
-prop("desk", 24, -12, S, w=3.0, d=0.8, text="Visitor Reception")
-prop("chair", 24, -13, N)
-prop("bench", 20, -16.5, N, w=2.5)
-prop("bench", 28, -16.5, N, w=2.5)
-prop("gate", 47.75, -11, E, w=7.0, h=4.5, text="<b>GATE A</b>  - SURFACE ACCESS")
-for z in (-7, -15):
-    prop("barrier", 42, z, E, w=1.6)
-prop("barrier", 36, -11, E, w=1.6)
-# offices north of the corridor
-prop("table", 16, 6, N, w=2.4, d=5.0)
-for z in (4, 6, 8):
-    prop("chair", 14.4, z, E)
-    prop("chair", 17.6, z, W)
-prop("desk", 25, 9, S, w=2.6, d=0.9, text="O5 Council")
-prop("chair", 25, 10, S)
-prop("shelf", 21, 11.5, N)
-prop("shelf", 29, 11.5, N)
-prop("plant", 21, 1, N)
-for z in (3, 6, 9):
-    prop("desk", 36.5, z, W, w=1.4, d=0.7, text="Radio" if z == 3 else "")
-    prop("server", 31, z, E)
-for x in (40, 43, 46):
-    prop("desk", x, 10.8, N, w=2.2, d=0.8, text="CCTV")
-    prop("chair", x, 9.8, N)
-# Gate B, the garden, the gym and the range
-prop("gate", 41, -37.75, S, w=7.0, h=4.5, text="<b>GATE B</b>  - SURFACE ACCESS")
-for x in (37, 45):
-    prop("barrier", x, -32, N, w=1.6)
-for x, z in ((-11, -25), (-11, -35), (1, -25), (1, -35), (-5, -30), (-8, -30), (-2, -30)):
-    prop("plant", x, z, N)
-prop("bench", -5, -26, S, w=3.0)
-prop("bench", -5, -34, N, w=3.0)
-for x in (7, 11, 15):
-    prop("mat", x, -30, N, w=2.0, d=4.0)
-prop("counter", 26, -27, N, w=14.0)
-for x in (21, 24, 27, 30):
-    prop("target", x, -36.5, N)
-prop("sign", 26, -37.95, S, w=4.0, h=0.5, y=2.8, text="<b>LIVE FIRE</b> - stay behind the counter")
-prop("ammo", 19, -24, N)
-
-# ------------------------------------------------------------------ Light Containment: Research Sector (south end of the east wing)
-
-room("lcz_rs", "LCZ Research Corridor", "LCZ", 64, 4, 90, 8, h=3.6)   # the labs and office moved up to the Entrance Zone
-opening(66, 8, "arch", width=4)
-room("lcz_test1", "Test Chamber A", "LCZ", 66, -14, 76, 4, h=4.0)
-opening(71, 4, "door", width=2.0, level=2, name="Test Chamber A")
-room("lcz_test2", "Test Chamber B", "LCZ", 76, -14, 84, 4, h=4.0)
-opening(80, 4, "door", width=2.0, level=2, name="Test Chamber B")
-room("lcz_wc", "Toilets", "LCZ", 84, -14, 90, 4, h=3.2)
-opening(87, 4, "door", name="Toilets")
-room("lcz_gen", "LCZ Generator Room", "LCZ", 78, 8, 90, 18, h=4.0)
-opening(84, 8, "door", width=2.0, level=2, name="Generators")
-
-for x, txt in ((71, "TEST CHAMBER A"), (80, "TEST CHAMBER B"), (87, "WC")):
-    prop("sign", x, 4.05, S, w=2.4 if len(txt) > 6 else 1.2, h=0.4, y=2.85, text="<b>" + txt + "</b>")
-for x0, x1 in ((66, 76), (76, 84)):
-    prop("barrier", (x0 + x1) / 2, -6, N, w=2.0)
-    prop("crate", x0 + 1.2, -12.5, N)
-    prop("crate", x1 - 1.2, -12.5, N)
-prop("desk", 71, 2, S, w=2.0, d=0.7, text="Test log")
-for z in (-11, -6, -1):
-    prop("locker", 89.4, z, W)
-for x in (81, 87):
-    prop("generator", x, 13, N)
-for x in (76, 88):
-    prop("barrier", x, 7.0, N, w=1.2)
-
-# ------------------------------------------------------------------ Heavy Containment: west facility (Alpha Warhead, servers, generators)
-
-room("hcz_w", "HCZ West Corridor", "HCZ", -50, 140, -2, 144, h=3.6)
-opening(-2, 142, "door", width=2.4, level=3, name="HCZ West Wing")
-room("hcz_nuke", "Alpha Warhead Silo", "HCZ", -50, 144, -38, 156, h=6.0)
-opening(-44, 144, "door", width=2.4, level=4, name="Alpha Warhead")
-room("hcz_elev", "Elevator Control", "HCZ", -38, 144, -30, 156, h=3.6)
-opening(-34, 144, "door", level=2, name="Elevator Control")
-room("hcz_server", "HCZ Server Room", "HCZ", -30, 144, -20, 156, h=3.6)
-opening(-25, 144, "door", level=2, name="HCZ Servers")
-room("hcz_gens", "HCZ Generators", "HCZ", -20, 144, -8, 156, h=4.5)
-opening(-14, 144, "door", width=2.0, level=2, name="Generators")
-room("hcz_panic", "Panic Room", "HCZ", -50, 132, -42, 140, h=3.2)
-opening(-46, 140, "door", level=3, name="Panic Room")
-room("hcz_store", "HCZ Storage", "HCZ", -42, 132, -34, 140, h=3.4)
-opening(-38, 140, "door", level=1, name="HCZ Storage")
-room("hcz_test", "HCZ Test Room", "HCZ", -34, 132, -22, 140, h=4.0)
-opening(-28, 140, "door", width=2.0, level=2, name="HCZ Test Room")
-room("hcz_maint", "Maintenance", "HCZ", -22, 132, -8, 140, h=3.4)
-opening(-15, 140, "door", level=1, name="Maintenance")
-
-prop("sign", -2.05, 142, W, w=2.6, h=0.45, y=2.9, text="<b>WEST WING</b>  <size=70%>Warhead - Generators</size>")
-for x, txt in ((-44, "<color=#ffd040>ALPHA WARHEAD</color>"), (-34, "ELEVATORS"), (-25, "SERVERS"), (-14, "GENERATORS")):
-    prop("sign", x, 143.95, N, w=2.6, h=0.4, y=2.85, text="<b>" + txt + "</b>")
-for x, txt in ((-46, "PANIC ROOM"), (-38, "STORAGE"), (-28, "TEST ROOM"), (-15, "MAINTENANCE")):
-    prop("sign", x, 140.05, S, w=2.2, h=0.4, y=2.85, text="<b>" + txt + "</b>")
-prop("warhead", -44, 151, S)
-prop("desk", -40, 146, N, w=2.0, d=0.8, text="Warhead status: <color=#40ff40>STANDBY</color>")
-for x in (-49, -39):
-    prop("barrier", x, 149, E, w=1.6)
-prop("desk", -34, 154.5, N, w=2.4, d=0.8, text="Elevators A / B")
-prop("chair", -34, 153.5, N)
-for i in range(4):
-    prop("server", -28.5, 146.5 + i * 1.1, E)
-    prop("server", -21.5, 146.5 + i * 1.1, W)
-for x in (-17, -11):
-    prop("generator", x, 151, N)
-prop("barrier", -14, 146.5, N, w=2.0)
-prop("bed", -48, 138, N)
-prop("locker", -43, 138.8, S)
-prop("crate", -49, 133.5, N)
-for x in (-40.5, -37, -35.5):
-    prop("crate", x, 133.5, N)
-prop("shelf", -38, 139.5, S)
-prop("barrier", -28, 136, N, w=2.4)
-prop("desk", -32, 138.5, S, w=1.6, d=0.7, text="Test log")
-prop("cabinet", -20.5, 133, N)
-prop("crate", -10, 133.5, N)
-prop("generator", -12, 136, E)
-for x in (-30, -18, -6):
-    prop("barrier", x, 143.0, N, w=1.2)
-
-# ------------------------------------------------------------------ Class-D Containment Zone
-# Traced from the "Class-D Containment Zone" floor plan: 1 pixel of that map = 0.1 m, map north = world north.
-# Diagonal walls (the lobby's corners, the octagonal courtyard, the item dealer bend) are squared off.
-
-MS, MX0, MZ0 = 0.1, -96.0, 89.5        # scale, world x at map x 0, world z at map y 0
+def shared_wall(a, b):
+    """The wall two rooms share: (axis, at, lo, hi). axis "x": the wall runs along x at z = at."""
+    ra, rb = R(a), R(b)
+    for k0, k1, other0, other1, ax in (("x0", "x1", "z0", "z1", "z"), ("z0", "z1", "x0", "x1", "x")):
+        for at in ((ra[k1] if abs(ra[k1] - rb[k0]) < EPS else None), (ra[k0] if abs(ra[k0] - rb[k1]) < EPS else None)):
+            if at is None:
+                continue
+            lo = max(ra[other0] + ra["cut"], rb[other0] + rb["cut"])
+            hi = min(ra[other1] - ra["cut"], rb[other1] - rb["cut"])
+            if hi - lo > 0.3:
+                return ax, at, lo, hi
+    raise SystemExit(f"LAYOUT ERROR: {a} and {b} share no wall")
 
 
-def mx(px):
-    return round(MX0 + px * MS, 3)
+def link(a, b, kind="door", width=1.6, at=None, frac=0.5, ya=None, **kw):
+    """An opening on the wall between rooms a and b: at = the position along the wall (default: frac of the way)."""
+    ax, wall, lo, hi = shared_wall(a, b)
+    ra, rb = R(a), R(b)
+    if width > hi - lo - 0.2:
+        width = round(hi - lo - 0.2, 2)
+    if at is None:
+        at = lo + width / 2 + 0.1 + frac * (hi - lo - width - 0.2)
+    if not lo + width / 2 - 1e-3 <= at <= hi - width / 2 + 1e-3:
+        raise SystemExit(f"LAYOUT ERROR: opening {a}/{b} at {at} doesn't fit on the wall {lo}..{hi} (width {width})")
+    y = ya if ya is not None else max(ra["y"], rb["y"])
+    o = opening(wall, at, kind, width=width, ya=y, **kw) if ax == "z" else opening(at, wall, kind, width=width, ya=y, **kw)
+    o["_rooms"] = (a, b)
+    return o
 
 
-def mz(py):
-    return round(MZ0 - py * MS, 3)
+def door_sign(o, rid, text, w=2.4, h=0.42):
+    """A sign over a door, on the wall of room rid (readable from inside rid)."""
+    r = R(rid)
+    yy = min(o["y"] + o["height"] + 0.4, r["y"] + r["h"] - 0.35)
+    if abs(o["x"] - r["x0"]) < EPS:
+        prop("sign", r["x0"] + 0.25, o["z"], W, w=w, h=h, ya=yy, text=text)
+    elif abs(o["x"] - r["x1"]) < EPS:
+        prop("sign", r["x1"] - 0.25, o["z"], E, w=w, h=h, ya=yy, text=text)
+    elif abs(o["z"] - r["z0"]) < EPS:
+        prop("sign", o["x"], r["z0"] + 0.25, S, w=w, h=h, ya=yy, text=text)
+    else:
+        prop("sign", o["x"], r["z1"] - 0.25, N, w=w, h=h, ya=yy, text=text)
 
 
-def mroom(rid, name, px0, py0, px1, py1, **kw):
-    kw.setdefault("style", "PRISON")
-    return room(rid, name, "PRISON", mx(px0), mz(py1), mx(px1), mz(py0), **kw)
+def wall_prop(type_, rid, side, u=None, **kw):
+    """A prop hung on the inside of one wall of a room (side: the wall you look at, N/E/S/W)."""
+    r = R(rid)
+    if "ya" not in kw:
+        kw["ya"] = r["y"] + kw.pop("y", 0.0)
+    if side in (N, S):
+        x = (r["x0"] + r["x1"]) / 2 if u is None else u
+        return prop(type_, x, r["z1"] - 0.25 if side == N else r["z0"] + 0.25, side, **kw)
+    z = (r["z0"] + r["z1"]) / 2 if u is None else u
+    return prop(type_, r["x1"] - 0.25 if side == E else r["x0"] + 0.25, z, side, **kw)
 
 
-def mopen(px, py, kind="door", **kw):
-    return opening(mx(px), mz(py), kind, **kw)
+STAIR_RUN = 1.6     # metres of run per metre of rise
 
 
-UPPER = 4.0     # the CDC Viewing Room's floor height
+def stairwell(rid, name, zone, x0, z0, x1, z1, up, style="CHECKPOINT"):
+    """A stair room from the storey below (-SUB) up to the zone's floor. `up`: the way the stairs climb.
+    The foot landing (1.2 m) is at the low end, the platform at the top end; the doors go on the end walls
+    (or on a side wall beside the platform)."""
+    r = room(rid, name, zone, x0, z0, x1, z1, h=SUB + 4.4, style=style, y=-SUB)
+    run = SUB * STAIR_RUN
+    across = (x1 - x0) if up in (N, S) else (z1 - z0)
+    length = (z1 - z0) if up in (N, S) else (x1 - x0)
+    if length < 1.2 + run + 1.6:
+        raise SystemExit(f"LAYOUT ERROR: stairwell {rid} is too short ({length} m)")
+    plat = length - 1.2 - run
+    lo_y, hi_y = FLOOR_Y[zone] - SUB, FLOOR_Y[zone]
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    if up == N:
+        prop("stairs", cx, z0 + 1.2, N, w=across - 0.45, d=run, h=SUB, ya=lo_y)
+        prop("platform", cx, z1 - plat / 2, N, w=across - 0.4, d=plat, ya=hi_y)
+    elif up == S:
+        prop("stairs", cx, z1 - 1.2, S, w=across - 0.45, d=run, h=SUB, ya=lo_y)
+        prop("platform", cx, z0 + plat / 2, S, w=across - 0.4, d=plat, ya=hi_y)
+    elif up == E:
+        prop("stairs", x0 + 1.2, cz, E, w=across - 0.45, d=run, h=SUB, ya=lo_y)
+        prop("platform", x1 - plat / 2, cz, E, w=plat, d=across - 0.4, ya=hi_y)
+    else:
+        prop("stairs", x1 - 1.2, cz, W, w=across - 0.45, d=run, h=SUB, ya=lo_y)
+        prop("platform", x0 + plat / 2, cz, W, w=plat, d=across - 0.4, ya=hi_y)
+    return r
 
-# Entry from the facility, lobby, break rooms
-mroom("cdz_access", "Access Hall", 467, 35, 490, 92, h=3.4, style="CHECKPOINT")
-mopen(478.5, 35, "checkpoint", width=2.0, level=2, name="Class-D Zone Gate")
-mopen(478.5, 92, "door", width=1.6, name="Access Hall")
-mroom("cdz_br1", "BR-1", 397, 35, 452, 92, h=3.2, style="OFFICE")
-mopen(424.5, 92, "door", width=1.4, name="BR-1")
-mroom("cdz_br2", "BR-2", 505, 35, 560, 92, h=3.2, style="OFFICE")
-mopen(532.5, 92, "door", width=1.4, name="BR-2")
-mroom("cdz_lobby_n", "Lobby", 378, 92, 578, 175, h=3.7)
-mroom("cdz_lobby", "Lobby", 328, 175, 630, 298, h=8.0)
-mopen(478, 175, "arch", width=18, height=3.4)
 
-# CDC Viewing Room: upstairs, overlooking the lobby through a long window
-mroom("cdz_viewing", "CDC Viewing Room", 378, 35, 578, 175, h=3.4, style="OFFICE", y=UPPER)
-mopen(478, 175, "window", width=16, height=1.5, y=UPPER)
-mroom("cdz_stairs", "Stairs", 307, 57, 378, 137, h=UPPER + 3.6, style="CHECKPOINT")
-mopen(378, 67, "door", level=2, name="CDC Viewing Room", y=UPPER)
-mopen(378, 110, "door", level=2, name="Stairs")
+class Plan:
+    """Room rectangles in a reference plan's pixel coordinates (1 px = 0.1 m; plan up = north)."""
 
-# CDC Armory Hallway, armory, gym gate
-mroom("cdz_cdc_hall", "CDC Armory Hallway", 52, 137, 378, 157, h=3.2, style="OFFICE")
-mopen(355, 137, "door", level=2, name="Stairs (CDC Viewing Room)")
-mopen(378, 147, "arch", width=2.0, height=2.6)
-mroom("cdz_cdc_hall2", "CDC Armory Hallway", 52, 157, 75, 283, h=3.2, style="OFFICE")
-mopen(63.5, 157, "arch", width=2.3, height=2.6)
-mroom("cdz_gym_gate", "Gym Gate", 75, 222, 138, 246, h=3.2, style="CHECKPOINT")
-mopen(75, 234, "door", level=2, name="Gym Gate")
-mopen(138, 234, "door", level=2, name="Gym Gate")
-mroom("cdz_armory", "CDC Armory", 52, 283, 100, 388, h=3.2, style="OFFICE")
-mopen(63.5, 283, "door", level=3, name="CDC Armory")
-mroom("cdz_armory2", "CDC Armory Counter", 100, 283, 138, 388, h=3.2, style="OFFICE")
-mopen(100, 335, "door", level=3, name="Armory")
-mopen(138, 335, "door", level=3, name="Armory Counter")
+    def __init__(self, zone, ox, oy, mirror=False):
+        self.zone, self.ox, self.oy, self.mirror = zone, ox, oy, mirror
 
-# Gym and courtyard
-mroom("cdz_gym", "Gym", 138, 218, 328, 410, h=6.0, style="GYM")
-mopen(328, 262, "arch", width=4.0, height=3.2)
-mroom("cdz_gym_s", "Gym", 248, 410, 325, 488, h=4.0, style="GYM")
-mopen(286.5, 410, "arch", width=7.6, height=3.6)
-mroom("cdz_court", "Courtyard", 193, 488, 380, 675, h=7.0)
-mopen(286.5, 488, "arch", width=7.6, height=3.6)
+    def x(self, px):
+        return round(((self.ox - px) if self.mirror else (px - self.ox)) * 0.1, 3)
 
-# Cell blocks either side of the courtyard: 6 cells each, 3 above and 3 below the walkway
-mroom("cdz_cbw", "Cell Block A", 80, 543, 193, 620, h=4.0)
-mopen(193, 581.5, "door", width=2.0, name="Cell Block A")
-mroom("cdz_cbe", "Cell Block B", 380, 543, 496, 620, h=4.0)
-mopen(380, 581.5, "door", width=2.0, name="Cell Block B")
+    def z(self, py):
+        return round((self.oy - py) * 0.1, 3)
+
+    def room(self, rid, name, px0, py0, px1, py1, **kw):
+        xa, xb = sorted((self.x(px0), self.x(px1)))
+        za, zb = sorted((self.z(py0), self.z(py1)))
+        return room(rid, name, self.zone, xa, za, xb, zb, **kw)
+
+    def stairs(self, rid, name, px0, py0, px1, py1, up, **kw):
+        xa, xb = sorted((self.x(px0), self.x(px1)))
+        za, zb = sorted((self.z(py0), self.z(py1)))
+        return stairwell(rid, name, self.zone, xa, za, xb, zb, up, **kw)
+
+
+# ------------------------------------------------------------------ lifts
+# Checkpoint lifts between the deeper zones: a car at each end (a small room off the checkpoint),
+# you ride from one to the other. The main elevator EZ <-> LCZ is a real car in a shaft (below).
+
+lift_pairs = []
+ZONE_TITLE = {"EZ": "ENTRANCE ZONE", "PRISON": "CLASS-D CONTAINMENT ZONE", "LCZ": "LIGHT CONTAINMENT ZONE",
+              "HCZ": "HEAVY CONTAINMENT ZONE", "SHCZ": "SUPER HEAVY CONTAINMENT ZONE", "UHCZ": "ULTRA HEAVY CONTAINMENT ZONE"}
+ZONE_NAME = {"EZ": "Entrance Zone", "PRISON": "Class-D Block", "LCZ": "Light Containment", "HCZ": "Heavy Containment",
+             "SHCZ": "Super Heavy Containment", "UHCZ": "Ultra Heavy Containment"}
+SUBLEVEL_NAME = {"EZ": "Surface", "PRISON": "Surface", "LCZ": "Sub-level 1", "HCZ": "Sub-level 2", "SHCZ": "Sub-level 3", "UHCZ": "Sub-level 4"}
+
+
+def lift_end(rid, side, at=None):
+    """A lift car off one wall of a room (side: which wall). Returns its description for lift_pair."""
+    r = R(rid)
+    w, depth = 3.2, 3.0
+    if side in (N, S):
+        u = (r["x0"] + r["x1"]) / 2 if at is None else at
+        wall = r["z1"] if side == N else r["z0"]
+        z0, z1 = (wall, wall + depth) if side == N else (wall - depth, wall)
+        x0, x1 = u - w / 2, u + w / 2
+        face = S if side == N else N
+    else:
+        u = (r["z0"] + r["z1"]) / 2 if at is None else at
+        wall = r["x1"] if side == E else r["x0"]
+        x0, x1 = (wall, wall + depth) if side == E else (wall - depth, wall)
+        z0, z1 = u - w / 2, u + w / 2
+        face = W if side == E else E
+    lid = f"lift_{rid}"
+    room(lid, f"Elevator ({r['name']})", r["zone"], x0, z0, x1, z1, h=3.2, style="LIFT", y=r["y"] - FLOOR_Y[r["zone"]])
+    link(rid, lid, "door", width=2.0, name="Elevator")
+    # the zone's name painted big on the wall over the lift door
+    top_ = r["y"] + 2.4 + 0.25
+    if r["h"] - (top_ - r["y"]) >= 0.9:
+        ph = min(1.3, r["h"] - (top_ - r["y"]) - 0.15)
+        wx, wz = ((u, wall - 0.21 if side == N else wall + 0.21) if side in (N, S) else (wall - 0.21 if side == E else wall + 0.21, u))
+        prop("paint", wx, wz, side, w=7.0, h=ph, ya=round(top_ + ph / 2, 3), text=f"SITE PHOENIX\n<size=45%>{ZONE_TITLE[r['zone']]}</size>")
+    return dict(id=lid, x=(x0 + x1) / 2, z=(z0 + z1) / 2, face=face, y=r["y"], zone=r["zone"])
+
+
+def lift_pair(a, b):
+    lift_pairs.append((a["id"], b["id"]))
+    for me, other in ((a, b), (b, a)):
+        down = other["y"] < me["y"]
+        prop("lift", me["x"], me["z"], me["face"], ya=me["y"], scp=other["id"],
+             text=f"{'DOWN' if down else 'UP'} to <b>{ZONE_NAME[other['zone']]}</b>\n<size=70%>{SUBLEVEL_NAME[other['zone']]}</size>")
+
+
+# ================================================================== ENTRANCE ZONE (top floor)
+# From the Entrance Zone plan; the reception octagon is at the origin.
+BASE = FLOOR_Y["EZ"]
+EZP = Plan("EZ", 1340, 670)
+
+EZP.room("ez_reception", "Entrance Zone Reception", 1255, 580, 1420, 760, h=6.0, cut=4.0)
+EZP.room("ez_west", "Entrance Zone West Hall", 1075, 420, 1140, 760, h=4.4)
+EZP.room("ez_ml", "Main Elevator Hall", 805, 420, 1075, 600, h=5.0)
+EZP.room("ez_cafe", "Cafeteria", 830, 600, 1000, 720, h=4.4, style="CAFE")
+EZP.room("ez_kitchen", "Cafe Kitchen", 830, 720, 980, 770, h=3.4, style="CAFE")
+EZP.room("ez_gym", "Weight Room", 1000, 620, 1075, 720, h=4.0, style="GYM")
+# research (purple)
+EZP.room("ez_conf", "Conference Room", 1140, 440, 1225, 530, h=3.4, style="OFFICE")
+EZP.room("research", "Research Department", 1140, 530, 1255, 590, h=3.6, style="OFFICE")
+EZP.room("research_entr", "Research Entrance Area", 1140, 590, 1255, 630, h=3.6, style="OFFICE")
+EZP.room("ez_synth", "Synthesis Lab", 1260, 440, 1320, 580, h=3.6, style="OFFICE")
+EZP.stairs("res_stairs", "Research Stairs", 1225, 420, 1260, 530, S)
+EZP.room("res_lhall", "Research Lower Hall", 1180, 360, 1300, 420, h=SUB_H, y=-SUB, style="OFFICE")
+EZP.room("res_meeting", "Meeting Room", 1180, 280, 1240, 360, h=SUB_H, y=-SUB, style="OFFICE")
+EZP.room("res_spawn", "Research Spawn Area", 1240, 280, 1300, 360, h=SUB_H, y=-SUB, style="OFFICE")
+EZP.room("res_int1", "Research Interview 1", 1120, 360, 1180, 390, h=SUB_H, y=-SUB, style="OFFICE")
+EZP.room("res_int2", "Research Interview 2", 1120, 390, 1180, 420, h=SUB_H, y=-SUB, style="OFFICE")
+# security (green)
+EZP.room("security", "Security Department", 1140, 630, 1210, 760, h=4.0, style="OFFICE")
+EZP.stairs("sec_stairs", "Security Stairs", 1210, 630, 1255, 760, S)
+EZP.room("sec_lview", "Interrogation Viewing Area", 1120, 560, 1250, 630, h=SUB_H, y=-SUB, style="OFFICE")
+EZP.room("sec_int1", "Interview 1", 1120, 500, 1180, 560, h=SUB_H, y=-SUB, style="OFFICE")
+EZP.room("sec_int2", "Interview 2", 1180, 500, 1225, 560, h=SUB_H, y=-SUB, style="OFFICE")
+# east: rally room (MTF), locker room, armory, admin zone, evacuation shelter
+EZP.room("ez_east", "Entrance Zone East Hall", 1420, 640, 1650, 690, h=4.4)
+EZP.room("ez_common_ne", "Common Area", 1420, 545, 1465, 640, h=3.6, style="OFFICE")
+EZP.room("mtf", "Rally Room (Mobile Task Force)", 1465, 545, 1600, 640, h=4.4, style="OFFICE")
+EZP.room("ez_rally_hall", "Rally Hall", 1420, 515, 1645, 545, h=3.6)
+EZP.room("ez_break", "Locker Room", 1440, 455, 1530, 515, h=3.4, style="OFFICE")
+EZP.room("armory", "Security Armory", 1530, 455, 1600, 515, h=3.4, style="OFFICE")
+EZP.room("ez_admin_link", "Admin Corridor", 1600, 545, 1645, 640, h=3.6)
+EZP.room("evac_tunnel", "Evac Shelter Tunnel", 1645, 340, 1690, 545, h=3.6, style="CHECKPOINT")
+EZP.room("evac_common", "Evac Shelter Common Area", 1690, 340, 1850, 430, h=3.6)
+EZP.room("evac_weights", "Evac Shelter Weights Room", 1690, 260, 1770, 340, h=3.6, style="GYM")
+EZP.room("evac_cafe", "Evac Shelter Cafeteria", 1770, 260, 1880, 340, h=3.6, style="CAFE")
+for k in range(3):
+    EZP.room(f"evac_sq{k + 1}", f"Sleeping Quarters {k + 1}", 1850, 340 + 30 * k, 1940, 370 + 30 * k, h=3.2, style="OFFICE")
+EZP.room("admin_entr", "Admin Zone Entrance Area", 1650, 625, 1735, 690, h=3.6, style="OFFICE")
+EZP.room("archives", "Admin Zone Common Area", 1735, 620, 1885, 700, h=4.0, style="OFFICE")
+EZP.room("admin", "Admin Zone Control Room (Site Director)", 1885, 620, 1945, 700, h=4.0, style="OFFICE")
+EZP.room("admin_spawn", "Admin Zone Spawn Area", 1780, 570, 1885, 620, h=3.6, style="OFFICE")
+EZP.room("ethics", "Auditorium (Ethics Committee)", 1780, 700, 1885, 785, h=4.4, style="OFFICE")
+# engineering (gray)
+EZP.room("engineering", "Containment Engineering", 1420, 690, 1500, 760, h=4.0, style="OFFICE")
+EZP.stairs("eng_stairs", "Engineering Stairs", 1500, 690, 1610, 725, W)
+EZP.room("eng_lcommon", "Staff Common Area", 1610, 670, 1700, 740, h=SUB_H, y=-SUB, style="OFFICE")
+EZP.room("eng_view", "Staff Viewing Area", 1700, 670, 1780, 740, h=SUB_H, y=-SUB, style="OFFICE")
+for k, (a_, b_) in enumerate(((1610, 1655), (1655, 1700), (1700, 1740), (1740, 1780))):
+    EZP.room(f"eng_sq{k + 1}", f"Staff Sleeping Quarters {k + 1}", a_, 740, b_, 790, h=SUB_H, y=-SUB, style="OFFICE")
+# the atrium, medical (teal), generator, Gate A
+EZP.room("ez_plaza", "Entrance Zone Atrium", 1100, 760, 1500, 1000, h=6.0)
+EZP.room("ez_sw", "Entrance Zone South-West Hall", 1005, 790, 1100, 870, h=4.4)
+EZP.room("medical", "Medical Department", 955, 780, 1005, 880, h=3.6, style="OFFICE")
+EZP.room("med_spawn", "Medical Spawn Area", 880, 780, 955, 845, h=3.6, style="OFFICE")
+EZP.room("med_common", "Medical Common Area", 855, 845, 955, 935, h=3.6, style="OFFICE")
+EZP.room("med_psych", "Psych Care", 805, 880, 855, 935, h=3.4, style="OFFICE")
+EZP.stairs("med_stairs", "Medical Stairs", 900, 935, 945, 1045, N)
+EZP.room("med_wait", "Medical Waiting Hall", 760, 1045, 1100, 1085, h=SUB_H, y=-SUB, style="OFFICE")
+for k in range(4):
+    EZP.room(f"med_inf{k + 1}", f"Infirmary {k + 1}", 760 + 55 * k, 1085, 815 + 55 * k, 1145, h=SUB_H, y=-SUB, style="OFFICE")
+EZP.room("r500", "SCP-500 Storage", 980, 1085, 1040, 1145, h=SUB_H, y=-SUB, style="CELL")
+EZP.room("med_xray", "X-Ray", 1040, 1085, 1100, 1145, h=SUB_H, y=-SUB, style="OFFICE")
+EZP.room("med_view", "Medical Viewing Area", 700, 1045, 760, 1145, h=SUB_H, y=-SUB, style="OFFICE")
+EZP.room("med_pad1", "Padded Cell 1", 650, 1045, 700, 1095, h=SUB_H, y=-SUB, style="SOFT")
+EZP.room("med_pad2", "Padded Cell 2", 650, 1095, 700, 1145, h=SUB_H, y=-SUB, style="SOFT")
+EZP.room("ez_gen", "EZ Generator", 1070, 1000, 1175, 1060, h=5.0)
+EZP.room("ez_maint", "Maintenance Tunnel", 1065, 1060, 1290, 1100, h=3.4, style="CHECKPOINT")
+EZP.room("gate_a", "Gate A", 1290, 1000, 1540, 1230, h=8.0)
+
+# --- openings
+link("ez_west", "ez_ml", "arch", width=5)
+link("ez_ml", "ez_cafe", "door", width=2.0, name="Cafeteria")
+link("ez_cafe", "ez_kitchen", "door", name="Cafe Kitchen")
+link("ez_cafe", "ez_gym", "door", name="Weight Room")
+link("ez_west", "ez_gym", "door", width=2.0, name="Weight Room")
+link("ez_west", "research_entr", "door", width=2.0, name="Research Department")
+link("research_entr", "research", "arch", width=3)
+link("research", "ez_conf", "door", name="Conference Room", frac=0.3)
+link("research", "res_stairs", "door", level=1, name="Research Stairs")
+link("res_stairs", "res_lhall", "door", name="Research Stairs")
+link("res_lhall", "res_meeting", "door", name="Meeting Room")
+link("res_lhall", "res_spawn", "door", name="Research Spawn Area")
+link("res_lhall", "res_int1", "door", name="Interview 1")
+link("res_lhall", "res_int2", "door", name="Interview 2")
+link("ez_synth", "ez_reception", "door", name="Synthesis Lab")
+link("ez_west", "security", "door", width=2.0, name="Security Department")
+link("security", "sec_stairs", "door", level=3, name="Interrogation", at=EZP.z(745))
+link("sec_stairs", "sec_lview", "door", name="Interrogation")
+link("sec_lview", "sec_int1", "door", level=3, name="Interview 1", frac=0.2)
+link("sec_lview", "sec_int1", "window", width=2.0, frac=0.85)
+link("sec_lview", "sec_int2", "door", level=3, name="Interview 2", frac=0.8)
+link("sec_lview", "sec_int2", "window", width=1.4, frac=0.0)
+link("ez_reception", "ez_common_ne", "arch", width=1.8)
+link("ez_reception", "ez_east", "arch", width=4)
+link("ez_reception", "engineering", "door", name="Containment Engineering")
+link("ez_reception", "ez_plaza", "arch", width=7)
+link("ez_common_ne", "ez_rally_hall", "arch", width=3)
+link("ez_common_ne", "mtf", "door", name="Rally Room")
+link("mtf", "ez_east", "door", width=2.0, level=4, name="Rally Room")
+link("ez_rally_hall", "ez_break", "door", width=2.0, name="Locker Room")
+link("ez_rally_hall", "armory", "door", level=3, name="Armory")
+link("ez_break", "armory", "window", width=2.0)
+link("ez_rally_hall", "ez_admin_link", "arch", width=3.5)
+link("ez_admin_link", "ez_east", "arch", width=3.5)
+link("ez_rally_hall", "evac_tunnel", "door", width=2.4, name="Evac Shelter")
+link("evac_tunnel", "evac_common", "door", width=2.4, name="Evac Shelter", frac=0.7)
+link("evac_common", "evac_weights", "door", width=2.0, name="Weights Room")
+link("evac_common", "evac_cafe", "door", width=2.0, name="Evac Cafeteria")
+for k in range(3):
+    link("evac_common", f"evac_sq{k + 1}", "door", width=1.2, name=f"Sleeping Quarters {k + 1}")
+link("ez_east", "admin_entr", "door", width=2.4, level=2, name="Admin Zone")
+link("admin_entr", "archives", "arch", width=3)
+link("archives", "admin", "door", level=3, name="Control Room")
+link("archives", "admin_spawn", "door", width=2.0, name="Admin Spawn Area")
+link("archives", "ethics", "door", width=2.0, name="Auditorium")
+link("ez_east", "engineering", "door", width=2.0, name="Containment Engineering")
+link("engineering", "eng_stairs", "door", level=1, name="Staff Quarters")
+link("eng_stairs", "eng_lcommon", "door", name="Staff Quarters")
+link("eng_lcommon", "eng_view", "arch", width=3)
+for k in range(4):
+    link("eng_lcommon" if k < 2 else "eng_view", f"eng_sq{k + 1}", "door", width=1.2, name=f"Sleeping Quarters {k + 1}")
+link("ez_west", "ez_plaza", "arch", width=3.5)
+link("ez_plaza", "ez_sw", "arch", width=5)
+link("ez_sw", "medical", "door", width=2.0, name="Medical Department")
+link("medical", "med_spawn", "door", name="Medical Spawn Area")
+link("medical", "med_common", "door", name="Medical Common Area")
+link("med_common", "med_psych", "door", name="Psych Care")
+link("med_common", "med_stairs", "door", width=2.0, name="Infirmary")
+link("med_stairs", "med_wait", "door", width=2.0, name="Infirmary")
+for k in range(4):
+    link("med_wait", f"med_inf{k + 1}", "door", width=1.6, name=f"Infirmary {k + 1}")
+link("med_wait", "r500", "door", level=2, name="SCP-500")
+link("med_wait", "med_xray", "door", name="X-Ray")
+link("med_wait", "med_view", "door", name="Viewing Area")
+for k in (1, 2):
+    link("med_view", f"med_pad{k}", "door", level=2, name=f"Padded Cell {k}", frac=0.25)
+    link("med_view", f"med_pad{k}", "window", width=1.6, frac=0.85)
+link("ez_plaza", "ez_gen", "door", width=2.0, level=2, name="EZ Generator")
+link("ez_gen", "ez_maint", "door", width=2.0, name="Maintenance Tunnel")
+link("ez_maint", "gate_a", "door", width=2.0, level=2, name="Maintenance Tunnel")
+link("ez_plaza", "gate_a", "checkpoint", width=3.0, level=3, name="Gate A", frac=0.55)
+
+# --- the main elevator (M L on the plans): a car that really travels between the Entrance Zone and Light Containment
+SHAFT = (-59.0, 13.0, -53.5, 18.5)       # under the Main Elevator Hall's west wall; LCZ's elevator hall is right below
+room("main_shaft", "Main Elevator Shaft", "LCZ", *SHAFT, h=FLOOR_Y["EZ"] - FLOOR_Y["LCZ"] + 3.4, style="SHAFT")
+_sz = (SHAFT[1] + SHAFT[3]) / 2
+for zone_, item in (("EZ", "high"), ("LCZ", "low")):
+    opening(SHAFT[2], _sz, "liftdoor", width=2.2, scp="main", name="Main Elevator", ya=FLOOR_Y[zone_])
+    prop("liftcall", SHAFT[2] + 0.22, _sz + 1.7, W, scp="main", item=item, ya=FLOOR_Y[zone_])
+    prop("paint", SHAFT[2] + 0.21, _sz, W, w=7.0, h=1.2, ya=FLOOR_Y[zone_] + 3.4,
+         text=f"SITE PHOENIX\n<size=45%>{ZONE_TITLE[zone_]}  -  MAIN ELEVATOR</size>")
+prop("mainlift", (SHAFT[0] + SHAFT[2]) / 2, _sz, E, scp="main", w=SHAFT[3] - SHAFT[1] - 0.4, d=SHAFT[2] - SHAFT[0] - 0.4,
+     h=FLOOR_Y["EZ"] - FLOOR_Y["LCZ"], ya=FLOOR_Y["LCZ"])
+MAIN_LIFT = ("ez_ml", "lcz_ml")
+
+# ================================================================== CLASS-D CONTAINMENT ZONE (top floor, west of the Entrance Zone)
+# From the Class-D plan. Its transfer area joins the Entrance Zone's main elevator hall by a corridor.
+BASE = FLOOR_Y["PRISON"]
+DP = Plan("PRISON", 2670, 870)
+UP = 4.6                    # the upper tier of Medium Risk Containment (cells and catwalks)
+
+DP.room("cdz_link", "Class-D Zone Corridor", 1870, 620, 2135, 670, h=4.4, style="CHECKPOINT")
+DP.room("cdz_transfer", "CDC Transfer Area", 1720, 515, 1870, 770, h=6.0)
+DP.room("cdz_tr2", "Transfer Room 2", 1590, 505, 1720, 625, h=3.6)
+DP.room("cdz_access", "CDC Access Hall", 1590, 625, 1720, 665, h=3.6)
+DP.room("cdz_tr1", "Transfer Room 1", 1590, 665, 1720, 775, h=3.6)
+DP.room("cdz_checkpoint", "CDC Checkpoint", 1210, 480, 1590, 800, h=6.0, cut=6.0)
+DP.room("cdz_armory", "CDC Armory", 1460, 410, 1590, 480, h=3.4, style="OFFICE")
+DP.room("cdz_west", "CDC Hallway", 1090, 400, 1210, 850, h=5.0)
+DP.room("cdz_gym", "CDC Gym", 1100, 195, 1250, 400, h=6.0, style="GYM", cut=4.0)
+DP.room("cdz_al_hall", "AL Access Hall", 900, 145, 1430, 195, h=4.0)
+DP.room("cdz_al_hall2", "AL Access Hall", 1405, 195, 1430, 480, h=4.0)
+DP.room("cdz_al", "Assembly Line", 600, 90, 900, 450, h=7.0)
+DP.room("cdz_al_ctrl", "AL Control Room", 900, 300, 980, 370, h=3.4, style="OFFICE")
+DP.room("cdz_al_e", "Assembly Corridor", 900, 400, 1090, 450, h=4.0)
+DP.room("cdz_junction", "CDC Junction", 580, 535, 840, 745, h=6.0, cut=6.0)
+DP.room("cdz_jn_n", "Assembly Line Hall", 700, 450, 760, 535, h=4.4)
+DP.room("cdz_jn_e", "CDC Corridor", 840, 610, 1090, 670, h=4.4)
+DP.room("cdz_mrc", "Medium Risk Containment", 220, 540, 545, 750, h=9.6, style="BRICK")
+DP.room("cdz_mrc_exit", "Medium Risk Exit", 545, 600, 580, 690, h=4.4, style="BRICK")
+DP.room("cdz_tower", "Guard Tower", 150, 575, 220, 715, h=3.6, y=UP, style="OFFICE")
+DP.room("cdz_jn_s", "Cafeteria Hall", 690, 745, 760, 790, h=4.4)
+DP.room("cdz_cafeteria", "CDC Cafeteria", 600, 790, 880, 1080, h=5.0, style="CAFE")
+DP.room("cdz_blackmarket", "Black Market", 880, 930, 1025, 1080, h=3.6)
+DP.room("cdz_yard", "Boxing Ring Yard", 900, 1080, 1250, 1390, h=10.0)
+DP.room("cdz_hr", "High Risk Entrance", 880, 670, 1010, 780, h=4.4)
+DP.stairs("cdz_hr_stairs", "High Risk Stairs", 1010, 670, 1050, 785, N)
+DP.room("cdz_hr_tunnel", "High Risk Tunnel", 960, 785, 1060, 840, h=SUB_H, y=-SUB, style="CHECKPOINT")
+DP.room("cdz_classe", "High Risk Containment", 900, 840, 1100, 920, h=SUB_H, y=-SUB, style="DCELL")
+DP.room("cdz_lr_hall", "Low Risk Hall", 1270, 800, 1320, 880, h=4.0)
+DP.room("cdz_lr_entr", "Low Risk Entrance", 1255, 880, 1355, 960, h=4.0)
+DP.room("cdz_lr", "Low Risk Containment", 1305, 960, 1410, 1190, h=4.0)
+
+# Medium Risk Containment: two tiers of cells along both long walls, catwalks along the upper tier
 cells = []
-for block, xs in (("A", (89, 119, 149, 179)), ("B", (395, 425, 455, 485))):
-    for k in range(3):
-        for row, (py0, py1, door_py) in enumerate(((515, 543, 543), (620, 648, 620))):
-            n = len([c for c in cells if c.startswith("cdz_cell" + block)]) + 1
-            cid = f"cdz_cell{block}{n}"
-            mroom(cid, f"Cell {block}-{n}", xs[k], py0, xs[k + 1], py1, h=3.0, style="DCELL")
-            mopen((xs[k] + xs[k + 1]) / 2, door_py, "bars", width=1.6, level=2, name=f"Cell {block}-{n}")
+MRC_X = [(295 + 50 * k, 345 + 50 * k) for k in range(5)]
+for tier, ty in enumerate((0.0, UP)):
+    for side, (py0, py1, door_py) in (("N", (500, 540, 540)), ("S", (750, 790, 750))):
+        for k, (px0, px1) in enumerate(MRC_X):
+            n = len(cells) + 1
+            cid = f"cdz_cell{n}"
+            DP.room(cid, f"Cell M-{n}", px0, py0, px1, py1, h=4.0, style="DCELL", y=ty)
+            link("cdz_mrc", cid, "bars", width=1.6, level=2, name=f"Cell M-{n}")
             cells.append(cid)
-
-# Lounge, cafeteria
-mroom("cdz_lounge", "Lounge", 392, 298, 563, 380, h=3.4)
-mopen(477.5, 298, "arch", width=12, height=3.2)
-mroom("cdz_caf_hall", "Cafeteria Hallway", 563, 328, 630, 488, h=3.2)
-mopen(563, 354, "door", name="Cafeteria Hallway")
-mroom("cdz_cafeteria", "Cafeteria", 577, 488, 745, 745, h=5.0, style="CAFE")
-mopen(604, 488, "door", width=2.0, name="Cafeteria")
-
-# South hallways, blackmarket dealer, evacuation shelter, item dealer
-mroom("cdz_court_exit", "South Hallway", 268, 675, 308, 704, h=3.4)
-mopen(288, 675, "door", width=2.4, name="Courtyard")
-mroom("cdz_south", "South Hallway", 268, 704, 577, 745, h=3.4)
-mopen(288, 704, "arch", width=3.8, height=3.0)
-mopen(577, 724.5, "door", width=2.4, name="Cafeteria")
-mroom("cdz_blackmarket", "Blackmarket Dealer", 410, 676, 452, 704, h=3.0, style="DCELL")
-mopen(431, 704, "door", width=1.4, name="Blackmarket Dealer")
-mroom("cdz_south2", "South Hallway", 410, 745, 452, 808, h=3.4)
-mopen(431, 745, "arch", width=3.8, height=3.0)
-mroom("cdz_lower", "Lower Hallway", 300, 808, 610, 850, h=3.4)
-mopen(431, 808, "arch", width=3.8, height=3.0)
-mroom("cdz_evac", "Evacuation Shelter", 215, 803, 300, 857, h=3.4, style="CHECKPOINT")
-mopen(300, 829, "door", width=2.4, name="Evacuation Shelter")
-mroom("cdz_items", "Item Dealer", 563, 850, 645, 1000, h=3.4)
-mopen(586.5, 850, "arch", width=4.0, height=3.0)
-
-# Class-E cells and solitary confinement, behind an airlock
-mroom("cdz_airlock", "Class-E Airlock", 563, 1000, 610, 1045, h=3.2, style="CHECKPOINT")
-mopen(586.5, 1000, "door", width=2.0, level=3, name="Class-E Airlock")
-mopen(586.5, 1045, "door", width=2.0, level=3, name="Class-E Cells")
-mroom("cdz_classe", "Class-E Cells", 563, 1045, 777, 1140, h=3.6, style="DCELL")
+for k in range(4):
+    cid = f"cdz_lcell{k + 1}"
+    DP.room(cid, f"Cell L-{k + 1}", 1410, 960 + 57.5 * k, 1460, 1017.5 + 57.5 * k, h=3.4, style="DCELL")
+    link("cdz_lr", cid, "bars", width=1.4, level=2, name=f"Cell L-{k + 1}")
+    cells.append(cid)
 ecells = []
-for k, (x0, x1) in enumerate(((571, 603), (627, 660), (682, 714), (737, 770))):
+for k in range(4):
     cid = f"cdz_ecell{k + 1}"
-    mroom(cid, f"Class-E Cell {k + 1}", x0, 1140, x1, 1172, h=3.0, style="DCELL")
-    mopen((x0 + x1) / 2, 1140, "bars", width=1.6, level=3, name=f"Class-E Cell {k + 1}")
+    DP.room(cid, f"Class-E Cell {k + 1}", 900 + 50 * k, 920, 950 + 50 * k, 970, h=3.4, style="DCELL", y=-SUB)
+    link("cdz_classe", cid, "bars", width=1.6, level=3, name=f"Class-E Cell {k + 1}")
     ecells.append(cid)
-for k, (y0, y1) in enumerate(((1050, 1072), (1080, 1102), (1110, 1134))):
+for k in range(3):
     cid = f"cdz_solitary{k + 1}"
-    mroom(cid, f"Solitary Confinement {k + 1}", 777, y0, 812, y1, h=3.0, style="DCELL")
-    mopen(777, (y0 + y1) / 2, "bars", width=1.4, level=3, name=f"Solitary {k + 1}")
+    DP.room(cid, f"Solitary Confinement {k + 1}", 860, 840 + 26 * k, 900, 866 + 26 * k, h=3.2, style="DCELL", y=-SUB)
+    link("cdz_classe", cid, "bars", width=1.2, level=3, name=f"Solitary {k + 1}")
 
-# ------------------------------------------------------------------ Heavy Containment Zone
+link("cdz_link", "ez_ml", "arch", width=4)
+link("cdz_transfer", "cdz_link", "checkpoint", width=2.4, level=2, name="Class-D Zone Gate")
+link("cdz_access", "cdz_transfer", "door", width=2.0, name="CDC Access Hall")
+link("cdz_tr2", "cdz_transfer", "door", width=2.0, level=2, name="Transfer Room 2")
+link("cdz_tr1", "cdz_transfer", "door", width=2.0, level=2, name="Transfer Room 1")
+link("cdz_tr2", "cdz_access", "door", width=1.6, name="Transfer Room 2")
+link("cdz_tr1", "cdz_access", "door", width=1.6, name="Transfer Room 1")
+link("cdz_checkpoint", "cdz_access", "checkpoint", width=2.4, level=2, name="CDC Checkpoint")
+link("cdz_checkpoint", "cdz_armory", "door", level=3, name="CDC Armory")
+link("cdz_checkpoint", "cdz_west", "arch", width=6)
+link("cdz_checkpoint", "cdz_al_hall2", "door", width=2.0, level=2, name="AL Access Hall")
+link("cdz_al_hall", "cdz_al_hall2", "arch", width=2.0)
+link("cdz_al_hall", "cdz_gym", "door", width=2.0, name="CDC Gym")
+link("cdz_gym", "cdz_west", "arch", width=5)
+link("cdz_al_hall", "cdz_al", "door", width=2.4, name="Assembly Line")
+link("cdz_al", "cdz_al_ctrl", "door", level=2, name="AL Control Room", frac=0.8)
+link("cdz_al", "cdz_al_ctrl", "window", width=3.0, frac=0.25)
+link("cdz_al", "cdz_al_e", "arch", width=4)
+link("cdz_al_e", "cdz_west", "arch", width=4)
+link("cdz_al", "cdz_jn_n", "arch", width=4.5)
+link("cdz_jn_n", "cdz_junction", "arch", width=4.5)
+link("cdz_junction", "cdz_jn_e", "arch", width=5)
+link("cdz_jn_e", "cdz_west", "arch", width=5)
+link("cdz_mrc", "cdz_mrc_exit", "door", width=3.0, name="Medium Risk Containment")
+link("cdz_mrc_exit", "cdz_junction", "arch", width=4)
+link("cdz_tower", "cdz_mrc", "door", width=1.6, level=2, name="Guard Tower", at=DP.z(600))
+link("cdz_tower", "cdz_mrc", "window", width=6.0, at=DP.z(655))
+link("cdz_junction", "cdz_jn_s", "arch", width=5)
+link("cdz_jn_s", "cdz_cafeteria", "arch", width=5)
+link("cdz_cafeteria", "cdz_blackmarket", "door", width=2.0, name="Black Market")
+link("cdz_blackmarket", "cdz_yard", "door", width=2.4, name="Boxing Ring Yard")
+link("cdz_jn_e", "cdz_hr", "door", width=2.4, name="High Risk Entrance")
+link("cdz_hr", "cdz_hr_stairs", "door", width=1.6, level=3, name="High Risk Stairs", at=DP.z(688))
+link("cdz_hr_stairs", "cdz_hr_tunnel", "door", width=2.0, name="High Risk Tunnel")
+link("cdz_hr_tunnel", "cdz_classe", "door", width=2.0, level=3, name="High Risk Containment")
+link("cdz_checkpoint", "cdz_lr_hall", "door", width=2.0, level=2, name="Low Risk Containment")
+link("cdz_lr_hall", "cdz_lr_entr", "arch", width=3.5)
+link("cdz_lr_entr", "cdz_lr", "door", width=2.0, name="Low Risk Containment")
 
-room("hcz_hall", "Heavy Containment Hallway", "HCZ", -2, 102, 2, 150, h=4.0)
+# ================================================================== LIGHT CONTAINMENT ZONE (sub-level 1)
+# From the LCZ plan, mirrored east-west so its main elevator sits right under the Entrance Zone's.
+BASE = FLOOR_Y["LCZ"]
+LZ = "LCZ"
+room("lcz_ml", "Main Elevator Hall", LZ, -53.5, 0, -34, 26, h=5.0)
+room("lcz_ne", "LCZ North Corridor", LZ, -34, 20, 6, 25, h=4.4)
+room("lcz_se", "LCZ South Corridor", LZ, -34, 0, 30, 5, h=4.4)
+room("lcz_storage", "LCZ Storage", LZ, -30, 5, -12, 20, h=4.0)
+room("lcz_armory", "LCZ Armoury", LZ, -10, 12, -2, 20, h=3.6, style="OFFICE")
+room("lcz_jn", "LCZ Junction", LZ, 6, 16, 16, 29, h=5.0, cut=2.0)
+room("lcz_jn_s", "Junction Passage", LZ, 9, 5, 13, 16, h=4.0)
+room("lcz_n", "Gate B Hallway", LZ, 9, 29, 14, 50, h=4.4)
+room("gate_b", "Gate B Entrance", LZ, 6, 50, 17, 65, h=7.0)
+room("lcz_gen", "LCZ Generator", LZ, -10, 50, 6, 64, h=6.0, cut=4.0)
+room("lcz_loop", "Gate B Loop", LZ, 17, 55, 30, 60, h=4.0)
+room("lcz_loop2", "Gate B Loop", LZ, 26, 25, 30, 55, h=4.0)
+room("lcz_ne2", "LCZ North-East Corridor", LZ, 16, 20, 60, 25, h=4.4)
+room("lcz_maint", "Maintenance Hallway", LZ, 30, 30, 44, 42, h=3.6, style="CHECKPOINT")
+room("lcz_cdc_hall", "CDC Hallway", LZ, 60, 8, 66, 32, h=4.4)
+room("lcz_cdcvr", "CDC Viewing Room", LZ, 66, 14, 80, 26, h=4.4, cut=3.0, style="OFFICE")
+room("lcz_cdca1", "Class-D Cell Area 1", LZ, 46, 25, 60, 32, h=7.0)
+room("lcz_cdca2", "Class-D Cell Area 2", LZ, 46, 8, 60, 20, h=7.0)
+room("lcz_sd_hall", "SD Access Hallway", LZ, 60, -12, 66, 8, h=4.0)
+room("lcz_sd_armoury", "SD Armoury", LZ, 52, -12, 60, -2, h=3.6, style="OFFICE")
+room("lcz_sd_control", "SD Control Room", LZ, 66, -12, 76, -2, h=3.6, style="OFFICE")
+room("lcz_c", "Hub Passage", LZ, 9, -6, 15, 0, h=4.4)
+room("lcz_hub", "LCZ Central Hub", LZ, 2, -24, 22, -6, h=6.0, cut=5.0)
+room("lcz_hub_se", "Hub East Passage", LZ, 22, -17, 32, -12, h=4.4)
+room("lcz_cp_hall", "HCZ Checkpoint Hallway", LZ, 32, -40, 37, -12, h=4.4)
+room("lcz_checkpoint", "HCZ CP (Checkpoint LCZ / HCZ)", LZ, 28, -58, 42, -40, h=5.0, style="CHECKPOINT")
+room("lcz_hub_sw", "Hub West Passage", LZ, -8, -17, 2, -12, h=4.4)
+room("lcz_173_hall", "SCP-173 Hallway", LZ, -13, -40, -8, -12, h=4.4)
+room("lcz_173prep", "SCP-173 Prep. Zone", LZ, -28, -48, -2, -40, h=4.4)
+room("s173", "SCP-173 Containment Chamber", LZ, -38, -68, -16, -48, h=7.0, style="CELL", cut=5.0)
+room("c173", "SCP-173 Viewing Area", LZ, -16, -60, -6, -48, h=3.6)
+room("r914", "SCP-914 Chamber", LZ, -30, -12, -14, 0, h=4.5, style="CELL")
+room("lcz_wing", "LCZ Containment Wing", LZ, -53, -90, -49, 0, h=4.4)
+LCZ_093 = stairwell("lcz_093_stairs", "SCP-093 Stairs", LZ, -24, 54, -10, 58, E)
 
-room("c096", "SCP-096 Observation", "HCZ", -8, 104, -2, 116, h=3.4)
-room("s096", "SCP-096 Containment Cell", "HCZ", -20, 104, -8, 116, h=4.0, style="CELL")
-opening(-2, 110, "door", level=3, name="SCP-096")
-opening(-8, 107, "cell", width=2.2, level=4, scp="096")
-opening(-8, 113, "window", width=2.4)
+link("lcz_ml", "lcz_ne", "arch", width=4)
+link("lcz_ml", "lcz_se", "arch", width=4)
+link("lcz_ml", "lcz_wing", "arch", width=3.6)
+link("lcz_ne", "lcz_storage", "door", width=2.0, level=1, name="LCZ Storage")
+link("lcz_se", "lcz_storage", "door", width=2.0, level=1, name="LCZ Storage")
+link("lcz_ne", "lcz_armory", "door", level=3, name="LCZ Armoury")
+link("lcz_ne", "lcz_jn", "arch", width=4)
+link("lcz_jn", "lcz_jn_s", "arch", width=3.5)
+link("lcz_jn_s", "lcz_se", "arch", width=3.5)
+link("lcz_jn", "lcz_n", "arch", width=4.5)
+link("lcz_n", "gate_b", "arch", width=4.5)
+link("gate_b", "lcz_gen", "door", width=2.0, level=2, name="LCZ Generator")
+link("gate_b", "lcz_loop", "arch", width=4.5)
+link("lcz_loop", "lcz_loop2", "arch", width=3.5)
+link("lcz_jn", "lcz_ne2", "arch", width=4.5)
+link("lcz_loop2", "lcz_ne2", "arch", width=3.5)
+link("lcz_loop2", "lcz_maint", "door", width=2.0, level=1, name="Maintenance Hallway")
+link("lcz_ne2", "lcz_cdc_hall", "arch", width=4.5)
+link("lcz_cdc_hall", "lcz_cdcvr", "door", width=2.0, level=2, name="CDC Viewing Room")
+link("lcz_cdc_hall", "lcz_cdca1", "door", width=2.0, level=2, name="Class-D Cell Area 1")
+link("lcz_cdc_hall", "lcz_cdca2", "door", width=2.0, level=2, name="Class-D Cell Area 2")
+link("lcz_cdc_hall", "lcz_sd_hall", "arch", width=4)
+link("lcz_sd_hall", "lcz_sd_armoury", "door", level=3, name="SD Armoury")
+link("lcz_sd_hall", "lcz_sd_control", "door", level=2, name="SD Control Room")
+link("lcz_se", "lcz_c", "arch", width=4.5)
+link("lcz_c", "lcz_hub", "arch", width=4.5)
+link("lcz_hub", "lcz_hub_se", "arch", width=3.5)
+link("lcz_hub_se", "lcz_cp_hall", "arch", width=3.5)
+link("lcz_cp_hall", "lcz_checkpoint", "checkpoint", width=2.4, level=3, name="Checkpoint LCZ / HCZ")
+link("lcz_hub", "lcz_hub_sw", "arch", width=3.5)
+link("lcz_hub_sw", "lcz_173_hall", "arch", width=3.5)
+link("lcz_173_hall", "lcz_173prep", "door", width=2.4, level=1, name="SCP-173 Prep. Zone")
+link("lcz_173prep", "s173", "cell", width=2.2, level=2, scp="173", at=-24.5)
+link("lcz_173prep", "c173", "door", level=1, name="SCP-173 Viewing Area")
+CHAMBER_WIN = {"173": ("c173", link("c173", "s173", "window", width=2.4, at=-56.5))}
+link("lcz_se", "r914", "door", width=2.0, level=1, name="SCP-914", at=-22)
+link("lcz_gen", "lcz_093_stairs", "door", level=3, name="SCP-093 Stairs")
 
-room("c106", "SCP-106 Observation", "HCZ", -8, 118, -2, 132, h=3.4)
-room("s106", "SCP-106 Containment Cell", "HCZ", -22, 118, -8, 132, h=4.5, style="CELL106")
-opening(-2, 125, "door", level=4, name="SCP-106")
-opening(-8, 121, "cell", width=2.2, level=4, scp="106")
-opening(-8, 128, "window", width=2.4)
+# ================================================================== HEAVY CONTAINMENT ZONE (sub-level 2)
+BASE = FLOOR_Y["HCZ"]
+HP = Plan("HCZ", 630, 300)
+HP.room("hcz_entr", "HCZ Entrance", 570, 150, 690, 300, h=6.0)
+HP.room("hcz_n", "Heavy Containment Hallway", 410, 300, 1050, 380, h=5.0)
+HP.room("hcz_tunnel_w", "West Tunnel Entrance", 285, 300, 410, 440, h=5.0)
+HP.room("s682", "SCP-682 Containment Chamber", 300, 60, 505, 195, h=8.0, style="CELL")
+HP.room("c682", "SCP-682 Viewing Area", 400, 195, 505, 260, h=3.6)
+HP.room("hcz_682_hall", "SCP-682 Access", 455, 260, 485, 300, h=3.6)
+HP.room("hcz_e", "East Tunnel Entrance", 905, 380, 1050, 500, h=5.0)
+HP.room("hcz_096_link", "SCP-096 Access", 1050, 410, 1100, 480, h=4.0)
+HP.room("hcz_096_prep", "SCP-096 Prep. Zone", 1100, 245, 1325, 485, h=6.0)
+HP.room("s096", "SCP-096 Containment Chamber", 1140, 5, 1380, 245, h=8.0, style="CELL")
+HP.room("c096", "SCP-096 Viewing Area", 1325, 245, 1380, 330, h=3.6)
+HP.room("hcz_server", "HCZ Server Room", 500, 380, 680, 500, h=4.0)
+HP.room("hcz_store", "HCZ Storage", 680, 380, 750, 500, h=3.6)
+HP.room("hcz_c", "HCZ Central Corridor", 440, 380, 500, 700, h=5.0)
+HP.room("hcz_w", "HCZ West Corridor", 390, 440, 440, 750, h=5.0)
+HP.room("hcz_mid", "HCZ Mid Corridor", 500, 500, 1240, 560, h=5.0)
+HP.room("hcz_armory", "HCZ Armory", 725, 560, 800, 620, h=3.6, style="OFFICE")
+HP.room("hcz_maint", "Maintenance", 860, 560, 960, 640, h=3.6)
+HP.room("c049", "SCP-049 Viewing Area", 195, 520, 300, 590, h=3.6)
+HP.room("s049", "SCP-049 Containment Chamber", 130, 590, 300, 730, h=5.0, style="CELL")
+HP.room("hcz_049_prep", "SCP-049 Prep. Zone", 300, 520, 390, 620, h=4.0)
+HP.room("c939", "SCP-939 Viewing Area", 300, 640, 390, 700, h=3.6)
+HP.room("s939", "SCP-939 Containment Chamber", 300, 700, 390, 785, h=5.0, style="CELL")
+HP.room("hcz_106_hall", "SCP-106 Access", 390, 750, 440, 800, h=4.0)
+HP.room("c106", "SCP-106 Viewing Area", 300, 800, 440, 880, h=3.6)
+HP.room("s106", "SCP-106 Containment Chamber", 60, 800, 300, 1040, h=5.0, style="CELL106")
+HP.room("hcz_106_prep", "SCP-106 Prep. Zone", 300, 880, 460, 1040, h=4.0)
+HP.room("hcz_s", "HCZ South Corridor", 440, 700, 960, 760, h=5.0)
+HP.room("hcz_nuke_hall", "Alpha Warhead Entrance", 600, 760, 650, 940, h=4.0, style="CHECKPOINT")
+HP.room("hcz_nuke", "Alpha Warhead", 565, 940, 690, 1185, h=8.0)
+HP.room("hcz_tun_n", "Generator Tunnel", 1240, 500, 1290, 830, h=4.4)
+HP.room("hcz_tunnel", "Generator Tunnels (HCZ Containment Wing)", 1290, 760, 1965, 830, h=5.0)
+HP.room("hcz_shcz_hall", "SHCZ Access", 1515, 830, 1575, 1000, h=4.4)
+HP.room("hcz_shcz_chk", "Checkpoint HCZ / SHCZ", 1495, 1000, 1595, 1060, h=4.0, style="CHECKPOINT")
+HP.room("hcz_gens", "HCZ Generator", 1965, 700, 2065, 890, h=5.0)
 
-room("c682", "SCP-682 Observation", "HCZ", 2, 104, 8, 120, h=3.4)
-room("s682", "SCP-682 Containment Cell", "HCZ", 8, 104, 28, 120, h=7.0, style="CELL")
-opening(2, 112, "door", level=4, name="SCP-682")
-opening(8, 107, "cell", width=3.0, level=4, scp="682", height=3.2)
-opening(8, 115, "window", width=4.0)
+link("hcz_entr", "hcz_n", "arch", width=6)
+link("hcz_n", "hcz_tunnel_w", "arch", width=5)
+link("hcz_682_hall", "hcz_n", "door", width=2.0, level=3, name="SCP-682 Viewing Area")
+link("hcz_682_hall", "c682", "door", width=2.0, level=3, name="SCP-682 Viewing Area")
+link("c682", "s682", "cell", width=3.0, level=4, scp="682", height=3.2, frac=0.15)
+CHAMBER_WIN["682"] = ("c682", link("c682", "s682", "window", width=4.0, frac=0.8))
+link("hcz_n", "hcz_e", "arch", width=6)
+link("hcz_e", "hcz_096_link", "door", width=2.4, level=3, name="SCP-096 Prep. Zone")
+link("hcz_096_link", "hcz_096_prep", "arch", width=3.5)
+link("hcz_096_prep", "s096", "cell", width=2.2, level=4, scp="096", frac=0.3)
+link("hcz_096_prep", "c096", "door", level=3, name="SCP-096 Viewing Area")
+CHAMBER_WIN["096"] = ("c096", link("c096", "s096", "window", width=2.4))
+link("hcz_n", "hcz_server", "door", width=2.0, level=2, name="HCZ Server Room")
+link("hcz_n", "hcz_store", "door", width=2.0, level=1, name="HCZ Storage")
+link("hcz_n", "hcz_c", "arch", width=5)
+link("hcz_tunnel_w", "hcz_w", "arch", width=1.8)
+link("hcz_c", "hcz_w", "arch", width=4, frac=0.25)
+link("hcz_c", "hcz_mid", "arch", width=5)
+link("hcz_e", "hcz_mid", "arch", width=6)
+link("hcz_mid", "hcz_armory", "door", width=2.0, level=3, name="HCZ Armory")
+link("hcz_mid", "hcz_maint", "door", width=2.0, level=1, name="Maintenance")
+link("hcz_w", "hcz_049_prep", "door", width=2.4, level=3, name="SCP-049 Prep. Zone")
+link("hcz_049_prep", "c049", "door", level=2, name="SCP-049 Viewing Area")
+link("hcz_049_prep", "s049", "cell", width=2.2, level=3, scp="049")
+CHAMBER_WIN["049"] = ("c049", link("c049", "s049", "window", width=2.4))
+link("hcz_w", "c939", "door", level=3, name="SCP-939 Viewing Area")
+link("hcz_w", "s939", "cell", width=2.4, level=4, scp="939")
+CHAMBER_WIN["939"] = ("c939", link("c939", "s939", "window", width=2.4))
+link("hcz_w", "hcz_106_hall", "arch", width=3.5)
+link("hcz_106_hall", "c106", "door", width=2.0, level=4, name="SCP-106 Viewing Area")
+link("c106", "hcz_106_prep", "door", width=2.0, level=4, name="SCP-106 Prep. Zone")
+link("hcz_106_prep", "s106", "cell", width=2.2, level=4, scp="106")
+CHAMBER_WIN["106"] = ("c106", link("c106", "s106", "window", width=2.4))
+link("hcz_c", "hcz_s", "arch", width=5)
+link("hcz_w", "hcz_s", "arch", width=4)
+link("hcz_s", "hcz_nuke_hall", "door", width=2.4, level=3, name="Alpha Warhead Entrance")
+link("hcz_nuke_hall", "hcz_nuke", "door", width=2.4, level=4, name="Alpha Warhead")
+link("hcz_mid", "hcz_tun_n", "arch", width=4.5)
+link("hcz_tun_n", "hcz_tunnel", "arch", width=5)
+link("hcz_tunnel", "hcz_shcz_hall", "door", width=2.4, level=3, name="SHCZ Access")
+link("hcz_shcz_hall", "hcz_shcz_chk", "arch", width=4)
+link("hcz_tunnel", "hcz_gens", "door", width=2.4, level=2, name="HCZ Generator")
 
-room("c939", "SCP-939 Observation", "HCZ", 2, 122, 8, 136, h=3.4)
-room("s939", "SCP-939 Containment Cell", "HCZ", 8, 122, 22, 136, h=4.5, style="CELL")
-opening(2, 129, "door", level=4, name="SCP-939")
-opening(8, 125, "cell", width=2.4, level=4, scp="939")
-opening(8, 132, "window", width=2.4)
-
-room("hcz_post", "HCZ Security Post", "HCZ", -6, 150, 6, 158, h=4.0, style="CHECKPOINT")
-opening(0, 150, "arch", width=4)
-
-# ------------------------------------------------------------------ East wings: 30 more SCPs
-# LCZ East Wing: an L-shaped corridor off the Light Containment hallway (21 chambers).
-# HCZ East Wing: a corridor off the Heavy Containment hallway, behind a Level 3 door (9 chambers).
-# Every chamber is one cell with its door, a plaque and an observation window on the corridor side.
-
-wing_cells = []     # (cell room id, which wall faces the corridor: N/S/E/W, x0, z0, x1, z1, zone)
-
-
-def wing_cell(rid, zone, x0, z0, x1, z1, side, h):
-    room(rid, "Containment Cell", zone, x0, z0, x1, z1, h=h, style="CELL")
-    wing_cells.append((rid, side, x0, z0, x1, z1, zone))
-
-
-room("lcz_ew", "LCZ East Wing", "LCZ", 2, 90, 68, 94, h=4.0)
-opening(2, 92, "arch", width=4)
-room("lcz_ew2", "LCZ East Wing", "LCZ", 64, 8, 68, 90, h=4.0)
-opening(66, 90, "arch", width=4)
-for k in range(6):                       # north of the corridor (door on the cell's south wall)
-    wing_cell(f"lew_n{k}", "LCZ", 6 + 9 * k, 94, 15 + 9 * k, 102, "S", 3.6)
-for k in range(5):                       # south of the corridor
-    wing_cell(f"lew_s{k}", "LCZ", 10 + 9 * k, 82, 19 + 9 * k, 90, "N", 3.6)
-for k in range(5):                       # either side of the southbound leg
-    wing_cell(f"lew_w{k}", "LCZ", 55, 81 - 9 * k, 64, 90 - 9 * k, "E", 3.6)
-    wing_cell(f"lew_e{k}", "LCZ", 68, 81 - 9 * k, 77, 90 - 9 * k, "W", 3.6)
-
-room("hcz_ew", "HCZ East Wing", "HCZ", 2, 140, 62, 144, h=4.5)
-opening(2, 142, "door", width=2.4, level=3, name="HCZ East Wing")
-for k in range(5):
-    wing_cell(f"hew_n{k}", "HCZ", 6 + 10 * k, 144, 16 + 10 * k, 154, "S", 4.2)
-for k in range(4):
-    wing_cell(f"hew_s{k}", "HCZ", 22 + 10 * k, 130, 32 + 10 * k, 140, "N", 4.2)
-
-# HCZ North Wing: behind a Level 3 door at the back of the HCZ Security Post (10 chambers).
-room("hcz_nw", "HCZ North Wing", "HCZ", -2, 158, 2, 208, h=4.5)
-opening(0, 158, "door", width=2.4, level=3, name="HCZ North Wing")
-for k in range(5):
-    wing_cell(f"hnw_w{k}", "HCZ", -12, 158 + 10 * k, -2, 168 + 10 * k, "E", 4.2)
-for k in range(5):
-    wing_cell(f"hnw_e{k}", "HCZ", 2, 158 + 10 * k, 12, 168 + 10 * k, "W", 4.2)
-# Super Heavy Containment Zone: past Checkpoint C (Level 4) at the end of the HCZ North Wing. The worst Keters.
+# ================================================================== SUPER HEAVY / ULTRA HEAVY CONTAINMENT (sub-levels 3 and 4)
+BASE = FLOOR_Y["SHCZ"]
 room("shcz_chk", "Checkpoint HCZ / SHCZ", "SHCZ", -4, 208, 4, 214, h=3.6, style="CHECKPOINT")
-opening(0, 208, "checkpoint", width=2.4, level=4, name="Checkpoint C")
-opening(0, 214, "checkpoint", width=2.4, level=4, name="Checkpoint C")
-room("shcz", "Super Heavy Containment Corridor", "SHCZ", -2, 214, 2, 258, h=5.0)
-for k in range(4):
-    wing_cell(f"sh_w{k}", "SHCZ", -14, 216 + 10 * k, -2, 226 + 10 * k, "E", 5.0)
-for k in range(4):
-    wing_cell(f"sh_e{k}", "SHCZ", 2, 216 + 10 * k, 14, 226 + 10 * k, "W", 5.0)
-# Ultra Heavy Containment Zone: past Checkpoint D (Level 5). Apollyon and Thaumiel.
+room("shcz", "Super Heavy Containment Corridor", "SHCZ", -3, 214, 3, 258, h=5.0)
+link("shcz_chk", "shcz", "checkpoint", width=2.4, level=4, name="Checkpoint C")
+BASE = FLOOR_Y["UHCZ"]
 room("uhcz_chk", "Checkpoint SHCZ / UHCZ", "UHCZ", -4, 258, 4, 264, h=3.6, style="CHECKPOINT")
-opening(0, 258, "checkpoint", width=2.4, level=5, name="Checkpoint D")
-opening(0, 264, "checkpoint", width=2.4, level=5, name="Checkpoint D")
-room("uhcz", "Ultra Heavy Containment Corridor", "UHCZ", -2, 264, 2, 300, h=5.5)
-for k in range(4):
-    wing_cell(f"uh_w{k}", "UHCZ", -14, 264 + 9 * k, -2, 273 + 9 * k, "E", 5.0)
-for k in range(4):
-    wing_cell(f"uh_e{k}", "UHCZ", 2, 264 + 9 * k, 14, 273 + 9 * k, "W", 5.0)
+room("uhcz", "Ultra Heavy Containment Corridor", "UHCZ", -3, 264, 3, 300, h=5.5)
+link("uhcz_chk", "uhcz", "checkpoint", width=2.4, level=5, name="Checkpoint D")
 
-# the LCZ East Wing's southbound leg continues (8 more Safe / Euclid chambers)
-for k in range(5, 9):
-    wing_cell(f"lew_w{k}", "LCZ", 55, 81 - 9 * k, 64, 90 - 9 * k, "E", 3.6)
-    wing_cell(f"lew_e{k}", "LCZ", 68, 81 - 9 * k, 77, 90 - 9 * k, "W", 3.6)
+# the lifts down
+BASE = 0.0
+lift_pair(lift_end("lcz_checkpoint", S), lift_end("hcz_entr", N))
+lift_pair(lift_end("hcz_shcz_chk", S), lift_end("shcz_chk", S))
+lift_pair(lift_end("shcz", N), lift_end("uhcz_chk", S))
+
+# ================================================================== the containment chambers of the SCPs in the wings
+
+wing_cells = []     # (sid, cell room id, corridor side N/S/E/W, x0, z0, x1, z1, zone, y, door position)
+
+
+def wing_cell(sid, zone, x0, z0, x1, z1, side, h, y=0.0, door_at=None):
+    rid = f"cell_{sid}"
+    room(rid, "Containment Cell", zone, x0, z0, x1, z1, h=h, style="CELL", y=y)
+    wing_cells.append((sid, rid, side, x0, z0, x1, z1, zone, FLOOR_Y[zone] + y, door_at))
+
+
+def core_cell(sid, zone, x0, z0, x1, z1, side, h, style, obs_lvl, cell_lvl, depth=3.0):
+    """One of the original chambers: an observation room on the corridor side, the cell behind it."""
+    if side == S:
+        obs, cell = (x0, z0, x1, z0 + depth), (x0, z0 + depth, x1, z1)
+    elif side == N:
+        obs, cell = (x0, z1 - depth, x1, z1), (x0, z0, x1, z1 - depth)
+    elif side == E:
+        obs, cell = (x1 - depth, z0, x1, z1), (x0, z0, x1 - depth, z1)
+    else:
+        obs, cell = (x0, z0, x0 + depth, z1), (x0 + depth, z0, x1, z1)
+    room(f"c{sid}", f"SCP-{sid} Observation", zone, *obs, h=3.4)
+    room(f"s{sid}", f"SCP-{sid} Containment Cell", zone, *cell, h=h, style=style)
+    return obs
+
+
+# LCZ: the original Safe chambers on the north corridor
+BASE = FLOOR_Y["LCZ"]
+core_cell("999", "LCZ", -34, 25, -25, 35, S, 3.6, "SOFT", 1, 1)
+core_cell("131", "LCZ", -25, 25, -16, 35, S, 3.6, "SOFT", 1, 1)
+for sid in ("999", "131"):
+    link("lcz_ne", f"c{sid}", "door", level=1, name=f"SCP-{sid}", frac=0.2)
+    link(f"c{sid}", f"s{sid}", "cell", width=2.0, level=1, scp=sid, frac=0.2)
+    CHAMBER_WIN[sid] = (f"c{sid}", link(f"c{sid}", f"s{sid}", "window", width=2.4, frac=0.85))
+
+# LCZ: the plan's named chambers hold these wing SCPs
+wing_cell("012", "LCZ", -16, 25, -6, 35, S, 3.6)           # SCP-151 on the plan
+wing_cell("978", "LCZ", 16, 10, 26, 20, N, 3.6)            # SCP-963
+wing_cell("1162", "LCZ", 26, 10, 36, 20, N, 3.6)           # SCP-1182
+wing_cell("426", "LCZ", 14, 31, 26, 41, W, 3.6)            # SCP-427
+wing_cell("2295", "LCZ", 22, -27, 32, -17, N, 3.6)         # SCP-2207
+wing_cell("714", "LCZ", 8, -36, 18, -24, N, 3.6)           # SCP-714
+wing_cell("018", "LCZ", 60, -24, 70, -12, N, 4.0)          # SCP-018
+wing_cell("005", "LCZ", -36, 50, -24, 62, E, SUB_H, y=-SUB, door_at=56.0)   # SCP-093, down its stairs
+# LCZ Containment Wing: south of the main elevator hall
+_lw = ["294", "261", "458", "330", "529", "662", "085", "079", "1981", "895", "066",
+       "053", "650", "372", "268", "207", "1499", "148", "1025", "1609", "513"]
+for k in range(10):
+    wing_cell(_lw[2 * k], "LCZ", -63, -90 + 9 * k, -53, -81 + 9 * k, E, 3.6)
+    wing_cell(_lw[2 * k + 1], "LCZ", -49, -90 + 9 * k, -39, -81 + 9 * k, W, 3.6)
+wing_cell(_lw[20], "LCZ", -56, -100, -46, -90, N, 3.6, door_at=-51.0)
+
+# HCZ
+BASE = FLOOR_Y["HCZ"]
+wing_cell("035", "HCZ", HP.x(775), HP.z(300), HP.x(865), HP.z(150), S, 4.2)
+wing_cell("008", "HCZ", HP.x(700), HP.z(880), HP.x(790), HP.z(760), N, 4.2)
+wing_cell("457", "HCZ", HP.x(870), HP.z(880), HP.x(960), HP.z(760), N, 4.2)      # SCP-689 on the plan
+HCZ_WING = ["076", "3199", "966", "1048", "2006", "055", "002", "019", "610", "247", "811", "280", "1013", "4666", "2845", "017"]
+for k in range(9):
+    wing_cell(HCZ_WING[k], "HCZ", HP.x(1290 + 75 * k), HP.z(760), HP.x(1365 + 75 * k), HP.z(670), S, 4.2)
+for k, px in enumerate((1290, 1365, 1440, 1575, 1650, 1725, 1800)):
+    wing_cell(HCZ_WING[9 + k], "HCZ", HP.x(px), HP.z(920), HP.x(px + 75), HP.z(830), N, 4.2)
+
+# SHCZ / UHCZ
+BASE = FLOOR_Y["SHCZ"]
+for k, sid in enumerate(("1000", "1440", "2521", "1983")):
+    wing_cell(sid, "SHCZ", -15, 216 + 10 * k, -3, 226 + 10 * k, E, 5.0)
+for k, sid in enumerate(("2317", "1548", "140", "2718")):
+    wing_cell(sid, "SHCZ", 3, 216 + 10 * k, 15, 226 + 10 * k, W, 5.0)
+BASE = FLOOR_Y["UHCZ"]
+for k, sid in enumerate(("4891", "3999", "4005", "2000")):
+    wing_cell(sid, "UHCZ", -15, 264 + 9 * k, -3, 273 + 9 * k, E, 5.0)
+for k, sid in enumerate(("1968", "179", "122", "3000")):
+    wing_cell(sid, "UHCZ", 3, 264 + 9 * k, 15, 273 + 9 * k, W, 5.0)
+BASE = 0.0
+
+# which way each of the original SCPs faces in its cell (towards its cell door)
+CORE_YAW = {"173": 0, "096": 180, "049": 90, "106": 90, "682": 180, "939": 90, "999": 180, "131": 180, "914": 0, "500": 0}
 
 # ------------------------------------------------------------------ SCP-106's pocket dimension (no doors: you leave through the exits)
 
 room("pocket", "Pocket Dimension", "PD", 290, -12, 314, 12, h=6.0, style="PD")
-FAR = ("PD", "D1499", "D002", "INTAKE")     # not part of the site: no nav nodes, not on the map
 
 # ------------------------------------------------------------------ Personnel Intake: where everyone joins and picks a role
 room("intake", "Personnel Intake", "INTAKE", 360, -8, 380, 8, h=4.8, style="OFFICE")
@@ -555,6 +785,7 @@ room("d1499", "SCP-1499-1", "D1499", 320, -12, 344, 12, h=14.0, style="D1499")
 
 # ------------------------------------------------------------------ inside SCP-002: a living room made of flesh
 room("living002", "Inside SCP-002", "D002", 290, 20, 300, 28, h=3.0, style="D002")
+
 
 # ------------------------------------------------------------------ the SCPs
 
@@ -594,8 +825,8 @@ SCP_INFO = [
 ]
 for sid, kind, cls, title, cell, (ox, oz), breach, desc, proc in SCP_INFO:
     cx, cz = rect_center(cell)
-    scps.append(dict(id=sid, kind=kind, cls=cls, title=title, room=cell, x=cx + ox, z=cz + oz, breach=breach,
-                     desc=desc, proc=proc, url=WIKI + "scp-" + sid, yaw={"173": 90, "106": 90}.get(sid, -90)))
+    scps.append(dict(id=sid, kind=kind, cls=cls, title=title, room=cell, x=cx, z=cz, breach=breach,
+                     desc=desc, proc=proc, url=WIKI + "scp-" + sid, yaw=CORE_YAW[sid]))
 
 # ------------------------------------------------------------------ the east-wing SCPs
 # kind 10 = a generic SCP that can breach (SCPEntity), kind 11 = an object that stays in its cell (SCPObject).
@@ -1372,33 +1603,25 @@ MODELS["1981"] = [B((0, 0.3, 0), (1.0, 0.6, 0.5), "#333333", tag="base"), B((0, 
                   B((0.3, 0.615, 0.15), (0.19, 0.025, 0.1), "#0c0c0c")]
 MODELS["294"] = MODELS["294"][:-1]       # the cup comes out of the machine for real now
 
-# where each one lives: the wing cells, in order
-WING_ORDER = ["294", "1162", "261", "458", "330", "529",          # LCZ, north
-              "005", "2295", "978", "662", "085",                 # LCZ, south
-              "012", "079", "426", "1981", "895",                 # LCZ, southbound leg (west and east cells in turn)
-              "714", "066", "053", "650", "372",                  # LCZ, southbound leg (continued)
-              "035", "076", "3199", "457", "966",                 # HCZ, north
-              "1048", "2006", "055", "002",                       # HCZ, south
-              "019", "008", "610", "247", "811",                  # HCZ North Wing, west
-              "280", "1013", "4666", "2845", "017",               # HCZ North Wing, east
-              "1000", "1440", "2521", "1983",                     # SHCZ, west
-              "2317", "1548", "140", "2718",                      # SHCZ, east
-              "4891", "3999", "4005", "2000",                     # UHCZ, west
-              "1968", "179", "122", "3000",                       # UHCZ, east
-              "268", "207", "1499", "148", "1025",                # LCZ, southbound leg (continued)
-              "1609", "513", "018"]
-assert len(WING_ORDER) == len(wing_cells) == len(NEW_SCPS) == 64
+
+# ------------------------------------------------------------------ the wing SCPs: one chamber each (cell, observation room, doors, window)
 FACE_YAW = {"S": 180, "N": 0, "E": 90, "W": -90}      # an SCP faces its cell door
+SIDE = {S: "S", N: "N", E: "E", W: "W"}
 WING_LEVEL = {("LCZ", "Safe"): 1, ("LCZ", "Euclid"): 2, ("LCZ", "Keter"): 3,
               ("HCZ", "Safe"): 3, ("HCZ", "Euclid"): 3, ("HCZ", "Keter"): 4,
               ("SHCZ", "Keter"): 4, ("UHCZ", "Apollyon"): 5, ("UHCZ", "Thaumiel"): 5}
 
 new_info = {n[0]: n for n in NEW_SCPS}
+_placed = [w[0] for w in wing_cells]
+if sorted(_placed) != sorted(new_info) or len(set(_placed)) != len(_placed):
+    raise SystemExit(f"LAYOUT ERROR: wing cells {sorted(set(_placed) ^ set(new_info))} placed wrong (duplicates: "
+                     f"{sorted({s for s in _placed if _placed.count(s) > 1})})")
 OBS_DEPTH = 2.6      # each wing cell gets an observation room on its corridor side
-for sid, (cid, side, x0, z0, x1, z1, zone) in zip(WING_ORDER, wing_cells):
+for sid, cid, side_, x0, z0, x1, z1, zone, y_abs, door_at in wing_cells:
+    side = SIDE[side_]
     _, cls, title, beh, desc, proc = new_info[sid]
     cwall = {"S": z0, "N": z1, "E": x1, "W": x0}[side]             # the corridor wall
-    cr = rooms[room_index[cid]]
+    cr = R(cid)
     if side == "S":
         obs = (x0, z0, x1, z0 + OBS_DEPTH); z0 += OBS_DEPTH
     elif side == "N":
@@ -1407,10 +1630,10 @@ for sid, (cid, side, x0, z0, x1, z1, zone) in zip(WING_ORDER, wing_cells):
         obs = (x1 - OBS_DEPTH, z0, x1, z1); x1 -= OBS_DEPTH
     else:
         obs = (x0, z0, x0 + OBS_DEPTH, z1); x0 += OBS_DEPTH
-    cr.update(x0=x0, z0=z0, x1=x1, z1=z1)
-    room(cid + "_obs", f"SCP-{sid} Observation", zone, *obs, h=cr["h"])
+    cr.update(x0=round(x0, 3), z0=round(z0, 3), x1=round(x1, 3), z1=round(z1, 3))
+    room(cid + "_obs", f"SCP-{sid} Observation", zone, *obs, h=cr["h"], y=y_abs - FLOOR_Y[zone])
     proc = CANON_PROC.get(sid, OBJ_PROC.get(sid, proc))
-    rooms[room_index[cid]]["name"] = f"SCP-{sid} Containment Cell"
+    cr["name"] = f"SCP-{sid} Containment Cell"
     cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
     s = dict(id=sid, kind=beh["kind"], cls=cls, title=title, room=cid, x=cx, z=cz, yaw=FACE_YAW[side],
              breach=beh["kind"] == KGEN, desc=desc, proc=proc, url=WIKI + "scp-" + sid,
@@ -1436,180 +1659,513 @@ for sid, (cid, side, x0, z0, x1, z1, zone) in zip(WING_ORDER, wing_cells):
             pk = dict(f["pickup"])
             pk.update(x=cx, z=cz, y=PICKUP_Y[sid], rot=FACE_YAW[side])
             s["pickup"] = pk
+    if s["breach"] and abs(y_abs - FLOOR_Y[zone]) > 0.1:
+        raise SystemExit(f"LAYOUT ERROR: SCP-{sid} can breach, so its cell must be on its zone's main floor")
     scps.append(s)
     # the chamber: cell door, window and (props, below) the plaque, status screen and sign on the corridor wall
     length = (x1 - x0) if side in "NS" else (z1 - z0)
     wall = {"S": z0, "N": z1, "E": x1, "W": x0}[side]                # between the observation room and the cell
     start = x0 if side in "NS" else z0
     lvl = 4 if sid == "005" else WING_LEVEL[(zone, cls)]       # the key that opens everything is kept safe
-    door_u, win_u = start + 1.5, start + length - 1.8 if length < 9.5 else start + length - 2.2
+    door_u = start + 1.5 if door_at is None else door_at
+    win_u = start + length - 1.8 if length < 9.5 else start + length - 2.2
     win_w = 2.4 if length < 9.5 else 3.0
     obs_lvl = max(1, lvl - 1)
     if side in "NS":
-        opening(door_u, cwall, "door", level=obs_lvl, name=f"SCP-{sid} Observation")
-        opening(door_u, wall, "cell", width=2.0, level=lvl, scp=sid)
-        opening(win_u, wall, "window", width=win_w)
+        opening(door_u, cwall, "door", level=obs_lvl, name=f"SCP-{sid} Observation", ya=y_abs)
+        opening(door_u, wall, "cell", width=2.0, level=lvl, scp=sid, ya=y_abs)
+        opening(win_u, wall, "window", width=win_w, ya=y_abs)
     else:
-        opening(cwall, door_u, "door", level=obs_lvl, name=f"SCP-{sid} Observation")
-        opening(wall, door_u, "cell", width=2.0, level=lvl, scp=sid)
-        opening(wall, win_u, "window", width=win_w)
-    s["doorU"], s["plaqueU"], s["wall"], s["cwall"] = door_u, start + 3.6, wall, cwall
+        opening(cwall, door_u, "door", level=obs_lvl, name=f"SCP-{sid} Observation", ya=y_abs)
+        opening(wall, door_u, "cell", width=2.0, level=lvl, scp=sid, ya=y_abs)
+        opening(wall, win_u, "window", width=win_w, ya=y_abs)
+    s["doorU"], s["plaqueU"], s["wall"], s["cwall"] = door_u, (start + 3.6 if door_at is None else door_u - 2.1), wall, cwall
+    s["_y"] = y_abs
     h_ = OBS_DEPTH / 2
     out = {"S": (door_u, wall - h_), "N": (door_u, wall + h_), "E": (wall + h_, door_u), "W": (wall - h_, door_u)}[side]
     s["outside"] = [out[0], out[1], {"S": 180, "N": 0, "E": 90, "W": -90}[side]]
 
 BREACHABLE = [s["id"] for s in scps if s["breach"]]
 
-# ------------------------------------------------------------------ props
 
-# Lobby: spawn, joining as Class-D or staff, facility status, map, credits.
-prop("spawn", 370, -5.5, N)           # Personnel Intake
-ROLES = [  # id, title, sign text, event, where they spawn (x, z, rot)
+def at(rid, fx, fz):
+    """A point a fraction of the way across a room (0, 0 = its south-west corner)."""
+    r = R(rid)
+    return r["x0"] + fx * (r["x1"] - r["x0"]), r["z0"] + fz * (r["z1"] - r["z0"])
+
+
+def P(type_, rid, fx, fz, rot=N, **kw):
+    """A prop at a fraction of the way across a room, standing on that room's floor (y is relative to it)."""
+    x, z = at(rid, fx, fz)
+    kw["ya"] = R(rid)["y"] + kw.pop("y", 0.0)
+    return prop(type_, x, z, rot, **kw)
+
+
+# ------------------------------------------------------------------ props: Personnel Intake (where everyone joins)
+
+prop("spawn", 370, -5.5, N)
+ROLES = [  # id, title, sign text, event, the room they spawn in
     ("classd", "CLASS-D", "Orange jumpsuit. Spawn in a locked cell in the Class-D Containment Zone. No clearance.", "RoleClassD", None),
-    ("scientist", "RESEARCHER", "Research Department. Study the SCPs, run tests with Class-D. Clearance 2.", "RoleScientist", (-8, 24.6, N)),
-    ("security", "SECURITY OFFICER", "Security Department, next to the Armory. Keep order, guard the checkpoints. Clearance 3.", "RoleSecurity", (6, 16.0, N)),
-    ("mtf", "MTF OPERATIVE", "Mobile Task Force Command. Recontain breached SCPs. Clearance 4.", "RoleMTF", (8, 25.6, N)),
-    ("medical", "MEDICAL STAFF", "Medical Department. Heal the wounded; the dead wake up here. Clearance 1.", "RoleMedical", None),
-    ("engineer", "CONTAINMENT ENGINEER", "Containment Engineering. Keep the cells and doors working. Clearance 3.", "RoleEngineer", (8, 33.6, N)),
-    ("director", "SITE DIRECTOR", "Administration. Breach controls, lockdown, friendly fire. ALL ACCESS.", "RoleDirector", (-8, 17.0, E)),
+    ("scientist", "RESEARCHER", "Research Department. Study the SCPs, run tests with Class-D. Clearance 2.", "RoleScientist", "res_spawn"),
+    ("security", "SECURITY OFFICER", "Security Department, by the Armory. Keep order, guard the checkpoints. Clearance 3.", "RoleSecurity", "security"),
+    ("mtf", "MTF OPERATIVE", "Mobile Task Force Rally Room. Recontain breached SCPs. Clearance 4.", "RoleMTF", "mtf"),
+    ("medical", "MEDICAL STAFF", "Medical Department. Heal the wounded; the dead wake up in the infirmary. Clearance 1.", "RoleMedical", None),
+    ("engineer", "CONTAINMENT ENGINEER", "Containment Engineering. Keep the cells and doors working. Clearance 3.", "RoleEngineer", "engineering"),
+    ("director", "SITE DIRECTOR", "Admin Zone. Breach controls, lockdown, friendly fire. ALL ACCESS.", "RoleDirector", "admin_spawn"),
 ]
-for k, (rid, title, text, evt, at) in enumerate(ROLES):
+for k, (rid, title, text, evt, where) in enumerate(ROLES):
     x = 362.6 + 2.4 * k
     prop("console", x, 7.2, N, w=2.0, text=title, buttons=[btn("Choose " + title.title(), "player", evt)])
     prop("sign", x, 7.75, N, w=2.2, h=0.9, y=2.75, text=f"<b>{title}</b>\n<size=70%>{text}</size>")
-    if at:
-        prop("role_spawn", at[0], at[1], at[2], item=rid)
+    if where:
+        P("role_spawn", where, 0.5, 0.45, N, item=rid)
 prop("sign", 370, 7.75, N, w=12, h=0.55, y=3.7, text="<b>PERSONNEL INTAKE</b>  -  choose your role. You'll respawn at your post.")
 prop("sign", 370, -7.75, S, w=8, h=0.6, y=2.6, text="<b>SITE PHOENIX</b>  <size=70%>Secure. Contain. Protect.</size>")
 prop("plant", 361, -7, N)
 prop("plant", 379, -7, N)
-prop("respawn", -8, 34, E)            # medical bay
-prop("console", 0, 6.2, N, text="PERSONNEL ASSIGNMENT", buttons=[
+
+# ------------------------------------------------------------------ props: Entrance Zone
+BASE = FLOOR_Y["EZ"]
+# Reception (the octagon): personnel console, status board, facility map, credits
+prop("console", 0, 2.5, N, text="PERSONNEL ASSIGNMENT", buttons=[
     btn("Change role (back to intake)", "player", "ChangeRole"),
     btn("Mute siren (just me)", "player", "ToggleSiren"),
     btn("Hide messages (just me)", "player", "ToggleHud"),
 ])
-prop("status", -11.7, 7, W, w=5.0, h=3.4, y=2.2)
-prop("map", 11.7, 7, E, w=6.0, h=4.6, y=2.4)
-prop("sign", 0, 13.7, N, w=10, h=1.2, y=3.6, text="<b>SECURE. CONTAIN. PROTECT.</b>")
-prop("credits", 0, 0.3, S, w=9.0, h=3.6, y=2.2)
-prop("desk", -6, 9, S, w=3.0, d=0.8, text="Reception")
-prop("bench", 6, 2, N, w=3.0)
-prop("bench", -6, 2, N, w=3.0)
-prop("plant", -11, 13, N)
-prop("plant", 11, 13, N)
-prop("plant", -11, 1, N)
-prop("plant", 11, 1, N)
+wall_prop("credits", "ez_reception", W, u=-1.6, w=5.6, h=3.4, y=2.1)
+wall_prop("status", "ez_reception", W, u=3.6, w=2.6, h=1.8, y=2.4)
+wall_prop("map", "ez_reception", N, u=1.7, w=4.2, h=3.2, y=2.6)
+wall_prop("sign", "ez_reception", N, u=0.0, w=8.0, h=0.9, y=5.0, text="<b>SECURE. CONTAIN. PROTECT.</b>")
+prop("desk", -3.0, -3.0, S, w=3.0, d=0.8, text="Reception")
+prop("chair", -3.0, -2.0, S)
+prop("bench", 4.0, -4.5, N, w=2.6)
+for x, z in ((-5.6, 5.4), (5.4, 5.4), (-5.6, -5.4), (5.4, -5.4)):
+    prop("plant", x, z, N)
+prop("paint", 0, 8.79, N, w=8.0, h=0.9, ya=4.0, text="ENTRANCE ZONE  -  RECEPTION")
 
-# Department offices (each with its own sign, desks and gear).
-def office_desks(rid, n=2, items=()):
-    r = rooms[room_index[rid]]
-    west = r["x1"] <= -2
-    cz = (r["z0"] + r["z1"]) / 2
-    face = W if west else E
+
+def desks(rid, n=2, items=(), cabinets=3):
+    """Desks in a row across the room facing north, filing cabinets on the east wall, gear on a table at the back."""
+    r = R(rid)
+    w_ = r["x1"] - r["x0"]
     for k in range(n):
-        x = (r["x0"] + 2.5 + 3.5 * k) if not west else (r["x1"] - 2.5 - 3.5 * k)
-        prop("desk", x, cz + 1.5, face, w=1.6, d=0.8)
-        prop("chair", x + (-0.8 if west else 0.8) * -1, cz + 1.5, face)
+        fx = (k + 1) / (n + 1)
+        P("desk", rid, fx, 0.62, N, w=min(1.6, w_ / (n + 1) - 0.3), d=0.8)
+        P("chair", rid, fx, 0.5, N)
     for k, it in enumerate(items):
-        x = (r["x0"] + r["x1"]) / 2 + 0.7 * (k - (len(items) - 1) / 2)
-        prop("item", x, r["z0"] + 1.2, face, item=it, y=0.79)
+        x, _ = at(rid, 0.5, 0)
+        prop("item", x + 0.7 * (k - (len(items) - 1) / 2), r["z0"] + 1.2, S, item=it, ya=r["y"] + 0.79)
         if k == 0:
-            prop("table", (r["x0"] + r["x1"]) / 2, r["z0"] + 1.2, face, w=4.0, d=0.8)
-    # filing cabinets along the outer wall
-    bx = r["x1"] - 0.5 if not west else r["x0"] + 0.5
-    for k in range(3):
-        prop("cabinet", bx, r["z1"] - 1.0 - 1.0 * k, face)
-    # department sign over the door, readable from the hallway
-    door_x = r["x1"] if west else r["x0"]
-    prop("sign", door_x + (0.25 if west else -0.25), cz, W if west else E, w=3.4, h=0.5, y=2.75,
-         text=f"<b>{r['name']}</b>")
+            prop("table", x, r["z0"] + 1.2, S, w=max(1.6, 0.7 * len(items) + 0.6), d=0.8, ya=r["y"])
+    for k in range(cabinets):
+        prop("cabinet", r["x1"] - 0.5, r["z1"] - 1.0 - 1.0 * k, E, ya=r["y"])
 
 
-office_desks("admin", 1)
-office_desks("research", 3)
-office_desks("medical", 1, items=("pill_info",))
-office_desks("ethics", 2)
-office_desks("security", 2)
-office_desks("mtf", 2, items=("stungun", "stungun", "decoy"))
-office_desks("engineering", 2, items=("bag",))
-office_desks("archives", 1)
-props[:] = [p for p in props if p["item"] != "pill_info"]
-
-# Site Director's console (Administration, level 3 door).
-prop("console", -13.2, 20.1, W, text="SITE DIRECTOR CONTROL", buttons=[
+desks("research", 3)
+desks("ez_conf", 0, cabinets=2)
+P("table", "ez_conf", 0.5, 0.5, N, w=2.4, d=5.0)
+for fz in (0.3, 0.5, 0.7):
+    P("chair", "ez_conf", 0.33, fz, E)
+    P("chair", "ez_conf", 0.67, fz, W)
+for fz in (0.25, 0.55):
+    P("table", "ez_synth", 0.45, fz, N, w=3.0, d=1.2)
+P("shelf", "ez_synth", 0.5, 0.95, N)
+P("cabinet", "ez_synth", 0.9, 0.85, E)
+P("desk", "ez_synth", 0.5, 0.8, N, w=1.6, d=0.7, text="Analysis")
+desks("res_meeting", 0, cabinets=1)
+P("table", "res_meeting", 0.5, 0.5, N, w=2.0, d=4.0)
+for k in (1, 2):
+    P("table", f"res_int{k}", 0.5, 0.5, N, w=1.2, d=0.8)
+    P("chair", f"res_int{k}", 0.3, 0.5, E)
+    P("chair", f"res_int{k}", 0.7, 0.5, W)
+desks("security", 2)
+wall_prop("status", "security", N, w=3.2, h=2.0, y=1.9)
+for k in (1, 2):
+    P("table", f"sec_int{k}", 0.5, 0.45, N, w=1.2, d=0.8)
+    P("chair", f"sec_int{k}", 0.5, 0.25, N)
+    P("chair", f"sec_int{k}", 0.5, 0.65, S)
+P("bench", "sec_lview", 0.5, 0.75, S, w=3.0)
+desks("mtf", 2, items=("stungun", "stungun", "decoy"))
+wall_prop("status", "mtf", N, w=4.0, h=2.2, y=1.9)
+desks("engineering", 2, items=("bag",))
+# armory: stun guns, firearms, ammo, lockers
+P("table", "armory", 0.5, 0.2, S, w=3.6, d=0.8)
+for k in range(4):
+    x, z = at("armory", 0.5, 0.2)
+    prop("item", x - 1.05 + 0.7 * k, z, S, item="stungun", ya=0.79)
+P("table", "armory", 0.5, 0.78, N, w=2.4, d=0.8)
+for k, g in enumerate(("pistol", "pistol", "smg", "shotgun")):
+    x, z = at("armory", 0.5, 0.78)
+    prop("gun", x - 0.85 + 0.55 * k, z, N, item=g, ya=0.79)
+P("ammo", "armory", 0.9, 0.5, E)
+P("locker", "armory", 0.08, 0.5, W)
+# Admin Zone: Site Director's consoles, archives, auditorium
+P("console", "admin", 0.82, 0.62, E, text="SITE DIRECTOR CONTROL", buttons=[
     btn("Breach: random SCP", "facility", "BreachRandom"),
     btn("Random breaches on/off", "facility", "ToggleRandom"),
     btn("Facility lockdown on/off", "facility", "ToggleLockdown"),
     btn("Emergency recontain all", "facility", "RecontainAll"),
     btn("Reset items", "facility", "ResetItems"),
     btn("Friendly fire on/off", "facility", "ToggleFriendlyFire"),
-]) 
-# Breach testing: one button per SCP that can breach (a wide console next to the Site Director's)
-prop("console", -13.2, 16.25, W, w=4.3, text="BREACH TESTING", buttons=[
+])
+P("console", "admin", 0.5, 0.85, N, w=4.3, text="BREACH TESTING", buttons=[
     btn(f"Breach SCP-{s}", f"scp:{s}", "AdminBreach") for s in BREACHABLE])
-prop("status", -8, 21.7, N, w=4.5, h=2.6, y=1.9)
-prop("status", 6, 21.7, N, w=4.5, h=2.6, y=1.9)          # Security
-prop("sign", -8, 14.3, S, w=4, h=0.6, y=2.6, text="Office of the Site Director")
-prop("sign", 12, 21.7, N, w=3, h=0.6, y=2.6, text="ARMORY")
+wall_prop("status", "admin", S, w=4.0, h=2.4, y=1.8)
+wall_prop("sign", "admin_spawn", N, w=4.0, h=0.6, y=2.6, text="Office of the Site Director")
+for fx in (0.15, 0.85):
+    for fz in (0.3, 0.7):
+        P("shelf", "archives", fx, fz, E if fx > 0.5 else W)
+P("table", "archives", 0.5, 0.5, N, w=3.0, d=1.4)
+desks("admin_spawn", 2, cabinets=1)
 for k in range(4):
-    prop("item", 11.0 + 0.7 * k, 15.0, S, item="stungun", y=0.79)
-prop("table", 12, 15.0, S, w=3.6, d=0.8)
-prop("locker", 13.6, 19.5, E)
-prop("locker", 13.6, 20.5, E)
-# firearms: pistols, an SMG and a shotgun, and an ammo crate
-prop("table", 11.4, 21.0, S, w=2.2, d=0.8)
-for k, g in enumerate(("pistol", "pistol", "smg", "shotgun")):
-    prop("gun", 10.6 + 0.55 * k, 21.25, S, item=g, y=0.79)
-prop("ammo", 13.4, 17.0, W)
-prop("bed", -13, 31, W)
-prop("bed", -13, 33.5, W)
-prop("bed", -13, 36, W)
-prop("sign", -8, 30.3, S, w=4, h=0.6, y=2.6, text="Medical Bay (respawn point)")
-for k in range(3):                                   # medkits on the medical table
-    prop("item", -8.6 + 0.6 * k, 31.2, N, item="medkit", y=0.79)
-prop("shelf", 13.6, 41, E)
-prop("shelf", 13.6, 43, E)
-prop("shelf", 13.6, 45, E)
+    P("bench", "ethics", 0.5, 0.18 + 0.15 * k, N, w=6.0)
+P("desk", "ethics", 0.5, 0.86, S, w=2.0, d=0.8, text="Ethics Committee")
+P("plant", "admin_entr", 0.15, 0.8, N)
+P("plant", "admin_entr", 0.85, 0.8, N)
+# medical: beds, medkits, the respawn point
+P("respawn", "med_inf1", 0.5, 0.4, N)
+for k in range(4):
+    P("bed", f"med_inf{k + 1}", 0.3, 0.75, N)
+P("table", "med_wait", 0.5, 0.75, N, w=2.4, d=0.8)
+for k in range(3):
+    x, z = at("med_wait", 0.5, 0.75)
+    prop("item", x - 0.6 + 0.6 * k, z, N, item="medkit", ya=R("med_wait")["y"] + 0.79)
+P("bench", "med_wait", 0.15, 0.3, N, w=3.0)
+P("bench", "med_wait", 0.85, 0.3, N, w=3.0)
+P("bed", "med_xray", 0.5, 0.5, N)
+P("server", "med_xray", 0.15, 0.8, E)
+desks("medical", 1, cabinets=2)
+desks("med_spawn", 1, cabinets=1)
+P("couch", "med_common", 0.5, 0.85, S, w=3.0)
+P("table", "med_common", 0.5, 0.6, N, w=1.6, d=0.8)
+P("couch", "med_psych", 0.5, 0.8, S, w=2.0)
+P("chair", "med_psych", 0.5, 0.35, N)
+P("bed", "med_pad1", 0.5, 0.5, N)
+P("bed", "med_pad2", 0.5, 0.5, N)
+wall_prop("sign", "med_wait", N, u=at("med_wait", 0.5, 0)[0], w=4.0, h=0.6, y=2.9, text="Infirmary (respawn point)")
+# cafeteria, kitchen, weight rooms, locker room, common areas
+prop("tree", *at("ez_cafe", 0.5, 0.55), N, h=3.3)
+for fx, fz in ((0.2, 0.25), (0.8, 0.25), (0.2, 0.8), (0.8, 0.8)):
+    P("table", "ez_cafe", fx, fz, N, w=1.6, d=1.0)
+    x, z = at("ez_cafe", fx, fz)
+    prop("chair", x - 0.6, z - 0.8, N)
+    prop("chair", x + 0.6, z + 0.8, S)
+P("counter", "ez_kitchen", 0.5, 0.75, S, w=10.0)
+P("counter", "ez_kitchen", 0.5, 0.2, N, w=6.0)
+for fx in (0.25, 0.5, 0.75):
+    P("mat", "ez_gym", fx, 0.5, N, w=2.0, d=4.0)
+for fx in (0.3, 0.7):
+    P("mat", "evac_weights", fx, 0.5, N, w=2.0, d=4.0)
+P("couch", "ez_common_ne", 0.5, 0.8, S, w=2.4)
+P("plant", "ez_common_ne", 0.2, 0.2, N)
+P("couch", "evac_common", 0.3, 0.8, S, w=3.0)
+P("table", "evac_common", 0.6, 0.5, N, w=2.4, d=1.0)
+for k in range(3):
+    P("bed", f"evac_sq{k + 1}", 0.15, 0.5, E)
+    P("locker", f"evac_sq{k + 1}", 0.9, 0.5, E)
+for fx in (0.3, 0.7):
+    P("table", "evac_cafe", fx, 0.5, N, w=1.6, d=3.0)
+P("counter", "evac_cafe", 0.5, 0.88, S, w=6.0)
+for k in range(4):
+    P("bed", f"eng_sq{k + 1}", 0.3, 0.6, N)
+P("couch", "eng_lcommon", 0.5, 0.2, N, w=3.0)
+P("bench", "eng_view", 0.5, 0.5, N, w=4.0)
+# the atrium: two big planter blocks (the grey islands on the plan), benches, plants
+for px in (1300, 1390):
+    prop("pillar", EZP.x(px), EZP.z(872), N, w=6.5, h=1.0)
+    prop("tree", EZP.x(px), EZP.z(872), N, h=3.6, ya=1.0)
+for fx in (0.15, 0.85):
+    P("bench", "ez_plaza", fx, 0.5, N, w=3.0)
+    P("plant", "ez_plaza", fx, 0.9, N)
+wall_prop("sign", "ez_plaza", S, u=EZP.x(1400), w=6.0, h=0.7, y=3.5, text="<color=#ffd040><b>GATE A</b></color>  -  SURFACE ACCESS")
+# generator, maintenance, Gate A
+for fx in (0.3, 0.7):
+    P("generator", "ez_gen", fx, 0.5, N)
+P("crate", "ez_maint", 0.1, 0.5, N)
+P("crate", "ez_maint", 0.9, 0.5, N)
+wall_prop("gate", "gate_a", S, w=8.0, h=4.5, text="<b>GATE A</b>  - SURFACE ACCESS")
+for fx in (0.3, 0.7):
+    P("barrier", "gate_a", fx, 0.35, N, w=1.6)
+P("desk", "gate_a", 0.5, 0.8, S, w=3.0, d=0.8, text="Gate A Security")
+P("stairs", "gate_a", 0.82, 0.08, E, w=2.6, d=4.0, h=2.4)
+P("platform", "gate_a", 0.93, 0.08, N, w=2.6, d=2.6, y=2.4)
+P("railing", "gate_a", 0.86, 0.17, N, w=6.0, y=2.4)
+# the main elevator hall: barriers and a lift sign
+P("barrier", "ez_ml", 0.2, 0.2, E, w=1.6)
+P("barrier", "ez_ml", 0.2, 0.8, E, w=1.6)
+P("bench", "ez_ml", 0.75, 0.15, N, w=3.0)
+wall_prop("sign", "ez_ml", E, u=R("ez_ml")["z0"] + 9.0, w=4.0, h=0.5, y=3.4, text="<b>MAIN ELEVATOR</b>  -  Light Containment  <<<")
+prop("sign", -53.28, 22.5, W, w=3.6, h=0.5, ya=3.3, text="<b>CLASS-D BLOCK</b>  >>>")
 
-# Checkpoints
-prop("status", 3.7, 49, E, w=2.6, h=1.6, y=1.8)
-prop("status", 3.7, 99, E, w=2.6, h=1.6, y=1.8)
-prop("sign", 0, 51.75, N, w=4, h=0.5, y=3.1, text="LIGHT CONTAINMENT ZONE  -  Level 1")
-prop("sign", 0, 101.75, N, w=4, h=0.5, y=3.1, text="HEAVY CONTAINMENT ZONE  -  Level 3")
-prop("sign", 0, 52.25, S, w=4, h=0.5, y=3.1, text="ENTRANCE ZONE")
-prop("sign", 0, 102.25, S, w=4, h=0.5, y=3.1, text="LIGHT CONTAINMENT ZONE")
-prop("sign", -2.25, 88, W, w=3.5, h=0.5, y=2.9, text="<-- Class-D Containment Zone")
+# ------------------------------------------------------------------ props: Class-D Containment Zone
+BASE = FLOOR_Y["PRISON"]
+mrc = R("cdz_mrc")
+CW = 2.6                    # catwalk width
+# catwalks along both long walls and the west wall, at the upper tier's floor
+xa, xb = mrc["x0"] + CW, mrc["x1"]
+prop("platform", (xa + xb) / 2, mrc["z1"] - CW / 2, N, w=xb - xa, d=CW, ya=UP)
+prop("platform", (xa + xb) / 2, mrc["z0"] + CW / 2, N, w=xb - xa, d=CW, ya=UP)
+prop("platform", mrc["x0"] + CW / 2, (mrc["z0"] + mrc["z1"]) / 2, N, w=CW, d=mrc["z1"] - mrc["z0"], ya=UP)
+# the stairs up to the north catwalk, beside the west one
+STX = mrc["x0"] + CW + 1.4
+run = UP * STAIR_RUN
+prop("stairs", STX, mrc["z1"] - CW - run, N, w=2.4, d=run, h=UP, ya=0.0)
+prop("railing", STX + 1.25, mrc["z1"] - CW - run / 2, W, w=run, h=UP, ya=0.0)
+prop("railing", (STX + 1.3 + xb) / 2, mrc["z1"] - CW, N, w=xb - STX - 1.3, ya=UP)
+prop("railing", (xa + xb) / 2, mrc["z0"] + CW, N, w=xb - xa, ya=UP)
+prop("railing", xa, (mrc["z0"] + mrc["z1"]) / 2, E, w=mrc["z1"] - mrc["z0"] - 2 * CW, ya=UP)
+prop("paint", mrc["x1"] - 0.21, (mrc["z0"] + mrc["z1"]) / 2, E, w=12.0, h=1.6, ya=6.6, text="MEDIUM RISK CONTAINMENT")
+prop("paint", mrc["x0"] + 0.21, (mrc["z0"] + mrc["z1"]) / 2, W, w=12.0, h=1.4, ya=2.6, text="MEDIUM RISK CONTAINMENT")
+prop("paint", (mrc["x0"] + mrc["x1"]) / 2 + 3, mrc["z1"] - 0.21, N, w=14.0, h=1.2, ya=8.2, text="MEDIUM RISK CONTAINMENT")
+prop("paint", (mrc["x0"] + mrc["x1"]) / 2 + 3, mrc["z0"] + 0.21, S, w=14.0, h=1.2, ya=8.2, text="MEDIUM RISK CONTAINMENT")
+P("console", "cdz_tower", 0.62, 0.5, E, text="CELL BLOCK CONTROL", buttons=[
+    btn("Open all cells", "prison", "OpenCells"),
+    btn("Close all cells", "prison", "CloseCells"),
+])
+P("chair", "cdz_tower", 0.4, 0.5, E)
+wall_prop("status", "cdz_tower", W, w=3.0, h=1.8, y=1.6)
+# Class-D cells: a bed and a spawn point each
+for cid in cells + ecells:
+    r = R(cid)
+    door = next(o for o in openings if o.get("_rooms", ("", ""))[1] == cid)
+    north = abs(door["z"] - r["z0"]) < EPS          # the door is on the cell's south wall
+    west = abs(door["x"] - r["x1"]) < EPS
+    if abs(door["x"] - r["x0"]) < EPS or west:
+        prop("bed", (r["x0"] + 1.0) if west else (r["x1"] - 1.0), r["z0"] + 1.2, N, ya=r["y"])
+        if cid in cells:
+            prop("classd_spawn", (r["x0"] + r["x1"]) / 2, (r["z0"] + r["z1"]) / 2, E if west else W, ya=r["y"])
+        continue
+    prop("bed", r["x0"] + 1.0, (r["z1"] - 0.7) if north else (r["z0"] + 0.7), N, ya=r["y"])
+    if cid in cells:
+        prop("classd_spawn", (r["x0"] + r["x1"]) / 2 + 0.6, (r["z0"] + r["z1"]) / 2, S if north else N, ya=r["y"])
+# transfer area, checkpoint, armory
+prop("paint", R("cdz_transfer")["x1"] - 0.21, R("cdz_link")["z0"] + 2.5, E, w=8.0, h=1.0, ya=3.6, text="CLASS-D CONTAINMENT ZONE")
+wall_prop("status", "cdz_transfer", N, w=3.6, h=2.2, y=2.0)
+for fz in (0.25, 0.75):
+    P("barrier", "cdz_transfer", 0.5, fz, E, w=1.6)
+P("stairs", "cdz_transfer", 0.82, 0.05, N, w=2.4, d=4.0, h=2.4)
+P("platform", "cdz_transfer", 0.82, 0.92, N, w=2.4, d=2.4, y=2.4)
+for fx, fz in ((0.35, 0.3), (0.35, 0.7), (0.65, 0.3), (0.65, 0.7), (0.5, 0.5)):
+    P("barrier", "cdz_checkpoint", fx, fz, N if fz != 0.5 else E, w=2.4)
+wall_prop("status", "cdz_checkpoint", N, w=4.0, h=2.4, y=2.2)
+wall_prop("sign", "cdz_checkpoint", E, w=5.0, h=0.6, y=4.2, text="<b>CDC CHECKPOINT</b>")
+for fz in (0.25, 0.75):
+    P("table", "cdz_tr1", 0.5, fz, N, w=2.4, d=0.9)
+    P("table", "cdz_tr2", 0.5, fz, N, w=2.4, d=0.9)
+P("table", "cdz_armory", 0.5, 0.25, S, w=3.6, d=0.8)
+for k in range(3):
+    x, z = at("cdz_armory", 0.5, 0.25)
+    prop("item", x - 1.0 + 1.0 * k, z, S, item="stungun", ya=0.79)
+P("table", "cdz_armory", 0.5, 0.75, N, w=2.6, d=1.0)
+for k, g in enumerate(("rifle", "pistol", "pistol")):
+    x, z = at("cdz_armory", 0.5, 0.75)
+    prop("gun", x - 0.8 + 0.8 * k, z, N, item=g, ya=0.79)
+P("ammo", "cdz_armory", 0.92, 0.5, E)
+for k in range(3):
+    P("locker", "cdz_armory", 0.05, 0.25 + 0.25 * k, W)
+# gym, assembly line, junction, cafeteria, black market, yard
+for k in range(3):
+    P("mat", "cdz_gym", 0.3 + 0.2 * k, 0.5, N, w=2.0, d=4.0)
+P("bench", "cdz_gym", 0.5, 0.15, N, w=3.0)
+for fz in (0.25, 0.5, 0.75):
+    P("counter", "cdz_al", 0.5, fz, N, w=20.0)
+    for fx in (0.3, 0.5, 0.7):
+        P("crate", "cdz_al", fx, fz + 0.06, N)
+P("generator", "cdz_al", 0.1, 0.1, N)
+P("generator", "cdz_al", 0.9, 0.1, N)
+P("desk", "cdz_al_ctrl", 0.3, 0.5, W, w=1.6, d=0.8, text="Line control")
+P("pillar", "cdz_junction", 0.5, 0.5, N, w=3.0, h=6.0)
+P("bench", "cdz_junction", 0.25, 0.5, E, w=3.0)
+P("bench", "cdz_junction", 0.75, 0.5, W, w=3.0)
+wall_prop("sign", "cdz_cafeteria", N, w=5.0, h=0.8, y=3.8, text="<b>CDC CAFETERIA</b>")
+P("counter", "cdz_cafeteria", 0.95, 0.5, E, w=16.0)
+for i in range(3):
+    for k in range(3):
+        P("table", "cdz_cafeteria", 0.2 + 0.25 * i, 0.2 + 0.28 * k, N, w=3.0, d=1.0)
+prop("tree", *at("cdz_cafeteria", 0.62, 0.62), N, h=4.6)
+wall_prop("sign", "cdz_blackmarket", W, w=3.0, h=0.45, y=2.6, text="Black Market")
+P("counter", "cdz_blackmarket", 0.5, 0.75, N, w=6.0)
+prop("item", *at("cdz_blackmarket", 0.4, 0.75), N, item="candy", ya=1.12)
+prop("item", *at("cdz_blackmarket", 0.6, 0.75), N, item="decoy", ya=1.12)
+P("crate", "cdz_blackmarket", 0.15, 0.9, N)
+P("shelf", "cdz_blackmarket", 0.9, 0.9, N)
+P("mat", "cdz_yard", 0.5, 0.5, N, w=6.0, d=6.0)
+for fx, fz in ((0.41, 0.4), (0.59, 0.4), (0.41, 0.6), (0.59, 0.6)):
+    P("pillar", "cdz_yard", fx, fz, N, w=0.25, h=1.6)
+for fz, rot in ((0.4, N), (0.6, N)):
+    P("railing", "cdz_yard", 0.5, fz, rot, w=6.0, h=0.0)
+P("bench", "cdz_yard", 0.15, 0.5, E, w=3.0)
+P("bench", "cdz_yard", 0.85, 0.5, W, w=3.0)
+P("plant", "cdz_yard", 0.1, 0.1, N)
+P("plant", "cdz_yard", 0.9, 0.9, N)
+wall_prop("sign", "cdz_hr", N, w=4.0, h=0.5, y=3.2, text="<b>HIGH RISK ENTRANCE</b>  -  Level 3")
+wall_prop("sign", "cdz_classe", N, w=5.0, h=0.5, y=3.0, text="<b>HIGH RISK CONTAINMENT</b>")
+wall_prop("sign", "cdz_lr", W, w=4.0, h=0.5, y=3.0, text="<b>LOW RISK CONTAINMENT</b>")
+P("bench", "cdz_lr", 0.4, 0.5, N, w=3.0)
 
-# Containment chambers: plaque + status console in each observation room, and the
-# items each procedure needs.
-def chamber(sid, ctrl, west, extra_buttons=(), items=()):
-    r = rooms[room_index[ctrl]]
-    win = next(o for o in openings if o["kind"] == "window" and abs(o["x"] - (r["x0"] if west else r["x1"])) < 0.01
-               and r["z0"] < o["z"] < r["z1"])
-    wx = r["x0"] + 1.1 if west else r["x1"] - 1.1
-    prop("console", wx, win["z"] - 1.9 if not extra_buttons else win["z"] - 2.0, W if west else E,
-         text=f"SCP-{sid}", scp=sid, buttons=list(extra_buttons))
-    prop("plaque", (r["x1"] - 0.15) if west else (r["x0"] + 0.15), r["z0"] + 2.2, E if west else W,
-         scp=sid, w=1.6, h=2.0, y=1.7)
+# ------------------------------------------------------------------ props: Light Containment
+BASE = FLOOR_Y["LCZ"]
+P("barrier", "lcz_ml", 0.75, 0.25, E, w=1.6)
+P("barrier", "lcz_ml", 0.75, 0.75, E, w=1.6)
+wall_prop("sign", "lcz_ml", E, u=22.5, w=4.6, h=0.5, y=3.4, text="<b>LIGHT CONTAINMENT ZONE</b>")
+wall_prop("sign", "lcz_wing", S, w=3.4, h=0.45, y=3.2, text="LCZ CONTAINMENT WING")
+prop("sign", -51.0, 0.25, S, w=3.6, h=0.45, ya=FLOOR_Y["LCZ"] + 3.3, text="<b>LCZ CONTAINMENT WING</b>  <size=70%>Safe / Euclid</size>")
+for fx in (0.2, 0.8):
+    P("crate", "lcz_storage", fx, 0.3, N)
+P("keypad", "lcz_storage", 0.9, 0.6, W)
+P("table", "lcz_armory", 0.5, 0.25, S, w=2.4, d=0.8)
+for k, it in enumerate(("stungun", "stungun", "medkit")):
+    x, z = at("lcz_armory", 0.5, 0.25)
+    prop("item", x - 0.7 + 0.7 * k, z, S, item=it, ya=R("lcz_armory")["y"] + 0.79)
+P("pillar", "lcz_hub", 0.5, 0.5, N, w=6.0, h=6.0)
+for fx in (0.3, 0.7):
+    P("generator", "lcz_gen", fx, 0.5, N)
+wall_prop("gate", "gate_b", N, w=7.0, h=4.5, text="<b>GATE B</b>  - SURFACE ACCESS")
+for fx in (0.3, 0.7):
+    P("barrier", "gate_b", fx, 0.6, N, w=1.6)
+P("crate", "lcz_maint", 0.2, 0.2, N)
+P("generator", "lcz_maint", 0.7, 0.6, N)
+for cid in ("lcz_cdca1", "lcz_cdca2"):
+    r = R(cid)
+    P("stairs", cid, 0.12, 0.08, N, w=2.0, d=4.4, h=2.8)
+    P("platform", cid, 0.5, 0.92 if cid == "lcz_cdca1" else 0.9, N, w=r["x1"] - r["x0"] - 0.4, d=1.6, y=2.8)
+    P("railing", cid, 0.55, 0.92 - 1.6 / (r["z1"] - r["z0"]) / 2 - 0.12, N, w=r["x1"] - r["x0"] - 3.0, y=2.8)
+    for fx in (0.4, 0.75):
+        P("bed", cid, fx, 0.3, N)
+P("bench", "lcz_cdcvr", 0.5, 0.5, E, w=3.0)
+P("desk", "lcz_cdcvr", 0.75, 0.5, E, w=1.6, d=0.8, text="CDC")
+desks("lcz_sd_control", 2, cabinets=1)
+wall_prop("status", "lcz_sd_control", N, w=3.0, h=1.8, y=1.9)
+P("table", "lcz_sd_armoury", 0.5, 0.3, S, w=2.4, d=0.8)
+for k, g in enumerate(("pistol", "smg")):
+    x, z = at("lcz_sd_armoury", 0.5, 0.3)
+    prop("gun", x - 0.4 + 0.8 * k, z, S, item=g, ya=R("lcz_sd_armoury")["y"] + 0.79)
+P("ammo", "lcz_sd_armoury", 0.9, 0.7, E)
+wall_prop("status", "lcz_checkpoint", E, w=2.6, h=1.6, y=1.8)
+for fx in (0.3, 0.7):
+    P("barrier", "lcz_checkpoint", fx, 0.6, N, w=1.6)
+wall_prop("sign", "lcz_cp_hall", S, w=4.4, h=0.5, y=3.1, text="<b>HEAVY CONTAINMENT ZONE</b>  -  Level 3")
+P("barrier", "lcz_173prep", 0.3, 0.5, N, w=2.0)
+P("barrier", "lcz_173prep", 0.7, 0.5, N, w=2.0)
+P("scp914", "r914", 0.6, 0.55, N)
+wall_prop("plaque", "r914", S, u=at("r914", 0.2, 0)[0], scp="914", w=1.6, h=2.0, y=1.7)
+P("scp500", "r500", 0.5, 0.55, N)
+wall_prop("plaque", "r500", S, u=at("r500", 0.8, 0)[0], scp="500", w=1.4, h=2.0, y=1.7)
+# the equipment for the wing: candy for SCP-999, decoys and stun guns
+P("table", "lcz_ne", 0.92, 0.75, N, w=2.6, d=0.8)
+for k, it in enumerate(("decoy", "stungun", "stungun")):
+    x, z = at("lcz_ne", 0.92, 0.75)
+    prop("item", x - 0.8 + 0.8 * k, z, N, item=it, ya=R("lcz_ne")["y"] + 0.79)
+
+# ------------------------------------------------------------------ props: Heavy Containment
+BASE = FLOOR_Y["HCZ"]
+wall_prop("sign", "hcz_entr", S, w=4.4, h=0.6, y=3.8, text="<b>HEAVY CONTAINMENT ZONE</b>")
+for fx in (0.15, 0.85):
+    P("generator", "hcz_entr", fx, 0.5, N)
+P("acidvat", "s682", 0.5, 0.55, N, w=12, d=10)
+for k in range(4):
+    P("server", "hcz_server", 0.15, 0.2 + 0.18 * k, E)
+    P("server", "hcz_server", 0.85, 0.2 + 0.18 * k, W)
+P("crate", "hcz_store", 0.8, 0.85, N)
+P("crate", "hcz_maint", 0.85, 0.85, N)
+P("generator", "hcz_maint", 0.8, 0.4, E)
+# the armory: rifles, a shotgun, an SMG, stun guns, a decoy, medkits
+P("table", "hcz_armory", 0.5, 0.25, S, w=3.0, d=0.8)
+for k in range(3):
+    x, z = at("hcz_armory", 0.5, 0.25)
+    prop("item", x - 0.8 + 0.8 * k, z, S, item="stungun", ya=R("hcz_armory")["y"] + 0.79)
+P("table", "hcz_armory", 0.5, 0.75, N, w=3.0, d=1.0)
+for k, g in enumerate(("rifle", "rifle", "shotgun", "smg")):
+    x, z = at("hcz_armory", 0.5, 0.75)
+    prop("gun", x - 1.05 + 0.7 * k, z, N, item=g, ya=R("hcz_armory")["y"] + 0.79)
+P("ammo", "hcz_armory", 0.92, 0.5, E)
+prop("item", *at("hcz_armory", 0.12, 0.5), N, item="medkit", ya=R("hcz_armory")["y"] + 0.79)
+prop("item", *at("hcz_armory", 0.12, 0.35), N, item="decoy", ya=R("hcz_armory")["y"] + 0.79)
+P("table", "hcz_armory", 0.12, 0.42, E, w=1.6, d=0.7)
+P("keypad", "hcz_armory", 0.85, 0.15, N)
+wall_prop("sign", "hcz_armory", S, w=3.0, h=0.45, y=2.8, text="WEAPONS  <size=70%>R / aim down to reload</size>")
+# gear for the south corridor's chambers: extinguishers for SCP-457
+P("table", "hcz_s", 0.88, 0.85, N, w=3.0, d=0.8)
+for k, it in enumerate(("extinguisher", "extinguisher", "stungun", "stungun")):
+    x, z = at("hcz_s", 0.88, 0.85)
+    prop("item", x - 1.05 + 0.7 * k, z, N, item=it, ya=R("hcz_s")["y"] + 0.79)
+wall_prop("sign", "hcz_s", N, u=at("hcz_s", 0.88, 0)[0], w=3.0, h=0.45, y=2.6, text="EQUIPMENT  <size=70%>extinguishers: SCP-457</size>")
+P("warhead", "hcz_nuke", 0.5, 0.45, S)
+P("desk", "hcz_nuke", 0.5, 0.9, N, w=2.0, d=0.8, text="Warhead status: <color=#40ff40>STANDBY</color>")
+for fx in (0.15, 0.85):
+    P("barrier", "hcz_nuke", fx, 0.45, E, w=1.6)
+for fx in (0.3, 0.7):
+    P("generator", "hcz_gens", 0.5, fx, E)
+P("table", "hcz_tun_n", 0.5, 0.5, E, w=2.4, d=0.8)
+prop("gun", *at("hcz_tun_n", 0.5, 0.45), E, item="smg", ya=R("hcz_tun_n")["y"] + 0.79)
+prop("item", *at("hcz_tun_n", 0.5, 0.55), E, item="medkit", ya=R("hcz_tun_n")["y"] + 0.79)
+wall_prop("sign", "hcz_tunnel", W, w=4.4, h=0.5, y=3.3, text="<b>HCZ CONTAINMENT WING</b>  <size=70%>Keter / Euclid</size>")
+prop("pd_escape", *at("hcz_n", 0.5, 0.5), S)     # where a lucky escapee comes out of the pocket dimension
+
+# ------------------------------------------------------------------ props: Super Heavy / Ultra Heavy Containment
+BASE = FLOOR_Y["SHCZ"]
+wall_prop("sign", "shcz_chk", N, w=4.4, h=0.55, y=3.0, text="<color=#ff4040><b>SUPER HEAVY CONTAINMENT</b></color>  -  Level 4")
+P("table", "shcz_chk", 0.2, 0.5, W, w=2.4, d=0.8)
+for k, (t_, it) in enumerate((("gun", "rifle"), ("gun", "shotgun"), ("item", "pill"))):
+    x, z = at("shcz_chk", 0.2, 0.5)
+    prop(t_, x, z - 0.7 + 0.7 * k, W, item=it, ya=R("shcz_chk")["y"] + 0.79)
+P("ammo", "shcz_chk", 0.85, 0.5, E)
+P("keypad", "shcz_chk", 0.7, 0.3, N)
+P("keypad", "shcz", 0.85, 0.8, E, text="SCP-2521 INCIDENT LOG")
+BASE = FLOOR_Y["UHCZ"]
+wall_prop("sign", "uhcz_chk", N, w=4.4, h=0.55, y=3.0, text="<color=#c060ff><b>ULTRA HEAVY CONTAINMENT</b></color>  -  Level 5")
+wall_prop("sign", "uhcz", N, w=3.6, h=0.6, y=3.6, text="<b>APOLLYON</b> cannot be contained.\n<size=70%>Use the <b>THAUMIEL</b> SCPs: 1968 and 2000.</size>")
+P("table", "uhcz_chk", 0.2, 0.5, W, w=2.4, d=0.8)
+for k, it in enumerate(("medkit", "pill", "pill")):
+    x, z = at("uhcz_chk", 0.2, 0.5)
+    prop("item", x, z - 0.7 + 0.7 * k, W, item=it, ya=R("uhcz_chk")["y"] + 0.79)
+P("ammo", "uhcz_chk", 0.85, 0.5, E)
+BASE = 0.0
+
+# ------------------------------------------------------------------ props: the original chambers (console, plaque, procedure gear)
+
+def chamber(sid, extra_buttons=(), items=()):
+    obs, win = CHAMBER_WIN[sid]
+    r = R(obs)
+    # the way from the room to the window wall
+    if abs(win["x"] - r["x0"]) < EPS:
+        d, t = (-1, 0), (0, 1)
+    elif abs(win["x"] - r["x1"]) < EPS:
+        d, t = (1, 0), (0, 1)
+    elif abs(win["z"] - r["z0"]) < EPS:
+        d, t = (0, -1), (1, 0)
+    else:
+        d, t = (0, 1), (1, 0)
+    face = {(0, 1): N, (1, 0): E, (0, -1): S, (-1, 0): W}[d]
+    back = {(0, 1): S, (1, 0): W, (0, -1): N, (-1, 0): E}[d]
+    cx, cz = (r["x0"] + r["x1"]) / 2, (r["z0"] + r["z1"]) / 2
+    # slide the console beside the window, staying inside the room
+    half = ((r["z1"] - r["z0"]) if t == (0, 1) else (r["x1"] - r["x0"])) / 2
+    wu = win["z"] if t == (0, 1) else win["x"]
+    cu = cz if t == (0, 1) else cx
+    off = wu - 1.9 if wu - 1.9 - (cu - half) > 1.0 else wu + 1.9
+    off = max(cu - half + 1.0, min(cu + half - 1.0, off))
+    wx = win["x"] - d[0] * 1.1 if d[0] else off
+    wz = win["z"] - d[1] * 1.1 if d[1] else off
+    prop("console", wx, wz, face, ya=r["y"], text=f"SCP-{sid}", scp=sid, buttons=list(extra_buttons))
+    wall_prop("plaque", obs, back, u=(cu - half * 0.5), scp=sid, w=1.6, h=2.0, ya=r["y"] + 1.7)
     for k, it in enumerate(items):
-        prop("item", (r["x0"] + r["x1"]) / 2 + 0.6 * (k - (len(items) - 1) / 2), r["z1"] - 0.8, N, item=it, y=0.79)
-    if items:
-        prop("table", (r["x0"] + r["x1"]) / 2, r["z1"] - 0.8, N, w=max(1.6, 0.8 * len(items) + 0.6), d=0.7)
+        ux = cu + half * 0.45 + 0.6 * (k - (len(items) - 1) / 2)
+        px_, pz_ = (cx - d[0] * ((r["x1"] - r["x0"]) / 2 - 0.8), ux) if d[0] else (ux, cz - d[1] * ((r["z1"] - r["z0"]) / 2 - 0.8))
+        prop("item", px_, pz_, face, item=it, ya=r["y"] + 0.79)
+        if k == 0:
+            px0, pz0 = (px_, cu + half * 0.45) if d[0] else (cu + half * 0.45, pz_)
+            prop("table", px0, pz0, face if not d[0] else (N if face == E else S), w=max(1.6, 0.8 * len(items) + 0.6), d=0.7, ya=r["y"])
 
 
-chamber("173", "c173", True)
-chamber("999", "c999", False, items=("candy", "candy"))
-chamber("131", "c131", False)
-chamber("049", "c049", False, items=("stungun", "stungun"))
-chamber("096", "c096", True, items=("bag",))
-chamber("106", "c106", True, extra_buttons=(btn("Broadcast Lure", "scp:106", "Lure"),
-                                             btn("Seal Containment", "scp:106", "Seal")))
-chamber("682", "c682", False, extra_buttons=(btn("Acid Vat Recall", "scp:682", "AcidRecall"),),
-        items=("stungun", "stungun", "stungun"))
-chamber("939", "c939", False, extra_buttons=(btn("Seal Cell", "scp:939", "SealCell"),),
-        items=("decoy", "decoy"))
-
+chamber("173")
+chamber("999", items=("candy", "candy"))
+chamber("131")
+chamber("049", items=("stungun", "stungun"))
+chamber("096", items=("bag",))
+chamber("106", extra_buttons=(btn("Broadcast Lure", "scp:106", "Lure"), btn("Seal Containment", "scp:106", "Seal")))
+chamber("682", extra_buttons=(btn("Acid Vat Recall", "scp:682", "AcidRecall"),), items=("stungun", "stungun", "stungun"))
+chamber("939", extra_buttons=(btn("Seal Cell", "scp:939", "SealCell"),), items=("decoy", "decoy"))
 
 # Wing chambers: a sign over the corridor door; the plaque and (for SCPs that can breach) a status screen
 # inside the observation room, on the wall with the cell door and window.
@@ -1620,368 +2176,51 @@ for s in scps:
     side, wall = s["wing"], s["wall"]
     off = {"S": -0.25, "N": 0.25, "E": 0.25, "W": -0.25}[side]
 
-    def at(u, w=wall):
+    def at_(u, w=wall):
         return (u, w + off) if side in "NS" else (w + off, u)
 
     rot = VIEW[side]
-    px, pz = at(s["plaqueU"])
-    prop("plaque", px, pz, rot, scp=s["id"], w=1.4, h=2.0, y=1.7)
-    dx, dz = at(s["doorU"], s["cwall"])
-    prop("sign", dx, dz, rot, w=2.0, h=0.45, y=3.25, text=f"SCP-{s['id']}  <size=70%>{s['cls']}</size>")
+    yb = s.pop("_y")
+    px, pz = at_(s["plaqueU"])
+    prop("plaque", px, pz, rot, scp=s["id"], w=1.4, h=2.0, ya=yb + 1.7)
+    dx, dz = at_(s["doorU"], s["cwall"])
+    prop("sign", dx, dz, rot, w=2.0, h=0.45, ya=yb + 3.25, text=f"SCP-{s['id']}  <size=70%>{s['cls']}</size>")
     if s["breach"]:
-        prop("scpstatus", px, pz, rot, scp=s["id"], w=1.5, h=0.6, y=3.2)
+        prop("scpstatus", px, pz, rot, scp=s["id"], w=1.5, h=0.6, ya=yb + 3.2)
 
-# SCP-294's drink console, against the cell's east wall
-_c294 = next(r for r in rooms if r["name"] == "SCP-294 Containment Cell")
-prop("console", _c294["x1"] - 0.8, (_c294["z0"] + _c294["z1"]) / 2 + 0.5, E, text="SCP-294  -  SELECT A DRINK", buttons=[
+# SCP-294's drink console, against its cell's far wall
+_c294 = R("cell_294")
+prop("console", _c294["x0"] + 0.8, (_c294["z0"] + _c294["z1"]) / 2 + 0.5, W, ya=_c294["y"], text="SCP-294  -  SELECT A DRINK", buttons=[
     btn("Coffee", "obj:294", "Coffee"), btn("Cola", "obj:294", "Cola"),
     btn("Hot chocolate", "obj:294", "Cocoa"), btn("Surprise me", "obj:294", "Surprise")])
-prop("sign", 1.75, 92, E, w=3.2, h=0.4, y=3.25, text="LCZ EAST WING  -->")
-prop("sign", 4, 93.75, N, w=3.6, h=0.45, y=3.3, text="<b>LCZ EAST WING</b>  <size=70%>Safe / Euclid</size>")
-prop("sign", 1.75, 142, E, w=3.4, h=0.45, y=3.3, text="HCZ EAST WING  -  Level 3")
-prop("sign", 4, 143.75, N, w=3.6, h=0.5, y=3.6, text="<b>HCZ EAST WING</b>  <size=70%>Keter / Euclid</size>")
-# equipment for the HCZ East Wing: extinguishers for SCP-457, stun guns for the rest
-prop("table", 61.3, 142, E, w=3.0, d=0.8)
-for k, it in enumerate(("extinguisher", "extinguisher", "stungun", "stungun")):
-    prop("item", 61.3, 140.95 + 0.7 * k, E, item=it, y=0.79)
-prop("sign", 61.75, 142, E, w=3.0, h=0.45, y=2.4, text="EQUIPMENT  <size=70%>extinguishers: SCP-457</size>")
-prop("ammo", 59.0, 140.7, N)
-prop("plant", 66, 9.2, N)
 
-# SCP-914 and SCP-500 rooms
-prop("scp914", -11, 72.5, N)
-prop("plaque", -2.15, 66, E, scp="914", w=1.6, h=2.0, y=1.7)
-prop("scp500", -6, 83.5, N)
-prop("plaque", -2.15, 80, E, scp="500", w=1.6, h=2.0, y=1.7)
-prop("acidvat", 19, 112, N, w=12, d=10)
-prop("sign", -2.25, 59, W, w=2.4, h=0.5, y=2.7, text="SCP-173  <size=70%>Euclid</size>")
-prop("sign", -2.25, 71, W, w=2.4, h=0.5, y=3.0, text="SCP-914  <size=70%>Safe</size>")
-prop("sign", -2.25, 82, W, w=2.4, h=0.5, y=2.7, text="SCP-500  <size=70%>Safe</size>")
-prop("sign", 2.25, 58, E, w=2.4, h=0.5, y=2.7, text="SCP-999  <size=70%>Safe</size>")
-prop("sign", 2.25, 66, E, w=2.4, h=0.5, y=2.7, text="SCP-131  <size=70%>Safe</size>")
-prop("sign", 2.25, 76, E, w=2.4, h=0.5, y=2.7, text="SCP-049  <size=70%>Euclid</size>")
-prop("sign", -2.25, 110, W, w=2.4, h=0.5, y=2.8, text="SCP-096  <size=70%>Euclid</size>")
-prop("sign", -2.25, 125, W, w=2.4, h=0.5, y=2.8, text="SCP-106  <size=70%>Keter</size>")
-prop("sign", 2.25, 112, E, w=2.4, h=0.5, y=2.8, text="SCP-682  <size=70%>Keter</size>")
-prop("sign", 2.25, 129, E, w=2.4, h=0.5, y=2.8, text="SCP-939  <size=70%>Keter</size>")
-for z in (84, 88):
-    prop("crate", 8.8, z, N)
+# signs over the doors along the halls: the name of the room behind each named door
+HALLISH = ("Hall", "Corridor", "Atrium", "Reception", "Hub", "Junction", "Passage", "Tunnel", "Hallway", "Loop", "Entrance")
+for o in list(openings):
+    if o["kind"] not in ("door", "checkpoint") or not o["name"] or "_rooms" not in o or o["name"].startswith("SCP-"):
+        continue
+    for here, there in (o["_rooms"], o["_rooms"][::-1]):
+        rh, rt = R(here), R(there)
+        if any(k in rh["name"] for k in HALLISH) and not any(k in rt["name"] for k in HALLISH) and rh["zone"] not in FAR:
+            door_sign(o, here, f"<b>{o['name'].upper()}</b>", w=min(4.4, max(1.6, 0.2 * len(o["name"]) + 0.6)))
+# signs for the SCP-named doors in the halls (prep zones, viewing areas)
+for o in list(openings):
+    if o["kind"] == "door" and o["name"].startswith("SCP-") and "_rooms" in o:
+        for here, there in (o["_rooms"], o["_rooms"][::-1]):
+            if any(k in R(here)["name"] for k in HALLISH + ("Access",)) and not any(k in R(there)["name"] for k in HALLISH):
+                door_sign(o, here, f"<b>{o['name']}</b>", w=min(4.4, max(1.6, 0.2 * len(o["name"]) + 0.6)))
 
-# HCZ security post
-prop("status", -3.6, 157.7, N, w=2.2, h=1.4, y=2.4)
-prop("table", -3.5, 156.8, N, w=3.0, d=0.8)
-for k in range(3):
-    prop("item", -4.3 + 0.8 * k, 156.8, N, item="stungun", y=0.79)
-prop("item", 3.5, 156.8, N, item="decoy", y=0.79)
-prop("table", 3.5, 156.8, N, w=1.6, d=0.8)
-prop("generator", 4.5, 152.5, E)
-prop("generator", -4.5, 152.5, W)
-# HCZ weapons rack: rifles and a shotgun, ammo and medkits
-prop("table", -3.5, 154.9, N, w=2.4, d=1.0)
-for k, g in enumerate(("rifle", "rifle", "shotgun")):
-    prop("gun", -4.3 + 0.7 * k, 154.75, N, item=g, y=0.79)
-prop("ammo", 4.8, 155.6, E)
-prop("item", 2.95, 156.8, N, item="medkit", y=0.79)
-prop("sign", -3.5, 150.25, S, w=3.0, h=0.45, y=3.2, text="WEAPONS  <size=70%>R / aim down to reload</size>")
-
-# HCZ North Wing
-prop("sign", 0, 157.75, N, w=3.6, h=0.5, y=3.3, text="<b>HCZ NORTH WING</b>  <size=70%>Level 3</size>")
-prop("sign", 0, 158.25, S, w=3.4, h=0.45, y=3.5, text="HCZ SECURITY POST")
-prop("ammo", 1.5, 163.0, W)
-prop("table", -1.4, 163.0, W, w=1.6, d=0.7)
-prop("gun", -1.4, 162.6, W, item="smg", y=0.79)
-prop("item", -1.4, 163.4, W, item="medkit", y=0.79)
-
-# Super Heavy / Ultra Heavy Containment: checkpoint signs and the last gear before them
-prop("sign", 0, 207.75, N, w=4.4, h=0.55, y=3.4, text="<color=#ff4040><b>SUPER HEAVY CONTAINMENT</b></color>  -  Level 4")
-prop("sign", 0, 214.25, S, w=3.4, h=0.45, y=3.2, text="HCZ NORTH WING")
-prop("sign", 0, 257.75, N, w=4.4, h=0.55, y=3.4, text="<color=#c060ff><b>ULTRA HEAVY CONTAINMENT</b></color>  -  Level 5")
-prop("sign", 0, 264.25, S, w=3.4, h=0.45, y=3.2, text="SUPER HEAVY CONTAINMENT")
-prop("sign", 0, 299.75, N, w=3.6, h=0.6, y=3.6, text="<b>APOLLYON</b> cannot be contained.\n<size=70%>Use the <b>THAUMIEL</b> SCPs: 1968 and 2000.</size>")
-for cz in (211.0, 261.0):
-    prop("table", -3.0, cz, W, w=2.4, d=0.8)
-    prop("ammo", 3.3, cz, E)
-prop("gun", -3.0, 210.3, W, item="rifle", y=0.79)
-prop("gun", -3.0, 211.0, W, item="shotgun", y=0.79)
-prop("item", -3.0, 211.7, W, item="pill", y=0.79)
-prop("item", -3.0, 260.3, W, item="medkit", y=0.79)
-prop("item", -3.0, 261.0, W, item="pill", y=0.79)
-prop("item", -3.0, 261.7, W, item="pill", y=0.79)
-
-# Incident terminals: type an SCP number to read its status. (Typing SCP-2521's number brings it to you.)
-prop("keypad", 7.6, 86.5, W)                      # LCZ storage
-prop("keypad", 1.2, 155.4, N)                     # HCZ security post
-prop("keypad", -1.8, 212.6, E)                    # SHCZ checkpoint
-prop("keypad", -6.5, 250.5, W, text="SCP-2521 INCIDENT LOG")
-
-# SCP-1499-1: a dark plain, huge black buildings, tall figures that watch you
+# ------------------------------------------------------------------ SCP-1499-1, SCP-002, the pocket dimension
 prop("mask_arrive", 332, -9, N)
 prop("living_arrive", 295, 21.2, N)
 for x, z, w, h, d in ((324, 6, 3.0, 12.0, 3.0), (340, 3, 4.0, 13.5, 2.5), (330, 10, 2.0, 10.0, 2.0), (343, -6, 1.5, 9.0, 4.0), (321, -5, 1.6, 11.0, 2.4)):
     prop("monolith", x, z, N, w=w, h=h, d=d)
 for x, z, rot in ((329, 2, 200), (336, 6, 160), (325, -2, 120), (340, -4, 230), (333, 9, 180)):
     prop("figure", x, z, rot, h=2.8)
-
-# Class-D Containment Zone props (map pixel coordinates through mx / mz).
-def mprop(type_, px, py, rot=0, **kw):
-    return prop(type_, mx(px), mz(py), rot, **kw)
-
-
-mprop("sign", 478.5, 92.5, N, w=2.6, h=0.4, y=3.1, text="Access Hall")
-mprop("sign", 424.5, 92.5, N, w=1.6, h=0.4, y=2.9, text="<b>BR-1</b>")
-mprop("sign", 532.5, 92.5, N, w=1.6, h=0.4, y=2.9, text="<b>BR-2</b>")
-for bx in (424.5, 532.5):
-    mprop("table", bx, 55, N, w=3.0, d=1.0)
-    mprop("bench", bx, 47, N, w=3.0)
-    mprop("bench", bx, 63, S, w=3.0)
-
-# Lobby: pillars, benches, status board, big sign
-mprop("pillar", 420, 237, N, w=1.0, h=8.0)
-mprop("pillar", 536, 237, N, w=1.0, h=8.0)
-mprop("sign", 630, 236, E, w=9.0, h=1.2, y=6.4, text="<b>CLASS-D CONTAINMENT ZONE</b>")
-mprop("status", 630, 236, E, w=4.0, h=2.6, y=2.2)
-mprop("bench", 478, 140, N, w=4.0)
-mprop("bench", 478, 270, N, w=4.0)
-mprop("plant", 340, 285, N)
-mprop("plant", 618, 285, N)
-
-# Stairs up to the CDC Viewing Room (the landing is at the top, along the north wall)
-# the stairs up to the CDC Viewing Room: a 1 m landing at the foot (they used to start against the wall, boxed in by
-# the wall and the railing, so nobody could get on them), rising north to the platform by the upper door
-mprop("stairs", 321, 127, N, w=2.8, d=5.0, h=UPPER)
-mprop("platform", 342.5, 67, N, w=7.1, d=2.0, y=UPPER)
-mprop("railing", 356.5, 77, N, w=4.3, y=UPPER)
-mprop("railing", 335.3, 102, W, w=5.0, y=0.0, h=UPPER)        # along the open side of the steps, rising north
-mprop("sign", 356, 137.5, N, w=2.4, h=0.4, y=2.7, text="CDC Viewing Room  ^")
-mprop("sign", 250, 137.5, N, w=4.0, h=0.4, y=2.6, text="CDC Armory Hallway      CDCVR  >>>")
-
-# CDC Viewing Room (upstairs): cell block control, status board, benches facing the window
-mprop("console", 440, 163, S, y=UPPER, text="CELL BLOCK CONTROL", buttons=[
-    btn("Open all cells", "prison", "OpenCells"),
-    btn("Close all cells", "prison", "CloseCells"),
-])
-mprop("status", 478, 35, N, w=4.5, h=2.4, y=UPPER + 1.8)
-mprop("sign", 378, 100, W, w=4.0, h=0.5, y=UPPER + 2.7, text="<b>CDC VIEWING ROOM</b>")
-mprop("pillar", 420, 100, N, w=0.8, h=3.4, y=UPPER)
-mprop("pillar", 536, 100, N, w=0.8, h=3.4, y=UPPER)
-mprop("bench", 520, 150, S, w=4.0, y=UPPER)
-mprop("desk", 560, 60, E, w=1.6, d=0.8, y=UPPER)
-mprop("chair", 552, 60, E, y=UPPER)
-
-# CDC Armory
-mprop("sign", 63.5, 283.5, N, w=2.2, h=0.4, y=2.7, text="CDC ARMORY")
-mprop("table", 76, 375, S, w=3.6, d=0.8)
-for k in range(3):
-    mprop("item", 66 + 10 * k, 375, S, item="stungun", y=0.79)
-for k in range(4):
-    mprop("locker", 55, 300 + 10 * k, W)
-mprop("counter", 133, 335, E, w=8.0)
-mprop("table", 80, 320, N, w=2.6, d=1.0)
-for k, g in enumerate(("rifle", "pistol", "pistol")):
-    mprop("gun", 70 + 10 * k, 322, N, item=g, y=0.79)
-mprop("ammo", 60, 350, W)
-
-# Gym
-mprop("sign", 233, 218.5, N, w=4, h=0.8, y=4.4, text="<b>GYM</b>")
-mprop("pillar", 240, 273, N, w=1.0, h=6.0)
-mprop("pillar", 240, 396, N, w=1.0, h=6.0)
-for k in range(3):
-    mprop("mat", 170 + 40 * k, 330, N, w=3.0, d=2.0)
-mprop("bench", 300, 240, W, w=3.0)
-mprop("bench", 300, 320, W, w=3.0)
-mprop("crate", 160, 400, N)
-mprop("crate", 172, 400, N)
-
-# Courtyard
-mprop("pillar", 288, 582, N, w=1.2, h=7.0)
-for k, (px, py, rot) in enumerate(((240, 582, E), (336, 582, W), (288, 530, S), (288, 634, N))):
-    mprop("bench", px, py, rot, w=3.0)
-for px, py in ((205, 500), (368, 500), (205, 663), (368, 663)):
-    mprop("plant", px, py, N)
-mprop("sign", 193, 581.5, W, w=3.0, h=0.5, y=2.9, text="Cell Block A")
-mprop("sign", 380, 581.5, E, w=3.0, h=0.5, y=2.9, text="Cell Block B")
-
-# Class-D cells: a bed and a spawn point each
-for cid in cells:
-    r = rooms[room_index[cid]]
-    top = r["z0"] > mz(581.5)          # cells above the walkway (north)
-    prop("bed", r["x0"] + 1.2, (r["z1"] - 0.65) if top else (r["z0"] + 0.65), N)
-    prop("classd_spawn", (r["x0"] + r["x1"]) / 2, (r["z0"] + r["z1"]) / 2 + (-0.5 if top else 0.5), S if top else N)
-mprop("sign", 136.5, 543.5, N, w=4.0, h=0.5, y=3.4, text="CELL BLOCK A")
-mprop("sign", 438, 543.5, N, w=4.0, h=0.5, y=3.4, text="CELL BLOCK B")
-
-# Lounge
-mprop("couch", 430, 372, N, w=3.0)
-mprop("couch", 525, 372, N, w=3.0)
-mprop("table", 430, 355, N, w=1.8, d=0.8)
-mprop("table", 525, 355, N, w=1.8, d=0.8)
-mprop("plant", 555, 306, N)
-
-# Cafeteria
-mprop("sign", 661, 488.5, N, w=5.0, h=0.8, y=4.0, text="<b>CAFETERIA</b>")
-mprop("counter", 735, 616, E, w=16.0)
-for i in range(3):
-    for k in range(3):
-        px, py = 615 + 45 * i, 550 + 65 * k
-        mprop("table", px, py, N, w=3.0, d=1.0)
-        mprop("bench", px, py - 10, S, w=3.0)
-        mprop("bench", px, py + 10, N, w=3.0)
-
-# Blackmarket dealer: contraband on the counter
-mprop("sign", 431, 704.5, S, w=3.0, h=0.4, y=2.6, text="Blackmarket Dealer")
-mprop("counter", 431, 684, N, w=3.6)
-mprop("item", 438, 684, N, item="candy", y=1.12)
-mprop("crate", 415, 680, N)
-
-# Evacuation shelter
-mprop("sign", 300, 829, W, w=3.2, h=0.5, y=2.8, text="EVACUATION SHELTER")
-for k in range(3):
-    mprop("bench", 225 + 0 * k, 815 + 15 * k, E, w=1.2)
-for px, py in ((285, 810), (285, 850), (273, 850)):
-    mprop("crate", px, py, N)
-
-# Item dealer
-mprop("sign", 586.5, 850.5, S, w=3.0, h=0.5, y=2.7, text="Item Dealer")
-mprop("counter", 630, 925, E, w=6.0)
-mprop("shelf", 641, 900, E)
-mprop("shelf", 641, 950, E)
-mprop("item", 625, 915, E, item="decoy", y=1.12)
-mprop("item", 625, 935, E, item="candy", y=1.12)
-
-# Class-E cells and solitary confinement
-mprop("sign", 586.5, 1000.5, S, w=3.0, h=0.5, y=2.7, text="CLASS-E CELLS  -  Level 3")
-mprop("sign", 670, 1045.5, N, w=5.0, h=0.5, y=3.0, text="<b>CLASS-E CELLS</b>")
-mprop("sign", 777, 1092, E, w=4.0, h=0.5, y=3.0, text="Solitary Confinement")
-for cid in ecells:
-    r = rooms[room_index[cid]]
-    prop("bed", r["x0"] + 1.2, r["z0"] + 0.65, N)
-
-# Pocket dimension: arrival point and its exits (one of them leads out, the rest kill).
 prop("pd_arrive", 302, 0, N)
 for k in range(8):
     a = k * math.pi / 4
     prop("pd_exit", round(302 + 10.2 * math.sin(a), 2), round(10.2 * math.cos(a), 2), round(math.degrees(a)))
-prop("pd_escape", 0, 148, S)     # where a lucky escapee comes out (HCZ hallway, north end)
-
-
-# ------------------------------------------------------------------ double-wide hallways
-# Every hallway was drawn 4 m wide. Each one sits in a band (an x range or a z range) that runs across the
-# whole map; the band is stretched to 8 m and everything beyond it moves aside, so nothing overlaps. Things
-# inside a band keep their place relative to the hallway's centre line (or stay against the wall they were
-# against). The Class-D zone moves as one block, so its traced plan isn't distorted; the far-away areas
-# (intake, pocket dimension, SCP-1499's world) don't move at all.
-X_BANDS = [(-2, 2), (64, 68)]
-Z_BANDS = [(-22, -18), (-4, 0), (4, 8), (86, 90), (90, 94), (140, 144)]
-STICK = 1.2      # within this of a hallway wall: stay against it
-
-
-def stretch(v, bands):
-    out = v
-    for a, b in bands:
-        h = (b - a) / 2
-        if v <= a + 1e-6:
-            out -= h
-        elif v >= b - 1e-6:
-            out += h
-        elif v - a < STICK:
-            out -= h
-        elif b - v < STICK:
-            out += h
-    return out
-
-
-def in_band(v, bands, width=None):
-    return any(a + 1e-6 < v < b - 1e-6 and (width is None or width >= (b - a) - 0.1) for a, b in bands)
-
-
-PRISON_DZ = stretch(86.0, Z_BANDS) - 86.0
-prison_rooms = [r for r in rooms if r["zone"] == "PRISON"]
-
-
-def in_prison(x, z):
-    return any(r["x0"] - 0.05 <= x <= r["x1"] + 0.05 and r["z0"] - 0.05 <= z <= r["z1"] + 0.05 for r in prison_rooms)
-
-
-def move(x, z):
-    if x > 200:
-        return x, z
-    if in_prison(x, z):
-        return stretch(x, X_BANDS), z + PRISON_DZ
-    return stretch(x, X_BANDS), stretch(z, Z_BANDS)
-
-
-for o in openings:
-    # an opening across a hallway, as wide as the hallway, doubles too
-    if not in_prison(o["x"], o["z"]) and o["x"] < 200 and (in_band(o["x"], X_BANDS, o["width"]) or in_band(o["z"], Z_BANDS, o["width"])):
-        o["width"] *= 2
-    o["x"], o["z"] = move(o["x"], o["z"])
-for p in props:
-    p["x"], p["z"] = move(p["x"], p["z"])
-for s in scps:
-    s["x"], s["z"] = move(s["x"], s["z"])
-    if "outside" in s:
-        s["outside"][0], s["outside"][1] = move(s["outside"][0], s["outside"][1])
-    if "pickup" in s:
-        s["pickup"]["x"], s["pickup"]["z"] = move(s["pickup"]["x"], s["pickup"]["z"])
-for r in rooms:
-    if r["x0"] > 200:
-        continue
-    if r["zone"] == "PRISON":
-        r["x0"], r["x1"] = stretch(r["x0"], X_BANDS), stretch(r["x1"], X_BANDS)
-        r["z0"], r["z1"] = r["z0"] + PRISON_DZ, r["z1"] + PRISON_DZ
-    else:
-        # room edges are walls: never "stick", just stretch
-        saved = STICK
-        STICK = 0.0
-        r["x0"], r["x1"] = stretch(r["x0"], X_BANDS), stretch(r["x1"], X_BANDS)
-        r["z0"], r["z1"] = stretch(r["z0"], Z_BANDS), stretch(r["z1"], Z_BANDS)
-        STICK = saved
-
-# ------------------------------------------------------------------ top-floor links (laid out on the finished, double-wide plan)
-# The Entrance Zone is the only way down: one lift at Checkpoint A to Light Containment. The Class-D block joins
-# the Entrance Zone by a hallway on the same floor, and the research labs and offices are all up here too.
-
-# Class-D block <-> Entrance Zone: out of the Class-D Zone Gate, east, south, then a passage past Ethics into the hallway
-room("prison_hall_link", "Class-D Zone Corridor", "EZ", -56, 86, -28, 94, h=4.4)
-room("ez_dlink_n", "Class-D Block Corridor", "EZ", -36, 52, -28, 86, h=4.4)
-opening(-32, 86, "arch", width=6)
-room("ez_dlink_m", "Class-D Block Corridor", "EZ", -36, 46, -12, 52, h=4.4)
-opening(-32, 52, "arch", width=6)
-room("ez_dlink_e", "Class-D Block Passage", "EZ", -18, 42.5, -6, 46, h=4.4)
-opening(-15, 46, "arch", width=4)
-opening(-6, 44.25, "arch", width=3)
-prop("sign", -48.15, 86.3, S, w=4.6, h=0.5, y=3.05, text="CLASS-D CONTAINMENT ZONE  -  Level 2")
-prop("sign", -28.3, 90, E, w=4.6, h=0.5, y=3.05, text="<b>ENTRANCE ZONE</b>  -  south")
-prop("sign", -6.3, 44.25, W, w=3.6, h=0.5, y=2.95, text="<b>CLASS-D BLOCK</b>")
-prop("sign", -17.7, 44.25, W, w=3.6, h=0.5, y=2.95, text="<b>CLASS-D BLOCK</b>  -  north")
-for z in (60, 70, 80):
-    prop("barrier", -29.0, z, W, w=1.2)
-
-# the Research Wing, off the east end of the South Corridor (the labs and office that used to be in Light Containment)
-room("ez_rw", "Research Wing", "EZ", 48, -22, 54, 8, h=4.4)
-opening(48, -8, "arch", width=6)
-room("ez_lab1", "Research Lab 1", "EZ", 54, -22, 64, -7, h=3.4, style="OFFICE")
-opening(54, -14.5, "door", level=1, name="Lab 1")
-room("ez_lab2", "Research Lab 2", "EZ", 54, -7, 64, 8, h=3.4, style="OFFICE")
-opening(54, 0.5, "door", level=1, name="Lab 2")
-room("ez_resoffice", "Research Office", "EZ", 48, 8, 55, 18, h=3.2, style="OFFICE")
-opening(51.5, 8, "door", name="Research Office")
-prop("sign", 48.3, -8, E, w=3.6, h=0.5, y=3.0, text="<b>RESEARCH WING</b>")
-for z, txt in ((-14.5, "LAB 1"), (0.5, "LAB 2")):
-    prop("sign", 53.7, z, E, w=1.2, h=0.4, y=2.85, text="<b>" + txt + "</b>")
-prop("sign", 51.5, 7.7, N, w=2.6, h=0.4, y=2.85, text="Research Office")
-for z0, z1 in ((-22, -7), (-7, 8)):
-    cz = (z0 + z1) / 2
-    prop("table", 59, cz, N, w=3.0, d=1.2)
-    prop("desk", 61, z1 - 0.8, S, w=1.6, d=0.7, text="Analysis")
-    prop("cabinet", 63.4, z0 + 1.5, W)
-    prop("cabinet", 63.4, z0 + 2.5, W)
-    prop("shelf", 59, z0 + 0.5, N)
-prop("desk", 51.5, 15.5, N, w=2.0, d=0.8, text="Research Supervisor")
-prop("chair", 51.5, 14.5, N)
-prop("cabinet", 54, 16.8, N)
-for z in (-18, 2):
-    prop("barrier", 49.0, z, E, w=1.2)
 
 # ------------------------------------------------------------------ wall-mounted props sit on the wall's surface
 
@@ -1994,9 +2233,9 @@ def snap_to_wall(p):
     vx, vz = round(math.sin(a), 6), round(math.cos(a), 6)          # the way the viewer looks
     qx, qz = p["x"] - vx * 0.6, p["z"] - vz * 0.6                    # a spot on the viewer's side
     r = next((r for r in rooms if r["x0"] <= qx <= r["x1"] and r["z0"] <= qz <= r["z1"]
-              and r["y"] <= p["y"] <= r["y"] + r["h"]), None)
+              and r["y"] - 0.05 <= p["y"] <= r["y"] + r["h"]), None)
     if r is None:
-        raise SystemExit(f"LAYOUT ERROR: wall prop {p['type']} at {p['x']},{p['z']} has no room in front of it")
+        raise SystemExit(f"LAYOUT ERROR: wall prop {p['type']} at {p['x']},{p['y']},{p['z']} has no room in front of it")
     gap = WALL_T + 0.02
     if abs(vx) > 0.5:
         p["x"] = r["x1"] - gap if vx > 0 else r["x0"] + gap
@@ -2008,140 +2247,11 @@ for p in props:
     if p["type"] in WALL_PROPS:
         snap_to_wall(p)
 
-# ------------------------------------------------------------------ the cafes: a white tree and a window wall
-# (after the Site Phoenix reference footage: the cafeteria has a big white tree in it)
-prop("tree", 12.0, -18.0, N, h=3.3)                                   # Staff Cafe (Entrance Zone)
-prop("windowwall", 17.8, -18.5, W, w=9.0, h=2.2, y=0.9)
-prop("tree", -34.0, 17.3, N, h=4.6)                                   # Cafeteria (Class-D zone)
-prop("windowwall", -42.1, 30.0, E, w=18.0, h=3.0, y=1.0)
-
-# ------------------------------------------------------------------ floors
-# The spawn areas (Personnel Intake, the Entrance Zone and the Class-D block) are the top floor.
-# The containment zones are sub-levels underneath, each deeper than the last, and every passage
-# between two floors is a pair of elevators (SCPs ride them too).
-TOP_ZONES = ("EZ", "PRISON") + FAR
-SUBLEVELS = ("LCZ", "HCZ", "SHCZ", "UHCZ")
-SUBLEVEL_NAME = {"LCZ": "Sub-level 1", "HCZ": "Sub-level 2", "SHCZ": "Sub-level 3", "UHCZ": "Sub-level 4"}
-# the main hallways get a little headroom for their chamfered ceilings and braced pilasters
-MODERN = ("EZ", "INTAKE", "LCZ", "HCZ", "SHCZ", "UHCZ")
-# the briefing rooms (where each role spawns) get the security hall's headroom for its chamfered ceiling
-for r in rooms:
-    if r["id"] in ("security", "research", "mtf", "engineering", "admin"):
-        r["h"] = max(r["h"], 4.0)
-for r in rooms:
-    w_, d_ = r["x1"] - r["x0"], r["z1"] - r["z0"]
-    if r["zone"] in MODERN and r["y"] < 0.5 and min(w_, d_) >= 4 and max(w_, d_) >= 2.8 * min(w_, d_) and r.get("style") != "CHECKPOINT":
-        # flat chamfered ceilings with braced pilasters everywhere (the Site Phoenix purge footage)
-        r["h"] = max(r["h"], 4.4)
-FLOOR_Y = {z: 0.0 for z in TOP_ZONES}
-_y = 0.0
-for z in SUBLEVELS:
-    _y -= max(r["h"] for r in rooms if r["zone"] == z) + 3.0
-    FLOOR_Y[z] = round(_y, 1)
-
-
-def flat_room_at(x, z, y=None, eps=0.05):
-    """The room around a point, on the old single-level plan (y = height above that plan's floor)."""
-    hits = [r for r in rooms if r["x0"] - eps <= x <= r["x1"] + eps and r["z0"] - eps <= z <= r["z1"] + eps
-            and (y is None or r["y"] - 0.1 <= y <= r["y"] + r["h"])]
-    return hits
-
-
-def prop_zone(p):
-    yaw = math.radians(p["rot"])
-    for off in (0.0, -0.3, 0.3):
-        hits = flat_room_at(p["x"] + off * math.sin(yaw), p["z"] + off * math.cos(yaw), p["y"], eps=0.0)
-        if len({r["zone"] for r in hits}) == 1:
-            return hits[0]["zone"]
-    hits = flat_room_at(p["x"], p["z"], p["y"])
-    return hits[0]["zone"] if hits else None
-
-
-def touching(o):
-    """The two rooms an opening joins (on the single-level plan)."""
-    out = []
-    for r in rooms:
-        if not r["y"] - 1e-6 <= o["y"] < r["y"] + r["h"] - 0.1:
-            continue
-        if (abs(o["x"] - r["x0"]) < 1e-6 or abs(o["x"] - r["x1"]) < 1e-6) and r["z0"] - 1e-6 <= o["z"] <= r["z1"] + 1e-6:
-            out.append(r)
-        elif (abs(o["z"] - r["z0"]) < 1e-6 or abs(o["z"] - r["z1"]) < 1e-6) and r["x0"] - 1e-6 <= o["x"] <= r["x1"] + 1e-6:
-            out.append(r)
-    return out
-
-
-prop_zones = [prop_zone(p) for p in props]
-open_rooms = [touching(o) for o in openings]
-room_by_id = {r["id"]: r for r in rooms}
-lift_pairs = []          # (upper lift room id, lower lift room id)
-new_openings = []
-for o, rs in zip(openings, open_rooms):
-    zones = {r["zone"] for r in rs}
-    if len(rs) != 2 or len({FLOOR_Y[z] for z in zones}) == 1:
-        o["y"] += FLOOR_Y[rs[0]["zone"]] if rs else 0.0
-        new_openings.append(o)
-        continue
-    up, down = sorted(rs, key=lambda r: -FLOOR_Y[r["zone"]])
-    # the lifts sit just past the doorway: the upper one where the lower room used to be, and vice versa
-    w = max(3.2, o["width"] + 1.2)
-    depth = 3.0
-    pair = []
-    for here, there, kind in ((up, down, o["kind"]), (down, up, "door")):
-        y = FLOOR_Y[here["zone"]]
-        if abs(o["z"] - here["z0"]) < 1e-6 or abs(o["z"] - here["z1"]) < 1e-6:   # wall along x
-            sgn = 1 if (there["z0"] + there["z1"]) / 2 > o["z"] else -1
-            x0, x1 = o["x"] - w / 2, o["x"] + w / 2
-            z0, z1 = sorted((o["z"], o["z"] + sgn * depth))
-            face = N if sgn < 0 else S          # the car's back wall is away from the door: you face out
-        else:
-            sgn = 1 if (there["x0"] + there["x1"]) / 2 > o["x"] else -1
-            z0, z1 = o["z"] - w / 2, o["z"] + w / 2
-            x0, x1 = sorted((o["x"], o["x"] + sgn * depth))
-            face = E if sgn < 0 else W
-        lid = f"lift_{here['id']}_{there['id']}"
-        rooms.append(dict(id=lid, name=f"Elevator ({here['name']})", zone=here["zone"], x0=round(x0, 3), z0=round(z0, 3),
-                          x1=round(x1, 3), z1=round(z1, 3), h=3.2, y=y, style="LIFT"))
-        no = dict(o)
-        no["y"] = y
-        no["kind"] = kind
-        if kind == "door":
-            no["level"] = 0
-        new_openings.append(no)
-        pair.append((lid, (x0 + x1) / 2, (z0 + z1) / 2, face, y, here, there))
-        # the zone's name painted big on the wall over the lift door, on the room side
-        zname_ = {"EZ": "ENTRANCE ZONE", "PRISON": "CLASS-D CONTAINMENT ZONE", "LCZ": "LIGHT CONTAINMENT ZONE",
-                  "HCZ": "HEAVY CONTAINMENT ZONE", "SHCZ": "SUPER HEAVY CONTAINMENT ZONE", "UHCZ": "ULTRA HEAVY CONTAINMENT ZONE"}[here["zone"]]
-        top_ = y + o.get("height", 2.4) + 0.25
-        room_h = here["h"]
-        if room_h - (top_ - y) >= 0.9:
-            ph = min(1.3, room_h - (top_ - y) - 0.15)
-            if abs(o["z"] - here["z0"]) < 1e-6 or abs(o["z"] - here["z1"]) < 1e-6:
-                prop("paint", o["x"], round(o["z"] - sgn * 0.21, 3), N if sgn > 0 else S, w=7.0, h=ph, y=round(top_ + ph / 2, 3),
-                     text=f"SITE PHOENIX\n<size=45%>{zname_}</size>")
-            else:
-                prop("paint", round(o["x"] - sgn * 0.21, 3), o["z"], E if sgn > 0 else W, w=7.0, h=ph, y=round(top_ + ph / 2, 3),
-                     text=f"SITE PHOENIX\n<size=45%>{zname_}</size>")
-    lift_pairs.append(pair)
-openings[:] = new_openings
-for r in rooms:
-    if not r["id"].startswith("lift_"):
-        r["y"] += FLOOR_Y[r["zone"]]
-for p, z in zip(props, prop_zones):
-    if z: p["y"] = round(p["y"] + FLOOR_Y[z], 3)
+# ------------------------------------------------------------------ the SCPs stand on their cell's floor
 for s_ in scps:
-    r = room_by_id[s_["room"]]
+    r = R(s_["room"])
     s_["y"] = r["y"]
     if s_.get("pickup"): s_["pickup"]["y"] = round(s_["pickup"]["y"] + r["y"], 3)
-# the cars: a call panel inside each, sending you to the other end
-for (a, b) in lift_pairs:
-    for me, other in ((a, b), (b, a)):
-        lid, cx, cz, face, y, here, there = me
-        dest = SUBLEVEL_NAME.get(there["zone"], "Surface") if FLOOR_Y[there["zone"]] < FLOOR_Y[here["zone"]] else \
-               (SUBLEVEL_NAME.get(there["zone"], "Surface (Entrance Zone)" if there["zone"] == "EZ" else "Surface (Class-D Block)"))
-        zname = {"EZ": "Entrance Zone", "PRISON": "Class-D Block", "LCZ": "Light Containment", "HCZ": "Heavy Containment",
-                 "SHCZ": "Super Heavy Containment", "UHCZ": "Ultra Heavy Containment"}[there["zone"]]
-        prop("lift", cx, cz, face, y=y, scp=other[0], text=f"{'DOWN' if other[4] < y else 'UP'} to <b>{zname}</b>\n<size=70%>{dest}</size>")
-
 
 # ------------------------------------------------------------------ checks + nav graph
 
@@ -2150,7 +2260,6 @@ def fail(msg):
     sys.exit(1)
 
 
-EPS = 1e-6
 for o in openings:
     found = []
     for i, r in enumerate(rooms):
@@ -2159,22 +2268,33 @@ for o in openings:
         on_x_wall = abs(o["x"] - r["x0"]) < EPS or abs(o["x"] - r["x1"]) < EPS   # wall runs along z
         on_z_wall = abs(o["z"] - r["z0"]) < EPS or abs(o["z"] - r["z1"]) < EPS   # wall runs along x
         half = o["width"] / 2
-        if on_x_wall and r["z0"] + half - EPS <= o["z"] <= r["z1"] - half + EPS:
+        c = r["cut"]
+        if on_x_wall and r["z0"] + c + half - EPS <= o["z"] <= r["z1"] - c - half + EPS:
             found.append((i, "z"))
-        elif on_z_wall and r["x0"] + half - EPS <= o["x"] <= r["x1"] - half + EPS:
+        elif on_z_wall and r["x0"] + c + half - EPS <= o["x"] <= r["x1"] - c - half + EPS:
             found.append((i, "x"))
     if len(found) != 2 or found[0][1] != found[1][1]:
-        fail(f"opening {o} touches rooms {[rooms[i]['id'] for i, _ in found]}")
+        fail(f"opening {o['kind']} '{o['name']}' at {o['x']},{o['y']},{o['z']} (w {o['width']}) touches rooms {[rooms[i]['id'] for i, _ in found]}")
     o["a"], o["b"] = found[0][0], found[1][0]
     o["axis"] = found[0][1]
-    if o["kind"] not in ("arch", "door", "checkpoint", "cell", "bars", "window"):
+    if o["kind"] not in ("arch", "door", "checkpoint", "cell", "bars", "window", "liftdoor"):
         fail(f"bad opening kind {o['kind']}")
     if not 0 <= o["level"] <= 5:
         fail(f"bad level {o}")
     if o["kind"] == "cell" and o["scp"] not in [s_["id"] for s_ in scps]:
         fail(f"cell door for unknown SCP {o['scp']}")
+    o.pop("_rooms", None)
 
-# Overlap check (rooms may share edges, never area).
+# Openings on the same wall must not overlap.
+for i, a in enumerate(openings):
+    for b in openings[i + 1:]:
+        if a["axis"] == b["axis"] and {a["a"], a["b"]} & {b["a"], b["b"]} and abs(a["y"] - b["y"]) < 2.0:
+            same = abs(a["z"] - b["z"]) < EPS if a["axis"] == "x" else abs(a["x"] - b["x"]) < EPS
+            along = abs(a["x"] - b["x"]) if a["axis"] == "x" else abs(a["z"] - b["z"])
+            if same and along < (a["width"] + b["width"]) / 2 + 0.2:
+                fail(f"openings overlap: {a['kind']} '{a['name']}' and {b['kind']} '{b['name']}' at {a['x']},{a['z']}")
+
+# Overlap check (rooms may share edges, never volume).
 for i in range(len(rooms)):
     for j in range(i + 1, len(rooms)):
         a, b = rooms[i], rooms[j]
@@ -2182,15 +2302,34 @@ for i in range(len(rooms)):
                 and a["y"] < b["y"] + b["h"] - EPS and b["y"] < a["y"] + a["h"] - EPS:
             fail(f"rooms overlap: {a['id']} / {b['id']}")
 
+# Everyone can walk (or ride) from Reception to every room of the site.
+rid_index = {r["id"]: i for i, r in enumerate(rooms)}
+radj = {i: set() for i in range(len(rooms))}
+for o in openings:
+    if o["kind"] != "window":
+        radj[o["a"]].add(o["b"]); radj[o["b"]].add(o["a"])
+for a_, b_ in lift_pairs + [MAIN_LIFT]:
+    radj[rid_index[a_]].add(rid_index[b_]); radj[rid_index[b_]].add(rid_index[a_])
+seen = {rid_index["ez_reception"]}
+q = deque(seen)
+while q:
+    n = q.popleft()
+    for m in radj[n]:
+        if m not in seen:
+            seen.add(m); q.append(m)
+unreached = [r["id"] for i, r in enumerate(rooms) if i not in seen and r["zone"] not in FAR]
+if unreached:
+    fail(f"rooms nobody can get to: {unreached}")
+
 # Nav nodes: the room centre, plus one node 1 m inside the room in front of each passable opening.
-# Rooms are convex rectangles, so every pair of nodes in one room can be joined by a straight line.
+# Rooms are convex, so every pair of nodes in one room can be joined by a straight line.
 nodes, node_room, room_nodes = [], [], {i: [] for i in range(len(rooms))}
 edges = set()
 
 
 def walkable(r):
-    """SCPs walk each zone's main floor (raised rooms and the pocket dimension have no nodes)."""
-    return r["zone"] not in FAR and r["y"] < FLOOR_Y[r["zone"]] + 0.5
+    """SCPs walk each zone's main floor (the stair-linked areas, the shaft and the pocket dimension have no nodes)."""
+    return r["zone"] not in FAR and r["style"] != "SHAFT" and abs(r["y"] - FLOOR_Y[r["zone"]]) < 0.5
 
 
 def add_node(x, z, ri):
@@ -2204,7 +2343,7 @@ for i, r in enumerate(rooms):
     if walkable(r):
         add_node((r["x0"] + r["x1"]) / 2, (r["z0"] + r["z1"]) / 2, i)
 for o in openings:
-    if o["kind"] == "window" or o["y"] > FLOOR_Y[rooms[o["a"]]["zone"]] + 0.5 or not (walkable(rooms[o["a"]]) and walkable(rooms[o["b"]])):
+    if o["kind"] == "window" or not (walkable(rooms[o["a"]]) and walkable(rooms[o["b"]])):
         continue
     pair = []
     for ri in (o["a"], o["b"]):
@@ -2216,11 +2355,12 @@ for o in openings:
             z += 1.0 if abs(z - r["z0"]) < EPS else -1.0
         pair.append(add_node(x, z, ri))
     edges.add(tuple(sorted(pair)))
-# the elevators: a car's node joins the other car's node, on the other floor
-rid_index = {r["id"]: i for i, r in enumerate(rooms)}
+# the checkpoint lifts: a car's node joins the other car's node, on the other floor
 for (a, b) in lift_pairs:
-    na, nb = room_nodes[rid_index[a[0]]], room_nodes[rid_index[b[0]]]
-    edges.add(tuple(sorted((na[0], nb[0]))))
+    edges.add(tuple(sorted((room_nodes[rid_index[a]][0], room_nodes[rid_index[b]][0]))))
+# the main elevator: the spots in front of its doors, one above the other
+_me = [add_node(SHAFT[2] + 1.0, _sz, rid_index[rid]) for rid in MAIN_LIFT]
+edges.add(tuple(sorted(_me)))
 for ri, ns in room_nodes.items():
     for a in ns:
         for b in ns:
@@ -2252,9 +2392,10 @@ adj_start.append(len(adj_flat))
 for p in props:
     if p["type"] in ("pd_exit", "pd_arrive", "pd_escape"):
         continue
-    inside = [r for r in rooms if r["x0"] <= p["x"] <= r["x1"] and r["z0"] <= p["z"] <= r["z1"] and r["y"] - 0.1 <= p["y"] <= r["y"] + r["h"]]
+    inside = [r for r in rooms if r["x0"] - EPS <= p["x"] <= r["x1"] + EPS and r["z0"] - EPS <= p["z"] <= r["z1"] + EPS
+              and r["y"] - 0.1 <= p["y"] <= r["y"] + r["h"]]
     if not inside:
-        fail(f"prop outside every room: {p['type']} at {p['x']},{p['z']}")
+        fail(f"prop outside every room: {p['type']} at {p['x']},{p['y']},{p['z']}")
 for s in scps:
     if not any(o["scp"] == s["id"] for o in openings) and s["breach"]:
         fail(f"SCP-{s['id']} has no cell door")
@@ -2273,14 +2414,20 @@ os.makedirs(os.path.join(ASSETS, "Data"), exist_ok=True)
 with open(os.path.join(ASSETS, "Data", "layout.json"), "w") as f:
     json.dump(layout, f, indent=1)
 
-# ------------------------------------------------------------------ floor plan images
+# ------------------------------------------------------------------ floor plan images: one panel per zone
 
 from PIL import Image, ImageDraw, ImageFont
 
-ZONE_COL = {"EZ": (214, 196, 150), "LCZ": (205, 210, 214), "HCZ": (150, 150, 160), "PRISON": (222, 160, 90),
-            "PD": (40, 30, 30), "D1499": (30, 30, 40), "D002": (60, 15, 15), "SHCZ": (110, 100, 100), "UHCZ": (95, 85, 115)}
+ZONE_COL = {"EZ": (214, 196, 150), "LCZ": (238, 222, 170), "HCZ": (226, 180, 172), "PRISON": (240, 196, 160),
+            "SHCZ": (150, 140, 140), "UHCZ": (140, 125, 165)}
+STYLE_COL = {"CELL": (232, 150, 120), "CELL106": (232, 150, 120), "SOFT": (170, 210, 220), "DCELL": (205, 150, 110),
+             "LIFT": (190, 190, 190), "SHAFT": (245, 245, 245), "CHECKPOINT": (200, 200, 205), "OFFICE": None,
+             "CAFE": (210, 240, 200), "GYM": (200, 225, 240), "BRICK": (205, 130, 95)}
 DOOR_COL = {"door": (60, 120, 200), "checkpoint": (220, 160, 0), "cell": (220, 40, 40), "bars": (120, 70, 20),
-            "arch": None, "window": (120, 200, 230)}
+            "arch": None, "window": (120, 200, 230), "liftdoor": (40, 40, 40)}
+PANELS = [("ENTRANCE ZONE", ("EZ",), "Surface"), ("CLASS-D CONTAINMENT ZONE", ("PRISON",), "Surface"),
+          ("LIGHT CONTAINMENT ZONE", ("LCZ",), "Sub-level 1"), ("HEAVY CONTAINMENT ZONE", ("HCZ",), "Sub-level 2"),
+          ("SUPER HEAVY CONTAINMENT", ("SHCZ",), "Sub-level 3"), ("ULTRA HEAVY CONTAINMENT", ("UHCZ",), "Sub-level 4")]
 
 
 def font(size):
@@ -2292,49 +2439,65 @@ def font(size):
     return ImageFont.load_default()
 
 
-def draw_plan(path, scale, labels, size=None):
-    xs = [r["x0"] for r in rooms if r["zone"] not in FAR] + [r["x1"] for r in rooms if r["zone"] not in FAR]
-    zs = [r["z0"] for r in rooms if r["zone"] not in FAR] + [r["z1"] for r in rooms if r["zone"] not in FAR]
-    minx, maxx, minz, maxz = min(xs) - 4, max(xs) + 4, min(zs) - 4, max(zs) + 4
-    W_, H_ = int((maxx - minx) * scale), int((maxz - minz) * scale)
+def octagon(r):
+    c = r["cut"]
+    return [(r["x0"] + c, r["z0"]), (r["x1"] - c, r["z0"]), (r["x1"], r["z0"] + c), (r["x1"], r["z1"] - c),
+            (r["x1"] - c, r["z1"]), (r["x0"] + c, r["z1"]), (r["x0"], r["z1"] - c), (r["x0"], r["z0"] + c)]
+
+
+def draw_panel(title, zones, level, scale, labels=True):
+    rs = [r for r in rooms if r["zone"] in zones or (r["style"] == "SHAFT" and "EZ" in zones)]
+    xs = [r["x0"] for r in rs] + [r["x1"] for r in rs]
+    zs = [r["z0"] for r in rs] + [r["z1"] for r in rs]
+    minx, maxx, minz, maxz = min(xs) - 3, max(xs) + 3, min(zs) - 3, max(zs) + 3
+    top = 3.2 * scale
+    W_, H_ = int((maxx - minx) * scale), int((maxz - minz) * scale + top)
     img = Image.new("RGB", (W_, H_), (24, 26, 30))
-    d = ImageDraw.Draw(img)
-    P = lambda x, z: ((x - minx) * scale, (maxz - z) * scale)
-    for r in rooms:
-        if r["zone"] in FAR or r["y"] > FLOOR_Y[r["zone"]] + 0.5:
-            continue
-        a, b = P(r["x0"], r["z1"]), P(r["x1"], r["z0"])
-        d.rectangle([a, b], fill=ZONE_COL[r["zone"]], outline=(30, 30, 30), width=max(1, int(scale / 5)))
-    for r in rooms:     # upstairs rooms: outlined over the ground floor
-        if r["y"] > FLOOR_Y[r["zone"]] + 0.5:
-            a, b = P(r["x0"], r["z1"]), P(r["x1"], r["z0"])
-            d.rectangle([a, b], outline=(40, 90, 200), width=max(2, int(scale / 3)))
+    d = ImageDraw.Draw(img, "RGBA")
+    Pt = lambda x, z: ((x - minx) * scale, (maxz - z) * scale + top)
+    floor = FLOOR_Y[zones[0]]
+    main = [r for r in rs if abs(r["y"] - floor) < 0.5 or r["style"] in ("SHAFT",)]
+    other = [r for r in rs if r not in main]
+    ids = {rid_index[r["id"]] for r in rs}
+    for r in main:
+        col = STYLE_COL.get(r["style"]) or ZONE_COL[r["zone"]]
+        poly = [Pt(x, z) for x, z in octagon(r)]
+        d.polygon(poly, fill=col, outline=(30, 30, 30))
     for o in openings:
+        if o["a"] not in ids or o["b"] not in ids or abs(o["y"] - floor) > 0.5:
+            continue
         col = DOOR_COL[o["kind"]]
         hw = o["width"] / 2
         if o["axis"] == "x":
-            a, b = P(o["x"] - hw, o["z"] + 0.25), P(o["x"] + hw, o["z"] - 0.25)
+            a, b = Pt(o["x"] - hw, o["z"] + 0.3), Pt(o["x"] + hw, o["z"] - 0.3)
         else:
-            a, b = P(o["x"] - 0.25, o["z"] + hw), P(o["x"] + 0.25, o["z"] - hw)
+            a, b = Pt(o["x"] - 0.3, o["z"] + hw), Pt(o["x"] + 0.3, o["z"] - hw)
         d.rectangle([a, b], fill=col if col else ZONE_COL[rooms[o["a"]]["zone"]])
+    for r in other:          # the storey below (and the Class-D upper tier): dashed blue outlines
+        poly = [Pt(x, z) for x, z in octagon(r)] + [Pt(*octagon(r)[0])]
+        d.polygon(poly[:-1], fill=(60, 110, 220, 60))
+        d.line(poly, fill=(60, 110, 220), width=max(1, int(scale / 4)))
     for s in scps:
-        x, y = P(s["x"], s["z"])
+        if s["room"] not in [r["id"] for r in rs]:
+            continue
+        x, y = Pt(s["x"], s["z"])
         col = {"Safe": (40, 170, 60), "Euclid": (230, 170, 0), "Keter": (200, 20, 20), "Apollyon": (20, 20, 20),
                "Thaumiel": (140, 60, 220)}[s["cls"]]
-        rr = scale * 1.2
+        rr = scale * 1.1
         d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=col, outline=(0, 0, 0))
-        if labels or True:
-            f = font(int(scale * 1.3))
-            d.text((x, y - rr - 2), "SCP-" + s["id"], fill=(10, 10, 10), font=f, anchor="md")
+        d.text((x, y - rr - 2), "SCP-" + s["id"], fill=(10, 10, 10), font=font(int(scale * 1.2)), anchor="md")
     if labels:
-        f = font(int(scale * 0.9))
+        f = font(max(8, int(scale * 0.85)))
         labelled = set()
-        for r in sorted(rooms, key=lambda r: -(r["x1"] - r["x0"]) * (r["z1"] - r["z0"])):
-            if r["zone"] in FAR or "cell" in r["id"] or "solitary" in r["id"] or r["name"] in labelled:
+        for r in sorted(rs, key=lambda r: -(r["x1"] - r["x0"]) * (r["z1"] - r["z0"])):
+            if r["id"].startswith(("cdz_cell", "cdz_ecell", "cdz_lcell", "cdz_solitary", "cell_", "lift_")) \
+                    or r["name"] in labelled or (r["x1"] - r["x0"]) * scale < 18:
                 continue
             labelled.add(r["name"])
             cx, cz = (r["x0"] + r["x1"]) / 2, (r["z0"] + r["z1"]) / 2
-            name = r["name"].replace("Containment Cell", "Cell").replace(" Observation", " Obs.")
+            name = r["name"].replace("Containment Chamber", "CC").replace("Containment Cell", "Cell").replace(" Observation", " Obs.")
+            if r in other:
+                name += " (down)" if r["y"] < floor else " (up)"
             words, lines, cur = name.split(), [], ""
             maxw = (r["x1"] - r["x0"]) * scale * 0.95
             for w_ in words:
@@ -2345,29 +2508,38 @@ def draw_plan(path, scale, labels, size=None):
                 else:
                     cur = t
             lines.append(cur)
-            x, y = P(cx, cz)
+            x, y = Pt(cx, cz)
             if any(s["room"] == r["id"] for s in scps):
-                y += scale * 2.2
-            col = (20, 20, 20)
-            if r["y"] > FLOOR_Y[r["zone"]] + 0.5:       # upstairs: label near the top, in blue
-                lines.append("(upstairs)")
-                y = P(cx, r["z0"] + 4.0)[1]
-                col = (30, 70, 190)
-            d.multiline_text((x, y), "\n".join(lines), fill=col, font=f, anchor="mm", align="center")
-    ft = font(int(scale * 2.2))
-    for txt, (x, z) in {"ENTRANCE\nZONE": (60, -30), "LIGHT\nCONTAINMENT": (36, 62),
-                        "HEAVY\nCONTAINMENT": (-38, 120), "SUPER HEAVY\nCONTAINMENT": (-32, 236), "ULTRA HEAVY\nCONTAINMENT": (-32, 282), "CLASS-D\nCONTAINMENT ZONE": (-75, 95)}.items():
-        d.multiline_text(P(x, z), txt, fill=(235, 235, 235), font=ft, anchor="mm", align="center")
+                y += scale * 2.0
+            d.multiline_text((x, y), "\n".join(lines), fill=(30, 70, 190) if r in other else (20, 20, 20), font=f, anchor="mm", align="center")
+    d.text((8, 4), f"{title}  -  {level}", fill=(235, 235, 235), font=font(int(scale * 2.2)))
+    return img
+
+
+def draw_plan(path, scale, size=None):
+    imgs = [draw_panel(t, z, lv, scale) for t, z, lv in PANELS]
+    rows = [[imgs[0]], [imgs[1], imgs[2]], [imgs[3], imgs[4], imgs[5]]]
+    gap = 12
+    Wd = max(sum(i.width for i in row) + gap * (len(row) - 1) for row in rows)
+    Hd = sum(max(i.height for i in row) for row in rows) + gap * (len(rows) - 1)
+    canvas = Image.new("RGB", (Wd, Hd), (14, 15, 18))
+    y = 0
+    for row in rows:
+        x = (Wd - (sum(i.width for i in row) + gap * (len(row) - 1))) // 2
+        for i in row:
+            canvas.paste(i, (x, y))
+            x += i.width + gap
+        y += max(i.height for i in row) + gap
     if size:
-        canvas = Image.new("RGB", size, (24, 26, 30))
-        img.thumbnail(size, Image.LANCZOS)
-        canvas.paste(img, ((size[0] - img.width) // 2, (size[1] - img.height) // 2))
-        img = canvas
-    img.save(path)
+        out = Image.new("RGB", size, (14, 15, 18))
+        canvas.thumbnail(size, Image.LANCZOS)
+        out.paste(canvas, ((size[0] - canvas.width) // 2, (size[1] - canvas.height) // 2))
+        canvas = out
+    canvas.save(path)
 
 
 os.makedirs(os.path.join(ASSETS, "Textures"), exist_ok=True)
-draw_plan(os.path.join(PROJECT, "layout.png"), 10, True)
-draw_plan(os.path.join(ASSETS, "Textures", "FacilityMap.png"), 12, True, size=(1024, 1536))
+draw_plan(os.path.join(PROJECT, "layout.png"), 8)
+draw_plan(os.path.join(ASSETS, "Textures", "FacilityMap.png"), 6, size=(1536, 1536))
 print(f"{len(rooms)} rooms, {len(openings)} openings, {len(props)} props, {len(scps)} SCPs, "
       f"{len(nodes)} nav nodes / {len(edges)} edges")

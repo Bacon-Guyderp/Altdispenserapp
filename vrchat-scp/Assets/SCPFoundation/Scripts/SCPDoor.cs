@@ -22,6 +22,8 @@ public class SCPDoor : UdonSharpBehaviour
     public Material lightOpen, lightClosed, lightLocked;
     public AudioSource sound;
     public float speed = 2.2f;
+    public SCPMainLift lift;          // a landing door of the main elevator: opens only while the car is here
+    public int liftFloor = -1;        // 0 bottom landing, 1 top landing
 
     [UdonSynced] public bool isOpen;
     private bool _shown;
@@ -74,6 +76,12 @@ public class SCPDoor : UdonSharpBehaviour
     public void Press()
     {
         SCPPlayer p = facility != null ? facility.player : null;
+        if (lift != null)
+        {
+            if (lift.IsAt(liftFloor)) SetOpen(!isOpen);
+            else if (p != null) p.Show("The elevator isn't on this floor.\nPress the <b>call button</b> next to the doors.");
+            return;
+        }
         if (IsLocked())
         {
             if (p != null) p.Show("<color=#ff5050>LOCKDOWN</color>\nCheckpoints are sealed. Only the Site Director (or SCP-005) can open them.");

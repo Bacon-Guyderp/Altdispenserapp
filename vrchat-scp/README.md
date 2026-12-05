@@ -9,6 +9,11 @@ and players **recontain them by hand** with each SCP's own procedure. There's al
 
 ## The site
 
+**Layout.** The site follows five reference floor plans: the Class-D block, the Entrance Zone, Light
+Containment and Heavy Containment (plus the two deep zones). Each zone is laid out from its plan at
+1 pixel = 10 cm. Diagonal walls are squared off, and the octagonal rooms keep their cut corners. The
+striped **stairs** on the plans lead down to small areas one storey (4.6 m) below their zone's floor.
+
 **Floors.** The site is built downward. The **surface floor** holds everything you spawn into: Personnel
 Intake, the Entrance Zone and the Class-D Containment Zone. Every containment zone is a **sub-level**
 underneath, each one deeper:
@@ -16,33 +21,35 @@ underneath, each one deeper:
 | Floor | Zone | Depth |
 |---|---|---|
 | Surface | Personnel Intake, Entrance Zone, Class-D Containment Zone | 0 m |
-| Sub-level 1 | Light Containment | 7.5 m down |
-| Sub-level 2 | Heavy Containment | 17.5 m down |
-| Sub-level 3 | Super Heavy Containment | 25.5 m down |
-| Sub-level 4 | Ultra Heavy Containment | 34 m down |
+| Sub-level 1 | Light Containment | 14 m down |
+| Sub-level 2 | Heavy Containment | 28 m down |
+| Sub-level 3 | Super Heavy Containment | 42 m down |
+| Sub-level 4 | Ultra Heavy Containment | 56 m down |
 
-Floors are joined by **elevators**. Each checkpoint now opens into an elevator car (you still need the
-checkpoint's clearance level to get in from above); press the lit button on the car's back wall and
-everyone standing in it rides to the matching car on the other floor. Only one lift goes down from the
-surface: the Entrance Zone's, at Checkpoint A, down to LCZ. Then there's one each from LCZ to HCZ, HCZ to
-Super Heavy, and Super Heavy to Ultra Heavy. The Class-D block is on the surface too, joined to the
-Entrance Zone by a hallway. Breached SCPs ride the elevators too, so nothing is safe just
-because it's on another floor; SCP-106 doesn't bother with them and sinks straight through the floors.
-The floor plan image shows every floor's footprint on one sheet (they don't overlap except for the lift cars).
+**The main elevator** ("M L" on the plans) is the only way down from the surface. It's a real car in a
+shaft between the Entrance Zone's Main Elevator Hall and the Main Elevator Hall in Light Containment
+straight below. Press the **call button** beside the doors to bring it to your floor. The doors open
+when it arrives. Step in, press the lit button on the car's side wall, and it **travels** the 14 m
+down (or up) with everyone inside. Its landing doors only open while the car is at that floor, and
+the displays over the doors show where it is and which way it's going. Everyone sees it in the same
+place, late joiners too.
+
+Below that, **checkpoint lifts** carry you between floors: from HCZ CP in Light Containment to the HCZ
+Entrance, from Heavy Containment's SHCZ checkpoint to Super Heavy, and from Super Heavy to Ultra Heavy.
+Step into the car and press its button, and everyone standing in it rides to the matching car on the
+other floor. Breached SCPs use the elevators too, so nothing is safe just because it's on another
+floor. SCP-106 doesn't bother with them; it sinks straight through the floors. The floor plan image
+shows each zone on its own panel. The areas down the stairs are outlined in blue.
 
 | Zone | What's there |
 |---|---|
 | **Personnel Intake** (spawn) | Where everyone joins. Pick a role at one of the seven kiosks and you're taken to your post (see **Roles** below). |
-| **Entrance Zone** | Lobby with the personnel console, site status board, site map and credits, plus a hallway of **department offices**: Administration / Site Director, Research, Medical (respawn point), Ethics Committee, Security (with a Level 3 Armory), Mobile Task Force Command, Containment Engineering and Archives / RAISA. **South Wing** (door at the back of the lobby): two corridors with a server room, break room, staff cafe, Gate A reception and **Gate A**, a conference room, the **O5 Council office** (Level 5), communications and surveillance rooms, a garden, a staff gym, a **shooting range** (ammo crate, targets) and **Gate B**. The gates are sealed blast doors to the surface (scenery for now). At the east end of the South Corridor is the **Research Wing**: two research labs (Level 1) and the research office. The **Class-D Block Corridor** leaves the main hallway through a passage just before Checkpoint A (past Ethics) and runs to the Class-D Zone Gate. |
-| **Checkpoint A** | Level 1 gates into the elevator down to Light Containment (Sub-level 1). |
-| **Light Containment Zone** | SCP-173, SCP-999, SCP-131, SCP-049, SCP-914, SCP-500 and a storage room. The **LCZ East Wing** (an L-shaped corridor off the main hallway) holds 29 more Safe and Euclid SCPs. At its south end is the **Research Sector**: two test chambers, toilets and the LCZ generator room. |
-| **Class-D Containment Zone** | On the surface. Its Level 2 gate opens onto the Class-D Block Corridor, which leads to the Entrance Zone hallway (and from there Checkpoint A, the only way down). An access hall between two break rooms (BR-1, BR-2) opens into a tall lobby. **Stairs** lead up to the **CDC Viewing Room**, which looks down on the lobby through a long window and holds the cell-block console. Also: the CDC Armory hallway and Level 3 armory (stun guns), a gym, an open courtyard with **Cell Blocks A and B** (12 barred cells) on either side, a lounge, a cafeteria, a blackmarket dealer, an evacuation shelter, an item dealer, and, behind a Level 3 airlock, the **Class-E cells** and **solitary confinement**. |
-| **Checkpoint B** | Level 3 gates into the elevator down to Heavy Containment (Sub-level 2). |
-| **Heavy Containment Zone** | SCP-096, SCP-106, SCP-682 (in its acid vat) and SCP-939, plus a security post with gear and a weapons rack. The **HCZ East Wing** (Level 3 door) holds 9 more, mostly Keter, with fire extinguishers and stun guns at the far end. The **HCZ North Wing** (Level 3 door at the back of the security post) holds 10 of the most dangerous: every one of them hunts people. The **HCZ West Wing** (Level 3 door) is the facility side: the **Alpha Warhead** silo (Level 4), elevator control, a server room, generators, a panic room, storage, a test room and maintenance. |
-| **Checkpoint C** | Level 4 gates at the end of the HCZ North Wing, into the elevator down to Sub-level 3. |
-| **Super Heavy Containment Zone** | The most dangerous Keters: SCP-1000, 1440, 2521, 1983 (they breach) and SCP-2317, 1548, 140, 2718 (traps). A last gear table at the checkpoint: a rifle, a shotgun, an SCP-500 pill and ammo. |
-| **Checkpoint D** | Level 5 gates into the elevator down to Sub-level 4. |
-| **Ultra Heavy Containment Zone** | **Apollyon** SCPs (4891, 3999, 4005), which can't be contained by hand, and the **Thaumiel** SCPs the Foundation uses against them (2000, 1968, 179, 122, 3000). |
+| **Entrance Zone** | The octagonal **Entrance Zone Reception** (the personnel console, site status board, site map and credits) at the centre. **West Hall**: the **Main Elevator Hall** (the elevator down, and the corridor to the Class-D block), the cafeteria with its white tree, the cafe kitchen and a weight room. **Research** (purple on the plan): the entrance area, the department, a conference room and the Synthesis Lab. Stairs lead down to the meeting room, two interview rooms and the researchers' spawn area. **Security** (green): the department, with stairs down to the interrogation viewing area and two interview rooms. **East Hall**: the common area, the **Rally Room** (Mobile Task Force), the rally hall with the **locker room** and the **Security Armory**, and the **Admin Zone** (entrance area, common area / archives, the Site Director's spawn area and **Control Room**, and the auditorium of the Ethics Committee). Up the tunnel is the **Evac Shelter** (common area, cafeteria, weights room, three sleeping quarters). **Containment Engineering** (grey), with stairs down to the staff common area, viewing area and four sleeping quarters. The **Atrium** south of Reception leads to **Medical** (teal: department, spawn area, common area, psych care, with stairs down to the **infirmary**: waiting hall, four infirmaries where the dead wake up, X-ray, **SCP-500**, a viewing area and two padded cells), the **EZ Generator**, the maintenance tunnel and **Gate A** (a sealed blast door to the surface, Level 3). |
+| **Class-D Containment Zone** | On the surface, west of the Entrance Zone. Its Level 2 gate opens onto the corridor to the Main Elevator Hall. **Medium Risk Containment** is a tall brick cell block: 20 barred cells in two tiers along both long walls, catwalks along the upper tier, stairs up, and a **Guard Tower** overlooking it all (the cell-block console is in there). Also: the CDC transfer area, transfer rooms 1 and 2, the CDC Access Hall and the octagonal **CDC Checkpoint** (with the CDC Armory: stun guns, a rifle, pistols), the CDC Gym, the **Assembly Line** with its control room and access hall, the CDC Junction, the CDC Cafeteria, the **Black Market**, the **Boxing Ring** yard, **Low Risk Containment** (4 more cells), and **High Risk Entrance**, whose stairs lead down (Level 3) to **High Risk Containment**: the Class-E cells and solitary confinement. |
+| **Light Containment Zone** | The plan mirrored east to west, so its Main Elevator Hall sits right under the Entrance Zone's. From it: the **LCZ Containment Wing** (21 Safe and Euclid chambers), the north corridor (SCP-999, SCP-131, SCP-012, LCZ Storage, LCZ Armoury), the junction, **Gate B** (another sealed blast door), the octagonal **LCZ Generator** with stairs down to **SCP-005**'s chamber, the Gate B loop and the maintenance hallway, the north-east corridor (SCP-978, SCP-1162, SCP-426), the **CDC** block (two Class-D cell areas with mezzanines, the CDC Viewing Room, the SD access hallway, armoury and control room, SCP-018). The south corridor leads to **SCP-914** and the octagonal **Central Hub** (SCP-714, SCP-2295). Past the hub: the **SCP-173** prep zone, viewing area and octagonal chamber, and the **HCZ CP** with the lift down (Level 3). |
+| **Heavy Containment Zone** | From the HCZ Entrance (the lift from LCZ): **SCP-682** (in its acid vat), **SCP-035**, the server room and storage, the east tunnel entrance and the **SCP-096** prep zone, viewing area and chamber. West: **SCP-049**, **SCP-939** and **SCP-106** with their viewing areas and prep zones. The mid and south corridors: the **HCZ Armory** (rifles, a shotgun, an SMG, stun guns, a decoy, medkits), maintenance, **SCP-008**, **SCP-457** (fire extinguishers on the table by its door) and the **Alpha Warhead** (Level 4). East, the **Generator Tunnels** hold 16 more chambers and the HCZ Generator, and the SHCZ Access leads to the checkpoint lift down. |
+| **Super Heavy Containment Zone** | Past Checkpoint C (Level 4): the most dangerous Keters, SCP-1000, 1440, 2521, 1983 (they breach) and SCP-2317, 1548, 140, 2718 (traps). A last gear table at the checkpoint: a rifle, a shotgun, an SCP-500 pill and ammo. |
+| **Ultra Heavy Containment Zone** | Past Checkpoint D (Level 5): **Apollyon** SCPs (4891, 3999, 4005), which can't be contained by hand, and the **Thaumiel** SCPs the Foundation uses against them (2000, 1968, 179, 122, 3000). |
 | **Pocket dimension** | Where SCP-106 takes its victims. |
 | **SCP-1499-1** | Where SCP-1499's gas mask takes you: a dark plain with huge black buildings and tall figures. |
 
@@ -70,17 +77,17 @@ running up the walls; crates everywhere are those transit cases. HCZ Storage and
 **chain-link pens** with gates, and the Entrance Zone break room doubles as the **locker room** (grey
 lockers down both walls, benches, a red-tinted window strip). Elevator cars have grated metal floors and barred grilles over yellow panels, and over each lift door
 the zone's name is painted big on the wall ("SITE PHOENIX / LIGHT CONTAINMENT ZONE"). Both cafeterias
-(the Staff Cafe and the Class-D cafeteria) have a big **white tree** in a concrete planter and a tall
-gridded window wall. Outside the Entrance Zone, doors are heavy grey X-braced double doors in steel frames, with
+(the Entrance Zone's and the CDC Cafeteria) have a big **white tree** in a concrete planter. Outside the Entrance Zone, doors are heavy grey X-braced double doors in steel frames, with
 badge readers either side; concrete barriers sit along corridors and in test rooms.
 
-The **Class-D zone** is a grey industrial block. The big halls (the lobby and the courtyard) have an open,
+The **Class-D zone** is a grey industrial block. The big halls (the CDC Checkpoint, the Assembly Line, the junction) have an open,
 dark ceiling of steel trusses, purlins and a round duct, with industrial lamps hanging under the trusses,
 square concrete pillars along the long walls, and chain-link fencing on steel posts above concrete jersey
 barriers wherever a wall is clear. The floor is worn dark concrete with yellow lines painted in front of
 the barriers, and the walls are two-tone concrete (a darker lower band). Smaller rooms and corridors
 have plain ceiling lights and exposed pipes. The chain-link is drawn by its own shader (`SCP/Fence`), so
-it needs no texture.
+it needs no texture. **Medium Risk Containment** is red-brown brick instead, with "MEDIUM RISK CONTAINMENT"
+painted big on its walls, after the reference screenshot.
 
 Each SCP chamber has an **observation room** with a window into the cell, a plaque (class,
 description and procedure) and a console showing the SCP's live status.
@@ -123,7 +130,7 @@ ones that can breach, a live status screen above the plaque.
 | **SCP-035** "Possessive Mask" | Keter | HCZ | Hunts anyone it sees; its touch kills. | Stun the host 6 times with stun guns, then press **Escort** on it while it is subdued. Never let it touch you. |
 | **SCP-076** "Able" | Keter | HCZ | Very fast; hunts anyone it sees; its touch kills. | **Only death stops him**: shoot him down (15 hits, he recovers between hits) and he crumbles, then reforms in his coffin. |
 | **SCP-3199** "Humans, Refuted" | Keter | HCZ | Hunts anyone it sees; its touch kills. | Wear it down with 12 stun gun hits (it recovers), then press **Escort** while it is subdued. |
-| **SCP-457** "Burning Man" | Euclid | HCZ | Hunts anyone it sees; its touch kills. | Stun guns do nothing. Spray it 5 times with a **fire extinguisher** (end of the HCZ East Wing), then press **Escort**. |
+| **SCP-457** "Burning Man" | Euclid | HCZ | Hunts anyone it sees; its touch kills. | Stun guns do nothing. Spray it 5 times with a **fire extinguisher** (on the table by its door in the HCZ South Corridor), then press **Escort**. |
 | **SCP-966** "Sleep Killer" | Euclid | HCZ | **Invisible** unless it's right next to you. Being within 10 m **drains you** (no sleep, you collapse). | 4 stun hits, then press **Escort**. |
 | **SCP-1048** "Builder Bear" | Keter | HCZ | Affectionate: it toddles up to people and **its hugs heal** you. | Press **Pick it up** and walk it back to its cell. |
 | **SCP-2006** "Too Spooky" | Keter | HCZ | Wanders up to people. Harmless. | It isn't hostile, just very excited. Press **Promise it a scary movie**: it follows you. Walk it back into its cell. |
@@ -209,15 +216,15 @@ in the machine, and **Reset items** returns everything.
 | Gun | Fire | Magazine / reserve | Damage (people) | Hits on an SCP | Where |
 |---|---|---|---|---|---|
 | Pistol | semi-auto | 12 / 48 | 20 | 1 | Security Armory, CDC Armory |
-| SMG | automatic | 30 / 120 | 12 | 1 | Security Armory, HCZ North Wing |
-| Assault rifle | automatic | 30 / 90 | 25 | 2 | HCZ Security Post, CDC Armory |
-| Shotgun | semi-auto, 8 pellets | 6 / 24 | 12 per pellet | 3 | Security Armory, HCZ Security Post |
+| SMG | automatic | 30 / 120 | 12 | 1 | Security Armory, HCZ Armory, SD Armoury |
+| Assault rifle | automatic | 30 / 90 | 25 | 2 | HCZ Armory, CDC Armory |
+| Shotgun | semi-auto, 8 pellets | 6 / 24 | 12 per pellet | 3 | Security Armory, HCZ Armory |
 
 * **Fire:** pull the trigger (click on desktop). Hold it for automatic guns. Tracers, muzzle flash and sound are seen and heard by everyone.
 * **Reload:** press **R** on desktop, or in VR point the gun at the floor and pull the trigger. An empty gun reloads by itself when you pull the trigger.
-* **Ammo crates** (Security Armory, CDC Armory, HCZ Security Post, both HCZ wings): hold a gun and press the crate to refill its reserve. The ammo count is on the side of each gun.
-* **SCPs:** bullets wear down the same SCPs a stun gun does (SCP-049, 682, 939, 035, 076, 3199, 966, the HCZ North Wing's hunters and SCP-1000, 1440 and 1983), and bigger guns count as more hits. They do nothing to SCP-106, 173, 096, 017, 2521, the Apollyons, 999, 131, the friendly ones, or SCP-457 (use an extinguisher). Shooting a contained SCP is wasted ammo, and shooting SCP-1609 is fatal.
-* **People:** you have **100 HP** (shown in your view when hurt) and get it back slowly after 8 s without damage. **Medkits** (Medical, HCZ Security Post, HCZ North Wing) heal you fully, and so does SCP-1609. SCPs still kill with one touch. Each player works out whether a shot hit them, against their own body, so there's no lag for the victim. The Site Director console has **Friendly fire on/off**: when it's off, guns only affect SCPs.
+* **Ammo crates** (Security Armory, CDC Armory, SD Armoury, HCZ Armory, the SHCZ and UHCZ checkpoints): hold a gun and press the crate to refill its reserve. The ammo count is on the side of each gun.
+* **SCPs:** bullets wear down the same SCPs a stun gun does (SCP-049, 682, 939, 035, 076, 3199, 966, the HCZ Containment Wing's hunters and SCP-1000, 1440 and 1983), and bigger guns count as more hits. They do nothing to SCP-106, 173, 096, 017, 2521, the Apollyons, 999, 131, the friendly ones, or SCP-457 (use an extinguisher). Shooting a contained SCP is wasted ammo, and shooting SCP-1609 is fatal.
+* **People:** you have **100 HP** (shown in your view when hurt) and get it back slowly after 8 s without damage. **Medkits** (the infirmary waiting hall, LCZ Armoury, HCZ Armory, the Generator Tunnel) heal you fully, and so does SCP-1609. SCPs still kill with one touch. Each player works out whether a shot hit them, against their own body, so there's no lag for the victim. The Site Director console has **Friendly fire on/off**: when it's off, guns only affect SCPs.
 
 **Breaches:** while random breaches are on, every 4–8 minutes one contained SCP breaches (the
 first one comes 2–4 minutes after the instance opens). Keter SCPs are three times as likely as
@@ -225,7 +232,7 @@ Safe ones and Euclid SCPs twice as likely, with at most 3 out at once. A breach 
 doors, sounds the siren, pulses every ceiling light red and posts an announcement. Breached SCPs
 walk the halls, force open doors in their way and chase players.
 
-**Dying** sends you back to your role's spawn (Class-D: a cell; Medical: the Medical Department).
+**Dying** sends you back to your role's spawn (Class-D: a cell; Medical: the infirmary).
 
 ## Clearance and doors
 
@@ -247,13 +254,13 @@ the state: green open, red closed, orange locked down.
 
 | Door | Level |
 |---|---|
-| Offices | open (Administration 3, Armory 3) |
-| Checkpoint A, Light Containment chambers | 1–3 |
-| Class-D gate, Class-D cells, stairs to the viewing room | 2 |
-| CDC Armory, Class-E airlock, Class-E and solitary cells | 3 |
-| Checkpoint B, SCP-096 | 3 |
+| Offices | open (Admin Zone 2, Control Room 3, Armory 3, Rally Room 4) |
+| Light Containment chambers, the stairs to Research and Engineering's lower floors | 1–3 |
+| Class-D gate, CDC Checkpoint, Class-D cells, transfer rooms | 2 |
+| CDC Armory, High Risk stairs and containment, Class-E and solitary cells, Security's interrogation stairs | 3 |
+| HCZ CP (the lift to Heavy Containment), SCP-096 Prep. Zone | 3 |
 | East-wing cells | Safe 1, Euclid 2 (LCZ) / 3 (HCZ), Keter 3 (LCZ) / 4 (HCZ); SCP-005 4 |
-| HCZ East and North Wing doors | 3 |
+| SHCZ Access | 3 |
 | Checkpoint C (Super Heavy) and its cells | 4 |
 | Checkpoint D (Ultra Heavy) and its cells | 5 |
 | Keter chambers and HCZ cells | 4 |
@@ -267,22 +274,22 @@ there when you die or respawn.
 
 | Role | Spawns in | Nearby |
 |---|---|---|
-| Class-D | a random locked cell in the Class-D cell blocks | nothing: wait for a breach, or for staff |
-| Researcher | Research Department | Level 2 clearance |
-| Security Officer | Security Department | Level 3 clearance, the Armory next door |
-| MTF Operative | Mobile Task Force Command | Level 4 clearance, stun guns, a decoy |
-| Medical Staff | Medical Department | Level 1 clearance, medkits, the beds where the dead wake up |
+| Class-D | a random locked cell in Medium or Low Risk Containment | nothing: wait for a breach, or for staff |
+| Researcher | the Research Spawn Area, down the research stairs | Level 2 clearance, the meeting and interview rooms |
+| Security Officer | Security Department | Level 3 clearance, the interrogation rooms downstairs, the Security Armory off the Rally Hall |
+| MTF Operative | the Rally Room | Level 4 clearance, stun guns, a decoy, the Security Armory next door |
+| Medical Staff | the infirmary, down the medical stairs | Level 1 clearance, medkits, the beds where the dead wake up, SCP-500 |
 | Containment Engineer | Containment Engineering | Level 3 clearance, SCP-096's head bag |
-| Site Director | Administration | **all access**, the site and breach-testing consoles |
+| Site Director | the Admin Zone Spawn Area | **all access**, the site and breach-testing consoles in the Control Room |
 
-* **Personnel console** (lobby): **Change role** takes you back to Personnel Intake. It also mutes
+* **Personnel console** (Entrance Zone Reception): **Change role** takes you back to Personnel Intake. It also mutes
   the siren or hides messages, for you only.
-* **Site Director console** (Administration, Level 3): random breaches on/off, breach a random
+* **Site Director console** (Admin Zone Control Room, Level 3): random breaches on/off, breach a random
   SCP, facility **lockdown** (checkpoints seal and even SCPs can't break through, except 106),
   emergency recontain-all, reset items and guns, and **friendly fire** on/off. Next to it, the
   **Breach Testing** console breaches any one of the 36 mobile SCPs.
 * **Site status boards** show how many mobile SCPs are contained and list the ones that are out.
-* **Cell block console** (CDC Viewing Room, upstairs): open or close all Class-D cells.
+* **Cell block console** (the Guard Tower in Medium Risk Containment, up on the catwalk): open or close all Class-D cells.
 
 ## Setup
 
@@ -327,8 +334,11 @@ python tools/make_unitypackage.py  # repacks SCPFoundation.unitypackage
 ```
 
 then **Build Facility** in Unity. `make_layout.py` checks the plan: every door has to sit on a
-wall shared by two rooms, rooms can't overlap, and every room has to be reachable on the SCPs'
-walking graph.
+wall shared by two rooms (and clear of an octagon's cut corners), doors on one wall can't overlap,
+rooms can't overlap (rooms on different floors can sit over each other), every room has to be
+reachable from Reception on foot or by elevator, and every SCP walker's floor has to be connected
+on the SCPs' walking graph. Rooms are laid out per zone in plan pixels (`Plan(...).room(...)`) and
+joined with `link(a, b, kind)`, which finds the shared wall and centres the opening on it.
 
 | Piece | File |
 |---|---|
@@ -338,6 +348,8 @@ walking graph.
 | You: role, health, dying, Pestilence, pocket dimension, SCP-1499, SCP-513's haunting, message display, food/drink effects, SCP-714 | `Scripts/SCPPlayer.cs` |
 | Guns: firing, reloading, ammo, hits on SCPs (`SCPGun.cs`); sending each shot to everyone and working out hits on players (`SCPGunNet.cs`) | `Scripts/SCPGun.cs`, `Scripts/SCPGunNet.cs` |
 | Doors, checkpoints, cell doors and bars | `Scripts/SCPDoor.cs` |
+| The main elevator (a moving car, synced over the network clock) | `Scripts/SCPMainLift.cs` |
+| The checkpoint lifts (ride from one car to the other) | `Scripts/SCPLift.cs` |
 | Equipment (stun gun, fire extinguisher, head bag, candy, decoy, SCP-500 pill, medkit, food, SCP-005/978/662/714/268/018/1499/148/513) | `Scripts/SCPItem.cs` |
 | SCP-914 | `Scripts/SCP914.cs` |
 | Walking graph and path finding | `Scripts/SCPNav.cs` |
@@ -354,7 +366,7 @@ SCP-914's dial, guns and their ammo, and every shot are synced too. Late joiners
 Based on the **SCP Foundation** (https://scpwiki.com). Its content is licensed under
 **CC BY-SA 3.0**, and so is this world's SCP-derived content. Articles used:
 [SCP-002](https://scp-wiki.wikidot.com/scp-002), [SCP-005](https://scp-wiki.wikidot.com/scp-005), [SCP-008](https://scp-wiki.wikidot.com/scp-008), [SCP-012](https://scp-wiki.wikidot.com/scp-012), [SCP-017](https://scp-wiki.wikidot.com/scp-017), [SCP-018](https://scp-wiki.wikidot.com/scp-018), [SCP-019](https://scp-wiki.wikidot.com/scp-019), [SCP-035](https://scp-wiki.wikidot.com/scp-035), [SCP-049](https://scp-wiki.wikidot.com/scp-049), [SCP-053](https://scp-wiki.wikidot.com/scp-053), [SCP-055](https://scp-wiki.wikidot.com/scp-055), [SCP-066](https://scp-wiki.wikidot.com/scp-066), [SCP-076](https://scp-wiki.wikidot.com/scp-076), [SCP-079](https://scp-wiki.wikidot.com/scp-079), [SCP-085](https://scp-wiki.wikidot.com/scp-085), [SCP-096](https://scp-wiki.wikidot.com/scp-096), [SCP-106](https://scp-wiki.wikidot.com/scp-106), [SCP-122](https://scp-wiki.wikidot.com/scp-122), [SCP-131](https://scp-wiki.wikidot.com/scp-131), [SCP-140](https://scp-wiki.wikidot.com/scp-140), [SCP-148](https://scp-wiki.wikidot.com/scp-148), [SCP-173](https://scp-wiki.wikidot.com/scp-173), [SCP-179](https://scp-wiki.wikidot.com/scp-179), [SCP-207](https://scp-wiki.wikidot.com/scp-207), [SCP-247](https://scp-wiki.wikidot.com/scp-247), [SCP-261](https://scp-wiki.wikidot.com/scp-261), [SCP-268](https://scp-wiki.wikidot.com/scp-268), [SCP-280](https://scp-wiki.wikidot.com/scp-280), [SCP-294](https://scp-wiki.wikidot.com/scp-294), [SCP-330](https://scp-wiki.wikidot.com/scp-330), [SCP-372](https://scp-wiki.wikidot.com/scp-372), [SCP-426](https://scp-wiki.wikidot.com/scp-426), [SCP-457](https://scp-wiki.wikidot.com/scp-457), [SCP-458](https://scp-wiki.wikidot.com/scp-458), [SCP-500](https://scp-wiki.wikidot.com/scp-500), [SCP-513](https://scp-wiki.wikidot.com/scp-513), [SCP-529](https://scp-wiki.wikidot.com/scp-529), [SCP-610](https://scp-wiki.wikidot.com/scp-610), [SCP-650](https://scp-wiki.wikidot.com/scp-650), [SCP-662](https://scp-wiki.wikidot.com/scp-662), [SCP-682](https://scp-wiki.wikidot.com/scp-682), [SCP-714](https://scp-wiki.wikidot.com/scp-714), [SCP-811](https://scp-wiki.wikidot.com/scp-811), [SCP-895](https://scp-wiki.wikidot.com/scp-895), [SCP-914](https://scp-wiki.wikidot.com/scp-914), [SCP-939](https://scp-wiki.wikidot.com/scp-939), [SCP-966](https://scp-wiki.wikidot.com/scp-966), [SCP-978](https://scp-wiki.wikidot.com/scp-978), [SCP-999](https://scp-wiki.wikidot.com/scp-999), [SCP-1000](https://scp-wiki.wikidot.com/scp-1000), [SCP-1013](https://scp-wiki.wikidot.com/scp-1013), [SCP-1025](https://scp-wiki.wikidot.com/scp-1025), [SCP-1048](https://scp-wiki.wikidot.com/scp-1048), [SCP-1162](https://scp-wiki.wikidot.com/scp-1162), [SCP-1440](https://scp-wiki.wikidot.com/scp-1440), [SCP-1499](https://scp-wiki.wikidot.com/scp-1499), [SCP-1548](https://scp-wiki.wikidot.com/scp-1548), [SCP-1609](https://scp-wiki.wikidot.com/scp-1609), [SCP-1968](https://scp-wiki.wikidot.com/scp-1968), [SCP-1981](https://scp-wiki.wikidot.com/scp-1981), [SCP-1983](https://scp-wiki.wikidot.com/scp-1983), [SCP-2000](https://scp-wiki.wikidot.com/scp-2000), [SCP-2006](https://scp-wiki.wikidot.com/scp-2006), [SCP-2295](https://scp-wiki.wikidot.com/scp-2295), [SCP-2317](https://scp-wiki.wikidot.com/scp-2317), [SCP-2521](https://scp-wiki.wikidot.com/scp-2521), [SCP-2718](https://scp-wiki.wikidot.com/scp-2718), [SCP-2845](https://scp-wiki.wikidot.com/scp-2845), [SCP-3000](https://scp-wiki.wikidot.com/scp-3000), [SCP-3199](https://scp-wiki.wikidot.com/scp-3199), [SCP-3999](https://scp-wiki.wikidot.com/scp-3999), [SCP-4005](https://scp-wiki.wikidot.com/scp-4005), [SCP-4666](https://scp-wiki.wikidot.com/scp-4666), [SCP-4891](https://scp-wiki.wikidot.com/scp-4891).
-Each article's authors are listed on its page. The credits board in the lobby shows the same
+Each article's authors are listed on its page. The credits board in Reception shows the same
 attribution.
 
 ### 3D models
@@ -367,7 +379,7 @@ so it's lit like the rest of the site. Delete a file to go back to the primitive
 `Models/Item-<shape>.fbx` replaces a food item of that shape (SCP-426's toast is `Item-toast.fbx`), and `Item-bell`, `Item-cowbell` and `Item-mask` replace SCP-662, SCP-513 and SCP-1499. SCP-500's jar is `Item-pillbottle.fbx`.
 
 SCP-247 and SCP-529 use the "Standard Cat" model ripped by Centrixe (The Models Resource), which the world owner supplied; SCP-529 is its front half. It isn't openly licensed, so credit the ripper as their readme asks and leave it out of anything you redistribute if that matters to you. SCP-457 burns with a particle fire that goes out while it's subdued; SCP-017 uses the same figure trailing black smoke. SCP-1981's TV streams its tape through the VRChat video player (YouTube links may not play on Quest; it falls back to the static flicker). The
-lobby credits board lists these too.
+Reception credits board lists these too.
 
 | SCP | Model | Author | License |
 |---|---|---|---|
