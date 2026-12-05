@@ -447,7 +447,8 @@ DP.room("cdz_blackmarket", "Black Market", 880, 930, 1025, 1080, h=3.6)
 DP.room("cdz_yard", "Boxing Ring Yard", 900, 1080, 1250, 1390, h=10.0)
 DP.room("cdz_hr", "High Risk Entrance", 880, 670, 1010, 780, h=4.4)
 DP.stairs("cdz_hr_stairs", "High Risk Stairs", 1010, 670, 1050, 785, N)
-DP.room("cdz_hr_tunnel", "High Risk Tunnel", 960, 785, 1060, 840, h=SUB_H, y=-SUB, style="CHECKPOINT")
+DP.room("cdz_hr_tunnel", "High Risk Tunnel", 960, 785, 1060, 812, h=SUB_H, y=-SUB, style="CHECKPOINT")
+DP.room("cdz_airlock", "Class-E Airlock", 985, 812, 1035, 840, h=3.2, y=-SUB, style="CHECKPOINT")
 DP.room("cdz_classe", "High Risk Containment", 900, 840, 1100, 920, h=SUB_H, y=-SUB, style="DCELL")
 DP.room("cdz_lr_hall", "Low Risk Hall", 1270, 800, 1320, 880, h=4.0)
 DP.room("cdz_lr_entr", "Low Risk Entrance", 1255, 880, 1355, 960, h=4.0)
@@ -514,7 +515,8 @@ link("cdz_blackmarket", "cdz_yard", "door", width=2.4, name="Boxing Ring Yard")
 link("cdz_jn_e", "cdz_hr", "door", width=2.4, name="High Risk Entrance")
 link("cdz_hr", "cdz_hr_stairs", "door", width=1.6, level=3, name="High Risk Stairs", at=DP.z(688))
 link("cdz_hr_stairs", "cdz_hr_tunnel", "door", width=2.0, name="High Risk Tunnel")
-link("cdz_hr_tunnel", "cdz_classe", "door", width=2.0, level=3, name="High Risk Containment")
+link("cdz_hr_tunnel", "cdz_airlock", "door", width=2.0, level=3, name="Class-E Airlock")
+link("cdz_airlock", "cdz_classe", "door", width=2.0, level=3, name="High Risk Containment")
 link("cdz_checkpoint", "cdz_lr_hall", "door", width=2.0, level=2, name="Low Risk Containment")
 link("cdz_lr_hall", "cdz_lr_entr", "arch", width=3.5)
 link("cdz_lr_entr", "cdz_lr", "door", width=2.0, name="Low Risk Containment")
@@ -687,6 +689,112 @@ BASE = FLOOR_Y["UHCZ"]
 room("uhcz_chk", "Checkpoint SHCZ / UHCZ", "UHCZ", -4, 258, 4, 264, h=3.6, style="CHECKPOINT")
 room("uhcz", "Ultra Heavy Containment Corridor", "UHCZ", -3, 264, 3, 300, h=5.5)
 link("uhcz_chk", "uhcz", "checkpoint", width=2.4, level=5, name="Checkpoint D")
+
+# ================================================================== rooms brought back from the earlier layout
+# (fitted into free space beside the new halls; their props are further down)
+
+# --- Entrance Zone: South-East Hall (garden, shooting range, Gate A reception), the Administration Wing
+#     (O5 Council, Communications, Surveillance, server room) and the Research Wing (labs, research office)
+BASE = FLOOR_Y["EZ"]
+room("ez_se", "Entrance Zone South-East Hall", "EZ", 16, -17, 60.5, -12, h=4.4)
+room("ez_garden", "Garden", "EZ", 16, -33, 38, -17, h=5.0)
+room("ez_range", "Shooting Range", "EZ", 38, -33, 54, -17, h=3.6)
+room("gate_a_rec", "Gate A Reception", "EZ", 20, -47, 32, -33, h=3.6)
+room("ez_adm_hall", "Administration Wing", "EZ", 60.5, -17, 64.5, 28, h=4.0)
+room("ez_o5", "O5 Council Office", "EZ", 64.5, -4, 74.5, 12, h=3.4, style="OFFICE")
+room("ez_comms", "Communications", "EZ", 64.5, -20, 72.5, -4, h=3.2)
+room("ez_surv", "Surveillance", "EZ", 64.5, 12, 74.5, 28, h=3.2)
+room("ez_server", "EZ Server Room", "EZ", 56.5, 5, 60.5, 19, h=3.4)
+room("ez_rw", "Research Wing", "EZ", -26.5, 25, -20.5, 55, h=4.4)
+room("ez_lab1", "Research Lab 1", "EZ", -36.5, 25, -26.5, 40, h=3.4, style="OFFICE")
+room("ez_lab2", "Research Lab 2", "EZ", -36.5, 40, -26.5, 55, h=3.4, style="OFFICE")
+room("ez_resoffice", "Research Office", "EZ", -20.5, 41, -13.5, 51, h=3.2, style="OFFICE")
+link("ez_plaza", "ez_se", "arch", width=4)
+link("ez_se", "ez_garden", "arch", width=3, frac=0.4)
+link("ez_se", "ez_range", "door", width=2.0, level=2, name="Shooting Range")
+link("gate_a", "gate_a_rec", "door", width=2.0, name="Gate A Reception")
+link("ez_se", "ez_adm_hall", "arch", width=4)
+link("admin", "ez_adm_hall", "door", level=3, name="Administration Wing")
+link("ez_adm_hall", "ez_o5", "door", level=5, name="O5 Council Office")
+link("ez_adm_hall", "ez_comms", "door", level=3, name="Communications")
+link("ez_adm_hall", "ez_surv", "door", level=3, name="Surveillance")
+link("ez_adm_hall", "ez_server", "door", level=2, name="Server Room")
+link("ez_west", "ez_rw", "arch", width=5)
+link("ez_rw", "ez_lab1", "door", level=1, name="Lab 1")
+link("ez_rw", "ez_lab2", "door", level=1, name="Lab 2")
+link("ez_rw", "ez_resoffice", "door", name="Research Office")
+
+# --- Light Containment: Research Corridor (south corridor <-> SD access hallway), test chambers, toilets
+BASE = FLOOR_Y["LCZ"]
+room("lcz_rs", "LCZ Research Corridor", LZ, 30, 0, 60, 5, h=4.0)
+room("lcz_test1", "Test Chamber A", LZ, 38, -22, 50, 0, h=4.0)
+room("lcz_test2", "Test Chamber B", LZ, 37, 5, 45, 20, h=4.0)
+room("lcz_wc", "Toilets", LZ, 32, -12, 38, 0, h=3.2)
+link("lcz_se", "lcz_rs", "arch", width=4)
+link("lcz_rs", "lcz_sd_hall", "door", width=2.0, level=2, name="SD Access Hallway")
+link("lcz_rs", "lcz_test1", "door", width=2.0, level=2, name="Test Chamber A")
+link("lcz_rs", "lcz_test2", "door", width=2.0, level=2, name="Test Chamber B")
+link("lcz_rs", "lcz_wc", "door", name="Toilets")
+
+# --- Heavy Containment: Elevator Control, Panic Room, Test Room, Security Post
+BASE = FLOOR_Y["HCZ"]
+room("hcz_elev", "Elevator Control", "HCZ", 12, -20, 20, -8, h=3.6)
+room("hcz_panic", "Panic Room", "HCZ", 20, -20, 27.5, -12, h=3.2)
+room("hcz_test", "HCZ Test Room", "HCZ", 33, -34, 45, -26, h=4.0)
+room("hcz_post", "HCZ Security Post", "HCZ", 45, -34, 61, -26, h=4.0, style="CHECKPOINT")
+link("hcz_n", "hcz_elev", "door", level=2, name="Elevator Control")
+link("hcz_mid", "hcz_panic", "door", level=3, name="Panic Room")
+link("hcz_mid", "hcz_test", "door", width=2.0, level=2, name="HCZ Test Room")
+link("hcz_mid", "hcz_post", "arch", width=4)
+link("hcz_post", "hcz_tun_n", "door", width=2.0, level=2, name="Security Post")
+
+# --- Class-D block: the lobby (CDC Viewing Room upstairs), courtyard with Cell Blocks A and B, lounge,
+#     break rooms, CDC Armory hallway and counter, gym gate and second gym, evacuation shelter, item dealer
+BASE = FLOOR_Y["PRISON"]
+DP.room("cdz_lobby", "Lobby", 1360, 800, 1640, 920, h=8.0)
+DP.room("cdz_viewing", "CDC Viewing Room", 1640, 800, 1840, 890, h=3.4, style="OFFICE", y=UP)
+DP.room("cdz_stairs", "Stairs", 1640, 890, 1760, 950, h=UP + 3.6, style="CHECKPOINT")
+DP.room("cdz_court", "Courtyard", 1460, 920, 1640, 1110, h=7.0)
+DP.room("cdz_cbw", "Cell Block A", 1640, 990, 1753, 1067, h=4.0)
+DP.room("cdz_cbe", "Cell Block B", 1513, 1110, 1590, 1223, h=4.0)
+DP.room("cdz_lounge", "Lounge", 1753, 990, 1924, 1072, h=3.4)
+DP.room("cdz_br1", "BR-1", 1780, 1072, 1835, 1129, h=3.2, style="OFFICE")
+DP.room("cdz_br2", "BR-2", 1850, 1072, 1905, 1129, h=3.2, style="OFFICE")
+DP.room("cdz_cdc_hall", "CDC Armory Hallway", 1430, 380, 1628, 410, h=3.2, style="OFFICE")
+DP.room("cdz_armory2", "CDC Armory Counter", 1590, 410, 1628, 480, h=3.2, style="OFFICE")
+DP.room("cdz_gym_gate", "Gym Gate", 1250, 280, 1405, 304, h=3.2, style="CHECKPOINT")
+DP.room("cdz_gym_s", "Gym", 1022, 250, 1100, 328, h=4.0, style="GYM")
+DP.room("cdz_evac", "Evacuation Shelter", 1250, 1200, 1335, 1254, h=3.4, style="CHECKPOINT")
+DP.room("cdz_items", "Item Dealer", 518, 850, 600, 1000, h=3.4)
+for k in range(3):
+    for blk, rid_, px0, py0, px1, py1 in (("A", None, 1649 + 30 * k, 962, 1679 + 30 * k, 990),
+                                         ("A", None, 1649 + 30 * k, 1067, 1679 + 30 * k, 1095),
+                                         ("B", None, 1485, 1119 + 30 * k, 1513, 1149 + 30 * k),
+                                         ("B", None, 1590, 1119 + 30 * k, 1618, 1149 + 30 * k)):
+        n = len([c for c in cells if c.startswith("cdz_cell" + blk)]) + 1
+        cid = f"cdz_cell{blk}{n}"
+        DP.room(cid, f"Cell {blk}-{n}", px0, py0, px1, py1, h=3.0, style="DCELL")
+        link("cdz_cbw" if blk == "A" else "cdz_cbe", cid, "bars", width=1.6, level=2, name=f"Cell {blk}-{n}")
+        cells.append(cid)
+link("cdz_checkpoint", "cdz_lobby", "arch", width=8)
+link("cdz_lobby", "cdz_stairs", "door", level=2, name="Stairs", at=DP.z(905))
+link("cdz_stairs", "cdz_viewing", "door", level=2, name="CDC Viewing Room", at=DP.x(1747))
+link("cdz_lobby", "cdz_viewing", "window", width=7.0)
+link("cdz_lobby", "cdz_court", "arch", width=7.6)
+link("cdz_court", "cdz_cbw", "door", width=2.0, name="Cell Block A")
+link("cdz_court", "cdz_cbe", "door", width=2.0, name="Cell Block B")
+link("cdz_cbw", "cdz_lounge", "arch", width=4)
+link("cdz_lounge", "cdz_br1", "door", width=1.4, name="BR-1")
+link("cdz_lounge", "cdz_br2", "door", width=1.4, name="BR-2")
+link("cdz_al_hall2", "cdz_cdc_hall", "arch", width=2.0)
+link("cdz_cdc_hall", "cdz_armory2", "door", level=3, name="Armory Counter")
+link("cdz_armory2", "cdz_armory", "door", level=3, name="CDC Armory")
+link("cdz_gym", "cdz_gym_gate", "door", level=2, name="Gym Gate")
+link("cdz_gym_gate", "cdz_al_hall2", "door", level=2, name="Gym Gate")
+link("cdz_gym", "cdz_gym_s", "arch", width=5)
+link("cdz_yard", "cdz_evac", "door", width=2.4, name="Evacuation Shelter")
+link("cdz_cafeteria", "cdz_items", "arch", width=4)
+BASE = 0.0
 
 # the lifts down
 BASE = 0.0
@@ -2120,6 +2228,187 @@ for k, it in enumerate(("medkit", "pill", "pill")):
     x, z = at("uhcz_chk", 0.2, 0.5)
     prop("item", x, z - 0.7 + 0.7 * k, W, item=it, ya=R("uhcz_chk")["y"] + 0.79)
 P("ammo", "uhcz_chk", 0.85, 0.5, E)
+BASE = 0.0
+
+# ------------------------------------------------------------------ props: the rooms brought back from the earlier layout
+
+# Entrance Zone: South-East Hall, garden, shooting range, Gate A reception
+BASE = FLOOR_Y["EZ"]
+wall_prop("sign", "ez_se", W, w=3.6, h=0.5, y=3.3, text="<b>SOUTH-EAST HALL</b>  <size=70%>Garden - Range - Administration</size>")
+wall_prop("sign", "ez_se", E, w=3.6, h=0.5, y=3.0, text="<b>ADMINISTRATION WING</b>")
+for fx in (0.3, 0.7):
+    P("barrier", "ez_se", fx, 0.5, E, w=1.2)
+for fx, fz in ((0.15, 0.15), (0.15, 0.85), (0.85, 0.15), (0.85, 0.85), (0.4, 0.5), (0.5, 0.5), (0.6, 0.5)):
+    P("plant", "ez_garden", fx, fz, N)
+P("bench", "ez_garden", 0.5, 0.75, S, w=3.0)
+P("bench", "ez_garden", 0.5, 0.25, N, w=3.0)
+P("counter", "ez_range", 0.5, 0.7, N, w=14.0)
+for fx in (0.2, 0.4, 0.6, 0.8):
+    P("target", "ez_range", fx, 0.1, N)
+wall_prop("sign", "ez_range", S, w=4.0, h=0.5, y=2.8, text="<b>LIVE FIRE</b> - stay behind the counter")
+P("ammo", "ez_range", 0.1, 0.88, N)
+P("table", "ez_range", 0.6, 0.88, N, w=2.4, d=0.8)
+for k, g in enumerate(("pistol", "pistol", "rifle")):
+    x, z = at("ez_range", 0.6, 0.88)
+    prop("gun", x - 0.7 + 0.7 * k, z, N, item=g, ya=0.79)
+P("desk", "gate_a_rec", 0.5, 0.55, S, w=3.0, d=0.8, text="Visitor Reception")
+P("chair", "gate_a_rec", 0.5, 0.45, N)
+P("bench", "gate_a_rec", 0.25, 0.85, S, w=2.5)
+P("bench", "gate_a_rec", 0.75, 0.85, S, w=2.5)
+P("plant", "gate_a_rec", 0.9, 0.1, N)
+
+# Administration Wing: O5 Council, Communications, Surveillance, server room
+wall_prop("sign", "ez_adm_hall", N, w=3.0, h=0.45, y=3.0, text="<b>ADMINISTRATION WING</b>")
+P("desk", "ez_o5", 0.5, 0.8, S, w=2.6, d=0.9, text="O5 Council")
+P("chair", "ez_o5", 0.5, 0.87, S)
+P("table", "ez_o5", 0.5, 0.4, N, w=2.4, d=5.0)
+for fz in (0.25, 0.4, 0.55):
+    P("chair", "ez_o5", 0.33, fz, E)
+    P("chair", "ez_o5", 0.67, fz, W)
+P("shelf", "ez_o5", 0.15, 0.95, N)
+P("shelf", "ez_o5", 0.85, 0.95, N)
+P("plant", "ez_o5", 0.1, 0.08, N)
+wall_prop("sign", "ez_o5", E, w=3.0, h=0.5, y=2.5, text="<b>O5 COUNCIL</b>")
+for fz in (0.2, 0.45, 0.7):
+    P("desk", "ez_comms", 0.75, fz, E, w=1.4, d=0.7, text="Radio" if fz == 0.2 else "")
+    P("server", "ez_comms", 0.92, fz + 0.12, E)
+for fx in (0.25, 0.5, 0.75):
+    P("desk", "ez_surv", fx, 0.9, N, w=2.2, d=0.8, text="CCTV")
+    P("chair", "ez_surv", fx, 0.83, N)
+wall_prop("status", "ez_surv", N, w=4.0, h=1.6, y=1.6)
+for k in range(6):
+    P("server", "ez_server", 0.25, 0.15 + 0.11 * k, W)
+P("desk", "ez_server", 0.6, 0.9, N, w=1.6, d=0.7, text="Network")
+
+# Research Wing: two labs and the research office
+wall_prop("sign", "ez_rw", S, w=3.6, h=0.5, y=3.0, text="<b>RESEARCH WING</b>")
+for rid in ("ez_lab1", "ez_lab2"):
+    P("table", rid, 0.5, 0.5, N, w=3.0, d=1.2)
+    P("desk", rid, 0.65, 0.92, N, w=1.6, d=0.7, text="Analysis")
+    P("cabinet", rid, 0.12, 0.1, W)
+    P("cabinet", rid, 0.12, 0.17, W)
+    P("shelf", rid, 0.5, 0.05, S)
+wall_prop("sign", "ez_lab1", E, w=1.4, h=0.4, y=2.8, text="<b>LAB 1</b>")
+wall_prop("sign", "ez_lab2", E, w=1.4, h=0.4, y=2.8, text="<b>LAB 2</b>")
+P("desk", "ez_resoffice", 0.55, 0.75, S, w=2.0, d=0.8, text="Research Supervisor")
+P("chair", "ez_resoffice", 0.55, 0.85, S)
+P("cabinet", "ez_resoffice", 0.88, 0.2, E)
+P("plant", "ez_resoffice", 0.85, 0.92, N)
+
+# Light Containment: research corridor, test chambers, toilets
+BASE = FLOOR_Y["LCZ"]
+wall_prop("sign", "lcz_rs", W, w=3.6, h=0.5, y=3.0, text="<b>RESEARCH SECTOR</b>  <size=70%>Test Chambers - WC</size>")
+for rid in ("lcz_test1", "lcz_test2"):
+    P("barrier", rid, 0.5, 0.45, N, w=2.0)
+    P("crate", rid, 0.15, 0.08, N)
+    P("crate", rid, 0.85, 0.08, N)
+    P("crate", rid, 0.85, 0.92, N)
+P("desk", "lcz_test1", 0.25, 0.92, N, w=2.0, d=0.7, text="Test log")
+P("desk", "lcz_test2", 0.75, 0.08, S, w=2.0, d=0.7, text="Test log")
+wall_prop("sign", "lcz_test1", S, w=3.0, h=0.5, y=3.0, text="<b>TEST CHAMBER A</b>")
+wall_prop("sign", "lcz_test2", N, w=3.0, h=0.5, y=3.0, text="<b>TEST CHAMBER B</b>")
+for fz in (0.2, 0.45, 0.7):
+    P("locker", "lcz_wc", 0.88, fz, E)
+wall_prop("sign", "lcz_wc", S, w=1.2, h=0.4, y=2.6, text="<b>WC</b>")
+
+# Heavy Containment: elevator control, panic room, test room, security post
+BASE = FLOOR_Y["HCZ"]
+P("desk", "hcz_elev", 0.5, 0.15, S, w=2.4, d=0.8, text="Elevators A / B")
+P("chair", "hcz_elev", 0.5, 0.25, S)
+P("server", "hcz_elev", 0.15, 0.6, W)
+P("server", "hcz_elev", 0.15, 0.7, W)
+wall_prop("status", "hcz_elev", E, w=3.0, h=1.8, y=1.6)
+P("bed", "hcz_panic", 0.3, 0.3, N)
+P("locker", "hcz_panic", 0.85, 0.3, E)
+P("crate", "hcz_panic", 0.2, 0.85, N)
+P("shelf", "hcz_panic", 0.7, 0.1, S)
+wall_prop("sign", "hcz_panic", S, w=2.2, h=0.4, y=2.6, text="<b>PANIC ROOM</b>")
+P("barrier", "hcz_test", 0.5, 0.5, N, w=2.4)
+P("desk", "hcz_test", 0.2, 0.85, N, w=1.6, d=0.7, text="Test log")
+P("crate", "hcz_test", 0.9, 0.15, N)
+P("crate", "hcz_test", 0.82, 0.15, N)
+P("table", "hcz_post", 0.3, 0.2, S, w=2.4, d=0.8)
+for k, it in enumerate(("stungun", "stungun", "decoy")):
+    x, z = at("hcz_post", 0.3, 0.2)
+    prop("item", x - 0.7 + 0.7 * k, z, S, item=it, ya=R("hcz_post")["y"] + 0.79)
+P("table", "hcz_post", 0.7, 0.2, S, w=2.4, d=0.8)
+for k, g in enumerate(("pistol", "smg")):
+    x, z = at("hcz_post", 0.7, 0.2)
+    prop("gun", x - 0.4 + 0.8 * k, z, S, item=g, ya=R("hcz_post")["y"] + 0.79)
+P("ammo", "hcz_post", 0.9, 0.5, E)
+P("keypad", "hcz_post", 0.1, 0.85, W)
+wall_prop("status", "hcz_post", S, u=at("hcz_post", 0.5, 0)[0], w=3.2, h=1.6, y=1.8)
+wall_prop("sign", "hcz_post", W, w=3.0, h=0.5, y=3.0, text="<b>HCZ SECURITY POST</b>")
+
+# Class-D block: lobby, viewing room, stairs, courtyard, cell blocks, lounge, break rooms, armory, gym, shelter, dealers
+BASE = FLOOR_Y["PRISON"]
+P("pillar", "cdz_lobby", 0.3, 0.5, N, w=1.0, h=8.0)
+P("pillar", "cdz_lobby", 0.7, 0.5, N, w=1.0, h=8.0)
+wall_prop("sign", "cdz_lobby", W, w=9.0, h=1.2, y=6.4, text="<b>CLASS-D CONTAINMENT ZONE</b>")
+wall_prop("status", "cdz_lobby", W, w=4.0, h=2.6, y=2.2)
+P("bench", "cdz_lobby", 0.5, 0.2, N, w=4.0)
+P("bench", "cdz_lobby", 0.5, 0.8, S, w=4.0)
+P("plant", "cdz_lobby", 0.05, 0.1, N)
+P("plant", "cdz_lobby", 0.95, 0.9, N)
+# the stairs up to the CDC Viewing Room: a 2 m landing by the lobby door, rising east to the platform by the upper door
+st = R("cdz_stairs")
+run_ = UP * STAIR_RUN
+plat_ = (st["x1"] - st["x0"]) - 2.0 - run_
+_scz = (st["z0"] + st["z1"]) / 2
+prop("stairs", st["x0"] + 2.0, _scz, E, w=st["z1"] - st["z0"] - 0.45, d=run_, h=UP, ya=0.0)
+prop("platform", st["x1"] - plat_ / 2, _scz, E, w=plat_, d=st["z1"] - st["z0"] - 0.4, ya=UP)
+wall_prop("sign", "cdz_stairs", W, w=2.4, h=0.4, y=2.7, u=DP.z(935), text="CDC Viewing Room  >")
+P("console", "cdz_viewing", 0.3, 0.85, N, text="CELL BLOCK CONTROL", buttons=[
+    btn("Open all cells", "prison", "OpenCells"),
+    btn("Close all cells", "prison", "CloseCells"),
+])
+wall_prop("status", "cdz_viewing", E, w=4.0, h=2.0, y=1.0)
+P("bench", "cdz_viewing", 0.15, 0.5, E, w=4.0)
+P("desk", "cdz_viewing", 0.8, 0.2, S, w=1.6, d=0.8)
+P("chair", "cdz_viewing", 0.8, 0.3, S)
+wall_prop("sign", "cdz_viewing", N, w=4.0, h=0.5, y=2.7, text="<b>CDC VIEWING ROOM</b>")
+P("pillar", "cdz_court", 0.5, 0.5, N, w=1.2, h=7.0)
+for fx, fz, rot in ((0.25, 0.5, E), (0.75, 0.5, W), (0.5, 0.75, S), (0.5, 0.25, N)):
+    P("bench", "cdz_court", fx, fz, rot, w=3.0)
+for fx, fz in ((0.07, 0.07), (0.93, 0.93), (0.07, 0.93), (0.93, 0.07)):
+    P("plant", "cdz_court", fx, fz, N)
+wall_prop("sign", "cdz_court", E, w=3.0, h=0.5, y=2.9, u=at("cdz_cbw", 0, 0.5)[1], text="Cell Block A")
+wall_prop("sign", "cdz_court", S, w=3.0, h=0.5, y=2.9, u=at("cdz_cbe", 0.5, 0)[0], text="Cell Block B")
+wall_prop("sign", "cdz_cbw", E, w=4.0, h=0.5, y=3.4, text="CELL BLOCK A")
+wall_prop("sign", "cdz_cbe", S, w=4.0, h=0.5, y=3.4, text="CELL BLOCK B")
+for fx in (0.3, 0.7):
+    P("couch", "cdz_lounge", fx, 0.85, S, w=3.0)
+    P("table", "cdz_lounge", fx, 0.6, N, w=1.8, d=0.8)
+P("plant", "cdz_lounge", 0.95, 0.15, N)
+for rid in ("cdz_br1", "cdz_br2"):
+    P("table", rid, 0.5, 0.5, N, w=3.0, d=1.0)
+    P("bench", rid, 0.5, 0.32, N, w=3.0)
+    P("bench", rid, 0.5, 0.68, S, w=3.0)
+wall_prop("sign", "cdz_cdc_hall", W, w=3.6, h=0.4, y=2.6, text="CDC Armory Hallway  >>>")
+P("counter", "cdz_armory2", 0.5, 0.5, W, w=6.0)
+P("table", "cdz_armory2", 0.75, 0.2, N, w=1.6, d=0.8)
+for k in range(2):
+    x, z = at("cdz_armory2", 0.75, 0.2)
+    prop("item", x, z - 0.35 + 0.7 * k, E, item="stungun", ya=0.79)
+wall_prop("sign", "cdz_gym_gate", W, w=2.4, h=0.4, y=2.6, text="<b>GYM GATE</b>")
+for fx in (0.3, 0.7):
+    P("barrier", "cdz_gym_gate", fx, 0.5, E, w=1.2)
+for fx in (0.3, 0.7):
+    P("mat", "cdz_gym_s", fx, 0.5, N, w=2.0, d=4.0)
+P("bench", "cdz_gym_s", 0.5, 0.1, N, w=3.0)
+wall_prop("sign", "cdz_evac", E, w=3.2, h=0.5, y=2.8, text="EVACUATION SHELTER")
+for fz in (0.25, 0.5, 0.75):
+    P("bench", "cdz_evac", 0.15, fz, E, w=1.2)
+for fx, fz in ((0.8, 0.2), (0.8, 0.8), (0.65, 0.8)):
+    P("crate", "cdz_evac", fx, fz, N)
+wall_prop("sign", "cdz_items", N, w=3.0, h=0.5, y=2.7, text="Item Dealer")
+P("counter", "cdz_items", 0.55, 0.5, W, w=6.0)
+P("shelf", "cdz_items", 0.12, 0.65, W)
+P("shelf", "cdz_items", 0.12, 0.35, W)
+x_, z_ = at("cdz_items", 0.55, 0.5)
+prop("item", x_, z_ + 0.8, W, item="decoy", ya=1.12)
+prop("item", x_, z_ - 0.8, W, item="candy", ya=1.12)
+wall_prop("sign", "cdz_airlock", N, w=3.0, h=0.4, y=2.6, text="CLASS-E AIRLOCK  -  Level 3")
 BASE = 0.0
 
 # ------------------------------------------------------------------ props: the original chambers (console, plaque, procedure gear)
