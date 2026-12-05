@@ -655,6 +655,153 @@ public static class SCPWorldBuilder
             }
     }
 
+    /// <summary>A yellow hazard plate: a black warning triangle and, if given, a title and a red subtitle beside it.
+    /// The plate faces away from +z of <paramref name="t"/> (like signs: +z points into the wall).</summary>
+    static void HazardPlate(Transform t, Vector3 c, float size, string title, string sub)
+    {
+        var yellow = Unlit("HazardYellow", C(0.95f, 0.78f, 0.1f));
+        var black = Unlit("HazardBlack", C(0.05f, 0.05f, 0.05f));
+        Box("Plate", t, c, new Vector3(size, size, 0.02f), yellow, false);
+        float tri = size * 0.62f, cy = c.y - size * 0.06f;
+        Box("TriBase", t, new Vector3(c.x, cy - tri * 0.29f, c.z - 0.012f), new Vector3(tri, size * 0.07f, 0.005f), black, false);
+        for (int s2 = -1; s2 <= 1; s2 += 2)
+        {
+            var e = Box("TriSide", t, new Vector3(c.x + s2 * tri * 0.25f, cy + tri * 0.14f, c.z - 0.012f), new Vector3(tri, size * 0.07f, 0.005f), black, false);
+            e.transform.localRotation = Quaternion.Euler(0, 0, -s2 * 60f);
+        }
+        Box("TriMark", t, new Vector3(c.x, cy + tri * 0.02f, c.z - 0.013f), new Vector3(size * 0.06f, tri * 0.3f, 0.005f), black, false);
+        if (string.IsNullOrEmpty(title)) return;
+        var tx = Text("Title", t, new Vector3(c.x + size * 1.15f, c.y + size * 0.15f, c.z - 0.01f), new Vector2(size * 1.6f, size * 0.45f), 4f, "<b>" + title + "</b>");
+        tx.color = new Color(0.12f, 0.12f, 0.13f);
+        if (!string.IsNullOrEmpty(sub))
+        {
+            var st = Text("Class", t, new Vector3(c.x + size * 1.15f, c.y - size * 0.25f, c.z - 0.01f), new Vector2(size * 1.6f, size * 0.35f), 3f, "<b>" + sub + "</b>");
+            st.color = new Color(0.75f, 0.08f, 0.06f);
+        }
+        Box("LabelBack", t, new Vector3(c.x + size * 1.15f, c.y, c.z + 0.002f), new Vector3(size * 1.7f, size, 0.015f), Mat("LabelBack", C(0.82f, 0.82f, 0.8f), 0f), false);
+    }
+
+    /// <summary>Beside every SCP cell door, on the outside: "SCP-xxx" and its class next to a hazard sign.</summary>
+    static void CellLabel(Opening o)
+    {
+        var s = L.scps.FirstOrDefault(x => x.id == o.scp);
+        if (s == null || o.a < 0 || o.b < 0) return;
+        var cell = L.rooms.FirstOrDefault(r => r.id == s.room);
+        var ra = L.rooms[o.a]; var rb = L.rooms[o.b];
+        var outside = ra == cell ? rb : rb == cell ? ra : null;
+        if (outside == null) return;
+        float ox = (outside.x0 + outside.x1) / 2f, oz = (outside.z0 + outside.z1) / 2f;
+        // +z of the label points into the wall, i.e. away from the outside room
+        float yaw = o.axis == "x" ? (oz > o.z ? 180f : 0f) : (ox > o.x ? -90f : 90f);
+        var t = Place("SCP-" + s.id + " Label", env, o.x, o.y, o.z, yaw);
+        float size = 0.42f;
+        HazardPlate(t, new Vector3(-(o.width / 2f + 0.35f + size * 2.3f), 1.75f, -(WallT + 0.02f)), size, "SCP-" + s.id, (s.cls ?? "").ToUpperInvariant());
+    }
+
+    /// <summary>Heavy Containment's hallways, after the reference footage: a dark steel tunnel. Heavy portal frames with
+    /// cut corners every few metres, dark ribbed wall lining with an amber line, a dark ceiling with small lights,
+    /// a grated walkway down the middle, amber lamps over the doors at the ends and hazard plates by the side doors.</summary>
+    static void SteelTunnel(Transform t, Room r, float w, float d)
+    {
+        bool alongX = w >= d;
+        float len = alongX ? w : d, wid = alongX ? d : w;
+        float top = r.y + r.h;
+        string side = alongX ? "x" : "z", endAxis = alongX ? "z" : "x";
+        float dark = r.zone == "HCZ" ? 1f : r.zone == "SHCZ" ? 0.85f : 0.75f;
+        var frame = Mat(r.zone + "TunnelFrame", C(0.23f, 0.235f, 0.25f) * dark, 0f);
+        var flange = Mat(r.zone + "TunnelFlange", C(0.36f, 0.37f, 0.39f) * dark, 0f);
+        var lining = Mat(r.zone + "TunnelLining", C(0.3f, 0.3f, 0.31f) * dark, 0.55f, 0.3f);
+        var kick = Mat(r.zone + "TunnelKick", C(0.19f, 0.19f, 0.2f) * dark, 0f);
+        var amber = Unlit("TunnelAmber", C(0.85f, 0.55f, 0.12f));
+        var amberLine = Mat("TunnelAmberLine", C(0.62f, 0.45f, 0.14f), 0f);
+        Func<float, float, float, Vector3> P = (u, y, v) => alongX ? new Vector3(r.x0 + u, y, r.z0 + v) : new Vector3(r.x0 + v, y, r.z0 + u);
+        Func<float, float, float, Vector3> S = (su, sy, sv) => alongX ? new Vector3(su, sy, sv) : new Vector3(sv, sy, su);
+        float c = Mathf.Min(1.0f, (r.h - 3.0f) * 0.8f + 0.4f);              // the cut corners
+        float fy = top - c;
+
+        // a dark ceiling under the room's own
+        Box("TunnelCeiling", t, P(len / 2f, top - 0.01f, wid / 2f), S(len, 0.02f, wid), kick, false);
+
+        // the lining, bay by bay, left off where a door is
+        int nb = Mathf.Max(1, Mathf.RoundToInt(len / 3.2f));
+        float bay = len / nb;
+        for (int sd = 0; sd < 2; sd++)
+        {
+            float at = alongX ? (sd == 0 ? r.z0 : r.z1) : (sd == 0 ? r.x0 : r.x1);
+            var ops = WallOpenings(side, at, r);
+            float v = sd == 0 ? WallT + 0.035f : wid - WallT - 0.035f;
+            for (int i = 0; i < nb; i++)
+            {
+                float a0 = i * bay, a1 = a0 + bay, base0 = alongX ? r.x0 : r.z0;
+                if (ops.Any(o => o.x + o.y > base0 + a0 - 0.1f && o.x - o.y < base0 + a1 + 0.1f))
+                {
+                    // a door in this bay: just a hazard plate beside it
+                    var o = ops.First(o2 => o2.x + o2.y > base0 + a0 - 0.1f && o2.x - o2.y < base0 + a1 + 0.1f);
+                    float pu = o.x - base0 + (o.y + 0.55f) * (o.x - base0 + o.y + 0.9f < len ? 1f : -1f);
+                    var hp = Child(t, "Hazard");
+                    hp.position = P(pu, r.y + 1.65f, sd == 0 ? WallT : wid - WallT);
+                    hp.rotation = Quaternion.LookRotation(alongX ? new Vector3(0, 0, sd == 0 ? -1f : 1f) : new Vector3(sd == 0 ? -1f : 1f, 0, 0));
+                    HazardPlate(hp, new Vector3(0, 0, -0.03f), 0.38f, null, null);
+                    continue;
+                }
+                float hgt = fy - r.y;
+                Box("Lining", t, P((a0 + a1) / 2f, r.y + hgt / 2f, v), S(bay - 0.02f, hgt, 0.03f), lining, false);
+                Box("Kick", t, P((a0 + a1) / 2f, r.y + 0.3f, v + (sd == 0 ? 0.02f : -0.02f)), S(bay - 0.02f, 0.6f, 0.03f), kick, false);
+                Box("AmberLine", t, P((a0 + a1) / 2f, r.y + 1.95f, v + (sd == 0 ? 0.02f : -0.02f)), S(bay - 0.02f, 0.06f, 0.03f), amberLine, false);
+            }
+        }
+
+        // the portal frames
+        for (int i = 0; i <= nb; i++)
+        {
+            float u = Mathf.Clamp(i * bay, 0.2f, len - 0.2f);
+            for (int sd = 0; sd < 2; sd++)
+            {
+                float at = alongX ? (sd == 0 ? r.z0 : r.z1) : (sd == 0 ? r.x0 : r.x1);
+                float along = (alongX ? r.x0 : r.z0) + u;
+                float sgn = sd == 0 ? 1f : -1f, wv = sd == 0 ? WallT : wid - WallT;
+                bool door = WallOpenings(side, at, r).Any(o => Mathf.Abs(o.x - along) < o.y + 0.25f);
+                if (!door)
+                {
+                    Box("FramePost", t, P(u, r.y + (fy - r.y) / 2f, wv + sgn * 0.17f), S(0.42f, fy - r.y, 0.34f), frame);
+                    Box("FrameFlange", t, P(u, r.y + (fy - r.y) / 2f, wv + sgn * 0.35f), S(0.5f, fy - r.y, 0.04f), flange, false);
+                }
+                float cl = c * 1.414f, ang = Mathf.Atan2(c, sgn * c) * Mathf.Rad2Deg;
+                var ch = Box("FrameCorner", t, P(u, fy + c / 2f, wv + sgn * (c / 2f + 0.17f)), S(0.42f, 0.34f, cl + 0.2f), frame, false);
+                ch.transform.rotation = alongX ? Quaternion.Euler(-ang, 0, 0) : Quaternion.Euler(0, 0, ang);
+            }
+            float bw = wid - 2f * (WallT + c);
+            if (bw > 0.2f) Box("FrameBeam", t, P(u, top - 0.17f, wid / 2f), S(0.42f, 0.34f, bw + 0.3f), frame, false);
+        }
+
+        // small ceiling lights in every other bay, and a grated walkway down the middle
+        for (int i = 0; i < nb; i += 2)
+        {
+            float u = (i + 0.5f) * bay;
+            Box("LampHousing", t, P(u, top - 0.05f, wid / 2f), S(0.5f, 0.06f, 1.0f), kick, false);
+            Box("Lamp", t, P(u, top - 0.085f, wid / 2f), S(0.32f, 0.02f, 0.85f), lampMat, false);
+        }
+        float gw = Mathf.Min(2.6f, wid - 2.4f);
+        Box("Walkway", t, P(len / 2f, r.y + 0.012f, wid / 2f), S(len - 0.4f, 0.02f, gw), Mat("Grating", C(0.24f, 0.25f, 0.27f), 0.08f, 0.6f), false);
+        for (int e = -1; e <= 1; e += 2)
+            Box("WalkwayEdge", t, P(len / 2f, r.y + 0.018f, wid / 2f + e * (gw / 2f + 0.04f)), S(len - 0.4f, 0.03f, 0.08f), flange, false);
+
+        // amber lamps over the doors at each end
+        for (int e = 0; e < 2; e++)
+        {
+            float at = alongX ? (e == 0 ? r.x0 : r.x1) : (e == 0 ? r.z0 : r.z1);
+            float inward = e == 0 ? 1f : -1f;
+            foreach (var o in L.openings.Where(o => o.axis == endAxis && Mathf.Abs((endAxis == "x" ? o.z : o.x) - at) < 0.01f &&
+                                                   (endAxis == "x" ? o.x : o.z) > (alongX ? r.z0 : r.x0) && (endAxis == "x" ? o.x : o.z) < (alongX ? r.z1 : r.x1) &&
+                                                   o.y < r.y + r.h - 0.1f && o.y + o.height > r.y + 0.1f && o.kind != "window"))
+            {
+                float y = Mathf.Min(o.y + o.height + 0.3f, top - 0.3f);
+                var pos = alongX ? new Vector3(at + inward * (WallT + 0.05f), y, o.z) : new Vector3(o.x, y, at + inward * (WallT + 0.05f));
+                Box("DoorLamp", t, pos, alongX ? new Vector3(0.1f, 0.22f, 0.9f) : new Vector3(0.9f, 0.22f, 0.1f), amber, false);
+            }
+        }
+    }
+
     /// <summary>A white tree in a concrete planter (the cafes, after the reference footage).</summary>
     static void BuildTree(Transform t, Prop p)
     {
@@ -874,7 +1021,11 @@ public static class SCPWorldBuilder
         float len = alongX ? w : d, wid = alongX ? d : w;
         bool corridor = wid <= 8.5f && len >= 2.8f * wid;     // long and narrow (hallways, observation rooms)
         float top = r.y + r.h;
-        if (corridor && wid >= 4f && r.style != "CHECKPOINT") { VaultedCorridor(t, r, w, d); return; }
+        if (corridor && wid >= 4f && r.style != "CHECKPOINT")
+        {
+            if (r.zone == "HCZ" || r.zone == "SHCZ" || r.zone == "UHCZ") SteelTunnel(t, r, w, d); else VaultedCorridor(t, r, w, d);
+            return;
+        }
         if (!corridor && Mathf.Min(w, d) >= 11f && r.style != "CELL")
             WallPillars(t, r, w, d, NoiseMat(r.zone + "Pillar", StyleOf(r.zone).wall * 0.92f, 0f, 0f, 0.06f));
 
@@ -1157,6 +1308,7 @@ public static class SCPWorldBuilder
         {
             if (!cellDoorsByScp.TryGetValue(o.scp, out var list)) cellDoorsByScp[o.scp] = list = new List<SCPDoor>();
             list.Add(door);
+            CellLabel(o);
         }
     }
 

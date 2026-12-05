@@ -52,7 +52,11 @@ hallways are tall **arched tunnels**: a concrete barrel vault with ribs on pilas
 heavier portal arch at each end, a strip light along the crown, small lamps where the vault springs,
 yellow lines painted along both sides of the floor, big yellow arrows near the ends and yellow bollards
 beside every door. Big halls have square concrete pillars with diagonal braces up to ceiling beams.
-Elevator cars have grated metal floors and barred grilles over yellow panels, and over each lift door
+Heavy, Super Heavy and Ultra Heavy Containment's hallways are instead **dark steel tunnels**:
+heavy portal frames with cut corners every ~3 m, dark ribbed wall lining with an amber line, a dark
+ceiling with small lights, a grated walkway down the middle, amber lamps over the end doors and yellow
+hazard plates by the side doors (each zone a little darker than the one above). Every SCP cell door has a
+**hazard label** beside it: a warning triangle, "SCP-xxx" and its class in red. Elevator cars have grated metal floors and barred grilles over yellow panels, and over each lift door
 the zone's name is painted big on the wall ("SITE PHOENIX / LIGHT CONTAINMENT ZONE"). Both cafeterias
 (the Staff Cafe and the Class-D cafeteria) have a big **white tree** in a concrete planter and a tall
 gridded window wall. Doors are heavy grey X-braced double doors in steel frames, with
