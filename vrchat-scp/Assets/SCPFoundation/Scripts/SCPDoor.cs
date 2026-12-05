@@ -27,12 +27,45 @@ public class SCPDoor : UdonSharpBehaviour
     private bool _shown;
     private float _t;                 // 0 closed .. 1 open
     private int _lightState = -1;
+    private bool _ticking;
 
+    // No Update(): with ~240 doors, an Update on each (even one that returns at once) costs a lot in Udon.
+    // A door animates itself frame by frame only while it's moving, and its lights change only when its state
+    // (or the lockdown) does.
     void Start()
     {
         _t = isOpen ? 1f : 0f;
         _shown = isOpen;
         Apply();
+        RefreshLights();
+    }
+
+    private void Animate()
+    {
+        if (_ticking) return;
+        _ticking = true;
+        SendCustomEventDelayedFrames(nameof(_Tick), 1);
+    }
+
+    public void _Tick()
+    {
+        float target = isOpen ? 1f : 0f;
+        _t = Mathf.MoveTowards(_t, target, Time.deltaTime * speed);
+        Apply();
+        if (_t != target) SendCustomEventDelayedFrames(nameof(_Tick), 1);
+        else _ticking = false;
+    }
+
+    /// <summary>Reader lights: red closed, green open, orange locked down. Called when anything they show changes.</summary>
+    public void RefreshLights()
+    {
+        int ls = IsLocked() ? 2 : (isOpen ? 1 : 0);
+        if (ls == _lightState) return;
+        _lightState = ls;
+        Material m = ls == 2 ? lightLocked : (ls == 1 ? lightOpen : lightClosed);
+        if (lights != null)
+            for (int i = 0; i < lights.Length; i++)
+                if (lights[i] != null) lights[i].sharedMaterial = m;
     }
 
     public override void Interact() { Press(); }
@@ -108,28 +141,11 @@ public class SCPDoor : UdonSharpBehaviour
 
     private void OnStateChanged()
     {
+        RefreshLights();
+        Animate();
         if (_shown == isOpen) return;
         _shown = isOpen;
         if (sound != null) sound.Play();
-    }
-
-    void Update()
-    {
-        float target = isOpen ? 1f : 0f;
-        if (_t != target)
-        {
-            _t = Mathf.MoveTowards(_t, target, Time.deltaTime * speed);
-            Apply();
-        }
-        int ls = IsLocked() ? 2 : (isOpen ? 1 : 0);
-        if (ls != _lightState)
-        {
-            _lightState = ls;
-            Material m = ls == 2 ? lightLocked : (ls == 1 ? lightOpen : lightClosed);
-            if (lights != null)
-                for (int i = 0; i < lights.Length; i++)
-                    if (lights[i] != null) lights[i].sharedMaterial = m;
-        }
     }
 
     private void Apply()

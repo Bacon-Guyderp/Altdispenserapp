@@ -23,19 +23,20 @@ underneath, each one deeper:
 
 Floors are joined by **elevators**. Each checkpoint now opens into an elevator car (you still need the
 checkpoint's keycard level to get in from above); press the lit button on the car's back wall and
-everyone standing in it rides to the matching car on the other floor. Two lifts go down from the
-surface (Entrance Zone to LCZ, and Class-D zone to LCZ), and one each from LCZ to HCZ, HCZ to Super
-Heavy, and Super Heavy to Ultra Heavy. Breached SCPs ride the elevators too, so nothing is safe just
+everyone standing in it rides to the matching car on the other floor. Only one lift goes down from the
+surface: the Entrance Zone's, at Checkpoint A, down to LCZ. Then there's one each from LCZ to HCZ, HCZ to
+Super Heavy, and Super Heavy to Ultra Heavy. The Class-D block is on the surface too, joined to the
+Entrance Zone by a hallway. Breached SCPs ride the elevators too, so nothing is safe just
 because it's on another floor; SCP-106 doesn't bother with them and sinks straight through the floors.
 The floor plan image shows every floor's footprint on one sheet (they don't overlap except for the lift cars).
 
 | Zone | What's there |
 |---|---|
 | **Personnel Intake** (spawn) | Where everyone joins. Pick a role at one of the seven kiosks and you're taken to your post (see **Roles** below). |
-| **Entrance Zone** | Lobby with the personnel console, site status board, site map and credits, plus a hallway of **department offices**: Administration / Site Director, Research, Medical (respawn point), Ethics Committee, Security (with a Level 3 Armory), Mobile Task Force Command, Containment Engineering and Archives / RAISA. **South Wing** (door at the back of the lobby): two corridors with a server room, break room, staff cafe, Gate A reception and **Gate A**, a conference room, the **O5 Council office** (Level 5), communications and surveillance rooms, a garden, a staff gym, a **shooting range** (ammo crate, targets) and **Gate B**. The gates are sealed blast doors to the surface (scenery for now). |
+| **Entrance Zone** | Lobby with the personnel console, site status board, site map and credits, plus a hallway of **department offices**: Administration / Site Director, Research, Medical (respawn point), Ethics Committee, Security (with a Level 3 Armory), Mobile Task Force Command, Containment Engineering and Archives / RAISA. **South Wing** (door at the back of the lobby): two corridors with a server room, break room, staff cafe, Gate A reception and **Gate A**, a conference room, the **O5 Council office** (Level 5), communications and surveillance rooms, a garden, a staff gym, a **shooting range** (ammo crate, targets) and **Gate B**. The gates are sealed blast doors to the surface (scenery for now). At the east end of the South Corridor is the **Research Wing**: two research labs (Level 1) and the research office. The **Class-D Block Corridor** leaves the main hallway through a passage just before Checkpoint A (past Ethics) and runs to the Class-D Zone Gate. |
 | **Checkpoint A** | Level 1 gates into the elevator down to Light Containment (Sub-level 1). |
-| **Light Containment Zone** | SCP-173, SCP-999, SCP-131, SCP-049, SCP-914, SCP-500 and a storage room. The **LCZ East Wing** (an L-shaped corridor off the main hallway) holds 29 more Safe and Euclid SCPs. At its south end is the **Research Sector**: two research labs, two test chambers, toilets, an LCZ office and the LCZ generator room. |
-| **Class-D Containment Zone** | On the surface. Its Level 2 gate opens into an elevator down to the Light Containment corridor. An access hall between two break rooms (BR-1, BR-2) opens into a tall lobby. **Stairs** lead up to the **CDC Viewing Room**, which looks down on the lobby through a long window and holds the cell-block console. Also: the CDC Armory hallway and Level 3 armory (stun guns), a gym, an open courtyard with **Cell Blocks A and B** (12 barred cells) on either side, a lounge, a cafeteria, a blackmarket dealer, an evacuation shelter, an item dealer, and, behind a Level 3 airlock, the **Class-E cells** and **solitary confinement**. |
+| **Light Containment Zone** | SCP-173, SCP-999, SCP-131, SCP-049, SCP-914, SCP-500 and a storage room. The **LCZ East Wing** (an L-shaped corridor off the main hallway) holds 29 more Safe and Euclid SCPs. At its south end is the **Research Sector**: two test chambers, toilets and the LCZ generator room. |
+| **Class-D Containment Zone** | On the surface. Its Level 2 gate opens onto the Class-D Block Corridor, which leads to the Entrance Zone hallway (and from there Checkpoint A, the only way down). An access hall between two break rooms (BR-1, BR-2) opens into a tall lobby. **Stairs** lead up to the **CDC Viewing Room**, which looks down on the lobby through a long window and holds the cell-block console. Also: the CDC Armory hallway and Level 3 armory (stun guns), a gym, an open courtyard with **Cell Blocks A and B** (12 barred cells) on either side, a lounge, a cafeteria, a blackmarket dealer, an evacuation shelter, an item dealer, and, behind a Level 3 airlock, the **Class-E cells** and **solitary confinement**. |
 | **Checkpoint B** | Level 3 gates into the elevator down to Heavy Containment (Sub-level 2). |
 | **Heavy Containment Zone** | SCP-096, SCP-106, SCP-682 (in its acid vat) and SCP-939, plus a security post with gear and a weapons rack. The **HCZ East Wing** (Level 3 door) holds 9 more, mostly Keter, with fire extinguishers and stun guns at the far end. The **HCZ North Wing** (Level 3 door at the back of the security post) holds 10 of the most dangerous: every one of them hunts people. The **HCZ West Wing** (Level 3 door) is the facility side: the **Alpha Warhead** silo (Level 4), elevator control, a server room, generators, a panic room, storage, a test room and maintenance. |
 | **Checkpoint C** | Level 4 gates at the end of the HCZ North Wing, into the elevator down to Sub-level 3. |
@@ -295,6 +296,16 @@ No realtime lights or shadows: the `SCP/Surface` shader fakes the lighting, adds
 and wall-panel grid in world space, and uses fog for depth. All the level geometry is marked for
 static batching. The sounds are small synthesized clips (1 MB total), and there's one 1024×1536
 map texture. The downloaded SCP models are 2,700–12,000 triangles each.
+
+### Keeping it fast
+* **Build Facility** merges the level geometry into a few large meshes per area and material
+  (look for "Merged …" objects), which cuts draw calls by a lot.
+* Everything is marked occluder/occludee static. For a big boost, run
+  **SCP Foundation > Bake Occlusion Culling** once after building (it takes a minute or two) so
+  Unity stops drawing the rooms behind walls. Run it again after each rebuild.
+* The camera's far clip is 100 m (fog hides the edge).
+* Doors only run code while they open or close, and contained SCPs more than 40 m from you
+  update four times a second instead of every frame.
 
 ## Changing the facility
 

@@ -7,7 +7,8 @@ using VRC.Udon.Common.Interfaces;
 /// An elevator car between two floors. Pressing its panel sends everyone standing in the car
 /// to the matching car on the other floor, where they step out of the same door they came in by.
 /// </summary>
-[UdonBehaviourSyncMode(BehaviourSyncMode.None)]
+// NoVariableSync, not None: a behaviour with sync mode None can't receive network events, so Depart never arrived
+[UdonBehaviourSyncMode(BehaviourSyncMode.NoVariableSync)]
 public class SCPLift : UdonSharpBehaviour
 {
     public SCPLift dest;

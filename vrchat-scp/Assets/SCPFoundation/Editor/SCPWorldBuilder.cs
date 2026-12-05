@@ -140,6 +140,9 @@ public static class SCPWorldBuilder
         }
         finally { EditorUtility.ClearProgressBar(); }
 
+        EditorUtility.DisplayProgressBar("SCP Foundation", "Merging meshes", 0.95f);
+        try { CombineStatic(env); }
+        finally { EditorUtility.ClearProgressBar(); }
         MarkStatic(env);
         foreach (var b in root.GetComponentsInChildren<UdonSharpBehaviour>(true)) Sync(b);
         AssetDatabase.SaveAssets();
@@ -3829,7 +3832,7 @@ public static class SCPWorldBuilder
         camGo.transform.SetParent(root, false);
         var cam = camGo.AddComponent<Camera>();
         cam.nearClipPlane = 0.02f;
-        cam.farClipPlane = 220f;
+        cam.farClipPlane = 100f;     // the fog is solid by 90 m: nothing past it needs drawing
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = new Color(0.02f, 0.02f, 0.025f);
         cam.enabled = false;
@@ -3850,7 +3853,90 @@ public static class SCPWorldBuilder
     static void MarkStatic(Transform t)
     {
         foreach (var tr in t.GetComponentsInChildren<Transform>(true))
-            GameObjectUtility.SetStaticEditorFlags(tr.gameObject, StaticEditorFlags.BatchingStatic);
+            GameObjectUtility.SetStaticEditorFlags(tr.gameObject, StaticEditorFlags.BatchingStatic |
+                                                                  StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
+    }
+
+    /// <summary>
+    /// Performance: the building is made of tens of thousands of little boxes, each its own renderer, which is far too
+    /// many to cull and draw. Each room (and each other piece of the environment) gets its renderers merged into one
+    /// mesh per material. Colliders stay where they were; only the drawing moves into the merged meshes.
+    /// </summary>
+    static void CombineStatic(Transform envRoot)
+    {
+        int before = 0, after = 0;
+        foreach (Transform group in envRoot.Cast<Transform>().ToList())
+        {
+            var byMat = new Dictionary<Material, List<MeshFilter>>();
+            foreach (var mf in group.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mr = mf.GetComponent<MeshRenderer>();
+                if (mr == null || !mr.enabled || mf.sharedMesh == null || mr.sharedMaterials.Length != 1 || mr.sharedMaterial == null) continue;
+                if (mf.GetComponent<TMP_Text>() != null || mf.GetComponentInParent<UdonSharpBehaviour>() != null) continue;
+                if (!byMat.TryGetValue(mr.sharedMaterial, out var list)) byMat[mr.sharedMaterial] = list = new List<MeshFilter>();
+                list.Add(mf);
+            }
+            foreach (var kv in byMat)
+            {
+                var list = kv.Value;
+                before += list.Count;
+                if (list.Count < 2) { after += list.Count; continue; }
+                // chunks small enough for 16-bit indices (works everywhere, Quest included)
+                int start = 0;
+                while (start < list.Count)
+                {
+                    var ci = new List<CombineInstance>();
+                    int verts = 0, i = start;
+                    for (; i < list.Count; i++)
+                    {
+                        int v = list[i].sharedMesh.vertexCount;
+                        if (ci.Count > 0 && verts + v > 64000) break;
+                        verts += v;
+                        ci.Add(new CombineInstance { mesh = list[i].sharedMesh, subMeshIndex = 0, transform = group.worldToLocalMatrix * list[i].transform.localToWorldMatrix });
+                    }
+                    var mesh = new Mesh { name = group.name + " " + kv.Key.name };
+                    mesh.CombineMeshes(ci.ToArray(), true, true);
+                    var go = new GameObject("Merged " + kv.Key.name);
+                    go.transform.SetParent(group, false);
+                    go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    var r = go.AddComponent<MeshRenderer>();
+                    r.sharedMaterial = kv.Key;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    r.receiveShadows = false;
+                    r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                    r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                    after++;
+                    for (int k = start; k < i; k++)
+                    {
+                        var src = list[k].gameObject;
+                        Object.DestroyImmediate(src.GetComponent<MeshRenderer>());
+                        Object.DestroyImmediate(src.GetComponent<MeshFilter>());
+                        // nothing left on it (no collider, no children): remove it altogether
+                        if (src.transform.childCount == 0 && src.GetComponents<Component>().Length == 1) Object.DestroyImmediate(src);
+                    }
+                    start = i;
+                }
+            }
+        }
+        Debug.Log("SCP Foundation: merged " + before + " environment renderers into " + after + ".");
+    }
+
+    [MenuItem("SCP Foundation/Bake Occlusion Culling (optional, faster world)", priority = 20)]
+    static void BakeOcclusion()
+    {
+        if (GameObject.Find(RootName) == null)
+        {
+            EditorUtility.DisplayDialog("SCP Foundation", "Build the facility first (SCP Foundation > Build Facility).", "OK");
+            return;
+        }
+        if (!EditorUtility.DisplayDialog("SCP Foundation", "Bake occlusion culling? Unity then skips drawing whatever is behind walls and " +
+                                         "on other floors. It can take several minutes. Rebake after every rebuild of the facility.", "Bake", "Cancel")) return;
+        StaticOcclusionCulling.smallestOccluder = 2f;
+        StaticOcclusionCulling.smallestHole = 0.25f;
+        StaticOcclusionCulling.backfaceThreshold = 100f;
+        StaticOcclusionCulling.Compute();
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene());
+        EditorUtility.DisplayDialog("SCP Foundation", "Occlusion culling is baked. Save the scene before you upload.", "OK");
     }
 
     // ------------------------------------------------------------------ UdonSharp glue (reflection keeps this working across U# versions)

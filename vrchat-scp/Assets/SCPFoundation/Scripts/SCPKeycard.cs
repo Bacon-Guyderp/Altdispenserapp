@@ -26,7 +26,8 @@ public class SCPKeycard : UdonSharpBehaviour
         Refresh();
     }
 
-    void Update()
+    // no Update(): the level only changes here or over the network
+    public override void OnDeserialization()
     {
         if (_shown != level) Refresh();
     }

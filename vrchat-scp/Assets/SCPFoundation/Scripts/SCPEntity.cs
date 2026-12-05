@@ -517,6 +517,8 @@ public class SCPEntity : UdonSharpBehaviour
 
     // ------------------------------------------------------------------ per frame
 
+    private float _nextFarTick;
+
     void Update()
     {
         if (!_init) return;
@@ -524,6 +526,27 @@ public class SCPEntity : UdonSharpBehaviour
         {
             _fxOn = state != STUNNED;
             if (_fxOn) fx.Play(); else fx.Stop();
+        }
+        // far away and still contained: nobody can see it, so tick it a few times a second and don't animate it
+        VRCPlayerApi lpv = Networking.LocalPlayer;
+        if (state == CONTAINED && !roused && lpv != null && (lpv.GetPosition() - transform.position).sqrMagnitude > 1600f)
+        {
+            if (Networking.IsOwner(gameObject) && Time.time > _nextFarTick)
+            {
+                _nextFarTick = Time.time + 0.25f;
+                OwnerTick();
+                netPos = transform.position;
+                netYaw = transform.eulerAngles.y;
+            }
+            _lastPos = transform.position;
+            _heardSeq = mimicSeq;
+            if (Time.time > _nextLabel || _shownState != state)
+            {
+                _nextLabel = Time.time + 1f;
+                _shownState = state;
+                UpdateLabels();
+            }
+            return;
         }
         if (Networking.IsOwner(gameObject))
         {

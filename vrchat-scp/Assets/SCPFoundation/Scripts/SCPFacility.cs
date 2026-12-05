@@ -60,6 +60,18 @@ public class SCPFacility : UdonSharpBehaviour
     {
         if (announceSeq != _shownSeq) ShowAnnouncement();
         RefreshBoards();
+        if (lockdown != _shownLockdown) RefreshDoorLights();
+    }
+
+    private bool _shownLockdown;
+
+    /// <summary>The checkpoint readers turn orange in a lockdown (doors don't poll for it every frame).</summary>
+    private void RefreshDoorLights()
+    {
+        _shownLockdown = lockdown;
+        if (doors == null) return;
+        for (int i = 0; i < doors.Length; i++)
+            if (doors[i] != null && doors[i].kind == SCPDoor.KIND_CHECKPOINT) doors[i].RefreshLights();
     }
 
     private void ShowAnnouncement()
@@ -95,6 +107,7 @@ public class SCPFacility : UdonSharpBehaviour
         if (lockdown && doors != null)
             for (int i = 0; i < doors.Length; i++)
                 if (doors[i] != null && doors[i].kind == SCPDoor.KIND_CHECKPOINT) doors[i].SetOpen(false);
+        RefreshDoorLights();
         Announce(lockdown ? "<color=#ff3030>FACILITY LOCKDOWN</color>: all checkpoints are sealed. Level 5 keycards only."
                           : "Lockdown lifted. Checkpoints are open to normal clearance again.");
     }

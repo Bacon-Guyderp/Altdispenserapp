@@ -77,7 +77,7 @@ opening(0, 14, "arch", width=4)
 offices_w = [("admin", "Administration / Site Director", 14, 22, 3),
              ("research", "Research Department", 22, 30, 0),
              ("medical", "Medical Department", 30, 38, 0),
-             ("ethics", "Ethics Committee", 38, 46, 0)]
+             ("ethics", "Ethics Committee", 38, 42.5, 0)]     # north of it: the passage to the Class-D block
 offices_e = [("security", "Security Department", 14, 22, 0),
              ("mtf", "Mobile Task Force Command", 22, 30, 0),
              ("engineering", "Containment Engineering", 30, 38, 0),
@@ -137,8 +137,6 @@ opening(8, 79, "window", width=2.4)
 room("lcz_storage", "LCZ Storage", "LCZ", 2, 82, 10, 90)
 opening(2, 86, "door", level=1, name="Storage")
 
-room("prison_hall_link", "Class-D Zone Corridor", "LCZ", -52, 86, -2, 90, h=3.4)
-opening(-2, 88, "arch", width=4)
 
 room("lcz_checkpoint", "Checkpoint LCZ / HCZ", "LCZ", -4, 96, 4, 102, h=3.6, style="CHECKPOINT")
 opening(0, 96, "checkpoint", width=2.4, level=3, name="Checkpoint B")
@@ -249,31 +247,19 @@ prop("ammo", 19, -24, N)
 
 # ------------------------------------------------------------------ Light Containment: Research Sector (south end of the east wing)
 
-room("lcz_rs", "LCZ Research Corridor", "LCZ", 48, 4, 90, 8, h=3.6)
+room("lcz_rs", "LCZ Research Corridor", "LCZ", 64, 4, 90, 8, h=3.6)   # the labs and office moved up to the Entrance Zone
 opening(66, 8, "arch", width=4)
-room("lcz_lab1", "Research Lab 1", "LCZ", 50, -14, 58, 4, h=3.4)
-opening(54, 4, "door", level=1, name="Lab 1")
-room("lcz_lab2", "Research Lab 2", "LCZ", 58, -14, 66, 4, h=3.4)
-opening(62, 4, "door", level=1, name="Lab 2")
 room("lcz_test1", "Test Chamber A", "LCZ", 66, -14, 76, 4, h=4.0)
 opening(71, 4, "door", width=2.0, level=2, name="Test Chamber A")
 room("lcz_test2", "Test Chamber B", "LCZ", 76, -14, 84, 4, h=4.0)
 opening(80, 4, "door", width=2.0, level=2, name="Test Chamber B")
 room("lcz_wc", "Toilets", "LCZ", 84, -14, 90, 4, h=3.2)
 opening(87, 4, "door", name="Toilets")
-room("lcz_office", "LCZ Office", "LCZ", 48, 8, 55, 18, h=3.2, style="OFFICE")
-opening(51.5, 8, "door", name="LCZ Office")
 room("lcz_gen", "LCZ Generator Room", "LCZ", 78, 8, 90, 18, h=4.0)
 opening(84, 8, "door", width=2.0, level=2, name="Generators")
 
-for x, txt in ((54, "LAB 1"), (62, "LAB 2"), (71, "TEST CHAMBER A"), (80, "TEST CHAMBER B"), (87, "WC")):
+for x, txt in ((71, "TEST CHAMBER A"), (80, "TEST CHAMBER B"), (87, "WC")):
     prop("sign", x, 4.05, S, w=2.4 if len(txt) > 6 else 1.2, h=0.4, y=2.85, text="<b>" + txt + "</b>")
-for x0 in (50, 58):
-    prop("table", x0 + 4, -5, N, w=3.0, d=1.2)
-    prop("desk", x0 + 2, 1.5, S, w=1.6, d=0.7, text="Analysis")
-    prop("cabinet", x0 + 1, -13, N)
-    prop("cabinet", x0 + 7, -13, N)
-    prop("shelf", x0 + 4, -13.5, N)
 for x0, x1 in ((66, 76), (76, 84)):
     prop("barrier", (x0 + x1) / 2, -6, N, w=2.0)
     prop("crate", x0 + 1.2, -12.5, N)
@@ -281,12 +267,9 @@ for x0, x1 in ((66, 76), (76, 84)):
 prop("desk", 71, 2, S, w=2.0, d=0.7, text="Test log")
 for z in (-11, -6, -1):
     prop("locker", 89.4, z, W)
-prop("desk", 51.5, 15.5, N, w=2.0, d=0.8, text="LCZ Supervisor")
-prop("chair", 51.5, 14.5, N)
-prop("cabinet", 54, 16.8, N)
 for x in (81, 87):
     prop("generator", x, 13, N)
-for x in (52, 76, 88):
+for x in (76, 88):
     prop("barrier", x, 7.0, N, w=1.2)
 
 # ------------------------------------------------------------------ Heavy Containment: west facility (Alpha Warhead, servers, generators)
@@ -1751,7 +1734,6 @@ def mprop(type_, px, py, rot=0, **kw):
     return prop(type_, mx(px), mz(py), rot, **kw)
 
 
-prop("sign", -48.15, 86.3, S, w=4.6, h=0.5, y=3.05, text="CLASS-D CONTAINMENT ZONE  -  Level 2")
 mprop("sign", 478.5, 92.5, N, w=2.6, h=0.4, y=3.1, text="Access Hall")
 mprop("sign", 424.5, 92.5, N, w=1.6, h=0.4, y=2.9, text="<b>BR-1</b>")
 mprop("sign", 532.5, 92.5, N, w=1.6, h=0.4, y=2.9, text="<b>BR-2</b>")
@@ -1771,10 +1753,12 @@ mprop("plant", 340, 285, N)
 mprop("plant", 618, 285, N)
 
 # Stairs up to the CDC Viewing Room (the landing is at the top, along the north wall)
-mprop("stairs", 321, 137, N, w=2.8, d=6.0, h=UPPER)
+# the stairs up to the CDC Viewing Room: a 1 m landing at the foot (they used to start against the wall, boxed in by
+# the wall and the railing, so nobody could get on them), rising north to the platform by the upper door
+mprop("stairs", 321, 127, N, w=2.8, d=5.0, h=UPPER)
 mprop("platform", 342.5, 67, N, w=7.1, d=2.0, y=UPPER)
 mprop("railing", 356.5, 77, N, w=4.3, y=UPPER)
-mprop("railing", 335.3, 107, W, w=6.0, y=0.0, h=UPPER)          # along the open side of the steps, rising north
+mprop("railing", 335.3, 102, W, w=5.0, y=0.0, h=UPPER)        # along the open side of the steps, rising north
 mprop("sign", 356, 137.5, N, w=2.4, h=0.4, y=2.7, text="CDC Viewing Room  ^")
 mprop("sign", 250, 137.5, N, w=4.0, h=0.4, y=2.6, text="CDC Armory Hallway      CDCVR  >>>")
 
@@ -1961,6 +1945,52 @@ for r in rooms:
         r["x0"], r["x1"] = stretch(r["x0"], X_BANDS), stretch(r["x1"], X_BANDS)
         r["z0"], r["z1"] = stretch(r["z0"], Z_BANDS), stretch(r["z1"], Z_BANDS)
         STICK = saved
+
+# ------------------------------------------------------------------ top-floor links (laid out on the finished, double-wide plan)
+# The Entrance Zone is the only way down: one lift at Checkpoint A to Light Containment. The Class-D block joins
+# the Entrance Zone by a hallway on the same floor, and the research labs and offices are all up here too.
+
+# Class-D block <-> Entrance Zone: out of the Class-D Zone Gate, east, south, then a passage past Ethics into the hallway
+room("prison_hall_link", "Class-D Zone Corridor", "EZ", -56, 86, -28, 94, h=4.4)
+room("ez_dlink_n", "Class-D Block Corridor", "EZ", -36, 52, -28, 86, h=4.4)
+opening(-32, 86, "arch", width=6)
+room("ez_dlink_m", "Class-D Block Corridor", "EZ", -36, 46, -12, 52, h=4.4)
+opening(-32, 52, "arch", width=6)
+room("ez_dlink_e", "Class-D Block Passage", "EZ", -18, 42.5, -6, 46, h=4.4)
+opening(-15, 46, "arch", width=4)
+opening(-6, 44.25, "arch", width=3)
+prop("sign", -48.15, 86.3, S, w=4.6, h=0.5, y=3.05, text="CLASS-D CONTAINMENT ZONE  -  Level 2")
+prop("sign", -28.3, 90, E, w=4.6, h=0.5, y=3.05, text="<b>ENTRANCE ZONE</b>  -  south")
+prop("sign", -6.3, 44.25, W, w=3.6, h=0.5, y=2.95, text="<b>CLASS-D BLOCK</b>")
+prop("sign", -17.7, 44.25, W, w=3.6, h=0.5, y=2.95, text="<b>CLASS-D BLOCK</b>  -  north")
+for z in (60, 70, 80):
+    prop("barrier", -29.0, z, W, w=1.2)
+
+# the Research Wing, off the east end of the South Corridor (the labs and office that used to be in Light Containment)
+room("ez_rw", "Research Wing", "EZ", 48, -22, 54, 8, h=4.4)
+opening(48, -8, "arch", width=6)
+room("ez_lab1", "Research Lab 1", "EZ", 54, -22, 64, -7, h=3.4, style="OFFICE")
+opening(54, -14.5, "door", level=1, name="Lab 1")
+room("ez_lab2", "Research Lab 2", "EZ", 54, -7, 64, 8, h=3.4, style="OFFICE")
+opening(54, 0.5, "door", level=1, name="Lab 2")
+room("ez_resoffice", "Research Office", "EZ", 48, 8, 55, 18, h=3.2, style="OFFICE")
+opening(51.5, 8, "door", name="Research Office")
+prop("sign", 48.3, -8, E, w=3.6, h=0.5, y=3.0, text="<b>RESEARCH WING</b>")
+for z, txt in ((-14.5, "LAB 1"), (0.5, "LAB 2")):
+    prop("sign", 53.7, z, E, w=1.2, h=0.4, y=2.85, text="<b>" + txt + "</b>")
+prop("sign", 51.5, 7.7, N, w=2.6, h=0.4, y=2.85, text="Research Office")
+for z0, z1 in ((-22, -7), (-7, 8)):
+    cz = (z0 + z1) / 2
+    prop("table", 59, cz, N, w=3.0, d=1.2)
+    prop("desk", 61, z1 - 0.8, S, w=1.6, d=0.7, text="Analysis")
+    prop("cabinet", 63.4, z0 + 1.5, W)
+    prop("cabinet", 63.4, z0 + 2.5, W)
+    prop("shelf", 59, z0 + 0.5, N)
+prop("desk", 51.5, 15.5, N, w=2.0, d=0.8, text="Research Supervisor")
+prop("chair", 51.5, 14.5, N)
+prop("cabinet", 54, 16.8, N)
+for z in (-18, 2):
+    prop("barrier", 49.0, z, E, w=1.2)
 
 # ------------------------------------------------------------------ wall-mounted props sit on the wall's surface
 
