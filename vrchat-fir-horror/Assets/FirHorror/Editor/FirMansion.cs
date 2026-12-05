@@ -1256,7 +1256,9 @@ public static partial class FirCheckBuilder
         else report.Add("problem: there's no foyer, so nothing counts the secret rooms");
         pendingSecrets.Clear(); pendingTally.Clear();
 
-        // static batching for everything no script moves
+        // no static batching: it copies every static mesh's vertices into combined meshes saved with the world, which
+        // for tens of thousands of room props is a large share of the download. Only the room you're in (and the
+        // corridor) is awake and drawn, and the materials use GPU instancing, so the draw calls stay low without it.
         var dyn = new HashSet<Transform>();
         foreach (var b in root.GetComponentsInChildren<UdonSharpBehaviour>(true))
         {
@@ -1275,8 +1277,8 @@ public static partial class FirCheckBuilder
         {
             bool moving = false;
             for (var t = r.transform; t != null; t = t.parent) if (dyn.Contains(t)) { moving = true; break; }
-            if (moving) { GameObjectUtility.SetStaticEditorFlags(r.gameObject, (StaticEditorFlags)0); kept++; }
-            else { GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic); made++; }
+            GameObjectUtility.SetStaticEditorFlags(r.gameObject, (StaticEditorFlags)0);
+            if (moving) kept++; else made++;
         }
 
         // the culler: every room sleeps (its skeletons, gags, furniture, puzzle, game and secret door) unless you're in it,
@@ -1330,7 +1332,7 @@ public static partial class FirCheckBuilder
         cu.parts = byArea.Select(kv => kv.Value).ToArray(); cu.partArea = byArea.Select(kv => kv.Key).ToArray(); cu.areaFirst = first;
         cu.ax0 = ax0; cu.az0 = az0; cu.ax1 = ax1; cu.az1 = az1; cu.ay0 = ay0; cu.ay1 = ay1;
         cu.interval = 0.25f;
-        report.Add("Optimised: " + made + " meshes static-batched (" + kept + " moving ones left dynamic); each of the " + areas + " rooms sleeps unless you're in it or passing it (" + byArea.Count + " switchable groups)");
+        report.Add("Optimised: " + (made + kept) + " meshes, none static-batched (it would add their vertices to the download), " + made + " that never move; each of the " + areas + " rooms sleeps unless you're in it or passing it (" + byArea.Count + " switchable groups)");
     }
 }
 #endif

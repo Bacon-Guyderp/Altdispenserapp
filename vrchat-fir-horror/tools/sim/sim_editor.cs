@@ -30,7 +30,7 @@ namespace UnityEditor {
   public static class Selection { public static GameObject activeGameObject; }
   public static class EditorGUIUtility { public static void PingObject(UnityEngine.Object o) {} }
   [Flags] public enum StaticEditorFlags { ContributeGI = 1, OccluderStatic = 2, BatchingStatic = 4, NavigationStatic = 8, OccludeeStatic = 16 }
-  public static class GameObjectUtility { public static void SetStaticEditorFlags(GameObject g, StaticEditorFlags f) {} }
+  public static class GameObjectUtility { public static readonly System.Collections.Generic.HashSet<GameObject> Batched = new System.Collections.Generic.HashSet<GameObject>(); public static void SetStaticEditorFlags(GameObject g, StaticEditorFlags f) { if ((f & StaticEditorFlags.BatchingStatic) != 0) Batched.Add(g); else Batched.Remove(g); } }
   public static class EditorApplication { public delegate void CallbackFunction(); public static CallbackFunction delayCall; public static bool isPlayingOrWillChangePlaymode; }
   public static class EditorPrefs { public static bool GetBool(string k) { return false; } public static void SetBool(string k, bool v) {} public static void DeleteKey(string k) {} }
   public class EditorBuildSettingsScene { public EditorBuildSettingsScene(string p, bool e) {} public string path; }
@@ -60,8 +60,8 @@ namespace UnityEngine {
   public class Shader : Object { public static Shader Find(string n) { return new Shader { name = n }; } }
   public class Texture : Object { public int width, height; public TextureWrapMode wrapMode; public FilterMode filterMode; public int anisoLevel; }
   public class Texture2D : Texture { public Texture2D(int w, int h, TextureFormat f, bool mip, bool lin) { width = w; height = h; } public Texture2D(int w, int h) { width = w; height = h; } public bool LoadImage(byte[] b) { return true; } public Color32[] GetPixels32() { return new Color32[0]; } public void SetPixels32(Color32[] c) { } public void Apply(bool a, bool b) { } }
-  public struct Color32 { }
-  public enum TextureFormat { RGBA32, RGB24, DXT1, DXT5, ASTC_6x6 }
+  public struct Color32 { public byte r, g, b, a; public Color32(byte r, byte g, byte b, byte a) { this.r = r; this.g = g; this.b = b; this.a = a; } }
+  public enum TextureFormat { RGBA32, RGB24, DXT1, DXT5, ASTC_6x6, ASTC_8x8 }
   public enum TextureWrapMode { Repeat, Clamp }
   public enum FilterMode { Point, Bilinear, Trilinear }
   public enum TextureCompressionQuality { Fast, Normal, Best }

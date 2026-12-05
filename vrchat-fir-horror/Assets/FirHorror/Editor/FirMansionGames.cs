@@ -70,7 +70,8 @@ public static partial class FirCheckBuilder
     static string GameFor(MRoom r)
     {
         string g;
-        if (MGames.TryGetValue(r.title, out g)) { Use(g); MakeDesign(r, g); return g; }
+        // the room's own game, unless every different version of that kind is taken (then it's chosen like any other room)
+        if (MGames.TryGetValue(r.title, out g) && (MGameFixed.ContainsKey(r.title) || !DesignFull(g))) { Use(g); MakeDesign(r, g); return g; }
         var text = " " + r.title + " " + r.sub.ToUpperInvariant() + " ";   // what the room is about (not its furnishing style)
         var options = new List<string>();
         foreach (var rule in MGameRules)
@@ -186,6 +187,7 @@ public static partial class FirCheckBuilder
                 }
             }
         }
+        if (d.p == null) throw new Exception("Rattlebone Manor: no unused " + d.kind + " game left for " + r.title);
         d.sig = Sig(d.kind, d.p);
         mDesignSigs.Add(d.sig);
         var tags = new List<string>();

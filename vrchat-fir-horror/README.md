@@ -163,16 +163,17 @@ Rattlebone Manor is built to run on Quest as well as PC:
 * **Room-by-room sleeping:** each of the 569 rooms sleeps unless you're in it, or passing it in the corridor. That
   means its skeletons, gags, furniture, puzzle, game and secret door are switched off, so standing in a room only
   that room is drawn and about 25 scripts run.
-* **Smaller voices on Quest:** there are about 5,800 voice lines (eight and a half hours). They're recorded with the
-  silence trimmed off, and on Quest they import as telephone-quality speech (8 kHz, Vorbis quality 0.1: about 63 MB in
-  all) where PC gets 16 kHz. That alone still left the Android build at 132 MB, over VRChat's 100 MB limit, so the
-  Quest upload keeps only the hosts' lines (about 30% of the speech): while building for Android,
-  `Editor/FirQuestVoices.cs` takes the gags' lines and the extra skeletons' lines off their sound sources in the copy
-  of the scene that's uploaded, so those clips aren't in the Quest download. The gags still move and show their text,
-  the saved scene and the PC upload keep every line, and nothing needs rebuilding. `FirQuestVoices.QuestKeeps` chooses
-  what Quest keeps (h: hosts, x0/x1: the extra skeletons, g0/g1: gags).
-* **No realtime lights or shadows.** Fullbright materials with GPU instancing, ASTC textures on Android, static
-  batching for everything that doesn't move, and a 220 m draw distance.
+* **Smaller voices on Quest:** there are about 5,800 voice lines (eight and a half hours), all of them on PC and on
+  Quest. They're recorded with the silence trimmed off, and on Quest they import as telephone-quality speech (8 kHz,
+  Vorbis quality 0.1) where PC gets 16 kHz.
+* **No static batching.** It used to be on for the 65,872 props that never move, which copied about 11.8 million
+  vertices into the upload and pushed the Android build to 132 MB. Only the room you're in (and the corridor) is awake
+  and drawn, and the materials use GPU instancing, so the draw calls stay low without it.
+* **Smaller textures on Quest:** half size (512 px) and ASTC 8x8, about a ninth of the PC textures' bytes. Switching
+  the build platform re-bakes them in place (`Editor/FirPlatformTextures.cs`), so an Android upload never carries the
+  PC textures.
+* **No realtime lights or shadows.** Fullbright materials with GPU instancing, ASTC textures on Android, and a 220 m
+  draw distance.
 * **Synced balls and pins never sleep,** so their sync is never lost.
 
 To upload for Quest, switch the build target to Android (File > Build Settings) and upload the same scene again.

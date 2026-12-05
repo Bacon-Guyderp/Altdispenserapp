@@ -2014,7 +2014,9 @@ public static partial class FirCheckBuilder
         var ta = AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "/Data/textures_baked.txt");
         if (ta == null) { report.Add("problem: Data/textures_baked.txt is missing"); return 0; }
         bool android = EditorUserBuildSettings.activeBuildTarget == BuildTarget.Android;
-        var fmt = android ? TextureFormat.ASTC_6x6 : TextureFormat.DXT1;
+        // Quest: half size (512) and ASTC 8x8, about an eighth of PC's bytes; the textures tile across small rooms, so
+        // it hardly shows, and it keeps the Android download small
+        var fmt = android ? TextureFormat.ASTC_8x8 : TextureFormat.DXT1;
         int n = 0;
         foreach (var raw in ta.text.Split('\n'))
         {
@@ -2028,8 +2030,11 @@ public static partial class FirCheckBuilder
             catch (FormatException) { report.Add("problem: texture " + name + " has bad data"); continue; }
             var decoded = new Texture2D(2, 2, TextureFormat.RGBA32, false, false);
             if (!decoded.LoadImage(png)) { report.Add("problem: texture " + name + " couldn't be decoded"); Object.DestroyImmediate(decoded); continue; }
-            var tex = new Texture2D(decoded.width, decoded.height, TextureFormat.RGBA32, true, false) { name = name };
-            tex.SetPixels32(decoded.GetPixels32());
+            int tw = decoded.width, th = decoded.height;
+            var px = decoded.GetPixels32();
+            while (android && tw > 512 && th > 512 && tw % 2 == 0 && th % 2 == 0) { px = HalfSize(px, tw, th); tw /= 2; th /= 2; }
+            var tex = new Texture2D(tw, th, TextureFormat.RGBA32, true, false) { name = name };
+            tex.SetPixels32(px);
             tex.Apply(true, false);
             Object.DestroyImmediate(decoded);
             tex.wrapMode = f[1] == "clamp" ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
@@ -2052,8 +2057,22 @@ public static partial class FirCheckBuilder
             n++;
         }
         AssetDatabase.SaveAssets();
-        Debug.Log("Fir Warning: baked " + n + " textures (" + (android ? "ASTC 6x6, Android" : "DXT1, PC") + ")");
+        Debug.Log("Fir Warning: baked " + n + " textures (" + (android ? "512 px, ASTC 8x8, Android" : "DXT1, PC") + ")");
         return n;
+    }
+
+    /// <summary>The picture at half the width and height, each pixel the average of four.</summary>
+    static Color32[] HalfSize(Color32[] px, int w, int h)
+    {
+        int hw = w / 2, hh = h / 2;
+        var o = new Color32[hw * hh];
+        for (int y = 0; y < hh; y++)
+            for (int x = 0; x < hw; x++)
+            {
+                Color32 a = px[(2 * y) * w + 2 * x], b = px[(2 * y) * w + 2 * x + 1], c = px[(2 * y + 1) * w + 2 * x], d = px[(2 * y + 1) * w + 2 * x + 1];
+                o[y * hw + x] = new Color32((byte)((a.r + b.r + c.r + d.r + 2) / 4), (byte)((a.g + b.g + c.g + d.g + 2) / 4), (byte)((a.b + b.b + c.b + d.b + 2) / 4), (byte)((a.a + b.a + c.a + d.a + 2) / 4));
+            }
+        return o;
     }
 
     static Material FontMaterial()
