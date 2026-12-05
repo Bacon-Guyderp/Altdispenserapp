@@ -180,7 +180,7 @@ public static class SCPWorldBuilder
         if (mats.TryGetValue(name, out var cached)) return cached;
         var m = MakeMat(name, Surface, c);
         if (m.HasProperty("_Grid")) m.SetFloat("_Grid", 0f);
-        if (m.HasProperty("_GridStrength")) m.SetFloat("_GridStrength", 0.35f);
+        if (m.HasProperty("_GridStrength")) m.SetFloat("_GridStrength", 0.2f);
         if (m.HasProperty("_Panel")) m.SetFloat("_Panel", panel);
         if (m.HasProperty("_Noise")) m.SetFloat("_Noise", 0.05f);
         mats[name] = m;
@@ -246,7 +246,7 @@ public static class SCPWorldBuilder
     static Style Concrete(float wall, float floor, Color tint)
     {
         return new Style { wall = new Color(wall * tint.r, wall * tint.g, wall * tint.b), floor = C(floor, floor + 0.01f, floor + 0.02f),
-                           ceil = C(0.84f, 0.84f, 0.85f), floorGrid = 0.6f, wallGrid = 0f, panel = 2.6f, ceilGrid = 1.5f };
+                           ceil = C(0.84f, 0.84f, 0.85f), floorGrid = 0.6f, wallGrid = 0f, panel = 0.8f, ceilGrid = 1.5f };
     }
 
     /// <summary>Everywhere except the Class-D zone, the pocket dimension and SCP-1499-1 gets the concrete look and ceiling details.</summary>
@@ -416,7 +416,7 @@ public static class SCPWorldBuilder
             float big = Mathf.Min(w, d) >= 6.5f && r.h >= 3.3f ? 1f : 0f;
             floorMat = r.style == "GYM" ? Mat(r.style + "Floor", st.floor, st.floorGrid, 0.3f) : NoiseMat("IndFloor", C(0.3f, 0.3f, 0.31f), 3f, 0.12f, 0.09f);
             ceilMat = big > 0f ? Mat("IndCeilingOpen", C(0.17f, 0.17f, 0.18f), 0f) : Mat("IndCeiling", C(0.46f, 0.46f, 0.47f), 1.2f, 0.25f);
-            wallMat = WallMat(r.style == "DCELL" ? "IndCellWall" : "IndWall", r.style == "DCELL" ? C(0.5f, 0.5f, 0.5f) : C(0.6f, 0.6f, 0.61f), 3.2f);
+            wallMat = WallMat(r.style == "DCELL" ? "IndCellBlock" : "IndBlock", r.style == "DCELL" ? C(0.5f, 0.5f, 0.5f) : C(0.6f, 0.6f, 0.61f), 0.8f);
         }
         else
         {
@@ -504,6 +504,16 @@ public static class SCPWorldBuilder
                 Box("Pillar", t, c + Vector3.up * (r.h / 2f), new Vector3(0.7f, r.h, 0.7f), concrete);
                 Box("PillarBase", t, c + Vector3.up * 0.25f, new Vector3(0.92f, 0.5f, 0.92f), concrete, false);
                 Box("PillarCap", t, c + Vector3.up * (r.h - 0.15f), new Vector3(0.86f, 0.3f, 0.86f), concrete, false);
+                // a diagonal brace from the pillar up to the ceiling beam
+                float top = r.y + r.h, bv = side == 0 ? 1f : -1f, dv = 1.2f, dy = Mathf.Min(1.3f, r.h * 0.3f);
+                float ang = Mathf.Atan2(dy, dv * bv) * Mathf.Rad2Deg, bl = Mathf.Sqrt(dv * dv + dy * dy);
+                var bpos = alongX ? new Vector3(r.x0 + u, top - 0.5f - dy / 2f, r.z0 + v + bv * (0.35f + dv / 2f))
+                                  : new Vector3(r.x0 + v + bv * (0.35f + dv / 2f), top - 0.5f - dy / 2f, r.z0 + u);
+                var brace = Box("PillarBrace", t, bpos, alongX ? new Vector3(0.3f, 0.22f, bl) : new Vector3(bl, 0.22f, 0.3f), concrete, false);
+                brace.transform.rotation = alongX ? Quaternion.Euler(-ang, 0, 0) : Quaternion.Euler(0, 0, ang);
+                if (side == 0)
+                    Box("Beam", t, alongX ? new Vector3(r.x0 + u, top - 0.25f, r.z0 + wid / 2f) : new Vector3(r.x0 + wid / 2f, top - 0.25f, r.z0 + u),
+                        alongX ? new Vector3(0.4f, 0.5f, wid) : new Vector3(wid, 0.5f, 0.4f), concrete, false);
                 pillars.Add(c);
             }
         }
@@ -536,8 +546,9 @@ public static class SCPWorldBuilder
         float top = r.y + r.h;
         string side = alongX ? "x" : "z";
         float doors = OpeningTop(r, side, alongX ? r.z0 : r.x0, alongX ? r.z1 : r.x1);
-        float spring = Mathf.Max(top - 1.3f, doors + 0.12f);
-        float rise = top - 0.03f - spring;
+        float span0 = wid - 2f * WallT;
+        float rise = Mathf.Min(span0 / 2f - 0.05f, top - 0.03f - Mathf.Max(doors + 0.15f, r.y + 2.2f));
+        float spring = top - 0.03f - rise;
         var vaultMat = NoiseMat(r.zone + "Vault", StyleOf(r.zone).wall * 0.97f, 0f, 0f, 0.05f);
         var ribMat = NoiseMat(r.zone + "Rib", StyleOf(r.zone).wall * 0.86f, 0f, 0f, 0.05f);
         var wallLamp = Unlit("WallLamp", C(1f, 0.98f, 0.92f));
@@ -569,7 +580,12 @@ public static class SCPWorldBuilder
                 float ov = Mathf.Sin(am) * 0.06f, oy = Mathf.Cos(am) * 0.06f;
                 Box("Vault", t, P(len / 2f, (y0 + y1) / 2f + oy, (v0 + v1) / 2f + ov), S(len, 0.12f, chord), vaultMat, false).transform.rotation = rot;
                 foreach (float u in ribs)
-                    Box("Rib", t, P(u, (y0 + y1) / 2f - oy, (v0 + v1) / 2f - ov), S(0.32f, 0.14f, chord), ribMat, false).transform.rotation = rot;
+                {
+                    bool end = u < 0.5f || u > len - 0.5f;          // the portal arches at each end are heavier
+                    float rt = end ? 0.32f : 0.14f, rd = end ? 0.7f : 0.32f;
+                    float uu = end ? (u < 0.5f ? rd / 2f : len - rd / 2f) : u;
+                    Box("Rib", t, P(uu, (y0 + y1) / 2f - Mathf.Cos(am) * (rt / 2f), (v0 + v1) / 2f - Mathf.Sin(am) * (rt / 2f)), S(rd, rt, chord), ribMat, false).transform.rotation = rot;
+                }
             }
         }
         // a strip light along the crown, and lamps at the springing line
@@ -586,6 +602,45 @@ public static class SCPWorldBuilder
                 Box("WallLamp", t, lc, new Vector3(0.14f, 0.08f, 0.14f), wallLamp, false);
             }
         }
+        // yellow lines painted along both sides, arrows near the ends, and bollards beside every side door
+        var yellow = Mat("FloorPaintYellow", C(0.8f, 0.63f, 0.12f), 0f);
+        float fy = r.y + 0.004f;
+        if (wid >= 6f)
+        {
+            for (int sd = 0; sd < 2; sd++)
+                Box("FloorLine", t, P(len / 2f, fy, sd == 0 ? 1.1f : wid - 1.1f), S(Mathf.Max(0.5f, len - 1.6f), 0.008f, 0.12f), yellow, false);
+            if (len >= 9f)
+                for (int e = 0; e < 2; e++)
+                {
+                    float dir = e == 0 ? -1f : 1f;                                    // pointing out of each end
+                    float u = e == 0 ? 3.0f : len - 3.0f, v = e == 0 ? wid * 0.32f : wid * 0.68f;
+                    Box("Arrow", t, P(u - dir * 0.4f, fy, v), S(1.6f, 0.008f, 0.32f), yellow, false);
+                    for (int hd = -1; hd <= 1; hd += 2)
+                    {
+                        var head = Box("ArrowHead", t, P(u + dir * 0.55f - dir * 0.32f, fy + 0.001f, v + hd * 0.3f), S(0.95f, 0.008f, 0.26f), yellow, false);
+                        float a = (alongX ? 1f : -1f) * dir * hd * 38f;
+                        head.transform.rotation = Quaternion.Euler(0, a, 0);
+                    }
+                }
+        }
+        var bollard = Mat("Bollard", C(0.85f, 0.68f, 0.1f), 0f);
+        var bollardBand = Mat("BollardBand", C(0.1f, 0.1f, 0.1f), 0f);
+        for (int sd = 0; sd < 2; sd++)
+        {
+            float at = alongX ? (sd == 0 ? r.z0 : r.z1) : (sd == 0 ? r.x0 : r.x1);
+            float v = sd == 0 ? WallT + 0.45f : wid - WallT - 0.45f;
+            foreach (var o in WallOpenings(side, at, r))
+                for (int e = -1; e <= 1; e += 2)
+                {
+                    float u = o.x + e * (o.y + 0.35f) - (alongX ? r.x0 : r.z0);
+                    if (u < 0.4f || u > len - 0.4f) continue;
+                    var c = P(u, r.y, v);
+                    if (PropIn(r, c.x - 0.3f, c.x + 0.3f, c.z - 0.3f, c.z + 0.3f)) continue;
+                    Prim(PrimitiveType.Cylinder, "Bollard", t, c + Vector3.up * 0.45f, new Vector3(0.24f, 0.45f, 0.24f), bollard, true);
+                    Prim(PrimitiveType.Cylinder, "BollardBand", t, c + Vector3.up * 0.72f, new Vector3(0.245f, 0.05f, 0.245f), bollardBand, false);
+                }
+        }
+
         // pilasters under the ribs, where the wall is clear
         foreach (float u in ribs)
             for (int sd = 0; sd < 2; sd++)
@@ -962,10 +1017,11 @@ public static class SCPWorldBuilder
             }
             else if (Modern(r) && y1 > r.y + 0.5f)
             {
-                // a dark skirting, then the zone's colour as a thick band and a thin line above it
-                Band(parent, axis, mid, len, ti, r.y + 0.04f, 0.08f, Mat("Skirting", C(0.25f, 0.25f, 0.26f)));
-                Band(parent, axis, mid, len, ti, r.y + 0.2f, 0.2f, trim);
-                Band(parent, axis, mid, len, ti, r.y + 0.37f, 0.05f, trim);
+                // a darker lower band of wall (painted block), the zone's colour as a thin line on top, and a skirting
+                float dado = Mathf.Min(1.1f, y1 - r.y - 0.1f);
+                Band(parent, axis, mid, len, ti, r.y + dado / 2f, dado, WallMat(r.style + "Dado", StyleOf(r.style).wall * 0.68f, 0.8f));
+                Band(parent, axis, mid, len, ti + inward * 0.005f, r.y + dado + 0.035f, 0.07f, trim);
+                Band(parent, axis, mid, len, ti + inward * 0.005f, r.y + 0.05f, 0.1f, Mat("Skirting", C(0.22f, 0.22f, 0.23f)));
             }
             else Band(parent, axis, mid, len, ti, r.y + 0.12f, 0.24f, trim);     // coloured zone stripe along the bottom of the wall
         }
@@ -1988,6 +2044,11 @@ public static class SCPWorldBuilder
             case "keypad": BuildKeypad(t, p); break;
             case "lift": BuildLift(t, p); break;
             case "tree": BuildTree(t, p); break;
+            case "paint":
+                // big lettering painted straight onto the wall
+                t.position = new Vector3(p.x, p.y, p.z);
+                Text("Paint", t, new Vector3(0, 0, -0.004f), new Vector2(p.w, p.h), 14f, "<color=#3c3c3e>" + p.text + "</color>");
+                break;
             case "windowwall": BuildWindowWall(t, p); break;
             case "keycard": BuildKeycard(t, p); break;
             case "item": BuildItem(t, p.item, p.y, p); break;
@@ -2551,8 +2612,20 @@ public static class SCPWorldBuilder
         lift.ding = Audio(t.gameObject, "beep", 0.6f, 10f);
         var steel = Mat("LiftSteel", C(0.62f, 0.64f, 0.66f), 0.5f, 0.2f);
         var dark = Mat("KeypadBody", C(0.16f, 0.17f, 0.19f));
+        var grillYellow = Mat("LiftYellow", C(0.72f, 0.58f, 0.16f), 0f);
+        var bars = Mat("LiftBars", C(0.28f, 0.29f, 0.31f), 0f);
+        Box("Grating", t, new Vector3(0, 0.012f, 0), new Vector3(width - 0.1f, 0.02f, depth - 0.1f), Mat("Grating", C(0.24f, 0.25f, 0.27f), 0.08f, 0.6f), false);
         for (int side = -1; side <= 1; side += 2)
-            Box("Rail", t, new Vector3(side * (width / 2f - 0.06f), 1.0f, 0), new Vector3(0.05f, 0.05f, depth - 0.4f), steel, false);
+        {
+            // yellow backing behind a grille of bars, on both side walls
+            float wx = side * (width / 2f - 0.03f);
+            Box("Backing", t, new Vector3(wx, car.h / 2f, 0), new Vector3(0.02f, car.h - 0.1f, depth - 0.2f), grillYellow, false);
+            int nbars = Mathf.Max(2, Mathf.RoundToInt((depth - 0.3f) / 0.22f));
+            for (int b2 = 0; b2 <= nbars; b2++)
+                Box("Bar", t, new Vector3(wx - side * 0.07f, car.h / 2f, -depth / 2f + 0.15f + (depth - 0.3f) * b2 / nbars), new Vector3(0.04f, car.h - 0.1f, 0.04f), bars, false);
+            for (int h2 = 0; h2 < 3; h2++)
+                Box("Rail", t, new Vector3(wx - side * 0.09f, 0.4f + h2 * (car.h - 0.8f) / 2f, 0), new Vector3(0.05f, 0.07f, depth - 0.2f), bars, false);
+        }
         Box("Light Strip", t, new Vector3(0, car.h - 0.04f, 0), new Vector3(width * 0.6f, 0.03f, 0.2f), Unlit("LiftLight", C(1f, 0.97f, 0.88f)), false);
         // the panel, on the back wall, facing the door
         float back = -depth / 2f + 0.05f;

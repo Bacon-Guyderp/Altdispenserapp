@@ -45,13 +45,17 @@ The floor plan image shows every floor's footprint on one sheet (they don't over
 | **Pocket dimension** | Where SCP-106 takes its victims. |
 | **SCP-1499-1** | Where SCP-1499's gas mask takes you: a dark plain with huge black buildings and tall figures. |
 
-**The look.** All hallways are 8 m wide. Everything outside the Class-D zone is grey panelled concrete with a two-line coloured stripe
-near the floor in the zone's colour (green: Entrance, yellow: Light, red: Heavy, bright red: Super Heavy,
-purple: Ultra Heavy) and tiled floors. The main hallways are **arched tunnels**: a concrete barrel vault
-with ribs every few metres standing on pilasters, a strip light along the crown and small lamps where the
-vault springs (it rises above the tallest door in the hallway). Big halls have square concrete pillars
-along their long walls, and other rooms have fluorescent light fittings. Both cafeterias (the Staff Cafe
-and the Class-D cafeteria) have a big **white tree** in a concrete planter and a tall gridded window wall. Doors are heavy grey X-braced double doors in steel frames, with
+**The look** (after the Site Phoenix reference footage). All hallways are 8 m wide. Walls everywhere are
+concrete block, two-tone: a darker painted lower band with a thin line in the zone's colour on top of it
+(green: Entrance, yellow: Light, red: Heavy, bright red: Super Heavy, purple: Ultra Heavy). The main
+hallways are tall **arched tunnels**: a concrete barrel vault with ribs on pilasters every few metres and a
+heavier portal arch at each end, a strip light along the crown, small lamps where the vault springs,
+yellow lines painted along both sides of the floor, big yellow arrows near the ends and yellow bollards
+beside every door. Big halls have square concrete pillars with diagonal braces up to ceiling beams.
+Elevator cars have grated metal floors and barred grilles over yellow panels, and over each lift door
+the zone's name is painted big on the wall ("SITE PHOENIX / LIGHT CONTAINMENT ZONE"). Both cafeterias
+(the Staff Cafe and the Class-D cafeteria) have a big **white tree** in a concrete planter and a tall
+gridded window wall. Doors are heavy grey X-braced double doors in steel frames, with
 keycard readers either side; concrete barriers sit along corridors and in test rooms.
 
 The **Class-D zone** is a grey industrial block. The big halls (the lobby and the courtyard) have an open,

@@ -8,7 +8,7 @@ Shader "SCP/Surface"
         _Color ("Color", Color) = (1,1,1,1)
         _Grid ("Grid size (m, 0 = none)", Float) = 1
         _GridStrength ("Grid darkness", Range(0,1)) = 0.25
-        _Panel ("Wall panel width (m, 0 = use grid)", Float) = 0
+        _Panel ("Concrete block length (m, 0 = use grid)", Float) = 0
         _Noise ("Concrete mottling", Range(0,0.2)) = 0
         _Levels ("Floor heights (the site has several floors)", Vector) = (0,0,0,0)
         _Level4 ("Fifth floor height", Float) = 0
@@ -72,12 +72,15 @@ Shader "SCP/Surface"
                 float g = 1.0;
                 if (_Panel > 0.001 && abs(n.y) < 0.5)
                 {
-                    // tall wall panels: vertical seams, plus one horizontal seam near the top
+                    // concrete block walls: courses of blocks _Panel long, every other course offset by half a block
                     float u = abs(n.x) > 0.5 ? i.wpos.z : i.wpos.x;
-                    float fu = abs(frac(u / _Panel + 0.5) - 0.5) * _Panel;
-                    float fv = abs(hy - 2.9);
-                    float edge = max(1.0 - saturate(fu / 0.025), 1.0 - saturate(fv / 0.02));
-                    g = 1.0 - edge * _GridStrength;
+                    float course = 0.4;
+                    float row = floor(hy / course);
+                    float fv = abs(frac(hy / course + 0.5) - 0.5) * course;
+                    float bu = u / _Panel + 0.5 * fmod(abs(row), 2.0);
+                    float fu = abs(frac(bu + 0.5) - 0.5) * _Panel;
+                    float edge = max(1.0 - saturate(fu / 0.012), 1.0 - saturate(fv / 0.012));
+                    g = (1.0 - edge * _GridStrength) * (1.0 - 0.035 * hash(float3(floor(bu), row, 3.1)));
                 }
                 else if (_Grid > 0.001)
                 {

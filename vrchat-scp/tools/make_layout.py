@@ -1959,6 +1959,12 @@ prop("windowwall", -42.1, 30.0, E, w=18.0, h=3.0, y=1.0)
 TOP_ZONES = ("EZ", "PRISON") + FAR
 SUBLEVELS = ("LCZ", "HCZ", "SHCZ", "UHCZ")
 SUBLEVEL_NAME = {"LCZ": "Sub-level 1", "HCZ": "Sub-level 2", "SHCZ": "Sub-level 3", "UHCZ": "Sub-level 4"}
+# the main hallways are tall arched tunnels (the builder vaults them): give them the headroom
+MODERN = ("EZ", "INTAKE", "LCZ", "HCZ", "SHCZ", "UHCZ")
+for r in rooms:
+    w_, d_ = r["x1"] - r["x0"], r["z1"] - r["z0"]
+    if r["zone"] in MODERN and r["y"] < 0.5 and min(w_, d_) >= 4 and max(w_, d_) >= 2.8 * min(w_, d_) and r.get("style") != "CHECKPOINT":
+        r["h"] = max(r["h"], 5.4 if min(w_, d_) >= 7 else 4.4)
 FLOOR_Y = {z: 0.0 for z in TOP_ZONES}
 _y = 0.0
 for z in SUBLEVELS:
@@ -2034,6 +2040,19 @@ for o, rs in zip(openings, open_rooms):
             no["level"] = 0
         new_openings.append(no)
         pair.append((lid, (x0 + x1) / 2, (z0 + z1) / 2, face, y, here, there))
+        # the zone's name painted big on the wall over the lift door, on the room side
+        zname_ = {"EZ": "ENTRANCE ZONE", "PRISON": "CLASS-D CONTAINMENT ZONE", "LCZ": "LIGHT CONTAINMENT ZONE",
+                  "HCZ": "HEAVY CONTAINMENT ZONE", "SHCZ": "SUPER HEAVY CONTAINMENT ZONE", "UHCZ": "ULTRA HEAVY CONTAINMENT ZONE"}[here["zone"]]
+        top_ = y + o.get("height", 2.4) + 0.25
+        room_h = here["h"]
+        if room_h - (top_ - y) >= 0.9:
+            ph = min(1.3, room_h - (top_ - y) - 0.15)
+            if abs(o["z"] - here["z0"]) < 1e-6 or abs(o["z"] - here["z1"]) < 1e-6:
+                prop("paint", o["x"], round(o["z"] - sgn * 0.21, 3), N if sgn > 0 else S, w=7.0, h=ph, y=round(top_ + ph / 2, 3),
+                     text=f"SITE PHOENIX\n<size=45%>{zname_}</size>")
+            else:
+                prop("paint", round(o["x"] - sgn * 0.21, 3), o["z"], E if sgn > 0 else W, w=7.0, h=ph, y=round(top_ + ph / 2, 3),
+                     text=f"SITE PHOENIX\n<size=45%>{zname_}</size>")
     lift_pairs.append(pair)
 openings[:] = new_openings
 for r in rooms:
