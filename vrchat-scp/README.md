@@ -56,7 +56,11 @@ Heavy, Super Heavy and Ultra Heavy Containment's hallways are instead **dark ste
 heavy portal frames with cut corners every ~3 m, dark ribbed wall lining with an amber line, a dark
 ceiling with small lights, a grated walkway down the middle, amber lamps over the end doors and yellow
 hazard plates by the side doors (each zone a little darker than the one above). Every SCP cell door has a
-**hazard label** beside it: a warning triangle, "SCP-xxx" and its class in red. Elevator cars have grated metal floors and barred grilles over yellow panels, and over each lift door
+**hazard label** beside it: a warning triangle, "SCP-xxx" and its class in red. Checkpoints close with white riveted **blast gates** in steel frames. Hallways have some
+clutter against the walls (pallets of sandbags, stacks of green and blue transit cases) and red pipes
+running up the walls; crates everywhere are those transit cases. HCZ Storage and Maintenance have
+**chain-link pens** with gates, and the Entrance Zone break room doubles as the **locker room** (grey
+lockers down both walls, benches, a red-tinted window strip). Elevator cars have grated metal floors and barred grilles over yellow panels, and over each lift door
 the zone's name is painted big on the wall ("SITE PHOENIX / LIGHT CONTAINMENT ZONE"). Both cafeterias
 (the Staff Cafe and the Class-D cafeteria) have a big **white tree** in a concrete planter and a tall
 gridded window wall. Doors are heavy grey X-braced double doors in steel frames, with

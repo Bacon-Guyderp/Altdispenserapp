@@ -123,7 +123,7 @@ public static class SCPWorldBuilder
             EditorUtility.DisplayProgressBar("SCP Foundation", "Systems", 0.1f);
             BuildSystems();
             EditorUtility.DisplayProgressBar("SCP Foundation", "Rooms", 0.2f);
-            foreach (var r in L.rooms) BuildRoom(r);
+            foreach (var r in L.rooms) { BuildRoom(r); DressRoom(r); }
             EditorUtility.DisplayProgressBar("SCP Foundation", "Doors", 0.4f);
             foreach (var o in L.openings) BuildOpening(o);
             EditorUtility.DisplayProgressBar("SCP Foundation", "SCPs", 0.55f);
@@ -641,6 +641,8 @@ public static class SCPWorldBuilder
                 }
         }
 
+        HallClutter(t, r, spring - 0.1f, len / nr);
+
         // pilasters under the ribs, where the wall is clear
         foreach (float u in ribs)
             for (int sd = 0; sd < 2; sd++)
@@ -786,6 +788,8 @@ public static class SCPWorldBuilder
         for (int e = -1; e <= 1; e += 2)
             Box("WalkwayEdge", t, P(len / 2f, r.y + 0.018f, wid / 2f + e * (gw / 2f + 0.04f)), S(len - 0.4f, 0.03f, 0.08f), flange, false);
 
+        HallClutter(t, r, fy, bay);
+
         // amber lamps over the doors at each end
         for (int e = 0; e < 2; e++)
         {
@@ -798,6 +802,210 @@ public static class SCPWorldBuilder
                 float y = Mathf.Min(o.y + o.height + 0.3f, top - 0.3f);
                 var pos = alongX ? new Vector3(at + inward * (WallT + 0.05f), y, o.z) : new Vector3(o.x, y, at + inward * (WallT + 0.05f));
                 Box("DoorLamp", t, pos, alongX ? new Vector3(0.1f, 0.22f, 0.9f) : new Vector3(0.9f, 0.22f, 0.1f), amber, false);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ dressing (after the reference footage)
+
+    /// <summary>A transit case: a ribbed body, a darker lid band, corner guards and latches. size = footprint x height x depth.</summary>
+    static void Case(Transform t, Vector3 c, Vector3 size, bool green, bool collider)
+    {
+        var body = Mat(green ? "CaseGreen" : "CaseBlue", green ? C(0.2f, 0.36f, 0.24f) : C(0.2f, 0.26f, 0.36f), 0f);
+        var trim = Mat(green ? "CaseGreenTrim" : "CaseBlueTrim", green ? C(0.13f, 0.24f, 0.16f) : C(0.13f, 0.17f, 0.25f), 0f);
+        var metal = Mat("CaseLatch", C(0.55f, 0.56f, 0.58f), 0f);
+        Box("Case", t, c + Vector3.up * (size.y / 2f), size, body, collider);
+        Box("Lid", t, c + Vector3.up * (size.y - 0.07f), new Vector3(size.x + 0.02f, 0.1f, size.z + 0.02f), trim, false);
+        Box("Rib", t, c + Vector3.up * (size.y * 0.45f), new Vector3(size.x + 0.03f, 0.06f, size.z + 0.03f), trim, false);
+        for (int i = -1; i <= 1; i += 2)
+            for (int k = -1; k <= 1; k += 2)
+                Box("Corner", t, c + new Vector3(i * (size.x / 2f - 0.03f), size.y / 2f, k * (size.z / 2f - 0.03f)), new Vector3(0.08f, size.y + 0.02f, 0.08f), trim, false);
+        for (int i = -1; i <= 1; i += 2)
+            Box("Latch", t, c + new Vector3(i * size.x * 0.25f, size.y - 0.18f, size.z / 2f + 0.015f), new Vector3(0.12f, 0.1f, 0.03f), metal, false);
+    }
+
+    static void Pallet(Transform t, Vector3 c, float w, float d)
+    {
+        var wood = Mat("Pallet", C(0.52f, 0.42f, 0.3f), 0f);
+        for (int i = 0; i < 3; i++)
+            Box("Stringer", t, c + new Vector3(-w / 2f + 0.05f + (w - 0.1f) * i / 2f, 0.05f, 0), new Vector3(0.09f, 0.1f, d), wood, false);
+        int nb = Mathf.Max(3, Mathf.RoundToInt(d / 0.16f));
+        for (int k = 0; k < nb; k++)
+            Box("Board", t, c + new Vector3(0, 0.12f, -d / 2f + 0.05f + (d - 0.1f) * k / (nb - 1)), new Vector3(w, 0.025f, 0.1f), wood, false);
+        Box("PalletSolid", t, c + Vector3.up * 0.07f, new Vector3(w, 0.14f, d), wood, true).GetComponent<Renderer>().enabled = false;
+    }
+
+    static void Sandbags(Transform t, Vector3 c, float w, int rows)
+    {
+        var bag = Mat("Sandbag", C(0.6f, 0.55f, 0.43f), 0f);
+        int per = Mathf.Max(1, Mathf.RoundToInt(w / 0.55f));
+        for (int r = 0; r < rows; r++)
+            for (int i = 0; i < per - (r % 2); i++)
+            {
+                float x = -w / 2f + 0.28f + i * 0.55f + (r % 2) * 0.27f;
+                Prim(PrimitiveType.Sphere, "Sandbag", t, c + new Vector3(x, 0.08f + r * 0.15f, 0), new Vector3(0.56f, 0.17f, 0.38f), bag, false);
+            }
+        Box("SandbagsSolid", t, c + Vector3.up * (rows * 0.075f + 0.02f), new Vector3(w, rows * 0.15f + 0.04f, 0.4f), bag, true).GetComponent<Renderer>().enabled = false;
+    }
+
+    /// <summary>A run of chain-link fence on steel posts from a to b (axis-aligned), with an optional gate gap
+    /// [gap0, gap1] measured along the run. The panels block walking.</summary>
+    static void FenceRun(Transform t, Vector3 a, Vector3 b, float h, float gap0 = -1f, float gap1 = -1f)
+    {
+        var fence = FenceMat();
+        var post = Mat("IndSteelPale", C(0.52f, 0.53f, 0.55f), 0f);
+        bool alongX = Mathf.Abs(b.x - a.x) > Mathf.Abs(b.z - a.z);
+        float len = alongX ? Mathf.Abs(b.x - a.x) : Mathf.Abs(b.z - a.z);
+        Vector3 dir = (b - a).normalized;
+        var cuts = new List<Vector2>();
+        if (gap0 >= 0f && gap1 > gap0) { cuts.Add(new Vector2(0f, gap0)); cuts.Add(new Vector2(gap1, len)); }
+        else cuts.Add(new Vector2(0f, len));
+        foreach (var seg in cuts)
+        {
+            float sl = seg.y - seg.x;
+            if (sl < 0.2f) continue;
+            var mid = a + dir * ((seg.x + seg.y) / 2f);
+            var panel = Box("ChainLink", t, mid + Vector3.up * (0.05f + h / 2f), alongX ? new Vector3(sl, h, 0.01f) : new Vector3(0.01f, h, sl), fence, false);
+            var col = panel.AddComponent<BoxCollider>();
+            col.size = alongX ? new Vector3(1f, 1f, 6f) : new Vector3(6f, 1f, 1f);       // a thicker collider than the panel (local scale is 0.01 thick)
+            int np = Mathf.Max(1, Mathf.CeilToInt(sl / 2.2f));
+            for (int i = 0; i <= np; i++)
+                Prim(PrimitiveType.Cylinder, "FencePost", t, a + dir * (seg.x + sl * i / np) + Vector3.up * (h / 2f + 0.06f), new Vector3(0.07f, h / 2f + 0.06f, 0.07f), post, false);
+            foreach (float ry in new[] { 0.06f, h + 0.08f })
+                Prim(PrimitiveType.Cylinder, "FenceRail", t, mid + Vector3.up * ry, new Vector3(0.05f, sl / 2f, 0.05f), post, false)
+                    .transform.localRotation = alongX ? Quaternion.Euler(0, 0, 90f) : Quaternion.Euler(90f, 0, 0);
+        }
+    }
+
+    static void Locker(Transform t, Vector3 c, float yaw)
+    {
+        var body = Mat("Locker", C(0.44f, 0.47f, 0.5f), 0f);
+        var dark = Mat("LockerSlot", C(0.12f, 0.12f, 0.13f), 0f);
+        var l = Child(t, "Locker");
+        l.position = c; l.rotation = Quaternion.Euler(0, yaw, 0);
+        Box("Body", l, new Vector3(0, 0.95f, 0), new Vector3(0.5f, 1.9f, 0.5f), body);
+        Box("Seam", l, new Vector3(0.22f, 0.95f, 0.252f), new Vector3(0.012f, 1.8f, 0.005f), dark, false);
+        for (int i = 0; i < 4; i++)
+            Box("Vent", l, new Vector3(0, 1.7f - i * 0.05f, 0.252f), new Vector3(0.26f, 0.015f, 0.005f), dark, false);
+        Box("Handle", l, new Vector3(0.15f, 1.05f, 0.26f), new Vector3(0.03f, 0.14f, 0.025f), Mat("CaseLatch", C(0.55f, 0.56f, 0.58f), 0f), false);
+    }
+
+    static void Bench(Transform t, Vector3 c, float len, bool alongX)
+    {
+        var top = Mat("BenchTop", C(0.5f, 0.4f, 0.3f), 0f);
+        var leg = Mat("IndSteel", C(0.3f, 0.31f, 0.33f), 0f);
+        Box("Seat", t, c + Vector3.up * 0.43f, alongX ? new Vector3(len, 0.05f, 0.4f) : new Vector3(0.4f, 0.05f, len), top);
+        for (int e = -1; e <= 1; e += 2)
+            Box("Leg", t, c + (alongX ? new Vector3(e * (len / 2f - 0.15f), 0.2f, 0) : new Vector3(0, 0.2f, e * (len / 2f - 0.15f))), new Vector3(0.06f, 0.4f, 0.06f) + (alongX ? new Vector3(0, 0, 0.3f) : new Vector3(0.3f, 0, 0)), leg, false);
+    }
+
+    /// <summary>Room-specific dressing from the reference footage: fenced storage pens in Heavy Containment, and the
+    /// Entrance Zone break room doubling as the locker room (lockers, benches, a red-tinted window strip).</summary>
+    static void DressRoom(Room r)
+    {
+        float wt = WallT;
+        switch (r.id)
+        {
+            case "hcz_store":
+            {
+                var t = Child(env, r.name + " Pen");
+                float z = r.z0 + 3.4f, mid = (r.x0 + r.x1) / 2f - (r.x0 + wt);
+                FenceRun(t, new Vector3(r.x0 + wt, r.y, z), new Vector3(r.x1 - wt, r.y, z), 2.6f, mid - 0.7f, mid + 0.7f);
+                Pallet(t, new Vector3(r.x1 - 1.0f, r.y, r.z0 + 2.6f), 1.2f, 1.0f);
+                Case(t, new Vector3(r.x1 - 1.0f, r.y + 0.14f, r.z0 + 2.6f), new Vector3(0.9f, 0.6f, 0.7f), false, false);
+                break;
+            }
+            case "hcz_maint":
+            {
+                var t = Child(env, r.name + " Pen");
+                float z = r.z0 + 4.3f, x = r.x0 + 5.2f;
+                FenceRun(t, new Vector3(r.x0 + wt, r.y, z), new Vector3(x, r.y, z), 2.6f, 2.0f, 3.4f);
+                FenceRun(t, new Vector3(x, r.y, r.z0 + wt), new Vector3(x, r.y, z), 2.6f);
+                Pallet(t, new Vector3(r.x0 + 3.6f, r.y, r.z0 + 1.2f), 1.2f, 1.0f);
+                Sandbags(t, new Vector3(r.x0 + 3.6f, r.y + 0.14f, r.z0 + 1.2f), 1.1f, 3);
+                break;
+            }
+            case "lcz_storage":
+            {
+                var t = Child(env, r.name + " Stock");
+                Pallet(t, new Vector3(r.x0 + 1.2f, r.y, r.z0 + 1.0f), 1.2f, 1.0f);
+                Case(t, new Vector3(r.x0 + 1.2f, r.y + 0.14f, r.z0 + 1.0f), new Vector3(1.0f, 0.7f, 0.8f), true, false);
+                Case(t, new Vector3(r.x0 + 1.2f, r.y + 0.84f, r.z0 + 1.0f), new Vector3(0.8f, 0.5f, 0.6f), false, false);
+                break;
+            }
+            case "ez_break":
+            {
+                // the locker room: lockers down both side walls, benches in front, a red-tinted window strip on the back wall
+                var t = Child(env, r.name + " Lockers");
+                for (int sd = 0; sd < 2; sd++)
+                {
+                    float x = sd == 0 ? r.x0 + wt + 0.26f : r.x1 - wt - 0.26f;
+                    float z0 = r.z0 + 1.8f, z1 = r.z1 - 2.3f;
+                    int n = Mathf.FloorToInt((z1 - z0) / 0.52f);
+                    for (int i = 0; i < n; i++)
+                        Locker(t, new Vector3(x, r.y, z0 + 0.26f + i * 0.52f), sd == 0 ? 90f : -90f);
+                    Bench(t, new Vector3(sd == 0 ? r.x0 + 1.5f : r.x1 - 1.5f, r.y, (z0 + z1) / 2f), Mathf.Min(3.2f, z1 - z0 - 1f), false);
+                }
+                var wnd = Child(t, "Window Strip");
+                wnd.position = new Vector3((r.x0 + r.x1) / 2f, r.y + 1.45f, r.z0 + wt);
+                BuildWindowWall(wnd, Mathf.Min(8f, r.x1 - r.x0 - 3f), Mathf.Min(1.0f, r.h - 1.9f), C(0.62f, 0.12f, 0.1f));
+                break;
+            }
+        }
+    }
+
+    /// <summary>Hallway clutter: every so often against a wall, a pallet of sandbags or a stack of transit cases,
+    /// and red pipes running up the walls. Kept clear of doors, props and SCPs.</summary>
+    static void HallClutter(Transform t, Room r, float pipeTop, float bay)
+    {
+        bool alongX = (r.x1 - r.x0) >= (r.z1 - r.z0);
+        float len = alongX ? r.x1 - r.x0 : r.z1 - r.z0, wid = alongX ? r.z1 - r.z0 : r.x1 - r.x0;
+        string side = alongX ? "x" : "z";
+        Func<float, float, float, Vector3> P = (u, y, v) => alongX ? new Vector3(r.x0 + u, y, r.z0 + v) : new Vector3(r.x0 + v, y, r.z0 + u);
+        var pipe = Mat("RedPipe", C(0.55f, 0.08f, 0.06f), 0f);
+        var bracket = Mat("IndSteel", C(0.3f, 0.31f, 0.33f), 0f);
+        int seed = Mathf.Abs(r.id.GetHashCode());
+        int n = Mathf.FloorToInt(len / 7.5f);
+        for (int i = 1; i < n; i++)
+        {
+            float u = (Mathf.Floor((len * i / n) / bay) + 0.5f) * bay;     // midway between ribs / frames
+            if (u < 1.5f || u > len - 1.5f) continue;
+            int k = (seed + i * 7) % 5;
+            int sd = (seed + i) % 2;
+            float at = alongX ? (sd == 0 ? r.z0 : r.z1) : (sd == 0 ? r.x0 : r.x1);
+            float along = (alongX ? r.x0 : r.z0) + u;
+            if (WallOpenings(side, at, r).Any(o => Mathf.Abs(o.x - along) < o.y + 1.3f)) continue;
+            float v = sd == 0 ? WallT + 0.62f : wid - WallT - 0.62f;
+            var c = P(u, r.y, v);
+            if (PropIn(r, c.x - 1.0f, c.x + 1.0f, c.z - 1.0f, c.z + 1.0f)) continue;
+            if (k == 0 || k == 3)
+            {
+                // a red pipe up the wall, with brackets
+                var pc = P(u, r.y, sd == 0 ? WallT + 0.14f : wid - WallT - 0.14f);
+                float ph = pipeTop - r.y;
+                Prim(PrimitiveType.Cylinder, "RedPipe", t, pc + Vector3.up * (ph / 2f), new Vector3(0.2f, ph / 2f, 0.2f), pipe, false);
+                for (int b = 1; b <= 3; b++)
+                    Box("PipeBracket", t, pc + Vector3.up * (ph * b / 4f), new Vector3(0.28f, 0.05f, 0.28f), bracket, false);
+                continue;
+            }
+            var g = Child(t, "Clutter");
+            g.position = c;
+            g.rotation = Quaternion.Euler(0, alongX ? 0f : 90f, 0);
+            if (k == 1)
+            {
+                Pallet(g, Vector3.zero, 1.2f, 1.0f);
+                Sandbags(g, new Vector3(0, 0.14f, 0), 1.1f, 3);
+            }
+            else if (k == 2)
+            {
+                Case(g, new Vector3(-0.35f, 0, 0), new Vector3(1.1f, 0.8f, 0.9f), true, true);
+                Case(g, new Vector3(0.75f, 0, 0), new Vector3(0.8f, 0.7f, 0.8f), false, true);
+            }
+            else
+            {
+                Pallet(g, Vector3.zero, 1.2f, 1.0f);
+                Case(g, new Vector3(0, 0.14f, 0), new Vector3(1.1f, 0.75f, 0.85f), false, false);
+                Case(g, new Vector3(0, 0.89f, 0), new Vector3(0.9f, 0.55f, 0.7f), true, false);
             }
         }
     }
@@ -851,11 +1059,10 @@ public static class SCPWorldBuilder
     }
 
     /// <summary>A tall window wall with a dark mullion grid in front of a pale, lit glazing.</summary>
-    static void BuildWindowWall(Transform t, Prop p)
+    static void BuildWindowWall(Transform t, float W, float Hh, Color tint)
     {
-        var glow = Unlit("WindowGlow", C(0.74f, 0.77f, 0.8f));
+        var glow = Unlit("WindowGlow" + ColorUtility.ToHtmlStringRGB(tint), tint);
         var frame = Mat("WindowFrame", C(0.18f, 0.19f, 0.2f), 0f);
-        float W = p.w, Hh = p.h;
         Box("Glazing", t, new Vector3(0, Hh / 2f, 0.015f), new Vector3(W, Hh, 0.02f), glow, false);
         int nv = Mathf.Max(1, Mathf.RoundToInt(W / 1.2f)), nh = Mathf.Max(1, Mathf.RoundToInt(Hh / 1.0f));
         for (int i = 0; i <= nv; i++)
@@ -1221,7 +1428,7 @@ public static class SCPWorldBuilder
         if (xDoor) panelMat = Mat("DoorGrey", C(0.5f, 0.51f, 0.52f), 0f);
         else switch (o.kind)
         {
-            case "checkpoint": panelMat = Mat("DoorCheckpoint", C(0.78f, 0.62f, 0.1f), 0.5f, 0.35f); break;
+            case "checkpoint": panelMat = Mat("GateWhite", C(0.8f, 0.8f, 0.78f), 0f); break;
             case "cell": panelMat = Mat("DoorCell", C(0.32f, 0.33f, 0.35f), 0.5f, 0.3f); break;
             case "bars": panelMat = Mat("Bars", C(0.2f, 0.2f, 0.22f)); break;
             default: panelMat = Mat("DoorOffice", C(0.42f, 0.47f, 0.55f), 0f); break;
@@ -1263,6 +1470,20 @@ public static class SCPWorldBuilder
                     Box("Edge", p, new Vector3(0, 0.06f, 0), new Vector3(lw, 0.12f, bt), brace, false);
                     Box("Edge", p, new Vector3(-s * (lw / 2f - 0.06f), o.height / 2f, 0), new Vector3(0.12f, o.height, bt), brace, false);
                 }
+                else if (o.kind == "checkpoint")
+                {
+                    // a white riveted blast gate leaf: raised ribs and rows of rivets on both faces
+                    var rib = Mat("GateRib", C(0.7f, 0.7f, 0.68f), 0f);
+                    var rivet = Mat("GateRivet", C(0.5f, 0.5f, 0.5f), 0f);
+                    float lw = o.width / 2f, bt = thick + 0.05f;
+                    for (int k = 0; k < 4; k++)
+                        Box("Rib", p, new Vector3(0, o.height * (0.12f + 0.25f * k), 0), new Vector3(lw - 0.06f, 0.1f, bt), rib, false);
+                    Box("Edge", p, new Vector3(-s * (lw / 2f - 0.05f), o.height / 2f, 0), new Vector3(0.1f, o.height, bt), rib, false);
+                    for (int k = 0; k < 4; k++)
+                        for (int j = 0; j < 5; j++)
+                            Box("Rivet", p, new Vector3(-lw / 2f + 0.12f + (lw - 0.24f) * j / 4f, o.height * (0.245f + 0.25f * k), 0), new Vector3(0.04f, 0.04f, bt + 0.02f), rivet, false);
+                    Box("Hazard", p, new Vector3(0, o.height - 0.08f, 0), new Vector3(lw, 0.1f, bt + 0.01f), Unlit("HazardYellow", C(0.95f, 0.78f, 0.1f)), false);
+                }
                 else if (o.kind != "door")
                     Box("Stripe", p, new Vector3(0, o.height * 0.5f, 0), new Vector3(o.width / 2f + 0.001f, 0.12f, thick + 0.01f),
                         Mat("DoorStripe", o.kind == "cell" ? C(0.7f, 0.1f, 0.08f) : C(0.1f, 0.1f, 0.1f)), false);
@@ -1270,7 +1491,7 @@ public static class SCPWorldBuilder
                 AddPanel(p, door, panels, closed, open, c, c + new Vector3(s * (o.width / 2f - 0.08f), 0, 0));
             }
         }
-        if (xDoor)
+        if (xDoor || o.kind == "checkpoint")
         {
             // a dark steel frame round the opening, on both faces of the wall
             var fm = Mat("DoorFrame", C(0.22f, 0.22f, 0.24f));
@@ -2129,7 +2350,8 @@ public static class SCPWorldBuilder
                     .transform.localRotation = Quaternion.Euler(90f, 0, 0);
                 break;
             case "crate":
-                Box("Crate", t, new Vector3(0, 0.5f, 0), Vector3.one, Mat("Crate", C(0.5f, 0.38f, 0.22f), 0.25f, 0.35f));
+                // a green or blue-grey transit case (alternating by position), as in the reference footage
+                Case(t, new Vector3(0, 0, 0), new Vector3(1.0f, 0.9f, 1.0f), ((int)Mathf.Abs(p.x * 3f + p.z * 7f)) % 2 == 0, true);
                 break;
             case "generator":
                 Box("Generator", t, new Vector3(0, 0.9f, 0), new Vector3(1.2f, 1.8f, 2.2f), Mat("Generator", C(0.55f, 0.48f, 0.15f), 0.4f, 0.25f));
@@ -2201,7 +2423,7 @@ public static class SCPWorldBuilder
                 t.position = new Vector3(p.x, p.y, p.z);
                 Text("Paint", t, new Vector3(0, 0, -0.004f), new Vector2(p.w, p.h), 14f, "<color=#3c3c3e>" + p.text + "</color>");
                 break;
-            case "windowwall": BuildWindowWall(t, p); break;
+            case "windowwall": BuildWindowWall(t, p.w, p.h, C(0.74f, 0.77f, 0.8f)); break;
             case "keycard": BuildKeycard(t, p); break;
             case "item": BuildItem(t, p.item, p.y, p); break;
             case "gun": BuildGun(t, p.item, p.y); break;
