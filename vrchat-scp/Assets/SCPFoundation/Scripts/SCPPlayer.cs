@@ -17,6 +17,7 @@ public class SCPPlayer : UdonSharpBehaviour
     public Transform hud;               // follows your head
     public TextMeshPro hudText;         // messages
     public TextMeshPro hudStatus;       // infection countdown, etc.
+    public TextMeshPro hudTask;         // your department task (SCPDuty)
     public Transform lobbySpawn, medicalSpawn;   // lobbySpawn: the Personnel Intake room, where everyone joins
     public Transform[] roleSpawns;                // indexed by role (Class-D uses classDSpawns, Medical uses medicalSpawn)
     public Transform[] classDSpawns;
@@ -32,6 +33,7 @@ public class SCPPlayer : UdonSharpBehaviour
                      ROLE_MEDICAL = 5, ROLE_ENGINEER = 6, ROLE_DIRECTOR = 7;
     [HideInInspector] public bool sirenMuted;
     [HideInInspector] public bool hudHidden;
+    [HideInInspector] public string taskLine = "";   // set by SCPDuty
     [HideInInspector] public bool infected;
     [HideInInspector] public bool inPocket;
     [HideInInspector] public int pocketGoodExit;
@@ -131,7 +133,8 @@ public class SCPPlayer : UdonSharpBehaviour
         if (hudStatus != null && hudStatus.text != status) hudStatus.text = status;
         if (hudText != null && hudText.text != "" && Time.time > _msgUntil) hudText.text = "";
 
-        bool show = !hudHidden && ((hudText != null && hudText.text != "") || status != "");
+        if (hudTask != null && hudTask.text != taskLine) hudTask.text = taskLine;
+        bool show = !hudHidden && ((hudText != null && hudText.text != "") || status != "" || taskLine != "");
         if (hud.gameObject.activeSelf != show) hud.gameObject.SetActive(show);
         if (show)
         {
@@ -384,7 +387,7 @@ public class SCPPlayer : UdonSharpBehaviour
         int lvl = RoleLevel(r);
         msg += "\n" + (lvl >= 5 ? "Clearance: <b>ALL ACCESS</b> (Level 5, even through a lockdown)"
                      : lvl > 0 ? "Clearance: <b>Level " + lvl + "</b>" : "Clearance: <b>none</b>");
-        msg += "\n<size=70%>You'll respawn here. Change role at the lobby console.</size>";
+        msg += "\n<size=70%>Your department's tasks show under your messages. You'll respawn here.</size>";
         ShowFor(msg, 8f);
     }
 

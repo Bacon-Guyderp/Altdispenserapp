@@ -73,6 +73,11 @@ public class SCPMainLift : UdonSharpBehaviour
         SCPPlayer p = facility != null ? facility.player : null;
         if (Moving()) { if (p != null) p.Show("The elevator is already moving."); return; }
         if (target == f) { OpenAt(f); return; }
+        if (facility != null && !facility.LiftWorking(0))
+        {
+            if (p != null) p.Show("<color=#ff5040>OUT OF SERVICE</color>: " + facility.LiftFault(0) + "\nTake the emergency stairs.");
+            return;
+        }
         if (!Networking.IsOwner(gameObject)) Networking.SetOwner(Networking.LocalPlayer, gameObject);
         from = target;
         target = f;
@@ -151,10 +156,11 @@ public class SCPMainLift : UdonSharpBehaviour
         return Mathf.Abs(l.x) < halfSize.x && Mathf.Abs(l.z) < halfSize.z && p.y > carY - 1.2f && p.y < carY + halfSize.y * 2f;
     }
 
-    private void ShowState()
+    public void ShowState()
     {
         if (displays == null) return;
         string s = Moving() ? (target == 1 ? "^  GOING UP" : "v  GOING DOWN")
+                 : facility != null && !facility.LiftWorking(0) ? "<color=#ff4030>OUT OF SERVICE</color>"
                             : (target == 1 ? "ENTRANCE ZONE" : "LIGHT CONTAINMENT");
         for (int i = 0; i < displays.Length; i++)
             if (displays[i] != null) displays[i].text = s;

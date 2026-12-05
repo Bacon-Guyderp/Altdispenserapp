@@ -12,6 +12,10 @@ using VRC.Udon.Common.Interfaces;
 public class SCPLift : UdonSharpBehaviour
 {
     public SCPLift dest;
+    public SCPFacility facility;
+    public int liftId;                 // which lift this is, for breakdowns (SCPFacility.LiftWorking)
+    public TMPro.TextMeshPro label;    // the destination over the button
+    public string labelText = "";
     public Vector3 halfSize = new Vector3(1.6f, 1.6f, 1.5f);   // the car, in its own space (centre at floor level)
     public AudioSource hum, ding;
     public float rideTime = 2.5f;
@@ -25,6 +29,11 @@ public class SCPLift : UdonSharpBehaviour
     public void Call()
     {
         if (_moving || dest == null) return;
+        if (facility != null && !facility.LiftWorking(liftId))
+        {
+            if (facility.player != null) facility.player.Show("<color=#ff5040>OUT OF SERVICE</color>: " + facility.LiftFault(liftId) + "\nTake the emergency stairs.");
+            return;
+        }
         SendCustomNetworkEvent(NetworkEventTarget.All, nameof(Depart));
     }
 
@@ -57,6 +66,14 @@ public class SCPLift : UdonSharpBehaviour
         }
         else if (ding != null) ding.Play();
         _riding = false;
+    }
+
+    /// <summary>The panel says where it goes, or why it's out of service.</summary>
+    public void RefreshStatus()
+    {
+        if (label == null) return;
+        label.text = facility == null || facility.LiftWorking(liftId) ? labelText
+            : "<color=#ff4030><b>OUT OF SERVICE</b></color>\n<size=60%>" + facility.LiftFault(liftId) + "</size>";
     }
 
     public bool Inside(Vector3 p)

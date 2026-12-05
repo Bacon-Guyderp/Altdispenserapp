@@ -17,6 +17,8 @@ public class SCPNav : UdonSharpBehaviour
     public int[] nodeRoom;
     public int[] adjStart;   // neighbours of node i are adj[adjStart[i] .. adjStart[i+1]-1]
     public int[] adj;
+    public int[] nodeLift;   // the lift (SCPFacility lift id) a node rides from, or -1: its edge to the other floor shuts when the lift is down
+    public SCPFacility facility;
 
     private int[] _prev, _queue;
 
@@ -83,6 +85,13 @@ public class SCPNav : UdonSharpBehaviour
         return Random.Range(0, n);
     }
 
+    /// <summary>The node is a lift stop and that lift is out of service.</summary>
+    public bool LiftClosed(int node)
+    {
+        if (nodeLift == null || node < 0 || node >= nodeLift.Length || nodeLift[node] < 0 || facility == null) return false;
+        return !facility.LiftWorking(nodeLift[node]);
+    }
+
     /// <summary>Breadth-first search from one node to another. Fills outPath with the node indices
     /// to walk (excluding the start) and returns how many; 0 when unreachable or already there.</summary>
     public int FindPath(int from, int to, int[] outPath)
@@ -98,10 +107,12 @@ public class SCPNav : UdonSharpBehaviour
         {
             int cur = _queue[head++];
             if (cur == to) break;
+            bool liftDown = LiftClosed(cur);
             for (int k = adjStart[cur]; k < adjStart[cur + 1]; k++)
             {
                 int m = adj[k];
                 if (_prev[m] != -2) continue;
+                if (liftDown && nodeLift[m] == nodeLift[cur] && Mathf.Abs(nodeY[m] - nodeY[cur]) > 2f) continue;   // take the stairs
                 _prev[m] = cur;
                 _queue[tail++] = m;
             }

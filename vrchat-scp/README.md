@@ -48,7 +48,23 @@ links the Entrance Zone's Main Elevator Hall to Light Containment's; one links H
 Entrance; one links Heavy Containment's SHCZ checkpoint to Super Heavy's; one links Super Heavy's
 checkpoint to Ultra Heavy's. Super and Ultra Heavy sit straight under Heavy Containment's SHCZ
 checkpoint, so each stairwell goes straight down. The stairwells need the same clearance as the lift
-they shadow (none / none / 3 / 4), and breached SCPs climb them too. The floor plan image
+they shadow (none / none / 3 / 4), and breached SCPs climb them too.
+
+**Lifts break down.** Three ways:
+
+* **Power failures.** Every so often a generator trips: the lights go dim and flicker, and the lifts it
+  powers stop. The EZ Generator runs the main elevator, the LCZ Generator runs the HCZ CP lift, and the
+  HCZ Generator runs both deep lifts. Restart it at the **breaker panel** in its generator room.
+* **Jams.** A lift can jam between floors, and it's more likely while something hostile is loose. Fix it
+  at the **maintenance panel** beside its door, on either floor.
+* **Elevator Control** (Heavy Containment, Level 2): a console switches any lift off and on again. Use it
+  to trap a loose SCP on its floor.
+
+Anyone can fix a breakdown by pressing the panel 12 times. A Containment Engineer (or the Site Director)
+needs only 4. The lift panels and floor displays say **OUT OF SERVICE** and why. **Power and Lifts**
+screens in each generator room, Elevator Control and Containment Engineering show every generator and
+lift, and the site status boards list what's down. Breached SCPs notice a dead lift and take the
+emergency stairs. The floor plan image
 shows each zone on its own panel. The areas down the stairs are outlined in blue.
 
 | Zone | What's there |
@@ -273,6 +289,25 @@ the state: green open, red closed, orange locked down.
 | Keter chambers and HCZ cells | 4 |
 | Any checkpoint during lockdown | 5 |
 
+## Department jobs
+
+Every role always has a job. It shows as a **TASK** line under your messages, with the room, how far
+it is and how many floors up or down. A glowing diamond in your department's colour hangs over the
+station (only you see it). Press the station a few times to do the work. Some jobs have a second or
+third step somewhere else. When you finish one, the next comes up. **Skip my task** on the Reception
+console swaps it for another. Finished jobs count toward your department's tally on the status boards.
+Urgent work shows above your task as a **PRIORITY**.
+
+| Role | Jobs | Priority |
+|---|---|---|
+| Class-D | Mop the cafeteria and lobby, scrub the courtyard, wash the dishes, work the assembly line, haul crates of parts to the Item Dealer, take the laundry from Cell Block A to the Lounge, train at the punching bag (once the guards let you out) | |
+| Researcher | Observe SCP-173 or SCP-999 and file the notes, run the centrifuge, synthesize a compound, calibrate Test Chamber A, take SCP-914's output to Research Lab 2, present findings, interview a subject | |
+| Security Officer | Patrols (HCZ CP, Gate B, Gate A; the CDC Checkpoint and the HCZ Security Post), watch the CCTV, roll call in the Guard Tower, inventory the Armory, observe an interrogation | Guard the checkpoints when something is loose, or shut its lifts |
+| MTF Operative | Sweep Heavy Containment, sweep Super and Ultra Heavy, weapons drill at the range, inspect SCP-096's cell and SCP-682's acid vat, brief the squad | Recontain the loose SCP (and where it is) |
+| Medical Staff | Infirmary rounds, X-rays, psych evaluations, restock the first-aid kits in the Cafeteria and the Evac Shelter, triage the waiting hall | Stand by during a breach |
+| Containment Engineer | Generator gauges and servicing, the HCZ server racks, the Elevator Control relays, a toolbox to the leaking pipe, the door seals in the HCZ wing, the main elevator's controls | Restart dead generators and fix jammed lifts |
+| Site Director | Sign off reports, meet the O5 Council, inspect Engineering, address the Ethics Committee, check the Alpha Warhead, review Communications | The same breakdowns as the engineers |
+
 ## Roles and consoles
 
 You join in **Personnel Intake**, a room apart from the site. Each kiosk there describes a role;
@@ -295,7 +330,11 @@ there when you die or respawn.
   SCP, facility **lockdown** (checkpoints seal and even SCPs can't break through, except 106),
   emergency recontain-all, reset items and guns, and **friendly fire** on/off. Next to it, the
   **Breach Testing** console breaches any one of the 36 mobile SCPs.
-* **Site status boards** show how many mobile SCPs are contained and list the ones that are out.
+  It also has **power failure** (trips a random generator), **jam a random lift**, **restore power + lifts**
+  and **random breakdowns on/off**.
+* **Elevator Control console** (Heavy Containment): switch each lift off or on.
+* **Site status boards** show how many mobile SCPs are contained and list the ones that are out, plus any
+  power failures, lifts out of service and how many jobs each department has done.
 * **Cell block console** (the Guard Tower in Medium Risk Containment, up on the catwalk): open or close all Class-D cells.
 
 ## Setup
@@ -359,6 +398,8 @@ joined with `link(a, b, kind)`, which finds the shared wall and centres the open
 | Doors, checkpoints, cell doors and bars | `Scripts/SCPDoor.cs` |
 | The main elevator (a moving car, synced over the network clock) | `Scripts/SCPMainLift.cs` |
 | The checkpoint lifts (ride from one car to the other) | `Scripts/SCPLift.cs` |
+| Power, generators, lift breakdowns and Elevator Control | `Scripts/SCPFacility.cs` |
+| Department jobs: your task, the stations | `Scripts/SCPDuty.cs`, `Scripts/SCPJob.cs` |
 | Equipment (stun gun, fire extinguisher, head bag, candy, decoy, SCP-500 pill, medkit, food, SCP-005/978/662/714/268/018/1499/148/513) | `Scripts/SCPItem.cs` |
 | SCP-914 | `Scripts/SCP914.cs` |
 | Walking graph and path finding | `Scripts/SCPNav.cs` |
@@ -368,7 +409,8 @@ joined with `link(a, b, kind)`, which finds the shared wall and centres the open
 Everything is synced. Whoever owns an SCP simulates it: they move it, pick its targets and run its
 timers, and the state goes out to everyone. Ownership moves to whoever interacts with it. Each
 player checks for themselves whether an SCP has caught them. Doors, decoys,
-SCP-914's dial, guns and their ammo, and every shot are synced too. Late joiners get the current state.
+SCP-914's dial, guns and their ammo, every shot, the generators and lifts, and the department tallies
+are synced too. Late joiners get the current state. Your own task list is yours alone.
 
 ## Credits and license
 

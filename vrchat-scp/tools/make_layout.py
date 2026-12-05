@@ -89,6 +89,8 @@ def prop(type_, x, z, rot=0, **kw):
              d=kw.pop("d", 0.0), level=kw.pop("level", 0), text=kw.pop("text", ""), item=kw.pop("item", ""),
              scp=kw.pop("scp", ""), buttons=kw.pop("buttons", []), effect=kw.pop("effect", ""),
              shape=kw.pop("shape", ""), color=kw.pop("color", ""))
+    if "next" in kw:
+        p["next"] = kw.pop("next")
     if kw:
         raise ValueError(f"unknown prop args {kw}")
     props.append(p)
@@ -334,9 +336,10 @@ def lift_end(rid, side, at=None):
 
 def lift_pair(a, b):
     lift_pairs.append((a["id"], b["id"]))
+    lift_id = len(lift_pairs)      # 0 is the main elevator; the checkpoint lifts are 1, 2, 3 (SCPFacility)
     for me, other in ((a, b), (b, a)):
         down = other["y"] < me["y"]
-        prop("lift", me["x"], me["z"], me["face"], ya=me["y"], scp=other["id"],
+        prop("lift", me["x"], me["z"], me["face"], ya=me["y"], scp=other["id"], level=lift_id,
              text=f"{'DOWN' if down else 'UP'} to <b>{ZONE_NAME[other['zone']]}</b>\n<size=70%>{SUBLEVEL_NAME[other['zone']]}</size>")
 
 
@@ -1934,6 +1937,7 @@ prop("console", 0, 2.5, N, text="PERSONNEL ASSIGNMENT", buttons=[
     btn("Change role (back to intake)", "player", "ChangeRole"),
     btn("Mute siren (just me)", "player", "ToggleSiren"),
     btn("Hide messages (just me)", "player", "ToggleHud"),
+    btn("Skip my task", "duty", "Skip"),
 ])
 wall_prop("credits", "ez_reception", W, u=-1.6, w=5.6, h=3.4, y=2.1)
 wall_prop("status", "ez_reception", W, u=3.6, w=2.6, h=1.8, y=2.4)
@@ -2010,6 +2014,10 @@ P("console", "admin", 0.82, 0.62, E, text="SITE DIRECTOR CONTROL", buttons=[
     btn("Emergency recontain all", "facility", "RecontainAll"),
     btn("Reset items", "facility", "ResetItems"),
     btn("Friendly fire on/off", "facility", "ToggleFriendlyFire"),
+    btn("Power failure (random)", "facility", "PowerFailure"),
+    btn("Jam a random lift", "facility", "JamRandomLift"),
+    btn("Restore power + lifts", "facility", "RestoreAll"),
+    btn("Random breakdowns on/off", "facility", "ToggleRandomFaults"),
 ])
 P("console", "admin", 0.5, 0.85, N, w=4.3, text="BREACH TESTING", buttons=[
     btn(f"Breach SCP-{s}", f"scp:{s}", "AdminBreach") for s in BREACHABLE])
@@ -2605,6 +2613,189 @@ for k in range(8):
     a = k * math.pi / 4
     prop("pd_exit", round(302 + 10.2 * math.sin(a), 2), round(10.2 * math.cos(a), 2), round(math.degrees(a)))
 
+
+# ------------------------------------------------------------------ breakdowns: lift maintenance panels, generator breakers, Elevator Control
+# Generators trip and lifts jam (see SCPFacility). The main elevator (lift 0) runs off the EZ Generator, the HCZ CP
+# lift (1) off the LCZ Generator, the deep lifts (2, 3) off the HCZ Generator.
+FLOORISH_SKIP = ("sign", "status", "map", "credits", "plaque", "scpstatus", "paint", "gate", "windowwall")
+
+
+def _prop_rect(p):
+    """A prop's footprint on the floor (x0, z0, x1, z1), roughly."""
+    w, d = (p["w"] or 0.8), (p["d"] or 0.8)
+    if p["type"] in ("console",):
+        d = max(d, 0.8)
+    cx, cz = p["x"], p["z"]
+    a = math.radians(p["rot"])
+    if p["type"] == "stairs":
+        cx, cz = cx + math.sin(a) * d / 2, cz + math.cos(a) * d / 2
+    if abs(math.sin(a)) > 0.5:
+        w, d = d, w
+    return cx - w / 2, cz - d / 2, cx + w / 2, cz + d / 2
+
+
+def free_spot(rid, clear=0.7, inset=0.45, near=None, sides=(N, S, E, W)):
+    """A spot against a wall of a room, clear of the props and doorways there. Returns (x, z, side): face `side`."""
+    r = R(rid)
+    cands = []
+    for side in sides:
+        for f in (0.5, 0.3, 0.7, 0.15, 0.85, 0.4, 0.6, 0.22, 0.78, 0.08, 0.92) + tuple(k / 50 for k in range(1, 50)):
+            if side in (N, S):
+                x, z = r["x0"] + f * (r["x1"] - r["x0"]), (r["z1"] - inset if side == N else r["z0"] + inset)
+            else:
+                x, z = (r["x1"] - inset if side == E else r["x0"] + inset), r["z0"] + f * (r["z1"] - r["z0"])
+            if not (r["x0"] + 0.5 < x < r["x1"] - 0.5 and r["z0"] + 0.3 < z < r["z1"] - 0.3):
+                continue
+            cands.append((x, z, side))
+    if near is not None:
+        cands.sort(key=lambda c: math.hypot(c[0] - near[0], c[1] - near[1]))
+    for x, z, side in cands:
+        bad = False
+        for p in props:
+            if p["type"] in FLOORISH_SKIP or abs(p["y"] - r["y"]) > 2.2:
+                continue
+            if not (r["x0"] - 0.3 <= p["x"] <= r["x1"] + 0.3 and r["z0"] - 0.3 <= p["z"] <= r["z1"] + 0.3):
+                continue
+            x0, z0, x1, z1 = _prop_rect(p)
+            if x0 - clear < x < x1 + clear and z0 - clear < z < z1 + clear:
+                bad = True
+                break
+        if not bad:
+            for o in openings:
+                if abs(o["y"] - r["y"]) < 2.0 and math.hypot(o["x"] - x, o["z"] - z) < o["width"] / 2 + 1.2:
+                    bad = True
+                    break
+        if not bad:
+            return x, z, side
+    if clear > 0.3:
+        return free_spot(rid, clear=0.3, inset=inset, near=near, sides=sides)
+    raise SystemExit(f"LAYOUT ERROR: no free wall spot in {rid}")
+
+
+def place(type_, rid, near=None, clear=0.7, sides=(N, S, E, W), **kw):
+    x, z, side = free_spot(rid, clear=clear, near=near, sides=sides)
+    return prop(type_, x, z, side, ya=R(rid)["y"], **kw)
+
+
+# a maintenance panel beside each lift door, on both floors
+for lid, (ca, cb) in enumerate(lift_pairs, start=1):
+    for car in (ca, cb):
+        c = R(car)
+        place("liftfix", car[len("lift_"):], near=((c["x0"] + c["x1"]) / 2, (c["z0"] + c["z1"]) / 2), level=lid,
+              text="LIFT MAINTENANCE")
+for hall in MAIN_LIFT:     # between the elevator door and the emergency stairs door
+    prop("liftfix", SHAFT[2] + 0.45, _sz - 2.2, W, ya=R(hall)["y"], level=0, text="MAIN ELEVATOR MAINTENANCE")
+# the generators' breaker panels, and a power board beside each
+for g, rid in enumerate(("ez_gen", "lcz_gen", "hcz_gens")):
+    b_ = place("breaker", rid, level=g, text=("EZ", "LCZ", "HCZ")[g] + " GENERATOR")
+    place("powerscreen", rid, near=(b_["x"], b_["z"]), w=1.6)
+for rid in ("hcz_elev", "engineering"):
+    place("powerscreen", rid, w=1.6)
+# Elevator Control: switch each lift off (to trap something on its floor) and back on
+place("console", "hcz_elev", clear=1.0, w=2.0, text="ELEVATOR CONTROL", buttons=[
+    btn("Main Elevator on/off", "facility", "ToggleLift0"),
+    btn("HCZ CP lift on/off", "facility", "ToggleLift1"),
+    btn("SHCZ lift on/off", "facility", "ToggleLift2"),
+    btn("UHCZ lift on/off", "facility", "ToggleLift3"),
+])
+
+# ------------------------------------------------------------------ department jobs
+# Each role always has a job to do (SCPDuty): a station somewhere it's allowed to go, marked with an arrow only
+# that player sees. Some jobs have a second (or third) step somewhere else.
+ROLE_KEYS = ("classd", "scientist", "security", "mtf", "medical", "engineer", "director")
+ROLE_LEVEL = dict(classd=0, scientist=2, security=3, mtf=4, medical=1, engineer=3, director=5)
+ROLE_HOME = dict(classd="cdz_cell1", scientist="res_spawn", security="security", mtf="mtf", medical="medical",
+                 engineer="engineering", director="admin_spawn")
+JOBS = {   # role -> [ [ (room, title, verb, presses, shape), next step, ... ], ... ]
+    "classd": [
+        [("cdz_cafeteria", "Mop the cafeteria floor", "Mopping", 5, "puddle")],
+        [("cdz_lobby", "Mop the lobby", "Mopping", 5, "puddle")],
+        [("cdz_court", "Scrub the courtyard", "Scrubbing", 5, "puddle")],
+        [("cdz_cafeteria", "Wash the dishes", "Washing up", 5, "sink")],
+        [("cdz_al", "Work a shift on the assembly line", "Assembling", 8, "panel")],
+        [("cdz_al", "Pick up a crate of parts at the Assembly Line", "Lifting", 2, "crate"),
+         ("cdz_items", "Deliver the crate to the Item Dealer", "Stacking", 2, "crate")],
+        [("cdz_cbw", "Collect the dirty jumpsuits in Cell Block A", "Collecting", 2, "crate"),
+         ("cdz_lounge", "Take the laundry to the Lounge", "Folding", 3, "crate")],
+        [("cdz_yard", "Train at the punching bag in the yard", "Training", 6, "bag")],
+    ],
+    "scientist": [
+        [("c173", "Observe SCP-173 and take notes", "Observing", 4, "clipboard"),
+         ("ez_resoffice", "File your SCP-173 notes at the Research Office", "Filing", 2, "panel")],
+        [("c999", "Observe SCP-999 and take notes", "Observing", 4, "clipboard"),
+         ("research", "File your SCP-999 notes in the Research Department", "Filing", 2, "panel")],
+        [("ez_lab1", "Run samples through the centrifuge", "Spinning", 5, "panel")],
+        [("ez_synth", "Synthesize a test compound", "Mixing", 5, "panel")],
+        [("lcz_test1", "Calibrate the sensors in Test Chamber A", "Calibrating", 4, "panel")],
+        [("r914", "Collect SCP-914's latest output", "Collecting", 2, "crate"),
+         ("ez_lab2", "Analyse the output in Research Lab 2", "Analysing", 4, "panel")],
+        [("ez_conf", "Present your findings in the Conference Room", "Presenting", 3, "clipboard")],
+        [("res_int1", "Interview a subject in Research Interview 1", "Interviewing", 4, "clipboard")],
+    ],
+    "security": [
+        [("lcz_checkpoint", "Patrol: check in at the HCZ CP", "Checking in", 1, "clipboard"),
+         ("gate_b", "Patrol: check in at Gate B", "Checking in", 1, "clipboard"),
+         ("gate_a", "Patrol: check in at Gate A", "Checking in", 1, "clipboard")],
+        [("cdz_checkpoint", "Patrol: check in at the CDC Checkpoint", "Checking in", 1, "clipboard"),
+         ("hcz_post", "Patrol: check in at the HCZ Security Post", "Checking in", 1, "clipboard")],
+        [("ez_surv", "Watch the CCTV feeds in Surveillance", "Watching", 6, "panel")],
+        [("cdz_tower", "Take roll call in the Guard Tower", "Counting", 4, "clipboard")],
+        [("armory", "Inventory the Security Armory", "Counting", 4, "clipboard")],
+        [("sec_lview", "Observe an interrogation", "Observing", 4, "clipboard")],
+    ],
+    "mtf": [
+        [("hcz_entr", "Sweep: secure the HCZ Entrance", "Sweeping", 2, "clipboard"),
+         ("hcz_tunnel", "Sweep: secure the Generator Tunnels", "Sweeping", 2, "clipboard"),
+         ("hcz_post", "Sweep: report in at the HCZ Security Post", "Reporting", 1, "panel")],
+        [("shcz_chk", "Sweep: check in at the Super Heavy checkpoint", "Sweeping", 2, "clipboard"),
+         ("uhcz_chk", "Sweep: check in at the Ultra Heavy checkpoint", "Sweeping", 2, "clipboard")],
+        [("ez_range", "Weapons drill at the Shooting Range", "Drilling", 6, "panel")],
+        [("c096", "Inspect SCP-096's containment", "Inspecting", 3, "clipboard")],
+        [("c682", "Check the acid levels in SCP-682's vat", "Checking", 3, "panel")],
+        [("mtf", "Brief the squad in the Rally Room", "Briefing", 3, "clipboard")],
+    ],
+    "medical": [
+        [("med_inf1", "Rounds: check the patient in Infirmary 1", "Checking vitals", 2, "clipboard"),
+         ("med_inf2", "Rounds: check the patient in Infirmary 2", "Checking vitals", 2, "clipboard"),
+         ("med_inf3", "Rounds: check the patient in Infirmary 3", "Checking vitals", 2, "clipboard")],
+        [("med_xray", "Take X-rays", "Scanning", 4, "panel")],
+        [("med_psych", "Run a psych evaluation", "Evaluating", 4, "clipboard")],
+        [("med_common", "Pack first-aid supplies in the Medical Common Area", "Packing", 2, "crate"),
+         ("ez_cafe", "Restock the first-aid kit in the Cafeteria", "Restocking", 2, "panel")],
+        [("med_common", "Pack first-aid supplies for the Evac Shelter", "Packing", 2, "crate"),
+         ("evac_common", "Restock the first-aid kit in the Evac Shelter", "Restocking", 2, "panel")],
+        [("med_wait", "Triage the Medical Waiting Hall", "Triaging", 3, "clipboard")],
+    ],
+    "engineer": [
+        [("ez_gen", "Read the EZ Generator's gauges", "Reading", 3, "panel")],
+        [("lcz_gen", "Service the LCZ Generator", "Servicing", 5, "panel")],
+        [("hcz_server", "Service the HCZ server racks", "Servicing", 4, "panel")],
+        [("hcz_elev", "Test the Elevator Control relays", "Testing", 4, "panel")],
+        [("ez_maint", "Grab a toolbox in the Maintenance Tunnel", "Grabbing", 1, "toolbox"),
+         ("lcz_maint", "Fix the leaking pipe in the Maintenance Hallway", "Fixing", 5, "puddle")],
+        [("hcz_tunnel", "Inspect the containment door seals in the HCZ wing", "Inspecting", 4, "panel")],
+        [("ez_ml", "Inspect the main elevator's controls", "Inspecting", 3, "panel")],
+    ],
+    "director": [
+        [("ez_resoffice", "Sign off the Research Office's reports", "Signing", 3, "clipboard")],
+        [("ez_o5", "Meet the O5 Council", "Meeting", 4, "clipboard")],
+        [("engineering", "Inspect Containment Engineering", "Inspecting", 2, "clipboard")],
+        [("ethics", "Address the Ethics Committee", "Speaking", 3, "clipboard")],
+        [("hcz_nuke", "Check the Alpha Warhead's status", "Checking", 3, "panel")],
+        [("ez_comms", "Review Communications", "Reviewing", 3, "panel")],
+    ],
+}
+_job_n = 0
+for role_, chains in JOBS.items():
+    for chain in chains:
+        ids = []
+        for k in range(len(chain)):
+            _job_n += 1
+            ids.append(f"job{_job_n}")
+        for k, (rid, title, verb, presses, shape) in enumerate(chain):
+            place("job", rid, clear=0.6, item=role_, text=title, effect=verb, level=presses, shape=shape, scp=ids[k],
+                  next=ids[k + 1] if k + 1 < len(chain) else "")
+
 # ------------------------------------------------------------------ wall-mounted props sit on the wall's surface
 
 WALL_PROPS = ("sign", "status", "map", "credits", "plaque", "scpstatus")
@@ -2786,11 +2977,16 @@ for o in openings:
         pair.append(add_node(x, z, ri, stand_y(ri, o["y"])))
     edges.add(tuple(sorted(pair)))
 # the checkpoint lifts: a car's node joins the other car's node, on the other floor
-for (a, b) in lift_pairs:
-    edges.add(tuple(sorted((room_nodes[rid_index[a]][0], room_nodes[rid_index[b]][0]))))
+node_lift = {}
+for lid, (a, b) in enumerate(lift_pairs, start=1):
+    na, nb = room_nodes[rid_index[a]][0], room_nodes[rid_index[b]][0]
+    edges.add(tuple(sorted((na, nb))))
+    node_lift[na] = node_lift[nb] = lid
 # the main elevator: the spots in front of its doors, one above the other
 _me = [add_node(SHAFT[2] + 1.0, _sz, rid_index[rid]) for rid in MAIN_LIFT]
 edges.add(tuple(sorted(_me)))
+for n in _me:
+    node_lift[n] = 0
 for ri, ns in room_nodes.items():
     for a in ns:
         for b in ns:
@@ -2847,6 +3043,34 @@ for i in range(len(nodes)):
     adj_flat.extend(sorted(adj[i]))
 adj_start.append(len(adj_flat))
 
+# every department job is somewhere that role can get to with its clearance (Class-D: once the guards open the cells)
+for role_ in ROLE_KEYS:
+    lvl = ROLE_LEVEL[role_]
+    ok_ = {rid_index[ROLE_HOME[role_]]}
+    q = deque(ok_)
+    while q:
+        n = q.popleft()
+        nbrs = []
+        for o in openings:
+            if o["kind"] == "window" or n not in (o["a"], o["b"]):
+                continue
+            if o["level"] > lvl and not (role_ == "classd" and o["kind"] in ("cell", "bars")):
+                continue
+            nbrs.append(o["b"] if o["a"] == n else o["a"])
+        for a_, b_ in lift_pairs + [MAIN_LIFT]:
+            if n == rid_index[a_]: nbrs.append(rid_index[b_])
+            if n == rid_index[b_]: nbrs.append(rid_index[a_])
+        for m in nbrs:
+            if m not in ok_:
+                ok_.add(m)
+                q.append(m)
+    for p in props:
+        if p["type"] == "job" and p["item"] == role_:
+            rr = next(i for i, r in enumerate(rooms) if r["x0"] <= p["x"] <= r["x1"] and r["z0"] <= p["z"] <= r["z1"]
+                      and r["y"] - 0.1 <= p["y"] <= r["y"] + r["h"])
+            if rr not in ok_:
+                fail(f"{role_} can't get to its job '{p['text']}' in {rooms[rr]['id']}")
+
 for p in props:
     if p["type"] in ("pd_exit", "pd_arrive", "pd_escape"):
         continue
@@ -2867,7 +3091,7 @@ for sc in scps:
 
 layout = dict(rooms=rooms, openings=openings, props=props, scps=scps,
               navX=[n[0] for n in nodes], navZ=[n[1] for n in nodes], navY=node_y, navRoom=node_room,
-              navStart=adj_start, navAdj=adj_flat)
+              navStart=adj_start, navAdj=adj_flat, navLift=[node_lift.get(i, -1) for i in range(len(nodes))])
 os.makedirs(os.path.join(ASSETS, "Data"), exist_ok=True)
 with open(os.path.join(ASSETS, "Data", "layout.json"), "w") as f:
     json.dump(layout, f, indent=1)

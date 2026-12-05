@@ -6,6 +6,9 @@ using VRC.SDKBase;
 /// <summary>
 /// The site itself: random breaches, lockdown, the breach siren and red lights, the status
 /// boards, facility-wide announcements, the Class-D cell block and the Site Director's console.
+/// Also the site's power and lifts: generators trip (the lights dim and flicker, and the lifts they
+/// power stop), lifts jam (often in a breach) and Elevator Control can switch any lift off. Anyone can
+/// fix them at the breaker or maintenance panel; a Containment Engineer does it much faster.
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public class SCPFacility : UdonSharpBehaviour
@@ -30,6 +33,25 @@ public class SCPFacility : UdonSharpBehaviour
     [UdonSynced] public bool friendlyFire = true;   // can guns hurt other players?
     [UdonSynced] public string announcement = "All SCPs are contained. Have a productive shift.";
     [UdonSynced] public int announceSeq;
+    // lifts: 0 main elevator (EZ / LCZ), 1 HCZ CP (LCZ / HCZ), 2 HCZ / SHCZ, 3 SHCZ / UHCZ
+    // generators: 0 EZ, 1 LCZ, 2 HCZ
+    [UdonSynced] public bool[] liftJam = new bool[4];
+    [UdonSynced] public bool[] liftOff = new bool[4];
+    [UdonSynced] public bool[] genDown = new bool[3];
+    [UdonSynced] public bool randomFaults = true;
+    [UdonSynced] public int[] deptDone = new int[8];   // jobs finished this session, per role
+
+    public SCPMainLift mainLift;
+    public SCPLift[] lifts;
+    public SCPDuty duty;
+    public TextMeshPro[] powerScreens;   // Elevator Control and the generator rooms
+    public float minFaultMinutes = 5f, maxFaultMinutes = 10f;
+    private int[] _liftGen = new int[] { 0, 1, 2, 2 };
+    private float _nextFault, _nextBreachJam;
+    private bool _lampDirty;
+    private string _fixKey = "";
+    private int _fixN;
+    private float _fixLast;
 
     private int _shownSeq = -1;
     private float _nextBreach, _nextBoard;
@@ -39,6 +61,9 @@ public class SCPFacility : UdonSharpBehaviour
     void Start()
     {
         _nextBreach = Time.time + Random.Range(2f, 4f) * 60f;   // the first one comes a bit sooner
+        _nextFault = Time.time + Random.Range(minFaultMinutes, maxFaultMinutes) * 60f;
+        _nextBreachJam = Time.time + 60f;
+        SendCustomEventDelayedSeconds(nameof(RefreshLifts), 2f);
         if (lampMaterial != null) lampMaterial.SetColor("_Color", lampNormal);
         for (int i = 0; i < _log.Length; i++) _log[i] = "";
         _shownSeq = announceSeq;
@@ -61,6 +86,7 @@ public class SCPFacility : UdonSharpBehaviour
         if (announceSeq != _shownSeq) ShowAnnouncement();
         RefreshBoards();
         if (lockdown != _shownLockdown) RefreshDoorLights();
+        RefreshLifts();
     }
 
     private bool _shownLockdown;
@@ -169,6 +195,231 @@ public class SCPFacility : UdonSharpBehaviour
     private void TakeOwner()
     {
         if (!Networking.IsOwner(gameObject)) Networking.SetOwner(Networking.LocalPlayer, gameObject);
+    }
+
+    // ------------------------------------------------------------------ power and lifts
+
+    public string LiftName(int i)
+    {
+        if (i == 0) return "Main Elevator";
+        if (i == 1) return "HCZ CP lift";
+        if (i == 2) return "SHCZ lift";
+        return "UHCZ lift";
+    }
+
+    public string GenName(int g)
+    {
+        if (g == 0) return "EZ Generator";
+        if (g == 1) return "LCZ Generator";
+        return "HCZ Generator";
+    }
+
+    public bool LiftWorking(int i)
+    {
+        if (i < 0 || i >= 4) return true;
+        return !liftJam[i] && !liftOff[i] && !genDown[_liftGen[i]];
+    }
+
+    /// <summary>Why a lift is down (and where to fix it), or "".</summary>
+    public string LiftFault(int i)
+    {
+        if (i < 0 || i >= 4) return "";
+        if (genDown[_liftGen[i]]) return "no power. Restart the " + GenName(_liftGen[i]) + ".";
+        if (liftJam[i]) return "jammed. Use the maintenance panel by its door.";
+        if (liftOff[i]) return "switched off at Elevator Control (Heavy Containment).";
+        return "";
+    }
+
+    private bool AnyGenDown()
+    {
+        for (int g = 0; g < genDown.Length; g++) if (genDown[g]) return true;
+        return false;
+    }
+
+    /// <summary>Everyone's lift panels, floor displays and power screens.</summary>
+    public void RefreshLifts()
+    {
+        if (mainLift != null) mainLift.ShowState();
+        if (lifts != null)
+            for (int i = 0; i < lifts.Length; i++)
+                if (lifts[i] != null) lifts[i].RefreshStatus();
+        if (powerScreens == null) return;
+        string t = "<b>POWER AND LIFTS</b>\n<size=75%>";
+        for (int g = 0; g < 3; g++)
+            t += GenName(g) + ":  " + (genDown[g] ? "<color=#ff4030>OFFLINE</color>" : "<color=#5fe35f>running</color>") + "\n";
+        t += "\n";
+        for (int i = 0; i < 4; i++)
+            t += LiftName(i) + ":  " + (LiftWorking(i) ? "<color=#5fe35f>in service</color>"
+                : genDown[_liftGen[i]] ? "<color=#ff4030>NO POWER</color>"
+                : liftJam[i] ? "<color=#ff4030>JAMMED</color>" : "<color=#ffd040>SWITCHED OFF</color>") + "\n";
+        t += "</size>";
+        for (int i = 0; i < powerScreens.Length; i++)
+            if (powerScreens[i] != null) powerScreens[i].text = t;
+    }
+
+    // Elevator Control: switch a lift off (to trap something on its floor) or back on
+    public void ToggleLift0() { ToggleLift(0); }
+    public void ToggleLift1() { ToggleLift(1); }
+    public void ToggleLift2() { ToggleLift(2); }
+    public void ToggleLift3() { ToggleLift(3); }
+
+    private void ToggleLift(int i)
+    {
+        TakeOwner();
+        liftOff[i] = !liftOff[i];
+        RefreshLifts();
+        Announce("Elevator Control: the <b>" + LiftName(i) + "</b> is " + (liftOff[i] ? "<color=#ffd040>switched OFF</color>. Use the emergency stairs." : "back in service."));
+    }
+
+    // the maintenance panels by each lift door, and the generators' breaker panels
+    public void RepairLift0() { Repair(0, false); }
+    public void RepairLift1() { Repair(1, false); }
+    public void RepairLift2() { Repair(2, false); }
+    public void RepairLift3() { Repair(3, false); }
+    public void RestartGen0() { Repair(0, true); }
+    public void RestartGen1() { Repair(1, true); }
+    public void RestartGen2() { Repair(2, true); }
+
+    private void Repair(int i, bool gen)
+    {
+        bool broken = gen ? genDown[i] : liftJam[i];
+        if (!broken)
+        {
+            if (player != null) player.Show(gen ? "The " + GenName(i) + " is running normally."
+                : "The " + LiftName(i) + (LiftWorking(i) ? " is working fine." : " isn't jammed: it has " + LiftFault(i)));
+            return;
+        }
+        string key = (gen ? "g" : "l") + i;
+        if (key != _fixKey || Time.time - _fixLast > 5f) { _fixKey = key; _fixN = 0; }
+        if (Time.time - _fixLast < 0.4f) return;
+        _fixLast = Time.time;
+        _fixN++;
+        int role = player != null ? player.role : 0;
+        bool pro = role == SCPPlayer.ROLE_ENGINEER || role == SCPPlayer.ROLE_DIRECTOR;
+        int need = pro ? 4 : 12;
+        if (_fixN < need)
+        {
+            if (player != null) player.ShowFor((gen ? "Resetting the breakers" : "Freeing the jammed car") + "... " + _fixN + " / " + need +
+                (pro ? "" : "\n<size=70%>A Containment Engineer would do this much faster.</size>"), 3f);
+            return;
+        }
+        _fixKey = "";
+        TakeOwner();
+        if (gen) genDown[i] = false; else liftJam[i] = false;
+        RefreshLifts();
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        string who = lp != null ? " by " + lp.displayName : "";
+        Announce(gen ? "Power restored: the <b>" + GenName(i) + "</b> is back online" + who + "."
+                     : "The <b>" + LiftName(i) + "</b> has been repaired" + who + ".");
+        if (role == SCPPlayer.ROLE_ENGINEER && duty != null) duty.Credit();
+    }
+
+    private void TripGen(int g, string why)
+    {
+        TakeOwner();
+        genDown[g] = true;
+        RefreshLifts();
+        string out_ = "";
+        for (int i = 0; i < 4; i++) if (_liftGen[i] == g) out_ += (out_ == "" ? "" : ", ") + LiftName(i);
+        Announce("<color=#ff8a40>POWER FAILURE</color>: the <b>" + GenName(g) + "</b> " + why + ". Out of service: " + out_ +
+                 ". Engineers: restart it at its breaker panel.");
+    }
+
+    private void JamLift(int i, string why)
+    {
+        TakeOwner();
+        liftJam[i] = true;
+        RefreshLifts();
+        Announce("<color=#ff8a40>LIFT FAILURE</color>: the <b>" + LiftName(i) + "</b> " + why + ". Use the emergency stairs. Engineers: fix it at its maintenance panel.");
+    }
+
+    // Site Director
+    public void PowerFailure()
+    {
+        int n = 0;
+        for (int g = 0; g < 3; g++) if (!genDown[g]) n++;
+        if (n == 0) { if (player != null) player.Show("Every generator is already down."); return; }
+        int k = Random.Range(0, n);
+        for (int g = 0; g < 3; g++) if (!genDown[g] && k-- == 0) { TripGen(g, "has been shut down from the Control Room"); return; }
+    }
+
+    public void JamRandomLift()
+    {
+        int i = RandomJammable();
+        if (i < 0) { if (player != null) player.Show("Every lift is already jammed."); return; }
+        JamLift(i, "has been jammed from the Control Room");
+    }
+
+    public void RestoreAll()
+    {
+        TakeOwner();
+        for (int g = 0; g < 3; g++) genDown[g] = false;
+        for (int i = 0; i < 4; i++) { liftJam[i] = false; liftOff[i] = false; }
+        RefreshLifts();
+        Announce("All generators are running and every lift is back in service.");
+    }
+
+    public void ToggleRandomFaults()
+    {
+        TakeOwner();
+        randomFaults = !randomFaults;
+        _nextFault = Time.time + Random.Range(minFaultMinutes, maxFaultMinutes) * 60f;
+        Announce("Random power and lift failures are now <b>" + (randomFaults ? "ON" : "OFF") + "</b>.");
+    }
+
+    private int RandomJammable()
+    {
+        int n = 0;
+        for (int i = 0; i < 4; i++) if (!liftJam[i]) n++;
+        if (n == 0) return -1;
+        int k = Random.Range(0, n);
+        for (int i = 0; i < 4; i++) if (!liftJam[i] && k-- == 0) return i;
+        return -1;
+    }
+
+    // ------------------------------------------------------------------ department work
+
+    public void CreditDept(int role)
+    {
+        if (role <= 0 || role >= deptDone.Length) return;
+        TakeOwner();
+        deptDone[role]++;
+        RequestSerialization();
+        RefreshBoards();
+    }
+
+    /// <summary>Urgent work for a role (shown above its task), or "".</summary>
+    public string Priority(int role)
+    {
+        if (role == SCPPlayer.ROLE_ENGINEER || role == SCPPlayer.ROLE_DIRECTOR)
+        {
+            for (int g = 0; g < 3; g++)
+                if (genDown[g]) return "Restart the <b>" + GenName(g) + "</b> at its breaker panel";
+            for (int i = 0; i < 4; i++)
+                if (liftJam[i]) return "The <b>" + LiftName(i) + "</b> is jammed: maintenance panel by its door";
+        }
+        if (role == SCPPlayer.ROLE_MTF || role == SCPPlayer.ROLE_SECURITY)
+        {
+            SCPEntity e = FirstHostileBreach();
+            if (e != null)
+            {
+                SCPNav nav = player != null ? player.nav : null;
+                string where = nav != null ? nav.RoomName(nav.RoomAt(e.transform.position)) : "";
+                if (role == SCPPlayer.ROLE_MTF) return "Recontain <b>" + e.Name() + "</b>" + (where != "" ? " (" + where + ")" : "");
+                return "<b>" + e.Name() + "</b> is loose" + (where != "" ? " in " + where : "") + ": guard the checkpoints, or shut its lifts at Elevator Control";
+            }
+        }
+        if (role == SCPPlayer.ROLE_MEDICAL && FirstHostileBreach() != null)
+            return "Breach in progress: stay ready to patch people up";
+        return "";
+    }
+
+    private SCPEntity FirstHostileBreach()
+    {
+        if (entities == null) return null;
+        for (int i = 0; i < entities.Length; i++)
+            if (entities[i] != null && entities[i].IsBreached() && entities[i].IsHostile()) return entities[i];
+        return null;
     }
 
     // ------------------------------------------------------------------ helpers used by SCPs and items
@@ -298,14 +549,51 @@ public class SCPFacility : UdonSharpBehaviour
             }
         }
 
-        bool alarm = BreachedHostile();
-        if (alarm != _alarm)
+        // random power cuts and lift jams (more lifts jam while something hostile is loose)
+        if (Networking.IsOwner(gameObject) && randomFaults && VRCPlayerApi.GetPlayerCount() > 0)
         {
-            _alarm = alarm;
-            if (!alarm && lampMaterial != null) lampMaterial.SetColor("_Color", lampNormal);
+            if (Time.time > _nextFault)
+            {
+                _nextFault = Time.time + Random.Range(minFaultMinutes, maxFaultMinutes) * 60f;
+                if (Random.value < 0.5f)
+                {
+                    int g = Random.Range(0, 3);
+                    if (!genDown[g]) TripGen(g, Random.value < 0.5f ? "has overheated and tripped" : "has blown a fuse");
+                }
+                else
+                {
+                    int i = RandomJammable();
+                    if (i >= 0) JamLift(i, "has jammed between floors");
+                }
+            }
+            if (Time.time > _nextBreachJam)
+            {
+                _nextBreachJam = Time.time + 60f;
+                if (BreachedHostile() && Random.value < 0.12f)
+                {
+                    int i = RandomJammable();
+                    if (i >= 0) JamLift(i, "was damaged in the breach");
+                }
+            }
         }
-        if (_alarm && lampMaterial != null)
-            lampMaterial.SetColor("_Color", Color.Lerp(lampNormal * 0.35f, lampAlarm, 0.5f + 0.5f * Mathf.Sin(Time.time * 4f)));
+
+        _alarm = BreachedHostile();
+        bool dim = AnyGenDown();
+        if (lampMaterial != null)
+        {
+            if (_alarm || dim)
+            {
+                Color c = _alarm ? Color.Lerp(lampNormal * 0.35f, lampAlarm, 0.5f + 0.5f * Mathf.Sin(Time.time * 4f)) : lampNormal;
+                if (dim) c *= Random.value < 0.04f ? 0.06f : 0.4f;     // emergency power: dim, and flickering
+                lampMaterial.SetColor("_Color", c);
+                _lampDirty = true;
+            }
+            else if (_lampDirty)
+            {
+                _lampDirty = false;
+                lampMaterial.SetColor("_Color", lampNormal);
+            }
+        }
         if (siren != null)
         {
             bool want = _alarm && (player == null || !player.sirenMuted);
@@ -347,6 +635,17 @@ public class SCPFacility : UdonSharpBehaviour
         t += "Mobile SCPs contained: <b>" + contained + " / " + total + "</b>\n";
         if (breached == "") t += "<color=#5fe35f>No active containment breaches.</color>\n";
         else t += breached + (shown > 8 ? "<color=#9aa0a6>...and " + (shown - 8) + " more</color>\n" : "");
+        string power = "";
+        for (int g = 0; g < 3; g++) if (genDown[g]) power += (power == "" ? "" : ", ") + GenName(g);
+        string down = "";
+        for (int i = 0; i < 4; i++) if (!LiftWorking(i)) down += (down == "" ? "" : ", ") + LiftName(i);
+        if (power != "") t += "<color=#ff8a40>Power failure:</color> " + power + "\n";
+        if (down != "") t += "<color=#ff8a40>Lifts out of service:</color> " + down + "\n";
+        string work = "";
+        string[] dept = new string[] { "", "Class-D", "Research", "Security", "MTF", "Medical", "Engineering", "Director" };
+        for (int r = 1; r < deptDone.Length && r < dept.Length; r++)
+            if (deptDone[r] > 0) work += (work == "" ? "" : "  ") + dept[r] + " " + deptDone[r];
+        if (work != "") t += "Jobs done: " + work + "\n";
         t += "\nRandom breaches: " + (randomBreaches ? "<color=#ffd040>ON</color>" : "OFF") +
              "     Lockdown: " + (lockdown ? "<color=#ff3030>ACTIVE</color>" : "off") + "\n";
         t += "</size><size=45%>";

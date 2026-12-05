@@ -1400,6 +1400,13 @@ public class SCPEntity : UdonSharpBehaviour
                 bool boarded = _pathIdx > 0 && Flat(nav.NodePos(_path[_pathIdx - 1]) - pos) < 1.0f;
                 if (Mathf.Abs(next.y - pos.y) > 2f && (Flat(next - pos) < 4.5f || boarded))
                 {
+                    if (nav.LiftClosed(_path[_pathIdx]))
+                    {
+                        // the lift broke down under it: find another way (the emergency stairs)
+                        _pathLen = 0;
+                        _nextRepath = 0f;
+                        return;
+                    }
                     transform.position = next;
                     _pathIdx++;
                     return;

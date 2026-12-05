@@ -33,7 +33,7 @@ public static class SCPWorldBuilder
     [Serializable] public class Room { public string id, name, zone, style; public float x0, z0, x1, z1, h, y, cut; }
     [Serializable] public class Opening { public int id; public float x, y, z, width, height; public string kind, scp, name, axis; public int level, a, b; }
     [Serializable] public class Btn { public string label, target, evt; public int level; }
-    [Serializable] public class Prop { public string type, text, item, scp, effect, shape, color; public float x, y, z, rot, w, h, d; public int level; public Btn[] buttons; }
+    [Serializable] public class Prop { public string type, text, item, scp, effect, shape, color, next; public float x, y, z, rot, w, h, d; public int level; public Btn[] buttons; }
     [Serializable] public class Part { public string s, tag; public float x, y, z, sx, sy, sz, r, g, b, rx, ry, rz; public int m; }
     [Serializable] public class Scp
     {
@@ -52,7 +52,7 @@ public static class SCPWorldBuilder
     [Serializable] public class Layout
     {
         public Room[] rooms; public Opening[] openings; public Prop[] props; public Scp[] scps;
-        public float[] navX, navZ, navY; public int[] navRoom, navStart, navAdj;
+        public float[] navX, navZ, navY; public int[] navRoom, navStart, navAdj, navLift;
     }
 
     // ------------------------------------------------------------------ build state
@@ -79,6 +79,9 @@ public static class SCPWorldBuilder
     static readonly List<SCPItem> cameras = new List<SCPItem>();
     static readonly List<SCPGun> guns = new List<SCPGun>();
     static readonly List<TextMeshPro> boards = new List<TextMeshPro>();
+    static readonly List<TextMeshPro> powerScreens = new List<TextMeshPro>();
+    static readonly List<(SCPJob job, string id, string next)> jobs = new List<(SCPJob, string, string)>();
+    static SCPDuty duty;
     static readonly List<Transform> classDSpawns = new List<Transform>();
     static readonly List<(SCPButton b, string target)> pendingButtons = new List<(SCPButton, string)>();
     static Transform lobbySpawn, medicalSpawn, pocketArrive, pocketEscape, maskArrive, livingArrive;
@@ -158,7 +161,7 @@ public static class SCPWorldBuilder
     static void Reset()
     {
         mats.Clear(); entities.Clear(); scpLabels.Clear(); doors.Clear(); cellBlockDoors.Clear();
-        cards.Clear(); items.Clear(); objects.Clear(); cameras.Clear(); guns.Clear(); lifts.Clear(); boards.Clear(); classDSpawns.Clear(); pendingButtons.Clear(); clips.Clear(); keypads.Clear();
+        cards.Clear(); items.Clear(); objects.Clear(); cameras.Clear(); guns.Clear(); lifts.Clear(); boards.Clear(); classDSpawns.Clear(); pendingButtons.Clear(); clips.Clear(); keypads.Clear(); powerScreens.Clear(); jobs.Clear(); duty = null;
         cellDoorsByScp.Clear(); pocketExits.Clear(); liftDoors.Clear(); mainLifts.Clear(); liftCalls.Clear();
         facility = null; player = null; nav = null; scp914 = null; props = null; doorsRoot = null;
         pdExitIndex = 0;
@@ -3035,7 +3038,7 @@ public static class SCPWorldBuilder
         }
         bool dynamic = p.type == "keycard" || p.type == "item" || p.type == "console" || p.type == "status" || p.type == "plaque" || p.type == "scpstatus" ||
                        p.type == "scp914" || p.type == "scp500" || p.type == "pd_exit" || p.type == "gun" || p.type == "ammo" ||
-                       p.type == "mainlift" || p.type == "liftcall";
+                       p.type == "mainlift" || p.type == "liftcall" || p.type == "liftfix" || p.type == "breaker" || p.type == "powerscreen" || p.type == "job";
         var t = Place(p.type, dynamic ? props : env, p.x, p.y, p.z, p.rot);
         switch (p.type)
         {
@@ -3276,6 +3279,10 @@ public static class SCPWorldBuilder
             case "console": BuildConsole(t, p); break;
             case "keypad": BuildKeypad(t, p); break;
             case "lift": BuildLift(t, p); break;
+            case "liftfix": BuildFixPanel(t, p, "RepairLift" + p.level, "Repair the lift", false); break;
+            case "breaker": BuildFixPanel(t, p, "RestartGen" + p.level, "Restart the generator", true); break;
+            case "powerscreen": BuildPowerScreen(t, p); break;
+            case "job": BuildJob(t, p); break;
             case "mainlift": BuildMainLift(t, p); break;
             case "liftcall": BuildLiftCall(t, p); break;
             case "tree": BuildTree(t, p); break;
@@ -3847,6 +3854,8 @@ public static class SCPWorldBuilder
         bool turned = Mathf.Abs(Mathf.Sin(p.rot * Mathf.Deg2Rad)) > 0.5f;
         float width = turned ? sz : sx, depth = turned ? sx : sz;
         var lift = Add<SCPLift>(t.gameObject);
+        lift.liftId = p.level;
+        lift.labelText = p.text;
         lift.halfSize = new Vector3(width / 2f - 0.05f, car.h / 2f, depth / 2f + 0.1f);
         lift.hum = Audio(t.gameObject, "machine", 0.5f, 8f);
         lift.ding = Audio(t.gameObject, "beep", 0.6f, 10f);
@@ -3872,6 +3881,7 @@ public static class SCPWorldBuilder
         Box("Panel", t, new Vector3(0, 1.35f, back), new Vector3(0.5f, 0.7f, 0.04f), dark, false);
         var label = Text("Destination", t, new Vector3(0, 1.58f, back + 0.025f), new Vector2(0.46f, 0.16f), 1.0f, p.text);
         label.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+        lift.label = label;
         var b = new GameObject("Call Button");
         b.transform.SetParent(t, false);
         b.transform.localPosition = new Vector3(0, 1.3f, back + 0.04f);
@@ -3948,6 +3958,148 @@ public static class SCPWorldBuilder
         sb.click = Audio(b, "click", 0.4f, 4f);
         InteractText(sb, "Call the elevator");
         liftCalls.Add((sb, p.scp, disp));
+    }
+
+    /// <summary>A grey maintenance cabinet against the wall: a lift's (button "Repair the lift") or a generator's
+    /// breaker panel (big, with a lever). Press it a few times to fix what's broken (SCPFacility.Repair).</summary>
+    static void BuildFixPanel(Transform t, Prop p, string evt, string label, bool big)
+    {
+        var grey = Mat("JobMaintPanel", C(0.42f, 0.44f, 0.42f));
+        var dark = Mat("KeypadBody", C(0.16f, 0.17f, 0.19f));
+        var yellow = Mat("JobHazard", C(0.85f, 0.68f, 0.1f));
+        float w = big ? 0.9f : 0.55f, h = big ? 1.5f : 0.8f, y0 = big ? 0.3f : 1.0f, back = 0.25f;
+        Box("Cabinet", t, new Vector3(0, y0 + h / 2f, back - 0.15f), new Vector3(w, h, 0.3f), grey);
+        Box("Stripe", t, new Vector3(0, y0 + h - 0.06f, back - 0.305f), new Vector3(w, 0.08f, 0.01f), yellow, false);
+        if (big)
+        {
+            Box("Legs", t, new Vector3(0, 0.15f, back - 0.15f), new Vector3(w - 0.1f, 0.3f, 0.25f), dark);
+            for (int k = 0; k < 6; k++)
+                Box("Breaker", t, new Vector3(-0.3f + 0.12f * k, y0 + h - 0.35f, back - 0.31f), new Vector3(0.07f, 0.16f, 0.03f), dark, false);
+        }
+        var title = Text("Title", t, new Vector3(0, y0 + h - 0.18f, back - 0.315f), new Vector2(w - 0.06f, 0.12f), 0.6f, "<b>" + p.text + "</b>");
+        var b = new GameObject(label);
+        b.transform.SetParent(t, false);
+        b.transform.localPosition = new Vector3(0, y0 + (big ? 0.55f : 0.35f), back - 0.33f);
+        b.AddComponent<BoxCollider>().size = big ? new Vector3(0.3f, 0.4f, 0.12f) : new Vector3(0.22f, 0.22f, 0.08f);
+        if (big)
+        {
+            Box("Lever Base", b.transform, Vector3.zero, new Vector3(0.2f, 0.12f, 0.06f), dark, false);
+            Box("Lever", b.transform, new Vector3(0, 0.12f, -0.05f), new Vector3(0.05f, 0.3f, 0.05f), Mat("ButtonRed", C(0.65f, 0.12f, 0.1f)), false)
+                .transform.localRotation = Quaternion.Euler(-25f, 0, 0);
+        }
+        else
+            Prim(PrimitiveType.Cylinder, "Visual", b.transform, Vector3.zero, new Vector3(0.14f, 0.02f, 0.14f), Unlit("RepairButton", C(1f, 0.5f, 0.1f)), false)
+                .transform.localRotation = Quaternion.Euler(90f, 0, 0);
+        var sb = Add<SCPButton>(b);
+        sb.eventName = evt;
+        sb.click = Audio(b, big ? "machine" : "click", 0.5f, 6f);
+        pendingButtons.Add((sb, "facility"));
+        InteractText(sb, label);
+    }
+
+    /// <summary>A screen on a stand: which generators are running and which lifts are in service.</summary>
+    static void BuildPowerScreen(Transform t, Prop p)
+    {
+        var dark = Mat("KeypadBody", C(0.16f, 0.17f, 0.19f));
+        float w = p.w > 0f ? p.w : 1.6f;
+        for (int sd = -1; sd <= 1; sd += 2)
+            Box("Leg", t, new Vector3(sd * (w / 2f - 0.1f), 0.65f, 0.1f), new Vector3(0.06f, 1.3f, 0.06f), dark);
+        Box("Frame", t, new Vector3(0, 1.75f, 0.1f), new Vector3(w, 1.0f, 0.06f), dark);
+        Box("Screen", t, new Vector3(0, 1.75f, 0.065f), new Vector3(w - 0.08f, 0.92f, 0.01f), Unlit("StatusScreen", C(0.03f, 0.05f, 0.07f)), false);
+        var tx = Text("Status", t, new Vector3(0, 1.75f, 0.055f), new Vector2(w - 0.16f, 0.86f), 1.0f, "<b>POWER AND LIFTS</b>");
+        tx.alignment = TextAlignmentOptions.TopLeft;
+        powerScreens.Add(tx);
+    }
+
+    static Color RoleColor(string role)
+    {
+        switch (role)
+        {
+            case "classd": return C(1f, 0.5f, 0.1f);
+            case "scientist": return C(0.65f, 0.4f, 1f);
+            case "security": return C(0.3f, 0.85f, 0.35f);
+            case "mtf": return C(0.3f, 0.55f, 1f);
+            case "medical": return C(0.2f, 0.85f, 0.8f);
+            case "engineer": return C(1f, 0.85f, 0.2f);
+            default: return C(1f, 0.25f, 0.2f);
+        }
+    }
+
+    /// <summary>A department job station (SCPJob): what it looks like depends on the job (p.shape).</summary>
+    static void BuildJob(Transform t, Prop p)
+    {
+        var dark = Mat("KeypadBody", C(0.16f, 0.17f, 0.19f));
+        var wood = Mat("JobCrate", C(0.5f, 0.38f, 0.22f));
+        Color rc = RoleColor(p.item);
+        var roleMat = Unlit("Job_" + p.item, rc);
+        var job = Add<SCPJob>(t.gameObject);
+        job.role = Math.Max(0, Array.IndexOf(RoleOrder, p.item));
+        job.title = p.text;
+        job.verb = p.effect;
+        job.presses = Math.Max(1, p.level);
+        var room = L.rooms.FirstOrDefault(r => p.x >= r.x0 && p.x <= r.x1 && p.z >= r.z0 && p.z <= r.z1 && p.y >= r.y - 0.1f && p.y <= r.y + r.h);
+        job.roomName = room != null ? room.name : "";
+        var col = t.gameObject.AddComponent<BoxCollider>();
+        float markerY = 2.2f;
+        switch (p.shape)
+        {
+            case "puddle":
+                Prim(PrimitiveType.Cylinder, "JobPuddle", t, new Vector3(0, 0.004f, -0.6f), new Vector3(1.3f, 0.002f, 0.9f), Mat("JobPuddle", C(0.08f, 0.1f, 0.12f)), false);
+                Prim(PrimitiveType.Cylinder, "Bucket", t, new Vector3(0.1f, 0.18f, 0f), new Vector3(0.34f, 0.18f, 0.34f), Mat("JobBucket", C(0.9f, 0.75f, 0.1f)), false);
+                Box("Mop", t, new Vector3(0.1f, 0.75f, 0.05f), new Vector3(0.03f, 1.3f, 0.03f), wood, false).transform.localRotation = Quaternion.Euler(0, 0, 12f);
+                col.center = new Vector3(0.1f, 0.5f, 0f); col.size = new Vector3(0.5f, 1.0f, 0.5f);
+                markerY = 1.8f;
+                break;
+            case "crate":
+                Box("JobCrate", t, new Vector3(0, 0.3f, 0), new Vector3(0.7f, 0.6f, 0.55f), wood, false);
+                Box("Band", t, new Vector3(0, 0.3f, -0.28f), new Vector3(0.72f, 0.08f, 0.01f), roleMat, false);
+                col.center = new Vector3(0, 0.3f, 0); col.size = new Vector3(0.7f, 0.6f, 0.55f);
+                markerY = 1.6f;
+                break;
+            case "toolbox":
+                Box("JobToolbox", t, new Vector3(0, 0.13f, 0), new Vector3(0.55f, 0.26f, 0.26f), Mat("JobToolbox", C(0.7f, 0.12f, 0.1f)), false);
+                Box("Handle", t, new Vector3(0, 0.3f, 0), new Vector3(0.3f, 0.04f, 0.04f), dark, false);
+                col.center = new Vector3(0, 0.15f, 0); col.size = new Vector3(0.55f, 0.32f, 0.3f);
+                markerY = 1.4f;
+                break;
+            case "bag":
+                Box("Bracket", t, new Vector3(0, 2.2f, 0.2f), new Vector3(0.06f, 0.06f, 0.5f), dark, false);
+                Prim(PrimitiveType.Cylinder, "Bag", t, new Vector3(0, 1.3f, -0.05f), new Vector3(0.38f, 0.5f, 0.38f), Mat("JobBag", C(0.55f, 0.12f, 0.1f)), false);
+                Box("Chain", t, new Vector3(0, 1.98f, -0.05f), new Vector3(0.02f, 0.4f, 0.02f), dark, false);
+                col.center = new Vector3(0, 1.3f, -0.05f); col.size = new Vector3(0.4f, 1.0f, 0.4f);
+                markerY = 2.6f;
+                break;
+            case "sink":
+                Box("Counter", t, new Vector3(0, 0.45f, 0), new Vector3(1.1f, 0.9f, 0.55f), Mat("JobSinkSteel", C(0.7f, 0.72f, 0.74f)));
+                Box("Basin", t, new Vector3(0, 0.88f, -0.02f), new Vector3(0.6f, 0.04f, 0.4f), Mat("JobPuddle", C(0.08f, 0.1f, 0.12f)), false);
+                Box("Tap", t, new Vector3(0, 1.05f, 0.2f), new Vector3(0.04f, 0.3f, 0.04f), dark, false);
+                for (int k = 0; k < 3; k++)
+                    Box("JobPlate", t, new Vector3(0.4f, 0.92f + 0.02f * k, -0.05f), new Vector3(0.22f, 0.015f, 0.22f), Mat("JobPlate", C(0.92f, 0.92f, 0.9f)), false);
+                col.center = new Vector3(0, 0.6f, 0); col.size = new Vector3(1.1f, 1.2f, 0.55f);
+                break;
+            case "clipboard":
+                Box("Lectern", t, new Vector3(0, 0.5f, 0), new Vector3(0.4f, 1.0f, 0.3f), dark, false);
+                Box("Board", t, new Vector3(0, 1.08f, -0.02f), new Vector3(0.36f, 0.02f, 0.3f), wood, false).transform.localRotation = Quaternion.Euler(-20f, 0, 0);
+                Box("JobPaper", t, new Vector3(0, 1.095f, -0.025f), new Vector3(0.28f, 0.01f, 0.24f), Mat("JobPaper", C(0.95f, 0.95f, 0.92f)), false).transform.localRotation = Quaternion.Euler(-20f, 0, 0);
+                Box("Clip", t, new Vector3(0, 1.13f, 0.08f), new Vector3(0.12f, 0.02f, 0.03f), roleMat, false);
+                col.center = new Vector3(0, 0.6f, 0); col.size = new Vector3(0.42f, 1.2f, 0.34f);
+                break;
+            default:    // a terminal on a stand, its screen in the department's colour
+                Box("Stand", t, new Vector3(0, 0.5f, 0.05f), new Vector3(0.12f, 1.0f, 0.12f), dark, false);
+                Box("Body", t, new Vector3(0, 1.2f, 0.02f), new Vector3(0.55f, 0.4f, 0.08f), dark, false).transform.localRotation = Quaternion.Euler(-15f, 0, 0);
+                Box("Screen", t, new Vector3(0, 1.21f, -0.025f), new Vector3(0.47f, 0.3f, 0.01f), Unlit("JobScreen_" + p.item, rc * 0.55f), false).transform.localRotation = Quaternion.Euler(-15f, 0, 0);
+                col.center = new Vector3(0, 0.75f, 0.02f); col.size = new Vector3(0.56f, 1.5f, 0.3f);
+                break;
+        }
+        // the marker: a glowing diamond over it, in the department's colour (only shown to whoever has the job)
+        var marker = Child(t, "Task Marker");
+        marker.localPosition = new Vector3(0, markerY, 0);
+        Box("Diamond", marker, Vector3.zero, new Vector3(0.22f, 0.22f, 0.22f), roleMat, false).transform.localRotation = Quaternion.Euler(45f, 0, 45f);
+        Box("Beam", marker, new Vector3(0, 0.9f, 0), new Vector3(0.03f, 1.6f, 0.03f), roleMat, false);
+        marker.gameObject.SetActive(false);
+        job.marker = marker.gameObject;
+        InteractText(job, p.text);
+        jobs.Add((job, p.scp, p.next));
     }
 
     /// <summary>An incident terminal with a number pad. Typing SCP-2521's number summons it.</summary>
@@ -4159,7 +4311,11 @@ public static class SCPWorldBuilder
         player.hud = hud;
         player.hudText = Text("Message", hud, Vector3.zero, new Vector2(0.55f, 0.22f), 0.16f, "", hudFontMat);
         player.hudStatus = Text("Status", hud, new Vector3(0, -0.14f, 0), new Vector2(0.55f, 0.05f), 0.12f, "", hudFontMat);
-        foreach (var tx in new[] { player.hudText, player.hudStatus })
+        player.hudTask = Text("Task", hud, new Vector3(0, -0.205f, 0), new Vector2(0.6f, 0.07f), 0.09f, "", hudFontMat);
+        var dgo = Child(sys, "Duty").gameObject;
+        duty = Add<SCPDuty>(dgo);
+        duty.doneSound = Audio(dgo, "beep", 0.5f, 5f, false, false);
+        foreach (var tx in new[] { player.hudText, player.hudStatus, player.hudTask })
         {
             tx.fontSizeMin = 0.01f;
             tx.outlineWidth = 0.2f;
@@ -4209,7 +4365,26 @@ public static class SCPWorldBuilder
             e.statusLabels = scpLabels.TryGetValue(kv.Key, out var labels) ? labels.ToArray() : new TextMeshPro[0];
         }
         foreach (var kv in lifts)
+        {
             kv.Value.Item1.dest = lifts.TryGetValue(kv.Value.Item2, out var other) ? other.Item1 : null;
+            kv.Value.Item1.facility = facility;
+        }
+        facility.lifts = lifts.Values.Select(v => v.Item1).ToArray();
+        facility.mainLift = mainLifts.Values.FirstOrDefault();
+        facility.powerScreens = powerScreens.ToArray();
+        facility.duty = duty;
+        nav.facility = facility;
+        nav.nodeLift = L.navLift;
+        duty.player = player;
+        duty.facility = facility;
+        duty.jobs = jobs.Select(j => j.job).ToArray();
+        var nextIds = new HashSet<string>(jobs.Where(j => !string.IsNullOrEmpty(j.next)).Select(j => j.next));
+        foreach (var j in jobs)
+        {
+            j.job.duty = duty;
+            j.job.firstStep = !nextIds.Contains(j.id);
+            j.job.next = string.IsNullOrEmpty(j.next) ? null : jobs.First(o => o.id == j.next).job;
+        }
         foreach (var kv in mainLifts)
         {
             var ml = kv.Value;
@@ -4238,6 +4413,7 @@ public static class SCPWorldBuilder
             string target = pb.Item2;
             if (target == "facility" || target == "prison") b.target = facility;
             else if (target == "player") b.target = player;
+            else if (target == "duty") b.target = duty;
             else if (target.StartsWith("scp:") && entities.TryGetValue(target.Substring(4), out var e)) b.target = e;
             else if (target.StartsWith("obj:") && objects.Any(o => o.scpId == target.Substring(4))) b.target = objects.First(o => o.scpId == target.Substring(4));
             else Debug.LogWarning("SCP Foundation: button target not found: " + target);
@@ -4364,7 +4540,7 @@ public static class SCPWorldBuilder
     // ------------------------------------------------------------------ UdonSharp glue (reflection keeps this working across U# versions)
 
     internal static readonly string[] Scripts = { "SCPFacility", "SCPEntity", "SCPDoor", "SCPKeycard", "SCPItem", "SCPPlayer",
-                                                  "SCPNav", "SCPButton", "SCPKeypad", "SCPLift", "SCPMainLift", "SCP914", "SCPPocketExit", "SCPObject", "SCPGun", "SCPGunNet" };
+                                                  "SCPNav", "SCPButton", "SCPKeypad", "SCPLift", "SCPMainLift", "SCP914", "SCPPocketExit", "SCPObject", "SCPGun", "SCPGunNet", "SCPDuty", "SCPJob" };
 
     /// <summary>Makes the U# program asset for each script. created = true when any were new (they compile first).</summary>
     internal static bool EnsureProgramAssets(out bool created)
