@@ -51,6 +51,14 @@ purple: Ultra Heavy), tiled floors, fluorescent light fittings, and in the corri
 small wall lamps along the ceiling. Doors are heavy grey X-braced double doors in steel frames, with
 keycard readers either side; concrete barriers sit along corridors and in test rooms.
 
+The **Class-D zone** is a grey industrial block. The big halls (the lobby and the courtyard) have an open,
+dark ceiling of steel trusses, purlins and a round duct, with industrial lamps hanging under the trusses,
+square concrete pillars along the long walls, and chain-link fencing on steel posts above concrete jersey
+barriers wherever a wall is clear. The floor is worn dark concrete with yellow lines painted in front of
+the barriers, and the walls are two-tone concrete (a darker lower band). Smaller rooms and corridors
+have plain ceiling lights and exposed pipes. The chain-link is drawn by its own shader (`SCP/Fence`), so
+it needs no texture.
+
 Each SCP chamber has an **observation room** with a window into the cell, a plaque (class,
 description and procedure) and a console showing the SCP's live status.
 

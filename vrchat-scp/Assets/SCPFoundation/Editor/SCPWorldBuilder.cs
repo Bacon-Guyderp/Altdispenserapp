@@ -204,6 +204,14 @@ public static class SCPWorldBuilder
         if (isNew) m = new Material(shader);
         m.shader = shader;
         if (m.HasProperty("_Color")) m.SetColor("_Color", c);
+        if (m.HasProperty("_Levels"))
+        {
+            // the floors the site is built on, so the shading is measured from the floor you're on
+            var lv = L.rooms.GroupBy(r => r.zone).Select(g => g.Min(r => r.y)).Distinct().OrderByDescending(y => y).Take(5).ToList();
+            while (lv.Count < 5) lv.Add(lv.Count > 0 ? lv[0] : 0f);
+            m.SetVector("_Levels", new Vector4(lv[0], lv[1], lv[2], lv[3]));
+            m.SetFloat("_Level4", lv[4]);
+        }
         m.enableInstancing = true;
         if (isNew) AssetDatabase.CreateAsset(m, path);
         EditorUtility.SetDirty(m);
@@ -242,6 +250,29 @@ public static class SCPWorldBuilder
     }
 
     /// <summary>Everywhere except the Class-D zone, the pocket dimension and SCP-1499-1 gets the concrete look and ceiling details.</summary>
+    /// <summary>The Class-D zone: bare industrial concrete, steel trusses, chain-link and jersey barriers.</summary>
+    static bool Industrial(Room r) => r.zone == "PRISON" && r.style != "LIFT" && r.style != "CAFE";
+
+    static Material NoiseMat(string name, Color c, float grid, float gridStrength, float noise)
+    {
+        if (mats.TryGetValue(name, out var cached)) return cached;
+        var m = MakeMat(name, Surface, c);
+        if (m.HasProperty("_Grid")) m.SetFloat("_Grid", grid);
+        if (m.HasProperty("_GridStrength")) m.SetFloat("_GridStrength", gridStrength);
+        if (m.HasProperty("_Noise")) m.SetFloat("_Noise", noise);
+        mats[name] = m;
+        return m;
+    }
+
+    static Material FenceMat()
+    {
+        if (mats.TryGetValue("Fence", out var cached)) return cached;
+        var sh = Shader.Find("SCP/Fence");
+        var m = MakeMat("Fence", sh != null ? sh : UnlitShader, C(0.58f, 0.59f, 0.6f));
+        mats["Fence"] = m;
+        return m;
+    }
+
     static bool Modern(Room r) => r.zone == "EZ" || r.zone == "LCZ" || r.zone == "HCZ" || r.zone == "SHCZ" || r.zone == "UHCZ" || r.zone == "INTAKE";
 
     static Style StyleOf(string s)
@@ -376,11 +407,25 @@ public static class SCPWorldBuilder
         var t = Child(env, r.name);
         float w = r.x1 - r.x0, d = r.z1 - r.z0;
         bool modern = Modern(r);
+        bool ind = Industrial(r);
         var center = new Vector3((r.x0 + r.x1) / 2f, r.y, (r.z0 + r.z1) / 2f);
-        Box("Floor", t, center + new Vector3(0, -0.05f, 0), new Vector3(w, 0.1f, d), Mat(r.style + "Floor", st.floor, st.floorGrid, modern ? 0.22f : 0.3f));
-        Box("Ceiling", t, center + new Vector3(0, r.h + 0.05f, 0), new Vector3(w, 0.1f, d),
-            Mat(r.style + "Ceiling", st.ceil, st.ceilGrid > 0f ? st.ceilGrid : 1f, st.ceilGrid > 0f ? 0.3f : 0.15f));
-        var wallMat = st.panel > 0f ? WallMat(r.style + "Wall", st.wall, st.panel) : Mat(r.style + "Wall", st.wall, st.wallGrid, 0.18f);
+        Material floorMat, ceilMat, wallMat;
+        if (ind)
+        {
+            // the Class-D zone: a grey industrial block. Worn dark concrete, two-tone walls, a dark open ceiling
+            float big = Mathf.Min(w, d) >= 6.5f && r.h >= 3.3f ? 1f : 0f;
+            floorMat = r.style == "GYM" ? Mat(r.style + "Floor", st.floor, st.floorGrid, 0.3f) : NoiseMat("IndFloor", C(0.3f, 0.3f, 0.31f), 3f, 0.12f, 0.09f);
+            ceilMat = big > 0f ? Mat("IndCeilingOpen", C(0.17f, 0.17f, 0.18f), 0f) : Mat("IndCeiling", C(0.46f, 0.46f, 0.47f), 1.2f, 0.25f);
+            wallMat = WallMat(r.style == "DCELL" ? "IndCellWall" : "IndWall", r.style == "DCELL" ? C(0.5f, 0.5f, 0.5f) : C(0.6f, 0.6f, 0.61f), 3.2f);
+        }
+        else
+        {
+            floorMat = Mat(r.style + "Floor", st.floor, st.floorGrid, modern ? 0.22f : 0.3f);
+            ceilMat = Mat(r.style + "Ceiling", st.ceil, st.ceilGrid > 0f ? st.ceilGrid : 1f, st.ceilGrid > 0f ? 0.3f : 0.15f);
+            wallMat = st.panel > 0f ? WallMat(r.style + "Wall", st.wall, st.panel) : Mat(r.style + "Wall", st.wall, st.wallGrid, 0.18f);
+        }
+        Box("Floor", t, center + new Vector3(0, -0.05f, 0), new Vector3(w, 0.1f, d), floorMat);
+        Box("Ceiling", t, center + new Vector3(0, r.h + 0.05f, 0), new Vector3(w, 0.1f, d), ceilMat);
         var trimMat = Mat(r.zone + "Trim", ZoneTrim(r.zone), 0f);
 
         // four walls, each cut around the openings on it
@@ -402,6 +447,7 @@ public static class SCPWorldBuilder
             Box("Glow", t, center + new Vector3(0, 0.01f, 0), new Vector3(3f, 0.02f, 3f), glow, false);
             return;
         }
+        if (ind) { IndustrialRoom(t, r, w, d); return; }
         if (!modern)
         {
             // ceiling lights on a grid (the Class-D zone keeps its simple lights)
@@ -415,6 +461,189 @@ public static class SCPWorldBuilder
             return;
         }
         ModernCeiling(t, r, w, d);
+    }
+
+    /// <summary>Openings in one wall: their centre along the wall and half width.</summary>
+    static List<Vector2> WallOpenings(string axis, float at, Room r)
+    {
+        return L.openings.Where(o => o.axis == axis && Mathf.Abs((axis == "x" ? o.z : o.x) - at) < 0.01f &&
+                                     o.y < r.y + r.h - 0.1f && o.y + o.height > r.y + 0.1f)
+                         .Select(o => new Vector2(axis == "x" ? o.x : o.z, o.width / 2f)).ToList();
+    }
+
+    /// <summary>Is there a prop (on this room's floor) within a box on the floor?</summary>
+    static bool PropIn(Room r, float xa, float xb, float za, float zb)
+    {
+        float x0 = Mathf.Min(xa, xb), x1 = Mathf.Max(xa, xb), z0 = Mathf.Min(za, zb), z1 = Mathf.Max(za, zb);
+        return L.props.Any(p => p.x > x0 && p.x < x1 && p.z > z0 && p.z < z1 && p.y > r.y - 0.2f && p.y < r.y + 3.3f) ||
+               L.scps.Any(s => s.x > x0 && s.x < x1 && s.z > z0 && s.z < z1 && Mathf.Abs(s.y - r.y) < 0.5f);
+    }
+
+    /// <summary>The Class-D zone, after the reference footage: big halls with an open dark ceiling of steel trusses,
+    /// purlins and ductwork, hanging industrial lamps, square concrete pillars, chain-link fencing on steel posts
+    /// above concrete jersey barriers along the walls, and yellow lines painted on the floor.
+    /// Small rooms and corridors get plain ceiling lights and exposed pipes.</summary>
+    static void IndustrialRoom(Transform t, Room r, float w, float d)
+    {
+        var steel = Mat("IndSteel", C(0.3f, 0.31f, 0.33f), 0f);
+        var steelPale = Mat("IndSteelPale", C(0.52f, 0.53f, 0.55f), 0f);
+        var concrete = NoiseMat("IndPillar", C(0.64f, 0.64f, 0.65f), 0f, 0f, 0.07f);
+        var barrierMat = NoiseMat("IndBarrier", C(0.58f, 0.58f, 0.57f), 0f, 0f, 0.1f);
+        var paint = Mat("IndFloorPaint", C(0.78f, 0.62f, 0.12f), 0f);
+        var shade = Mat("IndLampShade", C(0.2f, 0.21f, 0.22f), 0f);
+        float top = r.y + r.h;
+        bool alongX = w >= d;
+        float len = alongX ? w : d, wid = alongX ? d : w;
+        bool big = wid >= 6.5f && r.h >= 3.3f;
+        Func<float, float, float, Vector3> P = (u, y, v) => alongX ? new Vector3(r.x0 + u, y, r.z0 + v) : new Vector3(r.x0 + v, y, r.z0 + u);
+        Func<float, float, float, Vector3> S = (su, sy, sv) => alongX ? new Vector3(su, sy, sv) : new Vector3(sv, sy, su);
+        Quaternion AlongU = alongX ? Quaternion.Euler(0, 0, 90f) : Quaternion.Euler(90f, 0, 0);
+
+        if (!big)
+        {
+            int nx0 = Mathf.Max(1, Mathf.RoundToInt(w / 4f)), nz0 = Mathf.Max(1, Mathf.RoundToInt(d / 4f));
+            for (int i = 0; i < nx0; i++)
+                for (int k = 0; k < nz0; k++)
+                {
+                    float x = r.x0 + w * (i + 0.5f) / nx0, z = r.z0 + d * (k + 0.5f) / nz0;
+                    Box("LightFrame", t, new Vector3(x, top - 0.02f, z), w >= d ? new Vector3(1.3f, 0.04f, 0.36f) : new Vector3(0.36f, 0.04f, 1.3f), shade, false);
+                    Box("Light", t, new Vector3(x, top - 0.045f, z), w >= d ? new Vector3(1.2f, 0.02f, 0.22f) : new Vector3(0.22f, 0.02f, 1.2f), lampMat, false);
+                }
+            if (len >= 4f && r.style != "DCELL")
+                for (int k = 0; k < 2; k++)
+                    Prim(PrimitiveType.Cylinder, "Pipe", t, P(len / 2f, top - 0.16f - k * 0.02f, WallT + 0.16f + k * 0.2f), new Vector3(0.1f + k * 0.04f, len / 2f, 0.1f + k * 0.04f), k == 0 ? steelPale : steel, false)
+                        .transform.rotation = AlongU;
+            return;
+        }
+
+        // ---- the open ceiling: trusses across the short span, purlins and a duct along the long one
+        bool tall = r.h >= 5.5f;
+        int nt = Mathf.Max(1, Mathf.RoundToInt(len / 3.6f));
+        for (int i = 0; i < nt; i++)
+        {
+            float u = len * (i + 0.5f) / nt;
+            Box("Truss", t, P(u, top - 0.12f, wid / 2f), S(0.16f, 0.24f, wid), steel, false);
+            if (tall)
+            {
+                float lo = top - 1.0f, span = 0.76f;
+                Box("TrussChord", t, P(u, lo, wid / 2f), S(0.12f, 0.12f, wid - 0.4f), steel, false);
+                int nv = Mathf.Max(2, Mathf.RoundToInt((wid - 0.4f) / 1.6f));
+                float step = (wid - 0.4f) / nv;
+                for (int k = 0; k <= nv; k++)
+                {
+                    float v = 0.2f + k * step;
+                    Box("TrussPost", t, P(u, lo + span / 2f + 0.06f, v), S(0.07f, span, 0.07f), steel, false);
+                    if (k == nv) break;
+                    float dl = Mathf.Sqrt(step * step + span * span), ang = Mathf.Atan2(span, step) * Mathf.Rad2Deg * (k % 2 == 0 ? 1f : -1f);
+                    var dg = Box("TrussBrace", t, P(u, lo + span / 2f + 0.06f, v + step / 2f), S(0.05f, 0.05f, dl), steel, false);
+                    dg.transform.rotation = alongX ? Quaternion.Euler(-ang, 0, 0) : Quaternion.Euler(0, 0, ang);
+                }
+            }
+            // hanging lamps under each truss
+            int nk = Mathf.Max(1, Mathf.RoundToInt(wid / 5f));
+            float hang = top - (tall ? 1.6f : Mathf.Min(0.9f, r.h * 0.22f));
+            for (int k = 0; k < nk; k++)
+            {
+                float v = wid * (k + 0.5f) / nk;
+                Box("LampCord", t, P(u, (top + hang) / 2f, v), new Vector3(0.02f, top - hang, 0.02f), steel, false);
+                Prim(PrimitiveType.Cylinder, "LampShade", t, P(u, hang, v), new Vector3(0.75f, 0.07f, 0.75f), shade, false);
+                Prim(PrimitiveType.Cylinder, "Lamp", t, P(u, hang - 0.075f, v), new Vector3(0.55f, 0.01f, 0.55f), lampMat, false);
+            }
+        }
+        for (int k = 1; k <= 3; k++)
+            Box("Purlin", t, P(len / 2f, top - 0.3f, wid * k / 4f), S(len, 0.1f, 0.1f), steelPale, false);
+        if (r.h >= 4.5f)
+        {
+            float dv = wid * 0.3f, dy = top - 0.75f;
+            Prim(PrimitiveType.Cylinder, "Duct", t, P(len / 2f, dy, dv), new Vector3(0.6f, len / 2f, 0.6f), Mat("IndDuct", C(0.6f, 0.61f, 0.63f), 0f), false)
+                .transform.rotation = AlongU;
+            int nb = Mathf.Max(1, Mathf.RoundToInt(len / 2.4f));
+            for (int i = 1; i < nb; i++)
+                Prim(PrimitiveType.Cylinder, "DuctBand", t, P(len * i / nb, dy, dv), new Vector3(0.64f, 0.03f, 0.64f), steel, false)
+                    .transform.rotation = AlongU;
+        }
+
+        // ---- pillars along the long walls of the biggest halls
+        var pillars = new List<Vector3>();
+        if (wid >= 11f)
+        {
+            int np = Mathf.Max(1, Mathf.RoundToInt((len - 4f) / 6f));
+            for (int side = 0; side < 2; side++)
+            {
+                float v = side == 0 ? WallT + 0.3f : wid - WallT - 0.3f;
+                string axis = alongX ? "x" : "z";
+                float at = alongX ? (side == 0 ? r.z0 : r.z1) : (side == 0 ? r.x0 : r.x1);
+                var ops = WallOpenings(axis, at, r);
+                for (int i = 0; i < np; i++)
+                {
+                    float u = np == 1 ? len / 2f : 2f + (len - 4f) * i / (np - 1);
+                    float along = (alongX ? r.x0 : r.z0) + u;
+                    if (ops.Any(o => Mathf.Abs(o.x - along) < o.y + 0.9f)) continue;
+                    var c = P(u, r.y, v);
+                    if (PropIn(r, c.x - 0.8f, c.x + 0.8f, c.z - 0.8f, c.z + 0.8f)) continue;
+                    Box("Pillar", t, c + Vector3.up * (r.h / 2f), new Vector3(0.7f, r.h, 0.7f), concrete);
+                    Box("PillarBase", t, c + Vector3.up * 0.25f, new Vector3(0.92f, 0.5f, 0.92f), concrete, false);
+                    Box("PillarCap", t, c + Vector3.up * (r.h - 0.15f), new Vector3(0.86f, 0.3f, 0.86f), concrete, false);
+                    pillars.Add(c);
+                }
+            }
+        }
+
+        if (r.style != "PRISON") return;
+
+        // ---- jersey barriers with chain-link above them, along every wall where there's room
+        var fence = FenceMat();
+        float fenceTop = r.y + Mathf.Min(r.h - 0.3f, 3.1f);
+        bool fenced = r.h >= 3.3f;
+        for (int wi = 0; wi < 4; wi++)
+        {
+            string axis = wi < 2 ? "x" : "z";
+            float at = wi == 0 ? r.z0 : wi == 1 ? r.z1 : wi == 2 ? r.x0 : r.x1;
+            int inward = wi % 2 == 0 ? 1 : -1;
+            float from = axis == "x" ? r.x0 : r.z0, to = axis == "x" ? r.x1 : r.z1;
+            float L0 = to - from - 1.6f;
+            if (L0 < 2f) continue;
+            int nb = Mathf.Max(1, Mathf.FloorToInt(L0 / 2.4f));
+            float bay = L0 / nb;
+            var ops = WallOpenings(axis, at, r);
+            Func<float, float, float, Vector3> W = (along, y, across) => axis == "x" ? new Vector3(along, y, at + inward * across) : new Vector3(at + inward * across, y, along);
+            Func<float, float, float, Vector3> WS = (sl, sy, sa) => axis == "x" ? new Vector3(sl, sy, sa) : new Vector3(sa, sy, sl);
+            for (int b = 0; b < nb; b++)
+            {
+                float a0 = from + 0.8f + b * bay, a1 = a0 + bay, mid = (a0 + a1) / 2f;
+                if (ops.Any(o => o.x + o.y > a0 - 0.6f && o.x - o.y < a1 + 0.6f)) continue;
+                var near0 = W(a0 - 0.2f, r.y, WallT);
+                var near1 = W(a1 + 0.2f, r.y, WallT + 1.3f);
+                if (PropIn(r, near0.x, near1.x, near0.z, near1.z)) continue;
+                if (pillars.Any(pc => Mathf.Abs((axis == "x" ? pc.x : pc.z) - mid) < bay / 2f + 0.6f &&
+                                      Mathf.Abs((axis == "x" ? pc.z : pc.x) - at) < 1.2f)) continue;
+                float l = bay - 0.06f;
+                Box("Barrier", t, W(mid, r.y + 0.16f, WallT + 0.32f), WS(l, 0.32f, 0.62f), barrierMat);
+                Box("BarrierTop", t, W(mid, r.y + 0.57f, WallT + 0.32f), WS(l, 0.5f, 0.26f), barrierMat);
+                Box("BarrierCap", t, W(mid, r.y + 0.84f, WallT + 0.32f), WS(l, 0.05f, 0.3f), barrierMat, false);
+                if (!fenced) continue;
+                float fy0 = r.y + 0.87f;
+                Box("ChainLink", t, W(mid, (fy0 + fenceTop) / 2f, WallT + 0.32f), WS(l, fenceTop - fy0, 0.01f), fence, false);
+                for (int e = 0; e < 2; e++)
+                {
+                    float pa = e == 0 ? a0 + 0.03f : a1 - 0.03f;
+                    Prim(PrimitiveType.Cylinder, "FencePost", t, W(pa, (fy0 + fenceTop + 0.08f) / 2f, WallT + 0.32f), new Vector3(0.07f, (fenceTop + 0.08f - fy0) / 2f, 0.07f), steelPale, false);
+                }
+                Prim(PrimitiveType.Cylinder, "FenceRail", t, W(mid, fenceTop, WallT + 0.32f), new Vector3(0.05f, l / 2f, 0.05f), steelPale, false)
+                    .transform.rotation = axis == "x" ? Quaternion.Euler(0, 0, 90f) : Quaternion.Euler(90f, 0, 0);
+            }
+        }
+
+        // ---- yellow lines painted on the floor, in front of the barriers
+        float ins = 1.45f;
+        if (w > 2f * ins + 1f && d > 2f * ins + 1f)
+        {
+            float y = r.y + 0.004f, lw = 0.09f;
+            Box("FloorLine", t, new Vector3((r.x0 + r.x1) / 2f, y, r.z0 + ins), new Vector3(w - 2f * ins, 0.008f, lw), paint, false);
+            Box("FloorLine", t, new Vector3((r.x0 + r.x1) / 2f, y, r.z1 - ins), new Vector3(w - 2f * ins, 0.008f, lw), paint, false);
+            Box("FloorLine", t, new Vector3(r.x0 + ins, y, (r.z0 + r.z1) / 2f), new Vector3(lw, 0.008f, d - 2f * ins), paint, false);
+            Box("FloorLine", t, new Vector3(r.x1 - ins, y, (r.z0 + r.z1) / 2f), new Vector3(lw, 0.008f, d - 2f * ins), paint, false);
+        }
     }
 
     /// <summary>Fluorescent fixtures, and in corridors a run of ductwork, a pipe and small wall lamps.</summary>
@@ -562,7 +791,12 @@ public static class SCPWorldBuilder
         if (trimmed && y0 < r.y + 0.01f)
         {
             float ti = at + inward * (WallT + 0.01f);
-            if (Modern(r) && y1 > r.y + 0.5f)
+            if (Industrial(r) && y1 > r.y + 1.3f)
+            {
+                Band(parent, axis, mid, len, ti, r.y + 0.6f, 1.2f, Mat("IndWainscot", C(0.36f, 0.36f, 0.37f), 0f));
+                Band(parent, axis, mid, len, ti + inward * 0.01f, r.y + 1.22f, 0.05f, Mat("IndWainscotLine", C(0.22f, 0.22f, 0.23f), 0f));
+            }
+            else if (Modern(r) && y1 > r.y + 0.5f)
             {
                 // a dark skirting, then the zone's colour as a thick band and a thin line above it
                 Band(parent, axis, mid, len, ti, r.y + 0.04f, 0.08f, Mat("Skirting", C(0.25f, 0.25f, 0.26f)));

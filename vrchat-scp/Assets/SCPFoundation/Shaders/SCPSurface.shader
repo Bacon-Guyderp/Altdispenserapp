@@ -10,6 +10,8 @@ Shader "SCP/Surface"
         _GridStrength ("Grid darkness", Range(0,1)) = 0.25
         _Panel ("Wall panel width (m, 0 = use grid)", Float) = 0
         _Noise ("Concrete mottling", Range(0,0.2)) = 0
+        _Levels ("Floor heights (the site has several floors)", Vector) = (0,0,0,0)
+        _Level4 ("Fifth floor height", Float) = 0
     }
     SubShader
     {
@@ -24,6 +26,18 @@ Shader "SCP/Surface"
             #include "UnityCG.cginc"
             fixed4 _Color;
             float _Grid, _GridStrength, _Panel, _Noise;
+            float4 _Levels; float _Level4;
+            // the floor a point stands on: the highest floor at or below it
+            float FloorAt(float y)
+            {
+                float b = -10000.0, yy = y + 0.05;
+                if (_Levels.x <= yy) b = max(b, _Levels.x);
+                if (_Levels.y <= yy) b = max(b, _Levels.y);
+                if (_Levels.z <= yy) b = max(b, _Levels.z);
+                if (_Levels.w <= yy) b = max(b, _Levels.w);
+                if (_Level4 <= yy) b = max(b, _Level4);
+                return b < -9999.0 ? 0.0 : b;
+            }
             float hash(float3 p) { return frac(sin(dot(p, float3(12.9898, 78.233, 37.719))) * 43758.5453); }
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct v2f
@@ -52,7 +66,8 @@ Shader "SCP/Surface"
                 float key = saturate(dot(n, normalize(float3(0.35, 0.8, 0.5))));
                 float light = 0.58 + 0.32 * key + 0.1 * abs(n.x);
                 if (n.y < -0.5) light = 0.55;                        // ceilings
-                float ao = lerp(0.72, 1.0, saturate(i.wpos.y / 1.1));
+                float hy = i.wpos.y - FloorAt(i.wpos.y);              // height above this floor
+                float ao = lerp(0.72, 1.0, saturate(hy / 1.1));
                 if (n.y > 0.5) ao = 1.0;
                 float g = 1.0;
                 if (_Panel > 0.001 && abs(n.y) < 0.5)
@@ -60,7 +75,7 @@ Shader "SCP/Surface"
                     // tall wall panels: vertical seams, plus one horizontal seam near the top
                     float u = abs(n.x) > 0.5 ? i.wpos.z : i.wpos.x;
                     float fu = abs(frac(u / _Panel + 0.5) - 0.5) * _Panel;
-                    float fv = abs(i.wpos.y - 2.9);
+                    float fv = abs(hy - 2.9);
                     float edge = max(1.0 - saturate(fu / 0.025), 1.0 - saturate(fv / 0.02));
                     g = 1.0 - edge * _GridStrength;
                 }
