@@ -12,7 +12,7 @@ The zip carries the same .meta files, so both routes give identical GUIDs.
 
   python make_unitypackage.py
 """
-import argparse, gzip, hashlib, io, os, tarfile, time, zipfile
+import argparse, gzip, hashlib, io, os, sys, tarfile, time, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
@@ -37,7 +37,7 @@ def meta(path, g, is_dir):
     if ext in (".json", ".txt", ".md"):
         return head + "TextScriptImporter:\n  externalObjects: {}\n" + tail
     if ext in (".png", ".jpg"):
-        return head + texture_importer(os.path.basename(path)) + tail
+        return head + texture_importer(os.path.basename(path), is_normal_map(path)) + tail
     if ext in (".ogg", ".mp3", ".wav"):
         # Vorbis. Short effects are decompressed on load so they play instantly; the long ones stay compressed.
         # songs (in a folder under Audio/, e.g. Audio/012/) stay compressed too
@@ -69,8 +69,29 @@ TEXTURES = {
 ASTC_6x6, RGBA32 = 50, 4
 
 
-def texture_importer(name):
+def is_normal_map(path):
+    """A model's normal map: mostly that lavender blue, around (128, 128, 255). The models' materials use these
+    as normal maps, so they must be imported as normal maps (or Unity stops the import with a "Fix now" dialog)."""
+    if "/Models/" not in path.replace(os.sep, "/"):
+        return False
+    try:
+        from PIL import Image
+    except ImportError:
+        sys.exit("make_unitypackage: Pillow is needed to spot the models' normal maps (pip install pillow)")
+    src = os.path.join(PROJECT, path)
+    with Image.open(src) as im:
+        im = im.convert("RGB")
+        im.thumbnail((64, 64))
+        px = list(im.getdata())
+    n = len(px)
+    r, g, b = (sum(p[i] for p in px) / n for i in range(3))
+    return b > 200 and 100 < r < 160 and 100 < g < 160
+
+
+def texture_importer(name, normal=False):
     size, mips, srgb, readable, point, raw = TEXTURES.get(name, (2048, True, True, False, False, False))
+    if normal:
+        srgb = False
     plat = lambda target, over, fmt: (
         f"  - serializedVersion: 3\n    buildTarget: {target}\n    maxTextureSize: {size}\n    resizeAlgorithm: 0\n"
         f"    textureFormat: {fmt}\n    textureCompression: {0 if raw else 1}\n    compressionQuality: 50\n"
@@ -81,7 +102,7 @@ def texture_importer(name):
             f"  isReadable: {int(readable)}\n"
             f"  textureSettings:\n    serializedVersion: 2\n    filterMode: {0 if point else 1}\n    aniso: 1\n"
             "    mipBias: 0\n    wrapU: 1\n    wrapV: 1\n    wrapW: 1\n"
-            f"  nPOTScale: 0\n  textureType: 0\n  textureShape: 1\n  maxTextureSize: {size}\n"
+            f"  nPOTScale: 0\n  textureType: {1 if normal else 0}\n  textureShape: 1\n  maxTextureSize: {size}\n"
             f"  alphaUsage: 1\n  textureFormat: 1\n  platformSettings:\n"
             + plat("DefaultTexturePlatform", False, -1)
             + plat("Standalone", raw, RGBA32 if raw else -1)
