@@ -108,7 +108,7 @@ public class SCPFacility : UdonSharpBehaviour
             for (int i = 0; i < doors.Length; i++)
                 if (doors[i] != null && doors[i].kind == SCPDoor.KIND_CHECKPOINT) doors[i].SetOpen(false);
         RefreshDoorLights();
-        Announce(lockdown ? "<color=#ff3030>FACILITY LOCKDOWN</color>: all checkpoints are sealed. Level 5 keycards only."
+        Announce(lockdown ? "<color=#ff3030>FACILITY LOCKDOWN</color>: all checkpoints are sealed. Site Director (Level 5) only."
                           : "Lockdown lifted. Checkpoints are open to normal clearance again.");
     }
 
@@ -151,7 +151,7 @@ public class SCPFacility : UdonSharpBehaviour
         if (cards != null) for (int i = 0; i < cards.Length; i++) if (cards[i] != null) cards[i].ResetHome();
         if (items != null) for (int i = 0; i < items.Length; i++) if (items[i] != null) items[i].ResetHome();
         if (guns != null) for (int i = 0; i < guns.Length; i++) if (guns[i] != null) guns[i].ResetHome();
-        if (player != null) player.Show("Keycards and equipment returned to their desks (except ones being held).");
+        if (player != null) player.Show("Equipment returned to where it belongs (except things being held).");
     }
 
     // Class-D cell block console
@@ -173,7 +173,7 @@ public class SCPFacility : UdonSharpBehaviour
 
     // ------------------------------------------------------------------ helpers used by SCPs and items
 
-    /// <summary>A keycard used (trigger pulled) near a door opens/closes the nearest one.</summary>
+    /// <summary>SCP-005 used (trigger pulled) near a door opens/closes the nearest one.</summary>
     public void UseCardNear(Vector3 p, int level)
     {
         SCPDoor best = null;
@@ -187,7 +187,7 @@ public class SCPFacility : UdonSharpBehaviour
                 if (dist < bestD) { bestD = dist; best = d; }
             }
         if (best != null) best.UseCard(level);
-        else if (player != null) player.Show("Level " + level + " keycard. Hold it next to a door and pull the trigger to open it.");
+        else if (player != null) player.Show("Hold it next to a door and pull the trigger to open it.");
     }
 
     /// <summary>The closest door within range, or null.</summary>

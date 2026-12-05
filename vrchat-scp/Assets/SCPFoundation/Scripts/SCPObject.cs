@@ -41,7 +41,7 @@ public class SCPObject : UdonSharpBehaviour
     public float musicRange = 6f;
 
     // dispensers
-    public Transform[] pool;            // its stock (items and keycards), kept in a stash under the floor
+    public Transform[] pool;            // its stock (items), kept in a stash under the floor
     public string[] poolTag;            // what each one is (SCP-294: coffee / cola / cocoa)
     public Transform tray;              // where dispensed things appear
     public float stashY = -2f;          // anything below this is still in the stash
@@ -271,11 +271,10 @@ public class SCPObject : UdonSharpBehaviour
             VRC_Pickup pk = lp.GetPickupInHand(h == 0 ? VRC_Pickup.PickupHand.Left : VRC_Pickup.PickupHand.Right);
             if (pk == null) continue;
             SCPItem it = pk.GetComponent<SCPItem>();
-            SCPKeycard card = pk.GetComponent<SCPKeycard>();
-            if (it == null && card == null) continue;
-            string name = card != null ? "Level " + card.level + " keycard" : (it.label != "" ? it.label : it.itemType);
+            if (it == null) continue;
+            string name = it.label != "" ? it.label : it.itemType;
             pk.Drop();
-            if (it != null) it.ResetHome(); else card.ResetHome();
+            it.ResetHome();
             return name;
         }
         return "";

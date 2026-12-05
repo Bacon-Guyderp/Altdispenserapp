@@ -5,6 +5,8 @@ using VRC.SDKBase;
 using VRC.SDK3.Components;
 
 /// <summary>
+/// UNUSED: clearance now comes from your role and the site has no keycards. Kept so an import over an
+/// older version replaces the old file instead of leaving it behind.
 /// A grabbable keycard. It's non-physical (no gravity, no collisions): let go of it and it stays put. Hold it and press a door, or pull the trigger (click on desktop) next to a door.
 /// Its level is shared, because SCP-914 can change it.
 /// </summary>

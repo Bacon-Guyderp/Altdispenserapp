@@ -4,20 +4,18 @@ using UnityEngine;
 using VRC.SDKBase;
 
 /// <summary>
-/// SCP-914 "The Clockwork". Put keycards in the Intake booth, turn the dial and press Refine.
-/// About 8 seconds later they come out of the Output booth, refined:
-///   Rough      scrap (opens nothing)
-///   Coarse     one level lower
-///   1:1        the same level
-///   Fine       one level higher
-///   Very Fine  two levels higher... or scrap
+/// SCP-914 "The Clockwork". Put items in the Intake booth, turn the dial and press Refine.
+/// About 8 seconds later:
+///   Rough / Coarse  ground up: the item is gone (back where it came from)
+///   1:1 / Fine      it comes out of the Output booth
+///   Very Fine       it comes out... or comes apart (40%)
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public class SCP914 : UdonSharpBehaviour
 {
     public SCPFacility facility;
     public Vector3 intakeMin, intakeMax;    // world-space box inside the intake booth
-    public Transform output;                // where refined cards come out
+    public Transform output;                // where refined items come out
     public Transform dialNeedle;
     public TextMeshPro dialLabel;
     public Transform[] gears;
@@ -28,7 +26,7 @@ public class SCP914 : UdonSharpBehaviour
     [UdonSynced] public bool running;
 
     private string[] _names = { "ROUGH", "COARSE", "1:1", "FINE", "VERY FINE" };
-    private SCPKeycard[] _pending = new SCPKeycard[16];
+    private SCPItem[] _pending = new SCPItem[16];
     private int _pendingCount;
     private float _spin;
 
@@ -52,10 +50,10 @@ public class SCP914 : UdonSharpBehaviour
         if (running) { if (p != null) p.Show("SCP-914 is already running."); return; }
         if (!Networking.IsOwner(gameObject)) Networking.SetOwner(Networking.LocalPlayer, gameObject);
         _pendingCount = 0;
-        if (facility != null && facility.cards != null)
-            for (int i = 0; i < facility.cards.Length && _pendingCount < _pending.Length; i++)
+        if (facility != null && facility.items != null)
+            for (int i = 0; i < facility.items.Length && _pendingCount < _pending.Length; i++)
             {
-                SCPKeycard c = facility.cards[i];
+                SCPItem c = facility.items[i];
                 if (c == null || c.IsHeld()) continue;
                 Vector3 q = c.transform.position;
                 if (q.x < intakeMin.x || q.x > intakeMax.x || q.y < intakeMin.y || q.y > intakeMax.y || q.z < intakeMin.z || q.z > intakeMax.z) continue;
@@ -65,8 +63,8 @@ public class SCP914 : UdonSharpBehaviour
         running = true;
         RequestSerialization();
         SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.All, "NetRunFx");
-        if (p != null) p.Show(_pendingCount > 0 ? "SCP-914 is refining " + _pendingCount + " keycard(s) on <b>" + _names[setting] + "</b>..."
-                                                 : "SCP-914 runs on <b>" + _names[setting] + "</b>... but the intake booth is empty. (It refines keycards.)");
+        if (p != null) p.Show(_pendingCount > 0 ? "SCP-914 is refining " + _pendingCount + " item(s) on <b>" + _names[setting] + "</b>..."
+                                                 : "SCP-914 runs on <b>" + _names[setting] + "</b>... but the intake booth is empty. (It refines items.)");
         SendCustomEventDelayedSeconds(nameof(Finish), runSeconds);
     }
 
@@ -74,26 +72,17 @@ public class SCP914 : UdonSharpBehaviour
     {
         for (int i = 0; i < _pendingCount; i++)
         {
-            SCPKeycard c = _pending[i];
+            SCPItem c = _pending[i];
             if (c == null) continue;
-            c.SetLevel(Refine(c.level));
+            _pending[i] = null;
+            if (setting <= 1 || (setting == 4 && Random.value < 0.4f)) { c.ResetHome(); continue; }
             Vector3 jitter = new Vector3((i % 4) * 0.12f - 0.18f, 0.05f * (i / 4), 0f);
             c.MoveTo(output.position + output.rotation * jitter, output.rotation);
-            _pending[i] = null;
         }
         _pendingCount = 0;
         if (!Networking.IsOwner(gameObject)) Networking.SetOwner(Networking.LocalPlayer, gameObject);
         running = false;
         RequestSerialization();
-    }
-
-    private int Refine(int level)
-    {
-        if (setting == 0) return 0;
-        if (setting == 1) return Mathf.Max(0, level - 1);
-        if (setting == 2) return level;
-        if (setting == 3) return Mathf.Min(5, level + 1);
-        return Random.value < 0.6f ? Mathf.Min(5, level + 2) : 0;
     }
 
     public void NetRunFx()

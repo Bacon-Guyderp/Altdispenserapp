@@ -22,7 +22,7 @@ underneath, each one deeper:
 | Sub-level 4 | Ultra Heavy Containment | 34 m down |
 
 Floors are joined by **elevators**. Each checkpoint now opens into an elevator car (you still need the
-checkpoint's keycard level to get in from above); press the lit button on the car's back wall and
+checkpoint's clearance level to get in from above); press the lit button on the car's back wall and
 everyone standing in it rides to the matching car on the other floor. Only one lift goes down from the
 surface: the Entrance Zone's, at Checkpoint A, down to LCZ. Then there's one each from LCZ to HCZ, HCZ to
 Super Heavy, and Super Heavy to Ultra Heavy. The Class-D block is on the surface too, joined to the
@@ -72,7 +72,7 @@ lockers down both walls, benches, a red-tinted window strip). Elevator cars have
 the zone's name is painted big on the wall ("SITE PHOENIX / LIGHT CONTAINMENT ZONE"). Both cafeterias
 (the Staff Cafe and the Class-D cafeteria) have a big **white tree** in a concrete planter and a tall
 gridded window wall. Outside the Entrance Zone, doors are heavy grey X-braced double doors in steel frames, with
-keycard readers either side; concrete barriers sit along corridors and in test rooms.
+badge readers either side; concrete barriers sit along corridors and in test rooms.
 
 The **Class-D zone** is a grey industrial block. The big halls (the lobby and the courtyard) have an open,
 dark ceiling of steel trusses, purlins and a round duct, with industrial lamps hanging under the trusses,
@@ -101,7 +101,7 @@ description and procedure) and a console showing the SCP's live status.
 | **SCP-939** "With Many Voices" | Keter | Blind. It hears anyone **running** (or right next to it) and anything making noise. It **calls out in the voices of people it has killed** to lure you, its breath (**AMN-C227**) wipes your memory (no zone names or infection timer for 30 s), and a **camera flash** makes it cower. | Walk, don't run. Switch on a **Sound Decoy**, throw it into the cell, and press **Seal Cell** once 939 is inside. |
 | **SCP-999** "Tickle Monster" | Safe | Needs no containment: it roams the site and hugs anyone hurt or unhappy. Its hugs **heal** you. | Nothing to do. Hold **candy** and press **Give Candy** and it follows you anywhere. |
 | **SCP-131** "Eye Pods" | Safe | Needs no containment: they roam the site. Near you, they **swarm your feet when a dangerous SCP is close**. | Nothing to do. Press **Call** and they follow you. |
-| **SCP-914** "The Clockwork" | Safe | Doesn't breach. | Put keycards in **Intake**, set the dial (Rough / Coarse / 1:1 / Fine / Very Fine) and press **Refine**. Fine upgrades a card by one level. |
+| **SCP-914** "The Clockwork" | Safe | Doesn't breach. | Put items in **Intake**, set the dial (Rough / Coarse / 1:1 / Fine / Very Fine) and press **Refine**. Rough and Coarse grind them up, 1:1 and Fine send them to **Output**, and Very Fine might pull them apart. |
 | **SCP-500** "Panacea" | Safe | Doesn't breach. | Take a pill (pull the trigger while holding it) to cure SCP-049's Pestilence, or an SCP-008 or SCP-610 infection. |
 
 ### The wings and the deep zones: 64 more SCPs
@@ -143,7 +143,7 @@ ones that can breach, a live status screen above the plaque.
 | **SCP-017** "Shadow Person" | Keter | HCZ North | A small shadow figure; its touch kills. Bullets go straight through it. | Keep it in sight (in the light) and press **Restrain** 3 times. |
 
 **SCPs that stay in their cells (30).** The harmless ones and the items are in Light Containment; the ones that hunt are in Heavy. Each one works. Some hand out real items, some are
-items you can carry, and some are traps. Open the cell (each has its own keycard level) and press it.
+items you can carry, and some are traps. Open the cell (each needs its own clearance level) and press it.
 
 | SCP | Class | Wing | What it does |
 |---|---|---|---|
@@ -202,7 +202,7 @@ plaque reads "(its title is not written down)".
 45 s: coffee, soda and pizza make you **run faster**; cola, chips and toast make you **jump higher**;
 hot chocolate and the rice ball **cure** you (including SCP-049's Pestilence); one of SCP-261's
 cans puts you to **sleep** for a few seconds. Dispensers restock themselves: eaten food goes back
-in the machine, and **Reset keycards & items** returns everything.
+in the machine, and **Reset items** returns everything.
 
 ## Guns
 
@@ -227,15 +227,23 @@ walk the halls, force open doors in their way and chase players.
 
 **Dying** sends you back to your role's spawn (Class-D: a cell; Medical: the Medical Department).
 
-## Keycards and doors
+## Clearance and doors
 
-SCP-005, the skeleton key, opens every door like a Level 5 card. Keycards are on the desks: Level 1 at reception, Level 2 in Research and Containment
-Engineering, Level 3 in Security, Level 4 in MTF, and Level 4 and 5 in Administration. Hold a
-card and press a door, or pull the trigger (click on desktop) while standing next to it. Each
-door's reader shows its level, and its light shows the state: green open, red closed, orange
-locked down. Keycards are **non-physical**: no gravity and no collisions, so
-a card you let go of stays exactly where it is (it never falls through a floor, rolls away or
-bumps into anyone).
+There are **no keycards**. Your **role is your clearance**: press a door and it opens if your role's
+level is high enough.
+
+| Role | Clearance |
+|---|---|
+| Class-D | none |
+| Medical Staff | 1 |
+| Researcher | 2 |
+| Security Officer, Containment Engineer | 3 |
+| MTF Operative | 4 |
+| **Site Director** | **all access** (5, including checkpoints during a lockdown) |
+
+SCP-005, the skeleton key, counts as Level 5 while you hold it: press a door, or pull the
+trigger (click on desktop) next to one. Each door's reader shows its level, and its light shows
+the state: green open, red closed, orange locked down.
 
 | Door | Level |
 |---|---|
@@ -251,8 +259,6 @@ bumps into anyone).
 | Keter chambers and HCZ cells | 4 |
 | Any checkpoint during lockdown | 5 |
 
-SCP-914 can upgrade cards. Very Fine might also turn yours to scrap.
-
 ## Roles and consoles
 
 You join in **Personnel Intake**, a room apart from the site. Each kiosk there describes a role;
@@ -262,18 +268,18 @@ there when you die or respawn.
 | Role | Spawns in | Nearby |
 |---|---|---|
 | Class-D | a random locked cell in the Class-D cell blocks | nothing: wait for a breach, or for staff |
-| Researcher | Research Department | Level 2 cards |
-| Security Officer | Security Department | Level 3 cards, the Armory next door |
-| MTF Operative | Mobile Task Force Command | a Level 4 card, stun guns, a decoy |
-| Medical Staff | Medical Department | medkits, the beds where the dead wake up |
-| Containment Engineer | Containment Engineering | a Level 2 card, SCP-096's head bag |
-| Site Director | Administration | Level 4 and 5 cards, the site and breach-testing consoles |
+| Researcher | Research Department | Level 2 clearance |
+| Security Officer | Security Department | Level 3 clearance, the Armory next door |
+| MTF Operative | Mobile Task Force Command | Level 4 clearance, stun guns, a decoy |
+| Medical Staff | Medical Department | Level 1 clearance, medkits, the beds where the dead wake up |
+| Containment Engineer | Containment Engineering | Level 3 clearance, SCP-096's head bag |
+| Site Director | Administration | **all access**, the site and breach-testing consoles |
 
 * **Personnel console** (lobby): **Change role** takes you back to Personnel Intake. It also mutes
   the siren or hides messages, for you only.
 * **Site Director console** (Administration, Level 3): random breaches on/off, breach a random
   SCP, facility **lockdown** (checkpoints seal and even SCPs can't break through, except 106),
-  emergency recontain-all, reset keycards, items and guns, and **friendly fire** on/off. Next to it, the
+  emergency recontain-all, reset items and guns, and **friendly fire** on/off. Next to it, the
   **Breach Testing** console breaches any one of the 36 mobile SCPs.
 * **Site status boards** show how many mobile SCPs are contained and list the ones that are out.
 * **Cell block console** (CDC Viewing Room, upstairs): open or close all Class-D cells.
@@ -312,7 +318,7 @@ map texture. The downloaded SCP models are 2,700–12,000 triangles each.
 ## Changing the facility
 
 Everything about the layout lives in **`tools/make_layout.py`**: rooms, doors and their levels,
-windows, which SCP is in which cell, every prop, keycard, item and console button. Run
+windows, which SCP is in which cell, every prop, item and console button. Run
 
 ```
 python tools/make_layout.py        # writes Data/layout.json, the in-world map and layout.png
@@ -332,7 +338,7 @@ walking graph.
 | You: role, health, dying, Pestilence, pocket dimension, SCP-1499, SCP-513's haunting, message display, food/drink effects, SCP-714 | `Scripts/SCPPlayer.cs` |
 | Guns: firing, reloading, ammo, hits on SCPs (`SCPGun.cs`); sending each shot to everyone and working out hits on players (`SCPGunNet.cs`) | `Scripts/SCPGun.cs`, `Scripts/SCPGunNet.cs` |
 | Doors, checkpoints, cell doors and bars | `Scripts/SCPDoor.cs` |
-| Keycards / equipment (stun gun, fire extinguisher, head bag, candy, decoy, SCP-500 pill, medkit, food, SCP-005/978/662/714/268/018/1499/148/513) | `Scripts/SCPKeycard.cs`, `Scripts/SCPItem.cs` |
+| Equipment (stun gun, fire extinguisher, head bag, candy, decoy, SCP-500 pill, medkit, food, SCP-005/978/662/714/268/018/1499/148/513) | `Scripts/SCPItem.cs` |
 | SCP-914 | `Scripts/SCP914.cs` |
 | Walking graph and path finding | `Scripts/SCPNav.cs` |
 | Scene builder / one-click setup | `Assets/SCPFoundation/Editor/` |
@@ -340,7 +346,7 @@ walking graph.
 ### Multiplayer
 Everything is synced. Whoever owns an SCP simulates it: they move it, pick its targets and run its
 timers, and the state goes out to everyone. Ownership moves to whoever interacts with it. Each
-player checks for themselves whether an SCP has caught them. Doors, keycard levels, decoys,
+player checks for themselves whether an SCP has caught them. Doors, decoys,
 SCP-914's dial, guns and their ammo, and every shot are synced too. Late joiners get the current state.
 
 ## Credits and license

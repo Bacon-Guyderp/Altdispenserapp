@@ -375,12 +375,15 @@ public class SCPPlayer : UdonSharpBehaviour
         if (t != null) Networking.LocalPlayer.TeleportTo(t.position, t.rotation);
         string msg = "You are now: <b>" + RoleName(r) + "</b>";
         if (r == ROLE_CLASSD) msg += " D-" + (9000 + Networking.LocalPlayer.playerId) + ".\nWait for staff to escort you to testing... or wait for a breach.";
-        else if (r == ROLE_SCIENTIST) msg += ".\nLevel 2 cards are on the desks here. The SCPs are through Checkpoint A.";
-        else if (r == ROLE_SECURITY) msg += ".\nLevel 3 cards are on the desks; guns are in the Armory next door.";
-        else if (r == ROLE_MTF) msg += ".\nA Level 4 card and stun guns are here. Guns: the Security Armory. Go recontain things.";
+        else if (r == ROLE_SCIENTIST) msg += ".\nThe SCPs are through Checkpoint A.";
+        else if (r == ROLE_SECURITY) msg += ".\nGuns are in the Armory next door.";
+        else if (r == ROLE_MTF) msg += ".\nStun guns are here. Guns: the Security Armory. Go recontain things.";
         else if (r == ROLE_MEDICAL) msg += ".\nMedkits are on the table. People who die wake up here.";
-        else if (r == ROLE_ENGINEER) msg += ".\nA Level 2 card and SCP-096's head bag are here.";
-        else if (r == ROLE_DIRECTOR) msg += ".\nLevel 4 and 5 cards are on the desk. The site controls are on the wall.";
+        else if (r == ROLE_ENGINEER) msg += ".\nSCP-096's head bag is here.";
+        else if (r == ROLE_DIRECTOR) msg += ".\nThe site controls are on the wall.";
+        int lvl = RoleLevel(r);
+        msg += "\n" + (lvl >= 5 ? "Clearance: <b>ALL ACCESS</b> (Level 5, even through a lockdown)"
+                     : lvl > 0 ? "Clearance: <b>Level " + lvl + "</b>" : "Clearance: <b>none</b>");
         msg += "\n<size=70%>You'll respawn here. Change role at the lobby console.</size>";
         ShowFor(msg, 8f);
     }
@@ -426,21 +429,31 @@ public class SCPPlayer : UdonSharpBehaviour
         }
     }
 
-    // ------------------------------------------------------------------ keycards / held items
+    // ------------------------------------------------------------------ clearance / held items
 
-    /// <summary>The highest keycard level in your hands (0 = none).</summary>
+    /// <summary>Door clearance that comes with a role. There are no keycards: your role is your clearance.</summary>
+    public static int RoleLevel(int r)
+    {
+        if (r == ROLE_DIRECTOR) return 5;         // all access
+        if (r == ROLE_MTF) return 4;
+        if (r == ROLE_SECURITY || r == ROLE_ENGINEER) return 3;
+        if (r == ROLE_SCIENTIST) return 2;
+        if (r == ROLE_MEDICAL) return 1;
+        return 0;                                 // Class-D, or no role yet
+    }
+
+    /// <summary>Your clearance: your role's, or 5 while you hold SCP-005 (the skeleton key).</summary>
     public int HeldLevel()
     {
+        int best = RoleLevel(role);
+        if (best >= 5) return best;
         VRCPlayerApi lp = Networking.LocalPlayer;
-        int best = 0;
         for (int h = 0; h < 2; h++)
         {
             VRC_Pickup pk = lp.GetPickupInHand(h == 0 ? VRC_Pickup.PickupHand.Left : VRC_Pickup.PickupHand.Right);
             if (pk == null) continue;
-            SCPKeycard c = pk.GetComponent<SCPKeycard>();
-            if (c != null && c.level > best) best = c.level;
             SCPItem key = pk.GetComponent<SCPItem>();
-            if (key != null && key.itemType == "key") best = 5;     // SCP-005 opens anything
+            if (key != null && key.itemType == "key") return 5;     // SCP-005 opens anything
         }
         return best;
     }

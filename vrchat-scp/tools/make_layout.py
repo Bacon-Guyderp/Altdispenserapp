@@ -587,7 +587,7 @@ SCP_INFO = [
      "Press Call on it: it follows you. Walk it back into its cell."),
     ("914", 8, "Safe", "The Clockwork", "r914", (0, 1.5), False,
      "A huge clockwork machine that refines whatever is put in its intake booth.",
-     "Does not breach. Put keycards in the Intake booth, pick a setting and press Refine."),
+     "Does not breach. Put items in the Intake booth, pick a setting and press Refine."),
     ("500", 9, "Safe", "Panacea", "r500", (0, 0), False,
      "A jar of red pills. One pill cures the taker of any disease within two hours (here: instantly).",
      "Does not breach. A pill cures SCP-049's Pestilence. The jar refills a pill a minute after one is taken."),
@@ -1308,8 +1308,7 @@ OBJ_FUNC = {
         stock("junk", "A snow globe of a town you've never seen. It's snowing inside... it isn't shaken.", shape="globe", color="#cfe8f0"),
         stock("junk", "A slightly used toothbrush. Gross.", shape="stick", color="#4f8fff"),
         stock("junk", "A jar of buttons. Somebody's.", shape="jar", color="#e3463c"),
-        stock("candy"), stock("decoy"),
-        stock("", level=1, type_="keycard"), stock("", level=2, type_="keycard")]),
+        stock("candy"), stock("decoy")]),
     "012": dict(omode="compel", hazard=(0, 0, 0), hrange=2.2),
     "2295": dict(omode="heal"),
     "079": dict(omode="ai"),
@@ -1466,13 +1465,13 @@ BREACHABLE = [s["id"] for s in scps if s["breach"]]
 # Lobby: spawn, joining as Class-D or staff, facility status, map, credits.
 prop("spawn", 370, -5.5, N)           # Personnel Intake
 ROLES = [  # id, title, sign text, event, where they spawn (x, z, rot)
-    ("classd", "CLASS-D", "Orange jumpsuit. Spawn in a locked cell in the Class-D Containment Zone.", "RoleClassD", None),
-    ("scientist", "RESEARCHER", "Research Department. Study the SCPs, run tests with Class-D.", "RoleScientist", (-8, 24.6, N)),
-    ("security", "SECURITY OFFICER", "Security Department, next to the Armory. Keep order, guard the checkpoints.", "RoleSecurity", (6, 16.0, N)),
-    ("mtf", "MTF OPERATIVE", "Mobile Task Force Command. Recontain breached SCPs.", "RoleMTF", (8, 25.6, N)),
-    ("medical", "MEDICAL STAFF", "Medical Department. Heal the wounded; the dead wake up here.", "RoleMedical", None),
-    ("engineer", "CONTAINMENT ENGINEER", "Containment Engineering. Keep the cells and doors working.", "RoleEngineer", (8, 33.6, N)),
-    ("director", "SITE DIRECTOR", "Administration. Breach controls, lockdown, friendly fire.", "RoleDirector", (-8, 17.0, E)),
+    ("classd", "CLASS-D", "Orange jumpsuit. Spawn in a locked cell in the Class-D Containment Zone. No clearance.", "RoleClassD", None),
+    ("scientist", "RESEARCHER", "Research Department. Study the SCPs, run tests with Class-D. Clearance 2.", "RoleScientist", (-8, 24.6, N)),
+    ("security", "SECURITY OFFICER", "Security Department, next to the Armory. Keep order, guard the checkpoints. Clearance 3.", "RoleSecurity", (6, 16.0, N)),
+    ("mtf", "MTF OPERATIVE", "Mobile Task Force Command. Recontain breached SCPs. Clearance 4.", "RoleMTF", (8, 25.6, N)),
+    ("medical", "MEDICAL STAFF", "Medical Department. Heal the wounded; the dead wake up here. Clearance 1.", "RoleMedical", None),
+    ("engineer", "CONTAINMENT ENGINEER", "Containment Engineering. Keep the cells and doors working. Clearance 3.", "RoleEngineer", (8, 33.6, N)),
+    ("director", "SITE DIRECTOR", "Administration. Breach controls, lockdown, friendly fire. ALL ACCESS.", "RoleDirector", (-8, 17.0, E)),
 ]
 for k, (rid, title, text, evt, at) in enumerate(ROLES):
     x = 362.6 + 2.4 * k
@@ -1495,8 +1494,6 @@ prop("map", 11.7, 7, E, w=6.0, h=4.6, y=2.4)
 prop("sign", 0, 13.7, N, w=10, h=1.2, y=3.6, text="<b>SECURE. CONTAIN. PROTECT.</b>")
 prop("credits", 0, 0.3, S, w=9.0, h=3.6, y=2.2)
 prop("desk", -6, 9, S, w=3.0, d=0.8, text="Reception")
-for i, x in enumerate((-6.8, -6.0, -5.2)):
-    prop("keycard", x, 9, S, level=1, y=0.79)
 prop("bench", 6, 2, N, w=3.0)
 prop("bench", -6, 2, N, w=3.0)
 prop("plant", -11, 13, N)
@@ -1505,7 +1502,7 @@ prop("plant", -11, 1, N)
 prop("plant", 11, 1, N)
 
 # Department offices (each with its own sign, desks and gear).
-def office_desks(rid, n=2, cards=(), items=()):
+def office_desks(rid, n=2, items=()):
     r = rooms[room_index[rid]]
     west = r["x1"] <= -2
     cz = (r["z0"] + r["z1"]) / 2
@@ -1514,9 +1511,6 @@ def office_desks(rid, n=2, cards=(), items=()):
         x = (r["x0"] + 2.5 + 3.5 * k) if not west else (r["x1"] - 2.5 - 3.5 * k)
         prop("desk", x, cz + 1.5, face, w=1.6, d=0.8)
         prop("chair", x + (-0.8 if west else 0.8) * -1, cz + 1.5, face)
-    for k, lvl in enumerate(cards):
-        x = (r["x0"] + 2.0 + 0.5 * k) if not west else (r["x1"] - 2.0 - 0.5 * k)
-        prop("keycard", x, cz + 1.5, face, level=lvl, y=0.79)
     for k, it in enumerate(items):
         x = (r["x0"] + r["x1"]) / 2 + 0.7 * (k - (len(items) - 1) / 2)
         prop("item", x, r["z0"] + 1.2, face, item=it, y=0.79)
@@ -1532,14 +1526,14 @@ def office_desks(rid, n=2, cards=(), items=()):
          text=f"<b>{r['name']}</b>")
 
 
-office_desks("admin", 1, cards=(5, 4))
-office_desks("research", 3, cards=(2, 2))
-office_desks("medical", 1, cards=(1,), items=("pill_info",))
+office_desks("admin", 1)
+office_desks("research", 3)
+office_desks("medical", 1, items=("pill_info",))
 office_desks("ethics", 2)
-office_desks("security", 2, cards=(3, 3))
-office_desks("mtf", 2, cards=(4,), items=("stungun", "stungun", "decoy"))
-office_desks("engineering", 2, cards=(2,), items=("bag",))
-office_desks("archives", 1, cards=(1,))
+office_desks("security", 2)
+office_desks("mtf", 2, items=("stungun", "stungun", "decoy"))
+office_desks("engineering", 2, items=("bag",))
+office_desks("archives", 1)
 props[:] = [p for p in props if p["item"] != "pill_info"]
 
 # Site Director's console (Administration, level 3 door).
@@ -1548,7 +1542,7 @@ prop("console", -13.2, 20.1, W, text="SITE DIRECTOR CONTROL", buttons=[
     btn("Random breaches on/off", "facility", "ToggleRandom"),
     btn("Facility lockdown on/off", "facility", "ToggleLockdown"),
     btn("Emergency recontain all", "facility", "RecontainAll"),
-    btn("Reset keycards & items", "facility", "ResetItems"),
+    btn("Reset items", "facility", "ResetItems"),
     btn("Friendly fire on/off", "facility", "ToggleFriendlyFire"),
 ]) 
 # Breach testing: one button per SCP that can breach (a wide console next to the Site Director's)
@@ -1672,7 +1666,6 @@ prop("sign", 2.25, 112, E, w=2.4, h=0.5, y=2.8, text="SCP-682  <size=70%>Keter</
 prop("sign", 2.25, 129, E, w=2.4, h=0.5, y=2.8, text="SCP-939  <size=70%>Keter</size>")
 for z in (84, 88):
     prop("crate", 8.8, z, N)
-prop("keycard", 8.8, 84, N, level=1, y=1.02)
 
 # HCZ security post
 prop("status", -3.6, 157.7, N, w=2.2, h=1.4, y=2.4)
@@ -1774,7 +1767,6 @@ mprop("pillar", 536, 100, N, w=0.8, h=3.4, y=UPPER)
 mprop("bench", 520, 150, S, w=4.0, y=UPPER)
 mprop("desk", 560, 60, E, w=1.6, d=0.8, y=UPPER)
 mprop("chair", 552, 60, E, y=UPPER)
-mprop("keycard", 562, 60, E, level=2, y=UPPER + 0.79)
 
 # CDC Armory
 mprop("sign", 63.5, 283.5, N, w=2.2, h=0.4, y=2.7, text="CDC ARMORY")
@@ -1838,7 +1830,6 @@ for i in range(3):
 # Blackmarket dealer: contraband on the counter
 mprop("sign", 431, 704.5, S, w=3.0, h=0.4, y=2.6, text="Blackmarket Dealer")
 mprop("counter", 431, 684, N, w=3.6)
-mprop("keycard", 424, 684, N, level=1, y=1.12)
 mprop("item", 438, 684, N, item="candy", y=1.12)
 mprop("crate", 415, 680, N)
 

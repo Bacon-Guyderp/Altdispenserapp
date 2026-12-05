@@ -4,8 +4,8 @@ using VRC.SDKBase;
 
 /// <summary>
 /// A sliding door, checkpoint gate, SCP cell door or Class-D cell bars. Press it to open or close it.
-/// A door with a level needs a keycard of that level or higher held in either hand
-/// (or use the keycard right next to it). Open/closed is shared with everyone.
+/// A door with a level needs that clearance or higher. Clearance comes from your role (no keycards);
+/// SCP-005 counts as Level 5. Open/closed is shared with everyone.
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public class SCPDoor : UdonSharpBehaviour
@@ -15,7 +15,7 @@ public class SCPDoor : UdonSharpBehaviour
     public SCPFacility facility;
     public string doorName = "Door";
     public int kind;
-    public int level;                 // keycard level needed (0 = anyone)
+    public int level;                 // clearance needed (0 = anyone)
     public Transform[] panels;        // the moving parts
     public Vector3[] closedPos, openPos;   // local positions of each panel
     public Renderer[] lights;         // reader lights: green = open/allowed, red = closed
@@ -76,7 +76,7 @@ public class SCPDoor : UdonSharpBehaviour
         SCPPlayer p = facility != null ? facility.player : null;
         if (IsLocked())
         {
-            if (p != null) p.Show("<color=#ff5050>LOCKDOWN</color>\nCheckpoints are sealed. Only a Level 5 keycard can open them.");
+            if (p != null) p.Show("<color=#ff5050>LOCKDOWN</color>\nCheckpoints are sealed. Only the Site Director (or SCP-005) can open them.");
             if (p == null || p.HeldLevel() < 5) return;
         }
         if (level > 0)
@@ -85,26 +85,26 @@ public class SCPDoor : UdonSharpBehaviour
             if (held < level)
             {
                 if (p != null)
-                    p.Show("<color=#ff5050>ACCESS DENIED</color>\n" + doorName + " needs a <b>Level " + level + "</b> keycard.\n" +
-                           (held > 0 ? "Yours is Level " + held + "." : "Hold a keycard in your hand and press the door."));
+                    p.Show("<color=#ff5050>ACCESS DENIED</color>\n" + doorName + " needs <b>Level " + level + "</b> clearance.\n" +
+                           (held > 0 ? "Your role has Level " + held + "." : "Your role has no clearance. Find someone who does."));
                 return;
             }
         }
         SetOpen(!isOpen);
     }
 
-    /// <summary>Opening with a keycard used next to the door (works the same as pressing it while holding the card).</summary>
+    /// <summary>Opening with SCP-005 used next to the door.</summary>
     public void UseCard(int cardLevel)
     {
         SCPPlayer p = facility != null ? facility.player : null;
         if (IsLocked() && cardLevel < 5)
         {
-            if (p != null) p.Show("<color=#ff5050>LOCKDOWN</color>\nOnly a Level 5 keycard opens checkpoints now.");
+            if (p != null) p.Show("<color=#ff5050>LOCKDOWN</color>\nOnly Level 5 opens checkpoints now.");
             return;
         }
         if (cardLevel < level)
         {
-            if (p != null) p.Show("<color=#ff5050>ACCESS DENIED</color>\n" + doorName + " needs Level " + level + ". Your card is Level " + cardLevel + ".");
+            if (p != null) p.Show("<color=#ff5050>ACCESS DENIED</color>\n" + doorName + " needs Level " + level + ". You have Level " + cardLevel + ".");
             return;
         }
         SetOpen(!isOpen);
