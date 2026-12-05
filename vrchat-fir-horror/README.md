@@ -165,8 +165,12 @@ Rattlebone Manor is built to run on Quest as well as PC:
   that room is drawn and about 25 scripts run.
 * **Smaller voices on Quest:** there are about 5,800 voice lines (eight and a half hours). They're recorded with the
   silence trimmed off, and on Quest they import as telephone-quality speech (8 kHz, Vorbis quality 0.1: about 63 MB in
-  all) where PC gets 16 kHz, so the Android build should come in under VRChat's 100 MB limit. Check the size the
-  VRChat SDK reports after an Android build; if it's over, lower `q.quality` in `Editor/FirAudioImport.cs` to 0.
+  all) where PC gets 16 kHz. That alone still left the Android build at 132 MB, over VRChat's 100 MB limit, so the
+  Quest upload keeps only the hosts' lines (about 30% of the speech): while building for Android,
+  `Editor/FirQuestVoices.cs` takes the gags' lines and the extra skeletons' lines off their sound sources in the copy
+  of the scene that's uploaded, so those clips aren't in the Quest download. The gags still move and show their text,
+  the saved scene and the PC upload keep every line, and nothing needs rebuilding. `FirQuestVoices.QuestKeeps` chooses
+  what Quest keeps (h: hosts, x0/x1: the extra skeletons, g0/g1: gags).
 * **No realtime lights or shadows.** Fullbright materials with GPU instancing, ASTC textures on Android, static
   batching for everything that doesn't move, and a 220 m draw distance.
 * **Synced balls and pins never sleep,** so their sync is never lost.
