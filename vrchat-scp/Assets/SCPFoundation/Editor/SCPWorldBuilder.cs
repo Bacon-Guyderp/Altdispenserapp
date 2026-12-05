@@ -700,6 +700,50 @@ public static class SCPWorldBuilder
         HazardPlate(t, new Vector3(-(o.width / 2f + 0.35f + size * 2.3f), 1.75f, -(WallT + 0.02f)), size, "SCP-" + s.id, (s.cls ?? "").ToUpperInvariant());
     }
 
+    /// <summary>A room counts as a corridor when it's long and narrow, or named like one.</summary>
+    static bool CorridorLike(Room r)
+    {
+        float w = r.x1 - r.x0, d = r.z1 - r.z0, mn = Mathf.Min(w, d), mx = Mathf.Max(w, d);
+        return (mn <= 6.5f && mx >= mn * 2.5f) || r.name.Contains("Corridor") || r.name.Contains("Hallway");
+    }
+
+    /// <summary>A dark rounded name plaque over a door, on the corridor side, naming the room behind it
+    /// (LABORATORY, PERSONNEL, JANITOR CLOSET...), as in the reference footage.</summary>
+    static void DoorPlaque(Opening o)
+    {
+        if (o.kind != "door" || o.a < 0 || o.b < 0) return;
+        var ra = L.rooms[o.a]; var rb = L.rooms[o.b];
+        for (int k = 0; k < 2; k++)
+        {
+            var hall = k == 0 ? ra : rb;
+            var behind = k == 0 ? rb : ra;
+            if (!CorridorLike(hall) || CorridorLike(behind) || behind.style == "LIFT" || behind.style == "CELL") continue;
+            if (o.y + o.height + 0.5f > hall.y + hall.h) continue;
+            // an existing department sign over this door already does the job
+            if (L.props.Any(p => p.type == "sign" && Mathf.Abs(p.x - o.x) < 1.2f && Mathf.Abs(p.z - o.z) < 1.2f && p.y > o.y + 1.5f && p.y < o.y + 4f)) continue;
+            string name = behind.name;
+            int cut = name.IndexOf(" / ");
+            if (cut > 0) name = name.Substring(0, cut);
+            name = name.ToUpperInvariant();
+            float hx = (hall.x0 + hall.x1) / 2f, hz = (hall.z0 + hall.z1) / 2f;
+            float yaw = o.axis == "x" ? (hz > o.z ? 180f : 0f) : (hx > o.x ? -90f : 90f);
+            var t = Place(behind.name + " Plaque", env, o.x, o.y, o.z, yaw);
+            float pw = Mathf.Clamp(0.22f + name.Length * 0.085f, 0.9f, 1.9f), ph = 0.28f;
+            float cy = o.height + 0.3f, cz = -(WallT + 0.035f);
+            var body = Mat("PlaqueDark", C(0.2f, 0.2f, 0.21f), 0f);
+            var rim = Mat("PlaqueRim", C(0.32f, 0.32f, 0.33f), 0f);
+            Box("Back", t, new Vector3(0, cy, cz + 0.012f), new Vector3(pw + 0.06f, ph + 0.06f, 0.02f), rim, false);
+            Box("Body", t, new Vector3(0, cy, cz), new Vector3(pw - ph, ph, 0.04f), body, false);
+            for (int e = -1; e <= 1; e += 2)
+            {
+                var cap = Prim(PrimitiveType.Cylinder, "Cap", t, new Vector3(e * (pw - ph) / 2f, cy, cz), new Vector3(ph, 0.02f, ph), body, false);
+                cap.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+            }
+            var tx = Text("Name", t, new Vector3(0, cy, cz - 0.025f), new Vector2(pw - 0.12f, ph * 0.62f), 1.6f, "<b>" + name + "</b>");
+            tx.color = new Color(0.68f, 0.68f, 0.66f);
+        }
+    }
+
     /// <summary>Heavy Containment's hallways, after the reference footage: a dark steel tunnel. Heavy portal frames with
     /// cut corners every few metres, dark ribbed wall lining with an amber line, a dark ceiling with small lights,
     /// a grated walkway down the middle, amber lamps over the doors at the ends and hazard plates by the side doors.</summary>
@@ -890,6 +934,18 @@ public static class SCPWorldBuilder
         Box("Handle", l, new Vector3(0.15f, 1.05f, 0.26f), new Vector3(0.03f, 0.14f, 0.025f), Mat("CaseLatch", C(0.55f, 0.56f, 0.58f), 0f), false);
     }
 
+    static void WaterCooler(Transform t, Vector3 c)
+    {
+        var w = Child(t, "Water Cooler");
+        w.position = c;
+        var body = Mat("CoolerBody", C(0.15f, 0.15f, 0.16f), 0f);
+        Box("Body", w, new Vector3(0, 0.5f, 0), new Vector3(0.32f, 1.0f, 0.32f), body);
+        Box("Tray", w, new Vector3(0, 0.78f, 0.17f), new Vector3(0.2f, 0.03f, 0.06f), Mat("IndSteel", C(0.3f, 0.31f, 0.33f), 0f), false);
+        var jug = Unlit("CoolerJug", C(0.45f, 0.62f, 0.9f));
+        Prim(PrimitiveType.Cylinder, "Jug", w, new Vector3(0, 1.2f, 0), new Vector3(0.28f, 0.19f, 0.28f), jug, false);
+        Prim(PrimitiveType.Cylinder, "Neck", w, new Vector3(0, 1.02f, 0), new Vector3(0.1f, 0.03f, 0.1f), jug, false);
+    }
+
     static void Bench(Transform t, Vector3 c, float len, bool alongX)
     {
         var top = Mat("BenchTop", C(0.5f, 0.4f, 0.3f), 0f);
@@ -904,6 +960,8 @@ public static class SCPWorldBuilder
     static void DressRoom(Room r)
     {
         float wt = WallT;
+        var host = L.scps.FirstOrDefault(x => x.room == r.id);
+        if (host != null && host.id == "002") Chamber002(r, host);
         switch (r.id)
         {
             case "hcz_store":
@@ -933,6 +991,14 @@ public static class SCPWorldBuilder
                 Case(t, new Vector3(r.x0 + 1.2f, r.y + 0.84f, r.z0 + 1.0f), new Vector3(0.8f, 0.5f, 0.6f), false, false);
                 break;
             }
+            case "security":
+            {
+                // the security office: a bench along the back wall and a water cooler in the corner (glass partitions come from the layout's windows)
+                var t = Child(env, r.name + " Fittings");
+                Bench(t, new Vector3((r.x0 + r.x1) / 2f + 0.5f, r.y, r.z0 + wt + 0.35f), 3.0f, true);
+                WaterCooler(t, new Vector3(r.x0 + 1.0f, r.y, r.z0 + wt + 0.3f));
+                break;
+            }
             case "ez_break":
             {
                 // the locker room: lockers down both side walls, benches in front, a red-tinted window strip on the back wall
@@ -951,6 +1017,85 @@ public static class SCPWorldBuilder
                 BuildWindowWall(wnd, Mathf.Min(8f, r.x1 - r.x0 - 3f), Mathf.Min(1.0f, r.h - 1.9f), C(0.62f, 0.12f, 0.1f));
                 break;
             }
+        }
+    }
+
+    /// <summary>SCP-002's chamber, after the reference footage: a dark hall spanned by rust-brown arched ribs,
+    /// round ring lamps in the ceiling, a dark pad under the thing, and orange equipment units along the walls.</summary>
+    static void Chamber002(Room r, Scp s)
+    {
+        var t = Child(env, r.name + " Chamber");
+        float w = r.x1 - r.x0, d = r.z1 - r.z0;
+        bool alongX = w >= d;                       // the ribs span the short way
+        float span = (alongX ? d : w) - WallT * 2f, len = alongX ? w : d;
+        float a = span / 2f, b = r.h - 0.12f;
+        var rib = Mat("Rib002", C(0.42f, 0.24f, 0.13f), 0f);
+        Func<float, float, float, Vector3> P = (u, y, v) => alongX ? new Vector3(r.x0 + u, y, r.z0 + WallT + v) : new Vector3(r.x0 + WallT + v, y, r.z0 + u);
+        int nr = Mathf.Max(2, Mathf.RoundToInt(len / 3.2f));
+        for (int i = 0; i < nr; i++)
+        {
+            float u = len * (i + 0.5f) / nr;
+            const int seg = 14;
+            for (int k = 0; k < seg; k++)
+            {
+                float t0 = Mathf.PI * k / seg, t1 = Mathf.PI * (k + 1) / seg;
+                float v0 = a - a * Mathf.Cos(t0), y0 = b * Mathf.Sin(t0), v1 = a - a * Mathf.Cos(t1), y1 = b * Mathf.Sin(t1);
+                float dv = v1 - v0, dy = y1 - y0, l = Mathf.Sqrt(dv * dv + dy * dy), ang = Mathf.Atan2(dy, dv) * Mathf.Rad2Deg;
+                var c = P(u, r.y + (y0 + y1) / 2f, (v0 + v1) / 2f);
+                var g = alongX ? Box("Rib", t, c, new Vector3(0.22f, 0.18f, l + 0.06f), rib, false)
+                               : Box("Rib", t, c, new Vector3(l + 0.06f, 0.18f, 0.22f), rib, false);
+                g.transform.localRotation = alongX ? Quaternion.Euler(-ang, 0, 0) : Quaternion.Euler(0, 0, ang);
+            }
+        }
+        // ring lamps in the ceiling, between the ribs
+        var housing = Mat("RingHousing", C(0.16f, 0.16f, 0.17f), 0f);
+        var ring = Unlit("RingLamp", C(0.95f, 0.95f, 0.92f));
+        for (int i = 0; i < nr - 1; i++)
+            for (int sd = -1; sd <= 1; sd += 2)
+            {
+                var c = P(len * (i + 1f) / nr, r.y + r.h - 0.08f, span / 2f + sd * span * 0.28f);
+                Prim(PrimitiveType.Cylinder, "RingLamp", t, c, new Vector3(0.75f, 0.06f, 0.75f), housing, false);
+                Prim(PrimitiveType.Cylinder, "RingGlow", t, c - Vector3.up * 0.05f, new Vector3(0.6f, 0.012f, 0.6f), ring, false);
+                Prim(PrimitiveType.Cylinder, "RingCore", t, c - Vector3.up * 0.065f, new Vector3(0.42f, 0.012f, 0.42f), housing, false);
+            }
+        // a dark pad under SCP-002
+        Prim(PrimitiveType.Cylinder, "Pad", t, new Vector3(s.x, r.y + 0.01f, s.z), new Vector3(5.2f, 0.01f, 5.2f), Mat("Pad002", C(0.1f, 0.1f, 0.11f), 0f), false);
+        // orange equipment units against the side walls, clear of doors and of the thing itself
+        var orange = Mat("Equip002", C(0.82f, 0.42f, 0.1f), 0f);
+        var dark = Mat("EquipDark", C(0.12f, 0.12f, 0.13f), 0f);
+        var screen = Unlit("EquipScreen", C(0.2f, 0.85f, 0.75f));
+        for (int sd = 0; sd < 2; sd++)
+            for (int e = 0; e < 2; e++)
+            {
+                float u = e == 0 ? 1.4f : len - 1.4f, v = sd == 0 ? 0.45f : span - 0.45f;
+                var c = P(u, r.y, v);
+                if (Vector2.Distance(new Vector2(c.x, c.z), new Vector2(s.x, s.z)) < 3.2f) continue;
+                if (L.openings.Any(o => o.kind != "window" && Mathf.Abs(o.x - c.x) < o.width / 2f + 1.2f && Mathf.Abs(o.z - c.z) < o.width / 2f + 1.2f && Mathf.Abs(o.y - r.y) < 1f)) continue;
+                if (PropIn(r, c.x - 0.7f, c.x + 0.7f, c.z - 0.7f, c.z + 0.7f)) continue;
+                var u3 = Child(t, "Equipment");
+                u3.position = c;
+                u3.rotation = Quaternion.Euler(0, alongX ? (sd == 0 ? 0f : 180f) : (sd == 0 ? 90f : -90f), 0);
+                Box("Body", u3, new Vector3(0, 0.4f, 0), new Vector3(1.1f, 0.8f, 0.6f), orange);
+                Box("Top", u3, new Vector3(0, 0.82f, 0), new Vector3(1.12f, 0.04f, 0.62f), dark, false);
+                Box("Panel", u3, new Vector3(0, 0.5f, 0.301f), new Vector3(0.8f, 0.3f, 0.01f), dark, false);
+                Box("Screen", u3, new Vector3(-0.15f, 0.55f, 0.307f), new Vector3(0.36f, 0.12f, 0.005f), screen, false);
+                Box("Vent", u3, new Vector3(0, 0.15f, 0.301f), new Vector3(0.9f, 0.1f, 0.01f), dark, false);
+            }
+        // the observation room: orange chevrons painted on the floor in front of the window
+        var obs = L.rooms.FirstOrDefault(x => x.id == r.id + "_obs");
+        var win = L.openings.FirstOrDefault(o => o.kind == "window" && o.a >= 0 && o.b >= 0 && (L.rooms[o.a] == obs || L.rooms[o.b] == obs) && (L.rooms[o.a] == r || L.rooms[o.b] == r));
+        if (obs != null && win != null)
+        {
+            var paint = Mat("FloorPaintOrange", C(0.85f, 0.45f, 0.1f), 0f);
+            float ox = (obs.x0 + obs.x1) / 2f, oz = (obs.z0 + obs.z1) / 2f;
+            float yaw = win.axis == "x" ? (oz > win.z ? 0f : 180f) : (ox > win.x ? 90f : -90f);   // +z: away from the window
+            var pt = Place("Chevrons", t, win.x, obs.y + 0.004f, win.z, yaw);
+            for (int k = 0; k < 2; k++)
+                for (int e = -1; e <= 1; e += 2)
+                {
+                    var g = Box("Chevron", pt, new Vector3(e * 0.55f, 0, WallT + 0.9f + k * 0.45f), new Vector3(1.3f, 0.008f, 0.14f), paint, false);
+                    g.transform.localRotation = Quaternion.Euler(0, e * 32f, 0);
+                }
         }
     }
 
@@ -1407,6 +1552,10 @@ public static class SCPWorldBuilder
             g.layer = LayerEnvironment;
             Box("Frame", gw, new Vector3(0, 1.0f, 0), new Vector3(o.width + 0.1f, 0.06f, 0.45f), Mat("Frame", C(0.25f, 0.25f, 0.27f)), false);
             Box("Frame", gw, new Vector3(0, 1.0f + o.height, 0), new Vector3(o.width + 0.1f, 0.06f, 0.45f), Mat("Frame", C(0.25f, 0.25f, 0.27f)), false);
+            // dark posts at the ends and mullions every metre or so: the glass partitions of the reference offices
+            int nm = Mathf.Max(1, Mathf.RoundToInt(o.width / 1.2f));
+            for (int i = 0; i <= nm; i++)
+                Box("Mullion", gw, new Vector3(-o.width / 2f + o.width * i / nm, 1.0f + o.height / 2f, 0), new Vector3(i == 0 || i == nm ? 0.1f : 0.06f, o.height, 0.45f), Mat("Frame", C(0.25f, 0.25f, 0.27f)), false);
             return;
         }
 
@@ -1423,9 +1572,12 @@ public static class SCPWorldBuilder
         trig.center = new Vector3(0, o.height / 2f, 0);
         InteractText(door, (door.kind == SCPDoor.KIND_BARS ? "Cell door" : "Open / close") + (o.level > 0 ? "  (Level " + o.level + ")" : ""));
 
-        bool xDoor = (o.kind == "door" || o.kind == "cell") && !NearZone(o, "PRISON") && !NearZone(o, "PD") && !NearZone(o, "D1499");
+        // Entrance Zone offices get plain grey double doors with a narrow window in each leaf; the rest of the site heavy X-braced ones
+        bool officeDoor = o.kind == "door" && NearZone(o, "EZ") && !NearZone(o, "LCZ");
+        bool xDoor = !officeDoor && (o.kind == "door" || o.kind == "cell") && !NearZone(o, "PRISON") && !NearZone(o, "PD") && !NearZone(o, "D1499");
         Material panelMat;
-        if (xDoor) panelMat = Mat("DoorGrey", C(0.5f, 0.51f, 0.52f), 0f);
+        if (officeDoor) panelMat = Mat("DoorOfficeGrey", C(0.6f, 0.61f, 0.62f), 0f);
+        else if (xDoor) panelMat = Mat("DoorGrey", C(0.5f, 0.51f, 0.52f), 0f);
         else switch (o.kind)
         {
             case "checkpoint": panelMat = Mat("GateWhite", C(0.8f, 0.8f, 0.78f), 0f); break;
@@ -1470,6 +1622,18 @@ public static class SCPWorldBuilder
                     Box("Edge", p, new Vector3(0, 0.06f, 0), new Vector3(lw, 0.12f, bt), brace, false);
                     Box("Edge", p, new Vector3(-s * (lw / 2f - 0.06f), o.height / 2f, 0), new Vector3(0.12f, o.height, bt), brace, false);
                 }
+                else if (officeDoor)
+                {
+                    // a narrow tall window near the meeting edge, a push bar and a kick plate, both faces
+                    float lw = o.width / 2f, bt = thick + 0.03f;
+                    var frame = Mat("DoorWindowFrame", C(0.28f, 0.29f, 0.3f), 0f);
+                    var glass = Mat("DoorWindow", C(0.08f, 0.09f, 0.1f), 0f);
+                    float wx = -s * lw * 0.2f, wy = o.height * 0.66f, wh = o.height * 0.36f;
+                    Box("WindowFrame", p, new Vector3(wx, wy, 0), new Vector3(0.2f, wh + 0.06f, bt), frame, false);
+                    Box("Window", p, new Vector3(wx, wy, 0), new Vector3(0.12f, wh, bt + 0.006f), glass, false);
+                    Box("PushBar", p, new Vector3(0, 1.0f, 0), new Vector3(lw * 0.72f, 0.05f, thick + 0.09f), frame, false);
+                    Box("KickPlate", p, new Vector3(0, 0.13f, 0), new Vector3(lw - 0.06f, 0.24f, bt), Mat("DoorKick", C(0.45f, 0.46f, 0.47f), 0f), false);
+                }
                 else if (o.kind == "checkpoint")
                 {
                     // a white riveted blast gate leaf: raised ribs and rows of rivets on both faces
@@ -1491,7 +1655,7 @@ public static class SCPWorldBuilder
                 AddPanel(p, door, panels, closed, open, c, c + new Vector3(s * (o.width / 2f - 0.08f), 0, 0));
             }
         }
-        if (xDoor || o.kind == "checkpoint")
+        if (xDoor || officeDoor || o.kind == "checkpoint")
         {
             // a dark steel frame round the opening, on both faces of the wall
             var fm = Mat("DoorFrame", C(0.22f, 0.22f, 0.24f));
@@ -1531,6 +1695,7 @@ public static class SCPWorldBuilder
             list.Add(door);
             CellLabel(o);
         }
+        DoorPlaque(o);
     }
 
     /// <summary>Does the room on either side of this opening belong to a zone?</summary>
@@ -2360,8 +2525,26 @@ public static class SCPWorldBuilder
             case "sign":
             {
                 t.position = new Vector3(p.x, p.y, p.z);
-                Box("Plate", t, new Vector3(0, 0, 0.01f), new Vector3(p.w, p.h, 0.02f), Mat("SignPlate", C(0.1f, 0.11f, 0.13f)), false);
-                Text("Text", t, new Vector3(0, 0, -0.005f), new Vector2(p.w * 0.95f, p.h * 0.85f), 3f, p.text);
+                if (p.h <= 0.6f && !p.text.Contains("\n") && p.w > p.h * 1.5f)
+                {
+                    // a name plaque as in the reference footage: dark grey with rounded ends and a lighter rim, grey lettering
+                    var body = Mat("PlaqueDark", C(0.2f, 0.2f, 0.21f), 0f);
+                    float ph = Mathf.Min(p.h, 0.42f), pw = p.w;
+                    Box("Rim", t, new Vector3(0, 0, 0.022f), new Vector3(pw - ph + 0.05f, ph + 0.05f, 0.012f), Mat("PlaqueRim", C(0.34f, 0.34f, 0.35f), 0f), false);
+                    Box("Plate", t, new Vector3(0, 0, 0f), new Vector3(pw - ph, ph, 0.035f), body, false);
+                    for (int e = -1; e <= 1; e += 2)
+                    {
+                        var cap = Prim(PrimitiveType.Cylinder, "Cap", t, new Vector3(e * (pw - ph) / 2f, 0, 0f), new Vector3(ph, 0.0175f, ph), body, false);
+                        cap.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+                    }
+                    var st = Text("Text", t, new Vector3(0, 0, -0.022f), new Vector2(pw - ph * 0.6f, ph * 0.7f), 3f, p.text.ToUpperInvariant().Replace("<SIZE=", "<size=").Replace("<B>", "<b>").Replace("</B>", "</b>").Replace("</SIZE>", "</size>"));
+                    st.color = new Color(0.72f, 0.72f, 0.7f);
+                }
+                else
+                {
+                    Box("Plate", t, new Vector3(0, 0, 0.01f), new Vector3(p.w, p.h, 0.02f), Mat("SignPlate", C(0.1f, 0.11f, 0.13f)), false);
+                    Text("Text", t, new Vector3(0, 0, -0.005f), new Vector2(p.w * 0.95f, p.h * 0.85f), 3f, p.text);
+                }
                 break;
             }
             case "scpstatus":

@@ -56,7 +56,13 @@ Heavy, Super Heavy and Ultra Heavy Containment's hallways are instead **dark ste
 heavy portal frames with cut corners every ~3 m, dark ribbed wall lining with an amber line, a dark
 ceiling with small lights, a grated walkway down the middle, amber lamps over the end doors and yellow
 hazard plates by the side doors (each zone a little darker than the one above). Every SCP cell door has a
-**hazard label** beside it: a warning triangle, "SCP-xxx" and its class in red. Checkpoints close with white riveted **blast gates** in steel frames. Hallways have some
+**hazard label** beside it: a warning triangle, "SCP-xxx" and its class in red. Checkpoints close with white riveted **blast gates** in steel frames. Room names hang over the doors on dark grey
+**name plaques** with rounded ends. Entrance Zone offices have plain grey **double doors** with a narrow window in
+each leaf and a push bar; the Security office has **glass partitions** onto the hallway and the armory, a bench
+and a water cooler. Observation windows have dark mullions. **SCP-002's chamber** is spanned by rust-brown
+arched ribs with round ring lamps in the ceiling and orange equipment units along the walls; SCP-002 itself is
+a heaving red mass with a round steel vault hatch (wheel and lever) and a steel stair up to it, and its
+observation room has orange chevrons painted in front of the window. Hallways have some
 clutter against the walls (pallets of sandbags, stacks of green and blue transit cases) and red pipes
 running up the walls; crates everywhere are those transit cases. HCZ Storage and Maintenance have
 **chain-link pens** with gates, and the Entrance Zone break room doubles as the **locker room** (grey

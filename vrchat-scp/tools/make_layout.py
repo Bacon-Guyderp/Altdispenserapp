@@ -91,6 +91,10 @@ for rid, name, z0, z1, lvl in offices_e:
     opening(2, (z0 + z1) / 2, "door", level=lvl, name=name)
 room("armory", "Security Armory", "EZ", 10, 14, 14, 22, h=3.2, style="OFFICE")
 opening(10, 18, "door", level=3, name="Armory")
+# glass partitions into the security office, from the hallway and from the armory (reference footage)
+opening(2, 15.6, "window", width=2.0, height=1.3)
+opening(2, 20.4, "window", width=1.8, height=1.3)
+opening(10, 15.6, "window", width=2.0, height=1.3)
 
 room("ez_checkpoint", "Checkpoint EZ / LCZ", "EZ", -4, 46, 4, 52, h=3.6, style="CHECKPOINT")
 opening(0, 46, "checkpoint", width=2.4, level=1, name="Checkpoint A")
@@ -634,6 +638,42 @@ def pedestal(h=0.9, w=0.6, col="#5a5d63"):
     return [B((0, h / 2, 0), (w, h, w), col, tag="base")]
 
 
+def scp002():
+    """SCP-002 as in the reference footage: a heaving red mass with tendrils, a round steel vault hatch
+    with a wheel and a lever set into its front, and a steel stair up to the hatch."""
+    m = [Sp((0, 1.55, 0), (3.2, 3.1, 2.9), "#7a1010"), Sp((-1.15, 1.0, 0.45), (1.3, 1.5, 1.3), "#650c0c"),
+         Sp((1.15, 2.25, 0.25), (1.4, 1.2, 1.3), "#901616"), Sp((1.0, 0.75, 0.75), (1.1, 1.0, 1.0), "#650c0c"),
+         Sp((-0.6, 2.75, -0.3), (1.3, 1.0, 1.3), "#861313"), Sp((0.2, 3.05, 0.1), (0.9, 0.6, 0.9), "#7a1010")]
+    for x, y, z, ln, rz, rx in [(-1.75, 2.3, 0.6, 0.55, 55, 10), (1.85, 1.7, 0.6, 0.5, -60, 15), (-1.5, 0.35, 0.9, 0.45, 75, -20),
+                                (1.4, 3.0, 0.4, 0.45, -35, 25), (-1.0, 3.3, 0.5, 0.4, 25, 30), (1.7, 0.4, 0.8, 0.45, -80, -10)]:
+        m.append(Cy((x, y, z), (0.07, ln, 0.07), "#6e0d0d", rot=(rx, 0, rz)))
+    hy, hz = 1.9, 1.38
+    m += [Cy((0, hy, hz), (1.4, 0.1, 1.4), "#33353a", rot=(90, 0, 0)),
+          Cy((0, hy, hz + 0.08), (1.1, 0.03, 1.1), "#24262a", rot=(90, 0, 0)),
+          Cy((0, hy, hz + 0.12), (0.34, 0.04, 0.34), "#9fa2a7", rot=(90, 0, 0))]
+    for a in (0, 45, 90, 135):
+        m.append(B((0, hy, hz + 0.11), (0.95, 0.05, 0.03), "#76797e", rot=(0, 0, a)))
+    for k in range(12):
+        ang = math.radians(k * 30)
+        m.append(B((0.62 * math.cos(ang), hy + 0.62 * math.sin(ang), hz + 0.08), (0.06, 0.06, 0.06), "#9fa2a7"))
+    m += [B((0.78, hy + 0.2, hz + 0.05), (0.55, 0.14, 0.1), "#4a4c51", rot=(0, 0, 35)),
+          Cy((1.0, hy + 0.48, hz + 0.08), (0.09, 0.28, 0.09), "#d0d3d7")]
+    # the stair up to the hatch: steel treads, stringers and rails
+    n, rise, run = 7, 0.17, 0.24
+    z0 = hz + 0.35
+    for i in range(n):
+        m.append(B((0, rise * (i + 1) - 0.03, z0 + run * (n - 1 - i) + 0.12), (1.1, 0.05, run), "#2c2e32"))
+    m.append(B((0, rise * n - 0.03, hz + 0.22), (1.3, 0.05, 0.3), "#2c2e32"))
+    sl = math.hypot(rise * n, run * n)
+    ang = math.degrees(math.atan2(rise * n, run * n))
+    for sx in (-0.58, 0.58):
+        m.append(B((sx, rise * n / 2, z0 + run * n / 2), (0.06, 0.22, sl), "#1e2023", rot=(ang, 0, 0)))
+        m.append(B((sx, rise * n / 2 + 0.95, z0 + run * n / 2), (0.04, 0.04, sl), "#55585d", rot=(ang, 0, 0)))
+        for f in (0.1, 0.55, 0.95):
+            m.append(Cy((sx, rise * n * (1 - f) + 0.47, z0 + run * n * f), (0.03, 0.48, 0.03), "#55585d"))
+    return m
+
+
 def humanoid(skin, body, h=1.0, extra=()):
     """A simple standing figure, scaled by h (1.0 = about 2.1 m tall)."""
     return [Cp((0, 1.35 * h, 0), (0.42 * h, 0.55 * h, 0.28 * h), body),
@@ -706,9 +746,7 @@ MODELS = {
     "055": [B((0, 0.6, 0), (1.2, 1.2, 1.2), "#4a4d52"), B((0, 0.6, 0.605), (1.2, 0.12, 0.01), "#e0b020"),
             B((0, 0.6, -0.605), (1.2, 0.12, 0.01), "#e0b020"), B((0.605, 0.6, 0), (0.01, 0.12, 1.2), "#e0b020"),
             B((-0.605, 0.6, 0), (0.01, 0.12, 1.2), "#e0b020")],
-    "002": [Sp((0, 1.2, 0), (3.0, 2.4, 3.0), "#8a3b3b"), B((0, 0.95, 1.42), (0.9, 1.9, 0.12), "#4a1c1c"),
-            Sp((-0.9, 1.6, 1.0), (0.6, 0.4, 0.5), "#6e2a2a"), Sp((1.0, 0.8, 0.9), (0.7, 0.5, 0.6), "#6e2a2a"),
-            B((0, 1.0, 1.49), (0.7, 1.6, 0.01), "#ffcf8a", m=1)],
+    "002": scp002(),
     # --------------------------------------------------------- SCPs that can breach
     "529": [B((0, 0.3, 0.1), (0.28, 0.28, 0.4), "#8c8c8c"), Sp((0, 0.5, 0.35), (0.24, 0.22, 0.22), "#8c8c8c"),
             B((-0.07, 0.63, 0.35), (0.06, 0.08, 0.03), "#8c8c8c"), B((0.07, 0.63, 0.35), (0.06, 0.08, 0.03), "#8c8c8c"),
