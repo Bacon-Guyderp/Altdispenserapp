@@ -61,10 +61,16 @@ public class SCPPlayer : UdonSharpBehaviour
         VRCPlayerApi lp = Networking.LocalPlayer;
         if (lp != null)
         {
-            _baseWalk = lp.GetWalkSpeed();
-            _baseRun = lp.GetRunSpeed();
-            _baseStrafe = lp.GetStrafeSpeed();
-            _baseJump = lp.GetJumpImpulse();
+            // SDK3 worlds start with jumping off (impulse 0) unless the world turns it on, so set the
+            // movement ourselves: VRChat's usual walk 2, run 4, strafe 2, jump 3 (or more, if already higher)
+            _baseWalk = Mathf.Max(lp.GetWalkSpeed(), 2f);
+            _baseRun = Mathf.Max(lp.GetRunSpeed(), 4f);
+            _baseStrafe = Mathf.Max(lp.GetStrafeSpeed(), 2f);
+            _baseJump = Mathf.Max(lp.GetJumpImpulse(), 3f);
+            lp.SetWalkSpeed(_baseWalk);
+            lp.SetRunSpeed(_baseRun);
+            lp.SetStrafeSpeed(_baseStrafe);
+            lp.SetJumpImpulse(_baseJump);
         }
         if (hudText != null) hudText.text = "";
         if (hudStatus != null) hudStatus.text = "";
