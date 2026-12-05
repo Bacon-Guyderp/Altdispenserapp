@@ -565,7 +565,7 @@ room("pocket", "Pocket Dimension", "PD", 290, -12, 314, 12, h=6.0, style="PD")
 FAR = ("PD", "D1499", "INTAKE")     # not part of the site: no nav nodes, not on the map
 
 # ------------------------------------------------------------------ Personnel Intake: where everyone joins and picks a role
-room("intake", "Personnel Intake", "INTAKE", 360, -8, 380, 8, h=4.2, style="OFFICE")
+room("intake", "Personnel Intake", "INTAKE", 360, -8, 380, 8, h=4.8, style="OFFICE")
 
 # ------------------------------------------------------------------ SCP-1499-1: where SCP-1499's gas mask takes you
 room("d1499", "SCP-1499-1", "D1499", 320, -12, 344, 12, h=14.0, style="D1499")
@@ -1999,10 +1999,15 @@ SUBLEVELS = ("LCZ", "HCZ", "SHCZ", "UHCZ")
 SUBLEVEL_NAME = {"LCZ": "Sub-level 1", "HCZ": "Sub-level 2", "SHCZ": "Sub-level 3", "UHCZ": "Sub-level 4"}
 # the main hallways are tall arched tunnels (the builder vaults them): give them the headroom
 MODERN = ("EZ", "INTAKE", "LCZ", "HCZ", "SHCZ", "UHCZ")
+# the briefing rooms (where each role spawns) get the security hall's headroom for its chamfered ceiling
+for r in rooms:
+    if r["id"] in ("security", "research", "mtf", "engineering", "admin"):
+        r["h"] = max(r["h"], 4.0)
 for r in rooms:
     w_, d_ = r["x1"] - r["x0"], r["z1"] - r["z0"]
     if r["zone"] in MODERN and r["y"] < 0.5 and min(w_, d_) >= 4 and max(w_, d_) >= 2.8 * min(w_, d_) and r.get("style") != "CHECKPOINT":
-        r["h"] = max(r["h"], 5.4 if min(w_, d_) >= 7 else 4.4)
+        # Light Containment's hallways have flat chamfered ceilings instead (the Site Phoenix footage): lower
+        r["h"] = max(r["h"], 4.0) if r["zone"] == "LCZ" else max(r["h"], 5.4 if min(w_, d_) >= 7 else 4.4)
 FLOOR_Y = {z: 0.0 for z in TOP_ZONES}
 _y = 0.0
 for z in SUBLEVELS:

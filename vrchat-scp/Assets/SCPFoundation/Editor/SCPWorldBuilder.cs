@@ -460,6 +460,7 @@ public static class SCPWorldBuilder
                 }
             return;
         }
+        if (IsBriefing(r)) { BriefingRoom(t, r, w, d); return; }
         ModernCeiling(t, r, w, d);
     }
 
@@ -535,6 +536,180 @@ public static class SCPWorldBuilder
             top = Mathf.Max(top, lo + o.height);
         }
         return top;
+    }
+
+    /// <summary>A briefing room: where a role spawns (and Personnel Intake).</summary>
+    static bool IsBriefing(Room r) =>
+        L.props.Any(p => (p.type == "role_spawn" || p.type == "spawn") && p.x > r.x0 && p.x < r.x1 && p.z > r.z0 && p.z < r.z1 && Mathf.Abs(p.y - r.y) < 1f);
+
+    /// <summary>The briefing rooms, after the Site Phoenix security hall: a flat ceiling chamfered down to the walls,
+    /// long fluorescent tubes set at angles across it, a row of square pillars down the middle of a big hall,
+    /// and a water cooler (and benches in the intake hall).</summary>
+    static void BriefingRoom(Transform t, Room r, float w, float d)
+    {
+        float top = r.y + r.h;
+        // how far down the chamfer can come: clear of door tops and anything hung on the walls
+        float high = Mathf.Max(OpeningTop(r, "x", r.z0, r.z1), OpeningTop(r, "z", r.x0, r.x1));
+        foreach (var p in L.props)
+            if (p.x >= r.x0 - 0.3f && p.x <= r.x1 + 0.3f && p.z >= r.z0 - 0.3f && p.z <= r.z1 + 0.3f && p.y > r.y + 0.5f && p.y < top)
+                high = Mathf.Max(high, p.y + p.h / 2f);
+        float c = Mathf.Min(0.6f, top - high - 0.1f);
+        var wallCol = StyleOf(r.zone).wall;
+        var chamferMat = NoiseMat(r.zone + "Chamfer", wallCol * 0.93f, 0f, 0f, 0.05f);
+        if (c >= 0.3f)
+        {
+            float diag = c * 1.4142f + 0.06f, o = 0.035f;
+            // south/north (run along x), west/east (run along z)
+            Box("Chamfer", t, new Vector3((r.x0 + r.x1) / 2f, top - c / 2f + o, r.z0 + WallT + c / 2f - o), new Vector3(w, 0.1f, diag), chamferMat, false).transform.rotation = Quaternion.Euler(-45f, 0, 0);
+            Box("Chamfer", t, new Vector3((r.x0 + r.x1) / 2f, top - c / 2f + o, r.z1 - WallT - c / 2f + o), new Vector3(w, 0.1f, diag), chamferMat, false).transform.rotation = Quaternion.Euler(45f, 0, 0);
+            Box("Chamfer", t, new Vector3(r.x0 + WallT + c / 2f - o, top - c / 2f + o, (r.z0 + r.z1) / 2f), new Vector3(diag, 0.1f, d), chamferMat, false).transform.rotation = Quaternion.Euler(0, 0, 45f);
+            Box("Chamfer", t, new Vector3(r.x1 - WallT - c / 2f + o, top - c / 2f + o, (r.z0 + r.z1) / 2f), new Vector3(diag, 0.1f, d), chamferMat, false).transform.rotation = Quaternion.Euler(0, 0, -45f);
+        }
+        else c = 0f;
+
+        // long tubes, alternately angled across the ceiling
+        var housing = Mat("TubeHousing", C(0.24f, 0.24f, 0.25f), 0f);
+        float iw = w - 2f * (WallT + c) - 1f, id = d - 2f * (WallT + c) - 1f;
+        int nx = Mathf.Max(1, Mathf.RoundToInt(iw / 3.2f)), nz = Mathf.Max(1, Mathf.RoundToInt(id / 3.2f));
+        for (int i = 0; i < nx; i++)
+            for (int k = 0; k < nz; k++)
+            {
+                var tc = new Vector3((r.x0 + r.x1) / 2f - iw / 2f + iw * (i + 0.5f) / nx, top, (r.z0 + r.z1) / 2f - id / 2f + id * (k + 0.5f) / nz);
+                var tube = Child(t, "Tube Light");
+                tube.position = tc;
+                tube.rotation = Quaternion.Euler(0, ((i + k) % 2 == 0 ? 30f : -30f) + (w >= d ? 90f : 0f), 0);
+                Box("Housing", tube, new Vector3(0, -0.03f, 0), new Vector3(0.16f, 0.06f, 2.3f), housing, false);
+                Box("Tube", tube, new Vector3(0, -0.07f, 0), new Vector3(0.07f, 0.03f, 2.2f), lampMat, false);
+            }
+
+        // a row of square pillars down the middle of a big hall
+        if (Mathf.Min(w, d) >= 10f)
+        {
+            bool alongX = w >= d;
+            float len = alongX ? w : d;
+            var pillarMat = NoiseMat(r.zone + "Pillar", wallCol * 0.92f, 0f, 0f, 0.06f);
+            int np = Mathf.Max(2, Mathf.RoundToInt(len / 5f));
+            for (int i = 1; i < np; i++)
+            {
+                float u = len * i / np;
+                var pc = alongX ? new Vector3(r.x0 + u, r.y, (r.z0 + r.z1) / 2f) : new Vector3((r.x0 + r.x1) / 2f, r.y, r.z0 + u);
+                if (PropIn(r, pc.x - 0.8f, pc.x + 0.8f, pc.z - 0.8f, pc.z + 0.8f)) continue;
+                Box("Pillar", t, pc + Vector3.up * (r.h / 2f), new Vector3(0.55f, r.h, 0.55f), pillarMat);
+                Box("PillarBase", t, pc + Vector3.up * 0.06f, new Vector3(0.66f, 0.12f, 0.66f), pillarMat, false);
+            }
+            // benches along the wall the room's sign hangs over
+            if (r.zone == "INTAKE")
+                for (int e = -1; e <= 1; e += 2)
+                {
+                    var bc = new Vector3((r.x0 + r.x1) / 2f + e * w * 0.25f, r.y, r.z0 + WallT + 0.45f);
+                    if (!PropIn(r, bc.x - 1.8f, bc.x + 1.8f, bc.z - 0.6f, bc.z + 0.6f)) Bench(t, bc, 3.0f, true);
+                }
+        }
+
+        // a water cooler in the first clear corner (the security office places its own)
+        if (r.id != "security")
+            for (int k = 0; k < 4; k++)
+            {
+                float x = k % 2 == 0 ? r.x0 + WallT + 0.35f : r.x1 - WallT - 0.35f;
+                float z = k < 2 ? r.z0 + WallT + 0.35f : r.z1 - WallT - 0.35f;
+                if (PropIn(r, x - 0.9f, x + 0.9f, z - 0.9f, z + 0.9f)) continue;
+                if (L.openings.Any(o => Mathf.Abs(o.y - r.y) < 1f && Mathf.Abs(o.x - x) < o.width / 2f + 1.2f && Mathf.Abs(o.z - z) < o.width / 2f + 1.2f)) continue;
+                WaterCooler(t, new Vector3(x, r.y, z));
+                break;
+            }
+    }
+
+    /// <summary>Light Containment's hallways, after the Site Phoenix footage: a flat ceiling with 45-degree chamfers
+    /// where it meets the walls, square concrete pilasters along both walls, long fluorescent tubes across the
+    /// ceiling, and a segmental arch portal at each end.</summary>
+    static void ChamferCorridor(Transform t, Room r, float w, float d)
+    {
+        bool alongX = w >= d;
+        float len = alongX ? w : d, wid = alongX ? d : w;
+        float top = r.y + r.h;
+        string side = alongX ? "x" : "z", endAxis = alongX ? "z" : "x";
+        float doors = OpeningTop(r, side, alongX ? r.z0 : r.x0, alongX ? r.z1 : r.x1);
+        float c = Mathf.Clamp(top - Mathf.Max(doors, r.y + 2.4f) - 0.15f, 0.3f, 0.75f);
+        var wallCol = StyleOf(r.zone).wall;
+        var chamferMat = NoiseMat(r.zone + "Chamfer", wallCol * 0.93f, 0f, 0f, 0.05f);
+        var pierMat = NoiseMat(r.zone + "Pier", wallCol * 0.88f, 0f, 0f, 0.05f);
+        var housing = Mat("TubeHousing", C(0.24f, 0.24f, 0.25f), 0f);
+        Func<float, float, float, Vector3> P = (u, y, v) => alongX ? new Vector3(r.x0 + u, y, r.z0 + v) : new Vector3(r.x0 + v, y, r.z0 + u);
+        Func<float, float, float, Vector3> S = (su, sy, sv) => alongX ? new Vector3(su, sy, sv) : new Vector3(sv, sy, su);
+        Func<float, Quaternion> Rot = ang => alongX ? Quaternion.Euler(-ang, 0, 0) : Quaternion.Euler(0, 0, ang);
+
+        // the chamfers along both long walls
+        float diag = c * 1.4142f + 0.06f;
+        for (int sd = 0; sd < 2; sd++)
+        {
+            float v = sd == 0 ? WallT + c / 2f - 0.035f : wid - WallT - c / 2f + 0.035f;
+            var g = Box("Chamfer", t, P(len / 2f, top - c / 2f + 0.035f, v), S(len, 0.1f, diag), chamferMat, false);
+            g.transform.rotation = Rot(sd == 0 ? 45f : -45f);
+        }
+
+        // square pilasters every 4 m or so up to the chamfer, where the wall is clear
+        int np = Mathf.Max(2, Mathf.RoundToInt(len / 4f));
+        for (int i = 1; i < np; i++)
+        {
+            float u = len * i / np;
+            for (int sd = 0; sd < 2; sd++)
+            {
+                float at = alongX ? (sd == 0 ? r.z0 : r.z1) : (sd == 0 ? r.x0 : r.x1);
+                float along = (alongX ? r.x0 : r.z0) + u;
+                if (WallOpenings(side, at, r).Any(o => Mathf.Abs(o.x - along) < o.y + 0.5f)) continue;
+                float v = sd == 0 ? WallT + 0.17f : wid - WallT - 0.17f;
+                var pc = P(u, r.y, v);
+                if (PropIn(r, pc.x - 0.5f, pc.x + 0.5f, pc.z - 0.5f, pc.z + 0.5f)) continue;
+                float ph = top - c - r.y;
+                Box("Pilaster", t, pc + Vector3.up * (ph / 2f), S(0.42f, ph, 0.34f), pierMat);
+                Box("PilasterCap", t, pc + Vector3.up * (ph - 0.08f), S(0.52f, 0.16f, 0.4f), pierMat, false);
+                Box("PilasterBase", t, pc + Vector3.up * 0.06f, S(0.5f, 0.12f, 0.4f), pierMat, false);
+            }
+        }
+
+        // long fluorescent tubes across the ceiling, in a housing
+        int nl = Mathf.Max(1, Mathf.RoundToInt(len / 3.6f));
+        float tl = Mathf.Min(2.2f, wid - 2f * c - 0.6f);
+        for (int i = 0; i < nl; i++)
+        {
+            float u = len * (i + 0.5f) / nl;
+            Box("TubeHousing", t, P(u, top - 0.03f, wid / 2f), S(0.16f, 0.06f, tl + 0.1f), housing, false);
+            Box("Tube", t, P(u, top - 0.07f, wid / 2f), S(0.07f, 0.03f, tl), lampMat, false);
+        }
+
+        // a segmental arch portal at each end
+        float endTop = OpeningTop(r, endAxis, alongX ? r.x0 : r.z0, alongX ? r.x1 : r.z1);
+        float spring = Mathf.Max(endTop + 0.08f, r.y + 2.6f);
+        float rise = top - spring - 0.02f;
+        float pier = 0.45f, depth = 0.5f;
+        float v0 = WallT + pier, v1 = wid - WallT - pier, span = v1 - v0, cv = wid / 2f;
+        for (int e = 0; e < 2; e++)
+        {
+            float u = e == 0 ? depth / 2f : len - depth / 2f;
+            for (int sd = 0; sd < 2; sd++)
+                Box("PortalPier", t, P(u, (spring + r.y) / 2f, sd == 0 ? WallT + pier / 2f : wid - WallT - pier / 2f), S(depth, spring - r.y, pier), pierMat, false);
+            if (rise < 0.2f || span < 1f)
+            {
+                Box("PortalLintel", t, P(u, (spring + top) / 2f, cv), S(depth, top - spring, span), pierMat, false);
+                continue;
+            }
+            float R = (span * span / 4f + rise * rise) / (2f * rise);
+            Func<float, float> Y = vv => spring + Mathf.Sqrt(Mathf.Max(0f, R * R - (vv - cv) * (vv - cv))) - (R - rise);
+            const int ns = 20;
+            for (int k = 0; k < ns; k++)
+            {
+                float va = v0 + span * k / ns, vb = v0 + span * (k + 1) / ns;
+                float ya = Y(va), yb = Y(vb), lo = Mathf.Max(ya, yb);
+                if (top - lo > 0.02f)
+                    Box("Spandrel", t, P(u, (lo + top) / 2f, (va + vb) / 2f), S(depth, top - lo, vb - va + 0.01f), pierMat, false);
+                float ch = Mathf.Sqrt((vb - va) * (vb - va) + (yb - ya) * (yb - ya)) + 0.02f;
+                float ang = Mathf.Atan2(yb - ya, vb - va) * Mathf.Rad2Deg;
+                var g = Box("ArchRib", t, P(u, (ya + yb) / 2f + 0.14f, (va + vb) / 2f), S(depth + 0.04f, 0.28f, ch), pierMat, false);
+                g.transform.rotation = Rot(ang);
+            }
+        }
+
+        HallClutter(t, r, top - c - 0.1f, len / np);
     }
 
     /// <summary>A hallway roofed with a concrete barrel vault, after the reference footage: ribs (and pilasters
@@ -1375,7 +1550,9 @@ public static class SCPWorldBuilder
         float top = r.y + r.h;
         if (corridor && wid >= 4f && r.style != "CHECKPOINT")
         {
-            if (r.zone == "HCZ" || r.zone == "SHCZ" || r.zone == "UHCZ") SteelTunnel(t, r, w, d); else VaultedCorridor(t, r, w, d);
+            if (r.zone == "HCZ" || r.zone == "SHCZ" || r.zone == "UHCZ") SteelTunnel(t, r, w, d);
+            else if (r.zone == "LCZ") ChamferCorridor(t, r, w, d);
+            else VaultedCorridor(t, r, w, d);
             return;
         }
         if (!corridor && Mathf.Min(w, d) >= 11f && r.style != "CELL")

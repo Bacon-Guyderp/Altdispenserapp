@@ -45,13 +45,19 @@ The floor plan image shows every floor's footprint on one sheet (they don't over
 | **Pocket dimension** | Where SCP-106 takes its victims. |
 | **SCP-1499-1** | Where SCP-1499's gas mask takes you: a dark plain with huge black buildings and tall figures. |
 
-**The look** (after the Site Phoenix reference footage). All hallways are 8 m wide. Walls everywhere are
+**The look** (after the Site Phoenix reference footage). All hallways are 8 m wide. The arched tunnels described next are the Entrance Zone's. Walls everywhere are
 concrete block, two-tone: a darker painted lower band with a thin line in the zone's colour on top of it
 (green: Entrance, yellow: Light, red: Heavy, bright red: Super Heavy, purple: Ultra Heavy). The main
 hallways are tall **arched tunnels**: a concrete barrel vault with ribs on pilasters every few metres and a
 heavier portal arch at each end, a strip light along the crown, small lamps where the vault springs,
 yellow lines painted along both sides of the floor, big yellow arrows near the ends and yellow bollards
 beside every door. Big halls have square concrete pillars with diagonal braces up to ceiling beams.
+Light Containment's hallways are lower (4 m) with a **flat chamfered ceiling**: 45-degree chamfers where the
+ceiling meets the walls, square concrete pilasters along both walls, long fluorescent tubes across the ceiling
+and a segmental **arch portal** at each end. The **briefing rooms** (Personnel Intake and the department rooms
+each role spawns in: Security, Research, MTF, Engineering, Administration) look like the Site Phoenix security
+hall: 4 m+ ceilings chamfered down to the walls, long tube lights set at angles, a row of square pillars down the
+middle of the intake hall with benches along its wall, and a water cooler in each.
 Heavy, Super Heavy and Ultra Heavy Containment's hallways are instead **dark steel tunnels**:
 heavy portal frames with cut corners every ~3 m, dark ribbed wall lining with an amber line, a dark
 ceiling with small lights, a grated walkway down the middle, amber lamps over the end doors and yellow
