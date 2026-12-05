@@ -12,7 +12,9 @@ and players **recontain them by hand** with each SCP's own procedure. There's al
 **Layout.** The site follows five reference floor plans: the Class-D block, the Entrance Zone, Light
 Containment and Heavy Containment (plus the two deep zones). Each zone is laid out from its plan at
 1 pixel = 10 cm. Diagonal walls are squared off, and the octagonal rooms keep their cut corners. The
-striped **stairs** on the plans lead down to small areas one storey (4.6 m) below their zone's floor.
+striped **stairs** on the plans lead down to small areas one storey (4.6 m) below their zone's floor. Breached
+SCPs use the stairs too: they climb and descend them (and the Class-D lobby's stairs up to the CDC
+Viewing Room) to chase you, so the lower areas are not a safe place to hide.
 
 **Floors.** The site is built downward. The **surface floor** holds everything you spawn into: Personnel
 Intake, the Entrance Zone and the Class-D Containment Zone. Every containment zone is a **sub-level**
@@ -337,7 +339,7 @@ then **Build Facility** in Unity. `make_layout.py` checks the plan: every door h
 wall shared by two rooms (and clear of an octagon's cut corners), doors on one wall can't overlap,
 rooms can't overlap (rooms on different floors can sit over each other), every room has to be
 reachable from Reception on foot or by elevator, and every SCP walker's floor has to be connected
-on the SCPs' walking graph. Rooms are laid out per zone in plan pixels (`Plan(...).room(...)`) and
+on the SCPs' walking graph (which runs up and down every staircase, a few nodes per flight). Rooms are laid out per zone in plan pixels (`Plan(...).room(...)`) and
 joined with `link(a, b, kind)`, which finds the shared wall and centres the opening on it.
 
 | Piece | File |

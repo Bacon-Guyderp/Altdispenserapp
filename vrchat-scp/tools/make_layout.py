@@ -2611,28 +2611,60 @@ if unreached:
     fail(f"rooms nobody can get to: {unreached}")
 
 # Nav nodes: the room centre, plus one node 1 m inside the room in front of each passable opening.
-# Rooms are convex, so every pair of nodes in one room can be joined by a straight line.
-nodes, node_room, room_nodes = [], [], {i: [] for i in range(len(rooms))}
+# Rooms are convex, so every pair of nodes on one floor of a room can be joined by a straight line.
+# Stair rooms have no centre node: their low doors join the foot of the stairs, their high doors the
+# platform at the top, and a chain of nodes up the steps joins the two (each step of the chain rises
+# less than 2 m, so walkers climb it instead of taking it for a lift).
+nodes, node_room, node_y, room_nodes = [], [], [], {i: [] for i in range(len(rooms))}
 edges = set()
+NAV_UPPER = ("cdz_viewing",)        # upstairs rooms the SCPs can climb to
+NAV_NO_STAIRS = ("cdz_mrc",)        # stairs up to a catwalk only: walkers stay on the cell-block floor
 
 
 def walkable(r):
-    """SCPs walk each zone's main floor (the stair-linked areas, the shaft and the pocket dimension have no nodes)."""
-    return r["zone"] not in FAR and r["style"] != "SHAFT" and abs(r["y"] - FLOOR_Y[r["zone"]]) < 0.5
+    """SCPs walk each zone's main floor, the areas down its stairs and the rooms up the stairs in NAV_UPPER
+    (not the shaft, the pocket dimension, or the catwalk level of Medium Risk Containment)."""
+    if r["zone"] in FAR or r["style"] == "SHAFT":
+        return False
+    return r["y"] < FLOOR_Y[r["zone"]] + 0.5 or r["id"] in NAV_UPPER
 
 
-def add_node(x, z, ri):
+def add_node(x, z, ri, y=None):
     nodes.append((round(x, 3), round(z, 3)))
     node_room.append(ri)
+    node_y.append(round(rooms[ri]["y"] if y is None else y, 3))
     room_nodes[ri].append(len(nodes) - 1)
     return len(nodes) - 1
 
 
+stair_of = {}           # room index -> its stairs prop
+for p in props:
+    if p["type"] != "stairs":
+        continue
+    for i, r in enumerate(rooms):
+        if (r["id"] not in NAV_NO_STAIRS and walkable(r) and abs(r["y"] - p["y"]) < 0.1
+                and r["x0"] - EPS <= p["x"] <= r["x1"] + EPS and r["z0"] - EPS <= p["z"] <= r["z1"] + EPS):
+            stair_of[i] = p
+
+
+def stand_y(ri, y):
+    """The level a node at opening height y stands on in room ri, or None when walkers can't get there."""
+    r = rooms[ri]
+    if abs(y - r["y"]) < 0.5:
+        return r["y"]
+    p = stair_of.get(ri)
+    if p is not None and abs(y - (p["y"] + p["h"])) < 0.5:
+        return p["y"] + p["h"]
+    return None
+
+
 for i, r in enumerate(rooms):
-    if walkable(r):
+    if walkable(r) and i not in stair_of:
         add_node((r["x0"] + r["x1"]) / 2, (r["z0"] + r["z1"]) / 2, i)
 for o in openings:
     if o["kind"] == "window" or not (walkable(rooms[o["a"]]) and walkable(rooms[o["b"]])):
+        continue
+    if stand_y(o["a"], o["y"]) is None or stand_y(o["b"], o["y"]) is None:
         continue
     pair = []
     for ri in (o["a"], o["b"]):
@@ -2642,7 +2674,7 @@ for o in openings:
             x += 1.0 if abs(x - r["x0"]) < EPS else -1.0
         else:
             z += 1.0 if abs(z - r["z0"]) < EPS else -1.0
-        pair.append(add_node(x, z, ri))
+        pair.append(add_node(x, z, ri, stand_y(ri, o["y"])))
     edges.add(tuple(sorted(pair)))
 # the checkpoint lifts: a car's node joins the other car's node, on the other floor
 for (a, b) in lift_pairs:
@@ -2653,8 +2685,24 @@ edges.add(tuple(sorted(_me)))
 for ri, ns in room_nodes.items():
     for a in ns:
         for b in ns:
-            if a < b:
+            if a < b and abs(node_y[a] - node_y[b]) < 0.5:
                 edges.add((a, b))
+# up the stairs: the foot (on the landing), two points on the steps, the top (on the platform)
+for ri, p in stair_of.items():
+    lo, hi = p["y"], p["y"] + p["h"]
+    a = math.radians(p["rot"])
+    dx, dz = math.sin(a), math.cos(a)
+    door_nodes = list(room_nodes[ri])
+    chain = []
+    for t, y in ((-0.6, lo), (p["d"] / 3, lo + p["h"] / 3), (2 * p["d"] / 3, lo + 2 * p["h"] / 3), (p["d"] + 0.6, hi)):
+        chain.append(add_node(p["x"] + dx * t, p["z"] + dz * t, ri, y))
+    for k in range(3):
+        edges.add(tuple(sorted((chain[k], chain[k + 1]))))
+    for n in door_nodes:
+        if abs(node_y[n] - lo) < 0.5:
+            edges.add(tuple(sorted((n, chain[0]))))
+        elif abs(node_y[n] - hi) < 0.5:
+            edges.add(tuple(sorted((n, chain[-1]))))
 
 adj = {i: [] for i in range(len(nodes))}
 for a, b in edges:
@@ -2697,7 +2745,7 @@ for sc in scps:
     if sc["id"] in CANON_PROC: sc["proc"] = CANON_PROC[sc["id"]]
 
 layout = dict(rooms=rooms, openings=openings, props=props, scps=scps,
-              navX=[n[0] for n in nodes], navZ=[n[1] for n in nodes], navY=[rooms[ri]["y"] for ri in node_room], navRoom=node_room,
+              navX=[n[0] for n in nodes], navZ=[n[1] for n in nodes], navY=node_y, navRoom=node_room,
               navStart=adj_start, navAdj=adj_flat)
 os.makedirs(os.path.join(ASSETS, "Data"), exist_ok=True)
 with open(os.path.join(ASSETS, "Data", "layout.json"), "w") as f:

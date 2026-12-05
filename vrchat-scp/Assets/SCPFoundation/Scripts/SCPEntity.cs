@@ -1374,6 +1374,7 @@ public class SCPEntity : UdonSharpBehaviour
         if (!_hasGoal || _speed <= 0f) return;
         Vector3 pos = transform.position;
         Vector3 next = _goal;
+        bool onPath = false;    // heading for a nav node (whose height is the floor or the step it stands on)
 
         if (!_direct && nav != null)
         {
@@ -1391,7 +1392,8 @@ public class SCPEntity : UdonSharpBehaviour
             {
                 // skip ahead when the goal itself is already in plain sight
                 next = nav.NodePos(_path[_pathIdx]);
-                if (_pathIdx == _pathLen - 1 && Mathf.Abs(_goal.y - pos.y) < 2f && LineClear(pos + Vector3.up, _goal + Vector3.up)) next = _goal;
+                onPath = true;
+                if (_pathIdx == _pathLen - 1 && Mathf.Abs(_goal.y - pos.y) < 2f && LineClear(pos + Vector3.up, _goal + Vector3.up)) { next = _goal; onPath = false; }
                 // the next node is on another floor: this is an elevator, and it rides it (the main elevator's
                 // landings are one above the other; a checkpoint lift's two cars can be far apart, so once it
                 // stands in one car it comes out of the other)
@@ -1420,13 +1422,19 @@ public class SCPEntity : UdonSharpBehaviour
             if (Time.time < _nextStep) return;
             _nextStep = Time.time + 0.25f;
             float step = Mathf.Min(dist, 3f);
-            transform.SetPositionAndRotation(pos + dir * step, Quaternion.LookRotation(dir));
+            Vector3 jp = pos + dir * step;
+            if (onPath) jp.y = Mathf.Lerp(pos.y, next.y, step / dist);     // up or down the stairs too
+            transform.SetPositionAndRotation(jp, Quaternion.LookRotation(dir));
             return;
         }
         float stepLen = Mathf.Min(dist, _speed * Time.deltaTime);
         Vector3 np = pos + dir * stepLen;
-        // walkers keep to the floor they are on; phasers (106) sink and rise through the floors toward their goal
-        np.y = _direct ? Mathf.MoveTowards(pos.y, next.y, _speed * Time.deltaTime) : pos.y;
+        // walkers keep to the floor they are on, except on stairs: there the path's nodes climb (or drop) step by
+        // step, and the walker follows the slope so it reaches each node's height as it gets there.
+        // Phasers (106) sink and rise through the floors toward their goal.
+        if (_direct) np.y = Mathf.MoveTowards(pos.y, next.y, _speed * Time.deltaTime);
+        else if (onPath) np.y = Mathf.MoveTowards(pos.y, next.y, Mathf.Abs(next.y - pos.y) * stepLen / dist);
+        else np.y = pos.y;
         transform.position = np;
         float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0f, Mathf.MoveTowardsAngle(transform.eulerAngles.y, yaw, 360f * Time.deltaTime), 0f);
