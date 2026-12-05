@@ -1945,6 +1945,110 @@ for p in props:
     if p["type"] in WALL_PROPS:
         snap_to_wall(p)
 
+# ------------------------------------------------------------------ floors
+# The spawn areas (Personnel Intake, the Entrance Zone and the Class-D block) are the top floor.
+# The containment zones are sub-levels underneath, each deeper than the last, and every passage
+# between two floors is a pair of elevators (SCPs ride them too).
+TOP_ZONES = ("EZ", "PRISON") + FAR
+SUBLEVELS = ("LCZ", "HCZ", "SHCZ", "UHCZ")
+SUBLEVEL_NAME = {"LCZ": "Sub-level 1", "HCZ": "Sub-level 2", "SHCZ": "Sub-level 3", "UHCZ": "Sub-level 4"}
+FLOOR_Y = {z: 0.0 for z in TOP_ZONES}
+_y = 0.0
+for z in SUBLEVELS:
+    _y -= max(r["h"] for r in rooms if r["zone"] == z) + 3.0
+    FLOOR_Y[z] = round(_y, 1)
+
+
+def flat_room_at(x, z, y=None, eps=0.05):
+    """The room around a point, on the old single-level plan (y = height above that plan's floor)."""
+    hits = [r for r in rooms if r["x0"] - eps <= x <= r["x1"] + eps and r["z0"] - eps <= z <= r["z1"] + eps
+            and (y is None or r["y"] - 0.1 <= y <= r["y"] + r["h"])]
+    return hits
+
+
+def prop_zone(p):
+    yaw = math.radians(p["rot"])
+    for off in (0.0, -0.3, 0.3):
+        hits = flat_room_at(p["x"] + off * math.sin(yaw), p["z"] + off * math.cos(yaw), p["y"], eps=0.0)
+        if len({r["zone"] for r in hits}) == 1:
+            return hits[0]["zone"]
+    hits = flat_room_at(p["x"], p["z"], p["y"])
+    return hits[0]["zone"] if hits else None
+
+
+def touching(o):
+    """The two rooms an opening joins (on the single-level plan)."""
+    out = []
+    for r in rooms:
+        if not r["y"] - 1e-6 <= o["y"] < r["y"] + r["h"] - 0.1:
+            continue
+        if (abs(o["x"] - r["x0"]) < 1e-6 or abs(o["x"] - r["x1"]) < 1e-6) and r["z0"] - 1e-6 <= o["z"] <= r["z1"] + 1e-6:
+            out.append(r)
+        elif (abs(o["z"] - r["z0"]) < 1e-6 or abs(o["z"] - r["z1"]) < 1e-6) and r["x0"] - 1e-6 <= o["x"] <= r["x1"] + 1e-6:
+            out.append(r)
+    return out
+
+
+prop_zones = [prop_zone(p) for p in props]
+open_rooms = [touching(o) for o in openings]
+room_by_id = {r["id"]: r for r in rooms}
+lift_pairs = []          # (upper lift room id, lower lift room id)
+new_openings = []
+for o, rs in zip(openings, open_rooms):
+    zones = {r["zone"] for r in rs}
+    if len(rs) != 2 or len({FLOOR_Y[z] for z in zones}) == 1:
+        o["y"] += FLOOR_Y[rs[0]["zone"]] if rs else 0.0
+        new_openings.append(o)
+        continue
+    up, down = sorted(rs, key=lambda r: -FLOOR_Y[r["zone"]])
+    # the lifts sit just past the doorway: the upper one where the lower room used to be, and vice versa
+    w = max(3.2, o["width"] + 1.2)
+    depth = 3.0
+    pair = []
+    for here, there, kind in ((up, down, o["kind"]), (down, up, "door")):
+        y = FLOOR_Y[here["zone"]]
+        if abs(o["z"] - here["z0"]) < 1e-6 or abs(o["z"] - here["z1"]) < 1e-6:   # wall along x
+            sgn = 1 if (there["z0"] + there["z1"]) / 2 > o["z"] else -1
+            x0, x1 = o["x"] - w / 2, o["x"] + w / 2
+            z0, z1 = sorted((o["z"], o["z"] + sgn * depth))
+            face = N if sgn < 0 else S          # the car's back wall is away from the door: you face out
+        else:
+            sgn = 1 if (there["x0"] + there["x1"]) / 2 > o["x"] else -1
+            z0, z1 = o["z"] - w / 2, o["z"] + w / 2
+            x0, x1 = sorted((o["x"], o["x"] + sgn * depth))
+            face = E if sgn < 0 else W
+        lid = f"lift_{here['id']}_{there['id']}"
+        rooms.append(dict(id=lid, name=f"Elevator ({here['name']})", zone=here["zone"], x0=round(x0, 3), z0=round(z0, 3),
+                          x1=round(x1, 3), z1=round(z1, 3), h=3.2, y=y, style="LIFT"))
+        no = dict(o)
+        no["y"] = y
+        no["kind"] = kind
+        if kind == "door":
+            no["level"] = 0
+        new_openings.append(no)
+        pair.append((lid, (x0 + x1) / 2, (z0 + z1) / 2, face, y, here, there))
+    lift_pairs.append(pair)
+openings[:] = new_openings
+for r in rooms:
+    if not r["id"].startswith("lift_"):
+        r["y"] += FLOOR_Y[r["zone"]]
+for p, z in zip(props, prop_zones):
+    if z: p["y"] = round(p["y"] + FLOOR_Y[z], 3)
+for s_ in scps:
+    r = room_by_id[s_["room"]]
+    s_["y"] = r["y"]
+    if s_.get("pickup"): s_["pickup"]["y"] = round(s_["pickup"]["y"] + r["y"], 3)
+# the cars: a call panel inside each, sending you to the other end
+for (a, b) in lift_pairs:
+    for me, other in ((a, b), (b, a)):
+        lid, cx, cz, face, y, here, there = me
+        dest = SUBLEVEL_NAME.get(there["zone"], "Surface") if FLOOR_Y[there["zone"]] < FLOOR_Y[here["zone"]] else \
+               (SUBLEVEL_NAME.get(there["zone"], "Surface (Entrance Zone)" if there["zone"] == "EZ" else "Surface (Class-D Block)"))
+        zname = {"EZ": "Entrance Zone", "PRISON": "Class-D Block", "LCZ": "Light Containment", "HCZ": "Heavy Containment",
+                 "SHCZ": "Super Heavy Containment", "UHCZ": "Ultra Heavy Containment"}[there["zone"]]
+        prop("lift", cx, cz, face, y=y, scp=other[0], text=f"{'DOWN' if other[4] < y else 'UP'} to <b>{zname}</b>\n<size=70%>{dest}</size>")
+
+
 # ------------------------------------------------------------------ checks + nav graph
 
 def fail(msg):
@@ -1991,8 +2095,8 @@ edges = set()
 
 
 def walkable(r):
-    """SCPs walk the ground floor only (upstairs rooms and the pocket dimension have no nodes)."""
-    return r["zone"] not in FAR and r["y"] < 0.5
+    """SCPs walk each zone's main floor (raised rooms and the pocket dimension have no nodes)."""
+    return r["zone"] not in FAR and r["y"] < FLOOR_Y[r["zone"]] + 0.5
 
 
 def add_node(x, z, ri):
@@ -2006,7 +2110,7 @@ for i, r in enumerate(rooms):
     if walkable(r):
         add_node((r["x0"] + r["x1"]) / 2, (r["z0"] + r["z1"]) / 2, i)
 for o in openings:
-    if o["kind"] == "window" or o["y"] > 0.5 or not (walkable(rooms[o["a"]]) and walkable(rooms[o["b"]])):
+    if o["kind"] == "window" or o["y"] > FLOOR_Y[rooms[o["a"]]["zone"]] + 0.5 or not (walkable(rooms[o["a"]]) and walkable(rooms[o["b"]])):
         continue
     pair = []
     for ri in (o["a"], o["b"]):
@@ -2018,6 +2122,11 @@ for o in openings:
             z += 1.0 if abs(z - r["z0"]) < EPS else -1.0
         pair.append(add_node(x, z, ri))
     edges.add(tuple(sorted(pair)))
+# the elevators: a car's node joins the other car's node, on the other floor
+rid_index = {r["id"]: i for i, r in enumerate(rooms)}
+for (a, b) in lift_pairs:
+    na, nb = room_nodes[rid_index[a[0]]], room_nodes[rid_index[b[0]]]
+    edges.add(tuple(sorted((na[0], nb[0]))))
 for ri, ns in room_nodes.items():
     for a in ns:
         for b in ns:
@@ -2064,7 +2173,7 @@ for sc in scps:
     if sc["id"] in CANON_PROC: sc["proc"] = CANON_PROC[sc["id"]]
 
 layout = dict(rooms=rooms, openings=openings, props=props, scps=scps,
-              navX=[n[0] for n in nodes], navZ=[n[1] for n in nodes], navRoom=node_room,
+              navX=[n[0] for n in nodes], navZ=[n[1] for n in nodes], navY=[rooms[ri]["y"] for ri in node_room], navRoom=node_room,
               navStart=adj_start, navAdj=adj_flat)
 os.makedirs(os.path.join(ASSETS, "Data"), exist_ok=True)
 with open(os.path.join(ASSETS, "Data", "layout.json"), "w") as f:
@@ -2098,12 +2207,12 @@ def draw_plan(path, scale, labels, size=None):
     d = ImageDraw.Draw(img)
     P = lambda x, z: ((x - minx) * scale, (maxz - z) * scale)
     for r in rooms:
-        if r["zone"] in FAR or r["y"] > 0.5:
+        if r["zone"] in FAR or r["y"] > FLOOR_Y[r["zone"]] + 0.5:
             continue
         a, b = P(r["x0"], r["z1"]), P(r["x1"], r["z0"])
         d.rectangle([a, b], fill=ZONE_COL[r["zone"]], outline=(30, 30, 30), width=max(1, int(scale / 5)))
     for r in rooms:     # upstairs rooms: outlined over the ground floor
-        if r["y"] > 0.5:
+        if r["y"] > FLOOR_Y[r["zone"]] + 0.5:
             a, b = P(r["x0"], r["z1"]), P(r["x1"], r["z0"])
             d.rectangle([a, b], outline=(40, 90, 200), width=max(2, int(scale / 3)))
     for o in openings:
@@ -2146,7 +2255,7 @@ def draw_plan(path, scale, labels, size=None):
             if any(s["room"] == r["id"] for s in scps):
                 y += scale * 2.2
             col = (20, 20, 20)
-            if r["y"] > 0.5:       # upstairs: label near the top, in blue
+            if r["y"] > FLOOR_Y[r["zone"]] + 0.5:       # upstairs: label near the top, in blue
                 lines.append("(upstairs)")
                 y = P(cx, r["z0"] + 4.0)[1]
                 col = (30, 70, 190)

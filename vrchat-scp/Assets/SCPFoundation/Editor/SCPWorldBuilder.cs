@@ -37,7 +37,7 @@ public static class SCPWorldBuilder
     [Serializable] public class Part { public string s, tag; public float x, y, z, sx, sy, sz, r, g, b, rx, ry, rz; public int m; }
     [Serializable] public class Scp
     {
-        public string id, cls, title, room, desc, proc, url; public int kind; public float x, z, yaw; public bool breach;
+        public string id, cls, title, room, desc, proc, url; public int kind; public float x, y, z, yaw; public bool breach;
         // east-wing SCPs: model, and behaviour (generic SCPEntity) or lines (SCPObject)
         public Part[] model; public string press, weapon, touchText, death, followText, voice; public string[] lines;
         public int mode, ai, recon, hp; public bool lethal, regen, sight, infects, behind; public float chase, wander, sense, touchRange;
@@ -52,7 +52,7 @@ public static class SCPWorldBuilder
     [Serializable] public class Layout
     {
         public Room[] rooms; public Opening[] openings; public Prop[] props; public Scp[] scps;
-        public float[] navX, navZ; public int[] navRoom, navStart, navAdj;
+        public float[] navX, navZ, navY; public int[] navRoom, navStart, navAdj;
     }
 
     // ------------------------------------------------------------------ build state
@@ -151,7 +151,7 @@ public static class SCPWorldBuilder
     static void Reset()
     {
         mats.Clear(); entities.Clear(); scpLabels.Clear(); doors.Clear(); cellBlockDoors.Clear();
-        cards.Clear(); items.Clear(); objects.Clear(); cameras.Clear(); guns.Clear(); boards.Clear(); classDSpawns.Clear(); pendingButtons.Clear(); clips.Clear(); keypads.Clear();
+        cards.Clear(); items.Clear(); objects.Clear(); cameras.Clear(); guns.Clear(); lifts.Clear(); boards.Clear(); classDSpawns.Clear(); pendingButtons.Clear(); clips.Clear(); keypads.Clear();
         cellDoorsByScp.Clear(); pocketExits.Clear();
         facility = null; player = null; nav = null; scp914 = null; props = null; doorsRoot = null;
         pdExitIndex = 0;
@@ -263,6 +263,7 @@ public static class SCPWorldBuilder
             case "GYM":        return new Style { floor = C(0.62f, 0.45f, 0.26f), wall = C(0.78f, 0.72f, 0.62f), ceil = C(0.6f, 0.6f, 0.6f), floorGrid = 0.25f, wallGrid = 0.5f };
             case "CAFE":       return new Style { floor = C(0.75f, 0.74f, 0.7f), wall = C(0.84f, 0.78f, 0.62f), ceil = C(0.82f, 0.82f, 0.8f), floorGrid = 0.5f, wallGrid = 0f };
             case "D1499":      return new Style { floor = C(0.1f, 0.1f, 0.12f), wall = C(0.05f, 0.05f, 0.07f), ceil = C(0.18f, 0.02f, 0.02f), floorGrid = 4f, wallGrid = 0f };
+            case "LIFT":       return new Style { floor = C(0.3f, 0.31f, 0.33f), wall = C(0.66f, 0.68f, 0.7f), ceil = C(0.55f, 0.56f, 0.58f), floorGrid = 0.5f, wallGrid = 0.5f };
             case "PD":         return new Style { floor = C(0.09f, 0.06f, 0.05f), wall = C(0.14f, 0.1f, 0.08f), ceil = C(0.05f, 0.04f, 0.04f), floorGrid = 3f, wallGrid = 3f };
         }
         return new Style { floor = C(0.5f, 0.5f, 0.5f), wall = C(0.8f, 0.8f, 0.8f), ceil = C(0.7f, 0.7f, 0.7f), floorGrid = 1f };
@@ -743,16 +744,16 @@ public static class SCPWorldBuilder
     {
         var room = L.rooms.First(r => r.id == s.room);
         float yaw = s.yaw;
-        var t = Place("SCP-" + s.id, root, s.x, 0, s.z, yaw);
+        var t = Place("SCP-" + s.id, root, s.x, room.y, s.z, yaw);
         var e = Add<SCPEntity>(t.gameObject);
         e.scpId = s.id;
         e.kind = s.kind;
         e.objectClass = s.cls;
         e.title = s.title;
-        e.homePos = new Vector3(s.x, 0, s.z);
+        e.homePos = new Vector3(s.x, room.y, s.z);
         e.homeYaw = yaw;
-        e.cellMin = new Vector3(room.x0 + 0.4f, 0, room.z0 + 0.4f);
-        e.cellMax = new Vector3(room.x1 - 0.4f, 0, room.z1 - 0.4f);
+        e.cellMin = new Vector3(room.x0 + 0.4f, room.y, room.z0 + 0.4f);
+        e.cellMax = new Vector3(room.x1 - 0.4f, room.y + room.h, room.z1 - 0.4f);
         e.homeZone = room.zone;
         var vis = Child(t, "Visual");
         e.visual = vis;
@@ -846,7 +847,7 @@ public static class SCPWorldBuilder
     static void BuildObject(Scp s)
     {
         if (props == null) props = Child(root, "Props");
-        var t = Place("SCP-" + s.id, root, s.x, 0, s.z, s.yaw);
+        var t = Place("SCP-" + s.id, root, s.x, s.y, s.z, s.yaw);
         var vis = Child(t, "Visual");
         if (ImportedModel(s, vis, t, out _) == null) BuildModel(s, vis, t);
         var rends = vis.GetComponentsInChildren<Renderer>();
@@ -895,7 +896,7 @@ public static class SCPWorldBuilder
             o.hazard = hz;
         }
         if (s.outside != null && s.outside.Length == 3)
-            o.outside = Place("SCP-" + s.id + " Exit", root, s.outside[0], 0, s.outside[1], s.outside[2]);
+            o.outside = Place("SCP-" + s.id + " Exit", root, s.outside[0], s.y, s.outside[1], s.outside[2]);
         var screen = vis.Find("screen");
         if (screen != null)
         {
@@ -909,7 +910,7 @@ public static class SCPWorldBuilder
         // a dispenser's stock waits on a hidden shelf under the cell floor
         if (s.pool != null && s.pool.Length > 0)
         {
-            const float stashFloor = -3f;
+            float stashFloor = s.y - 3f;
             Box("Stash Shelf", env, new Vector3(s.x, stashFloor - 0.1f, s.z), new Vector3(4f, 0.2f, 4f), Mat("Metal", C(0.45f, 0.47f, 0.5f)));
             var stock = new List<Transform>();
             var tags = new List<string>();
@@ -1365,18 +1366,18 @@ public static class SCPWorldBuilder
         var metal = Mat("Metal", C(0.45f, 0.47f, 0.5f));
         switch (p.type)
         {
-            case "spawn": lobbySpawn = Place("Spawn", root, p.x, 0, p.z, p.rot); return;
-            case "respawn": medicalSpawn = Place("Medical Respawn", root, p.x, 0, p.z, p.rot); return;
-            case "classd_spawn": classDSpawns.Add(Place("Class-D Spawn", root, p.x, 0, p.z, p.rot)); return;
-            case "pd_arrive": pocketArrive = Place("Pocket Arrival", root, p.x, 0, p.z, p.rot); return;
-            case "pd_escape": pocketEscape = Place("Pocket Escape", root, p.x, 0, p.z, p.rot); return;
+            case "spawn": lobbySpawn = Place("Spawn", root, p.x, p.y, p.z, p.rot); return;
+            case "respawn": medicalSpawn = Place("Medical Respawn", root, p.x, p.y, p.z, p.rot); return;
+            case "classd_spawn": classDSpawns.Add(Place("Class-D Spawn", root, p.x, p.y, p.z, p.rot)); return;
+            case "pd_arrive": pocketArrive = Place("Pocket Arrival", root, p.x, p.y, p.z, p.rot); return;
+            case "pd_escape": pocketEscape = Place("Pocket Escape", root, p.x, p.y, p.z, p.rot); return;
             case "role_spawn":
             {
                 int ri = Array.IndexOf(RoleOrder, p.item);
-                if (ri > 0) roleSpawns[ri] = Place("Role Spawn " + p.item, root, p.x, 0, p.z, p.rot);
+                if (ri > 0) roleSpawns[ri] = Place("Role Spawn " + p.item, root, p.x, p.y, p.z, p.rot);
                 return;
             }
-            case "mask_arrive": maskArrive = Place("SCP-1499 Arrival", root, p.x, 0, p.z, p.rot); return;
+            case "mask_arrive": maskArrive = Place("SCP-1499 Arrival", root, p.x, p.y, p.z, p.rot); return;
         }
         bool dynamic = p.type == "keycard" || p.type == "item" || p.type == "console" || p.type == "status" || p.type == "plaque" || p.type == "scpstatus" ||
                        p.type == "scp914" || p.type == "scp500" || p.type == "pd_exit" || p.type == "gun" || p.type == "ammo";
@@ -1587,6 +1588,7 @@ public static class SCPWorldBuilder
             }
             case "console": BuildConsole(t, p); break;
             case "keypad": BuildKeypad(t, p); break;
+            case "lift": BuildLift(t, p); break;
             case "keycard": BuildKeycard(t, p); break;
             case "item": BuildItem(t, p.item, p.y, p); break;
             case "gun": BuildGun(t, p.item, p.y); break;
@@ -2131,6 +2133,46 @@ public static class SCPWorldBuilder
                                             "Hello? Can you hear me?", "Don't leave me here.", "I can't see. Where are you?" };
 
     static readonly List<SCPKeypad> keypads = new List<SCPKeypad>();
+    static readonly Dictionary<string, Tuple<SCPLift, string>> lifts = new Dictionary<string, Tuple<SCPLift, string>>();
+
+    /// <summary>An elevator car (the room it stands in): rails, a light strip and a call panel on the back wall.
+    /// The prop faces the door; p.scp is the car at the other end.</summary>
+    static void BuildLift(Transform t, Prop p)
+    {
+        var car = L.rooms.FirstOrDefault(r => r.id.StartsWith("lift_") && Mathf.Abs(r.y - p.y) < 0.1f &&
+                                              p.x > r.x0 && p.x < r.x1 && p.z > r.z0 && p.z < r.z1);
+        if (car == null) { Debug.LogWarning("lift with no car at " + p.x + "," + p.z); return; }
+        float sx = car.x1 - car.x0, sz = car.z1 - car.z0;
+        bool turned = Mathf.Abs(Mathf.Sin(p.rot * Mathf.Deg2Rad)) > 0.5f;
+        float width = turned ? sz : sx, depth = turned ? sx : sz;
+        var lift = Add<SCPLift>(t.gameObject);
+        lift.halfSize = new Vector3(width / 2f - 0.05f, car.h / 2f, depth / 2f + 0.1f);
+        lift.hum = Audio(t.gameObject, "machine", 0.5f, 8f);
+        lift.ding = Audio(t.gameObject, "beep", 0.6f, 10f);
+        var steel = Mat("LiftSteel", C(0.62f, 0.64f, 0.66f), 0.5f, 0.2f);
+        var dark = Mat("KeypadBody", C(0.16f, 0.17f, 0.19f));
+        for (int side = -1; side <= 1; side += 2)
+            Box("Rail", t, new Vector3(side * (width / 2f - 0.06f), 1.0f, 0), new Vector3(0.05f, 0.05f, depth - 0.4f), steel, false);
+        Box("Light Strip", t, new Vector3(0, car.h - 0.04f, 0), new Vector3(width * 0.6f, 0.03f, 0.2f), Unlit("LiftLight", C(1f, 0.97f, 0.88f)), false);
+        // the panel, on the back wall, facing the door
+        float back = -depth / 2f + 0.05f;
+        Box("Panel", t, new Vector3(0, 1.35f, back), new Vector3(0.5f, 0.7f, 0.04f), dark, false);
+        var label = Text("Destination", t, new Vector3(0, 1.58f, back + 0.025f), new Vector2(0.46f, 0.16f), 1.0f, p.text);
+        label.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+        var b = new GameObject("Call Button");
+        b.transform.SetParent(t, false);
+        b.transform.localPosition = new Vector3(0, 1.3f, back + 0.04f);
+        var size = new Vector3(0.18f, 0.18f, 0.04f);
+        b.AddComponent<BoxCollider>().size = size;
+        Prim(PrimitiveType.Cylinder, "Visual", b.transform, Vector3.zero, new Vector3(0.14f, 0.02f, 0.14f), Unlit("LiftButton", C(1f, 0.75f, 0.2f)), false)
+            .transform.localRotation = Quaternion.Euler(90f, 0, 0);
+        var sb = Add<SCPButton>(b);
+        sb.target = lift;
+        sb.eventName = "Call";
+        sb.click = Audio(b, "click", 0.4f, 4f);
+        InteractText(sb, p.text.StartsWith("DOWN") ? "Go down" : "Go up");
+        lifts[car.id] = Tuple.Create(lift, p.scp);
+    }
 
     /// <summary>An incident terminal with a number pad. Typing SCP-2521's number summons it.</summary>
     static void BuildKeypad(Transform t, Prop p)
@@ -2223,8 +2265,8 @@ public static class SCPWorldBuilder
         var s = Add<SCP914>(go);
         scp914 = s;
         var wc = t.TransformPoint(intakeC);
-        s.intakeMin = new Vector3(wc.x - 0.9f, -0.5f, wc.z - 0.9f);
-        s.intakeMax = new Vector3(wc.x + 0.9f, 2.5f, wc.z + 0.9f);
+        s.intakeMin = new Vector3(wc.x - 0.9f, wc.y - 0.5f, wc.z - 0.9f);
+        s.intakeMax = new Vector3(wc.x + 0.9f, wc.y + 2.5f, wc.z + 0.9f);
         var outT = Child(t, "Output");
         outT.localPosition = outputC + new Vector3(0, 0.6f, 0);
         s.output = outT;
@@ -2278,8 +2320,8 @@ public static class SCPWorldBuilder
             for (int i = 0; i < 6; i++)
                 Prim(PrimitiveType.Capsule, "Pill", t, new Vector3(0.08f + 0.02f * i, 1.03f, 0.08f + 0.01f * (i % 3)), new Vector3(0.025f, 0.02f, 0.025f), Unlit("Pill", C(0.85f, 0.08f, 0.08f)), false);
         }
-        var pt = Place("SCP-500 Pill", props, t.position.x - 0.12f, 0, t.position.z - 0.08f, 0);
-        BuildItem(pt, "pill", 1.0f);
+        var pt = Place("SCP-500 Pill", props, t.position.x - 0.12f, t.position.y, t.position.z - 0.08f, 0);
+        BuildItem(pt, "pill", t.position.y + 1.0f);
     }
 
     static string CreditsText()
@@ -2327,6 +2369,7 @@ public static class SCPWorldBuilder
         nav.roomZone = L.rooms.Select(r => r.zone).ToArray();
         nav.nodeX = L.navX;
         nav.nodeZ = L.navZ;
+        nav.nodeY = L.navY;
         nav.nodeRoom = L.navRoom;
         nav.adjStart = L.navStart;
         nav.adj = L.navAdj;
@@ -2388,6 +2431,8 @@ public static class SCPWorldBuilder
             e.cellDoors = cellDoorsByScp.TryGetValue(kv.Key, out var cd) ? cd.ToArray() : new SCPDoor[0];
             e.statusLabels = scpLabels.TryGetValue(kv.Key, out var labels) ? labels.ToArray() : new TextMeshPro[0];
         }
+        foreach (var kv in lifts)
+            kv.Value.Item1.dest = lifts.TryGetValue(kv.Value.Item2, out var other) ? other.Item1 : null;
         foreach (var kp in keypads)
         {
             kp.facility = facility;
@@ -2410,7 +2455,7 @@ public static class SCPWorldBuilder
         var desc = Object.FindObjectOfType<VRCSceneDescriptor>();
         if (desc == null) desc = new GameObject("VRCWorld").AddComponent<VRCSceneDescriptor>();
         desc.spawns = new[] { lobbySpawn };
-        desc.RespawnHeightY = -30f;
+        desc.RespawnHeightY = -150f;   // the deepest sub-level is far below the surface
         var camGo = new GameObject("ReferenceCamera");
         camGo.transform.SetParent(root, false);
         var cam = camGo.AddComponent<Camera>();
@@ -2442,7 +2487,7 @@ public static class SCPWorldBuilder
     // ------------------------------------------------------------------ UdonSharp glue (reflection keeps this working across U# versions)
 
     internal static readonly string[] Scripts = { "SCPFacility", "SCPEntity", "SCPDoor", "SCPKeycard", "SCPItem", "SCPPlayer",
-                                                  "SCPNav", "SCPButton", "SCPKeypad", "SCP914", "SCPPocketExit", "SCPObject", "SCPGun", "SCPGunNet" };
+                                                  "SCPNav", "SCPButton", "SCPKeypad", "SCPLift", "SCP914", "SCPPocketExit", "SCPObject", "SCPGun", "SCPGunNet" };
 
     /// <summary>Makes the U# program asset for each script. created = true when any were new (they compile first).</summary>
     internal static bool EnsureProgramAssets(out bool created)

@@ -13,7 +13,7 @@ public class SCPNav : UdonSharpBehaviour
     public float[] roomX0, roomZ0, roomX1, roomZ1, roomY0, roomY1;
     public string[] roomName, roomZone;
     // nodes
-    public float[] nodeX, nodeZ;
+    public float[] nodeX, nodeZ, nodeY;   // nodeY: the floor each node stands on (the facility has several)
     public int[] nodeRoom;
     public int[] adjStart;   // neighbours of node i are adj[adjStart[i] .. adjStart[i+1]-1]
     public int[] adj;
@@ -31,7 +31,7 @@ public class SCPNav : UdonSharpBehaviour
 
     public int NodeCount() { return nodeX == null ? 0 : nodeX.Length; }
 
-    public Vector3 NodePos(int i) { return new Vector3(nodeX[i], 0f, nodeZ[i]); }
+    public Vector3 NodePos(int i) { return new Vector3(nodeX[i], nodeY != null && nodeY.Length > i ? nodeY[i] : 0f, nodeZ[i]); }
 
     /// <summary>Index of the room containing p, or -1. Where floors are stacked, the highest one p stands on.</summary>
     public int RoomAt(Vector3 p)
@@ -63,6 +63,7 @@ public class SCPNav : UdonSharpBehaviour
                 if (pass == 0 && room >= 0 && nodeRoom[i] != room) continue;
                 float dx = nodeX[i] - p.x, dz = nodeZ[i] - p.z;
                 float d = dx * dx + dz * dz;
+                if (nodeY != null && nodeY.Length > i) { float dy = nodeY[i] - p.y; d += dy * dy * 25f; }   // stay on this floor
                 if (d < bestD) { bestD = d; best = i; }
             }
         }

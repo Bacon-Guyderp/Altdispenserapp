@@ -33,7 +33,7 @@ public class SCPEntity : UdonSharpBehaviour
     public string title = "";
     public Vector3 homePos;
     public float homeYaw;
-    public Vector3 cellMin, cellMax;        // the cell's floor area (world x/z)
+    public Vector3 cellMin, cellMax;        // the cell's floor area (world x/z; y = its floor and ceiling)
     public string homeZone = "LCZ";
     public SCPDoor[] cellDoors;
     public Transform visual;                // animated model
@@ -512,7 +512,7 @@ public class SCPEntity : UdonSharpBehaviour
 
     public bool InCell(Vector3 p)
     {
-        return p.x > cellMin.x && p.x < cellMax.x && p.z > cellMin.z && p.z < cellMax.z;
+        return p.x > cellMin.x && p.x < cellMax.x && p.z > cellMin.z && p.z < cellMax.z && p.y > cellMin.y - 1f && p.y < cellMax.y;
     }
 
     // ------------------------------------------------------------------ per frame
@@ -896,7 +896,7 @@ public class SCPEntity : UdonSharpBehaviour
             if (kind == KGEN && aiMode == AI_FLEE)
             {
                 // back into the far corner
-                Vector3 c = new Vector3(tp.x < (cellMin.x + cellMax.x) / 2f ? cellMax.x : cellMin.x, 0f,
+                Vector3 c = new Vector3(tp.x < (cellMin.x + cellMax.x) / 2f ? cellMax.x : cellMin.x, homePos.y,
                                         tp.z < (cellMin.z + cellMax.z) / 2f ? cellMax.z : cellMin.z);
                 SetGoal(c, false);
                 _speed = chaseSpeed;
@@ -915,7 +915,7 @@ public class SCPEntity : UdonSharpBehaviour
         if (_hasGoal) { _speed = PaceSpeed(); return; }
         if (Time.time < _nextPace) return;
         _nextPace = Time.time + Random.Range(2f, 6f);
-        Vector3 g = new Vector3(Random.Range(cellMin.x + 0.8f, cellMax.x - 0.8f), 0f, Random.Range(cellMin.z + 0.8f, cellMax.z - 0.8f));
+        Vector3 g = new Vector3(Random.Range(cellMin.x + 0.8f, cellMax.x - 0.8f), homePos.y, Random.Range(cellMin.z + 0.8f, cellMax.z - 0.8f));
         SetGoal(g, true);
         _pathLen = 0;
         _speed = PaceSpeed();
@@ -1329,7 +1329,6 @@ public class SCPEntity : UdonSharpBehaviour
 
     private void SetGoal(Vector3 g, bool wander)
     {
-        g.y = 0f;
         if (_hasGoal && !wander && (g - _goal).sqrMagnitude < 1f && !_goalIsWander) { _goal = g; return; }
         _goal = g;
         _hasGoal = true;
@@ -1361,7 +1360,7 @@ public class SCPEntity : UdonSharpBehaviour
                 _pathIdx = 0;
                 _pathLen = 0;
                 Vector3 eye = Vector3.up * 1.0f;
-                if (Flat(_goal - pos) > 12f || !LineClear(pos + eye, _goal + eye))
+                if (Flat(_goal - pos) > 12f || Mathf.Abs(_goal.y - pos.y) > 2f || !LineClear(pos + eye, _goal + eye))
                     _pathLen = nav.FindPath(nav.NearestNode(pos), nav.NearestNode(_goal), _path);
             }
             while (_pathIdx < _pathLen && Flat(nav.NodePos(_path[_pathIdx]) - pos) < 0.35f) _pathIdx++;
@@ -1369,7 +1368,14 @@ public class SCPEntity : UdonSharpBehaviour
             {
                 // skip ahead when the goal itself is already in plain sight
                 next = nav.NodePos(_path[_pathIdx]);
-                if (_pathIdx == _pathLen - 1 && LineClear(pos + Vector3.up, _goal + Vector3.up)) next = _goal;
+                if (_pathIdx == _pathLen - 1 && Mathf.Abs(_goal.y - pos.y) < 2f && LineClear(pos + Vector3.up, _goal + Vector3.up)) next = _goal;
+                // the next node is on another floor: this is an elevator, and it rides it
+                if (Mathf.Abs(next.y - pos.y) > 2f && Flat(next - pos) < 4.5f)
+                {
+                    transform.position = next;
+                    _pathIdx++;
+                    return;
+                }
             }
         }
 
@@ -1392,7 +1398,10 @@ public class SCPEntity : UdonSharpBehaviour
             return;
         }
         float stepLen = Mathf.Min(dist, _speed * Time.deltaTime);
-        transform.position = pos + dir * stepLen;
+        Vector3 np = pos + dir * stepLen;
+        // walkers keep to the floor they are on; phasers (106) sink and rise through the floors toward their goal
+        np.y = _direct ? Mathf.MoveTowards(pos.y, next.y, _speed * Time.deltaTime) : pos.y;
+        transform.position = np;
         float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0f, Mathf.MoveTowardsAngle(transform.eulerAngles.y, yaw, 360f * Time.deltaTime), 0f);
     }

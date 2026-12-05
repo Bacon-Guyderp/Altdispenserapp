@@ -9,18 +9,38 @@ and players **recontain them by hand** with each SCP's own procedure. There's al
 
 ## The site
 
+**Floors.** The site is built downward. The **surface floor** holds everything you spawn into: Personnel
+Intake, the Entrance Zone and the Class-D Containment Zone. Every containment zone is a **sub-level**
+underneath, each one deeper:
+
+| Floor | Zone | Depth |
+|---|---|---|
+| Surface | Personnel Intake, Entrance Zone, Class-D Containment Zone | 0 m |
+| Sub-level 1 | Light Containment | 7.5 m down |
+| Sub-level 2 | Heavy Containment | 17.5 m down |
+| Sub-level 3 | Super Heavy Containment | 25.5 m down |
+| Sub-level 4 | Ultra Heavy Containment | 34 m down |
+
+Floors are joined by **elevators**. Each checkpoint now opens into an elevator car (you still need the
+checkpoint's keycard level to get in from above); press the lit button on the car's back wall and
+everyone standing in it rides to the matching car on the other floor. Two lifts go down from the
+surface (Entrance Zone to LCZ, and Class-D zone to LCZ), and one each from LCZ to HCZ, HCZ to Super
+Heavy, and Super Heavy to Ultra Heavy. Breached SCPs ride the elevators too, so nothing is safe just
+because it's on another floor; SCP-106 doesn't bother with them and sinks straight through the floors.
+The floor plan image shows every floor's footprint on one sheet (they don't overlap except for the lift cars).
+
 | Zone | What's there |
 |---|---|
 | **Personnel Intake** (spawn) | Where everyone joins. Pick a role at one of the seven kiosks and you're taken to your post (see **Roles** below). |
 | **Entrance Zone** | Lobby with the personnel console, site status board, site map and credits, plus a hallway of **department offices**: Administration / Site Director, Research, Medical (respawn point), Ethics Committee, Security (with a Level 3 Armory), Mobile Task Force Command, Containment Engineering and Archives / RAISA. **South Wing** (door at the back of the lobby): two corridors with a server room, break room, staff cafe, Gate A reception and **Gate A**, a conference room, the **O5 Council office** (Level 5), communications and surveillance rooms, a garden, a staff gym, a **shooting range** (ammo crate, targets) and **Gate B**. The gates are sealed blast doors to the surface (scenery for now). |
-| **Checkpoint A** | Level 1 gates into Light Containment. |
+| **Checkpoint A** | Level 1 gates into the elevator down to Light Containment (Sub-level 1). |
 | **Light Containment Zone** | SCP-173, SCP-999, SCP-131, SCP-049, SCP-914, SCP-500 and a storage room. The **LCZ East Wing** (an L-shaped corridor off the main hallway) holds 29 more Safe and Euclid SCPs. At its south end is the **Research Sector**: two research labs, two test chambers, toilets, an LCZ office and the LCZ generator room. |
-| **Class-D Containment Zone** | Behind a Level 2 gate off the Light Containment corridor. An access hall between two break rooms (BR-1, BR-2) opens into a tall lobby. **Stairs** lead up to the **CDC Viewing Room**, which looks down on the lobby through a long window and holds the cell-block console. Also: the CDC Armory hallway and Level 3 armory (stun guns), a gym, an open courtyard with **Cell Blocks A and B** (12 barred cells) on either side, a lounge, a cafeteria, a blackmarket dealer, an evacuation shelter, an item dealer, and, behind a Level 3 airlock, the **Class-E cells** and **solitary confinement**. |
-| **Checkpoint B** | Level 3 gates into Heavy Containment. |
+| **Class-D Containment Zone** | On the surface. Its Level 2 gate opens into an elevator down to the Light Containment corridor. An access hall between two break rooms (BR-1, BR-2) opens into a tall lobby. **Stairs** lead up to the **CDC Viewing Room**, which looks down on the lobby through a long window and holds the cell-block console. Also: the CDC Armory hallway and Level 3 armory (stun guns), a gym, an open courtyard with **Cell Blocks A and B** (12 barred cells) on either side, a lounge, a cafeteria, a blackmarket dealer, an evacuation shelter, an item dealer, and, behind a Level 3 airlock, the **Class-E cells** and **solitary confinement**. |
+| **Checkpoint B** | Level 3 gates into the elevator down to Heavy Containment (Sub-level 2). |
 | **Heavy Containment Zone** | SCP-096, SCP-106, SCP-682 (in its acid vat) and SCP-939, plus a security post with gear and a weapons rack. The **HCZ East Wing** (Level 3 door) holds 9 more, mostly Keter, with fire extinguishers and stun guns at the far end. The **HCZ North Wing** (Level 3 door at the back of the security post) holds 10 of the most dangerous: every one of them hunts people. The **HCZ West Wing** (Level 3 door) is the facility side: the **Alpha Warhead** silo (Level 4), elevator control, a server room, generators, a panic room, storage, a test room and maintenance. |
-| **Checkpoint C** | Level 4 gates at the end of the HCZ North Wing. |
+| **Checkpoint C** | Level 4 gates at the end of the HCZ North Wing, into the elevator down to Sub-level 3. |
 | **Super Heavy Containment Zone** | The most dangerous Keters: SCP-1000, 1440, 2521, 1983 (they breach) and SCP-2317, 1548, 140, 2718 (traps). A last gear table at the checkpoint: a rifle, a shotgun, an SCP-500 pill and ammo. |
-| **Checkpoint D** | Level 5 gates. |
+| **Checkpoint D** | Level 5 gates into the elevator down to Sub-level 4. |
 | **Ultra Heavy Containment Zone** | **Apollyon** SCPs (4891, 3999, 4005), which can't be contained by hand, and the **Thaumiel** SCPs the Foundation uses against them (2000, 1968, 179, 122, 3000). |
 | **Pocket dimension** | Where SCP-106 takes its victims. |
 | **SCP-1499-1** | Where SCP-1499's gas mask takes you: a dark plain with huge black buildings and tall figures. |
