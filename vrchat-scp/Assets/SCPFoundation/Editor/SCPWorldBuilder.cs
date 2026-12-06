@@ -4716,6 +4716,7 @@ public static class SCPWorldBuilder
                 var mr = mf.GetComponent<MeshRenderer>();
                 if (mr == null || !mr.enabled || mf.sharedMesh == null || !mf.sharedMesh.isReadable || mr.sharedMaterials.Length != 1 || mr.sharedMaterial == null) continue;
                 if (!mf.gameObject.activeInHierarchy || Pinned(mf.transform, refs)) continue;
+                if (mr.sharedMaterial.renderQueue >= 2450) continue;      // see-through: merged, it couldn't be sorted back to front
                 var c = mr.bounds.center;
                 var band = BandAt(c);
                 string key = (band != null ? band.key : "-") + "|" + Mathf.FloorToInt(c.x / 24f) + "," + Mathf.FloorToInt(c.z / 24f) + "|" + mr.sharedMaterial.GetInstanceID();

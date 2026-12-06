@@ -2733,7 +2733,7 @@ for rid in ("lcz_test1", "lcz_test2"):
     P("crate", rid, 0.85, 0.08, N)
     P("crate", rid, 0.85, 0.92, N)
 P("desk", "lcz_test1", 0.25, 0.92, N, w=2.0, d=0.7, text="Test log")
-P("desk", "lcz_test2", 0.75, 0.08, S, w=2.0, d=0.7, text="Test log")
+P("desk", "lcz_test2", 0.5, 0.08, S, w=2.0, d=0.7, text="Test log")
 wall_prop("sign", "lcz_test1", S, w=3.0, h=0.5, y=3.0, text="<b>TEST CHAMBER A</b>")
 wall_prop("sign", "lcz_test2", N, w=3.0, h=0.5, y=3.0, text="<b>TEST CHAMBER B</b>")
 for fz in (0.2, 0.45, 0.7):
@@ -2815,9 +2815,9 @@ for rid in ("cdz_br1", "cdz_br2"):
     P("bench", rid, 0.5, 0.68, S, w=3.0)
 wall_prop("sign", "cdz_cdc_hall", W, w=3.6, h=0.4, y=2.6, text="CDC Armory Hallway  >>>")
 P("counter", "cdz_armory2", 0.5, 0.36, W, w=4.6)     # a gap at the north end, by the door in
-P("table", "cdz_armory2", 0.75, 0.2, N, w=1.6, d=0.8)
+P("table", "cdz_armory2", 0.78, 0.2, N, w=1.2, d=0.8)
 for k in range(2):
-    x, z = at("cdz_armory2", 0.75, 0.2)
+    x, z = at("cdz_armory2", 0.78, 0.2)
     prop("item", x, z - 0.35 + 0.7 * k, E, item="stungun", ya=0.79)
 wall_prop("sign", "cdz_gym_gate", W, w=2.4, h=0.4, y=2.6, text="<b>GYM GATE</b>")
 for fx in (0.3, 0.7):
@@ -2974,8 +2974,9 @@ def _prop_rect(p):
     return cx - w / 2, cz - d / 2, cx + w / 2, cz + d / 2
 
 
-def free_spot(rid, clear=0.7, inset=0.45, near=None, sides=(N, S, E, W)):
-    """A spot against a wall of a room, clear of the props and doorways there. Returns (x, z, side): face `side`."""
+def free_spot(rid, clear=0.7, inset=0.45, near=None, sides=(N, S, E, W), size=None):
+    """A spot against a wall of a room, clear of the props and doorways there. Returns (x, z, side): face `side`.
+    size = (width, depth) of what goes there: its whole footprint must then fit inside the room and touch no other prop."""
     r = R(rid)
     cands = []
     for side in sides:
@@ -2991,6 +2992,22 @@ def free_spot(rid, clear=0.7, inset=0.45, near=None, sides=(N, S, E, W)):
         cands.sort(key=lambda c: math.hypot(c[0] - near[0], c[1] - near[1]))
     for x, z, side in cands:
         bad = False
+        if size is not None:
+            fw, fd = size
+            if side in (E, W):
+                fw, fd = fd, fw
+            f = (x - fw / 2, z - fd / 2, x + fw / 2, z + fd / 2)
+            if f[0] < r["x0"] + WALL_IN - 0.01 or f[2] > r["x1"] - WALL_IN + 0.01 or f[1] < r["z0"] + WALL_IN - 0.01 or f[3] > r["z1"] - WALL_IN + 0.01:
+                continue
+            for p in props:
+                if p["type"] in FLOORISH_SKIP or abs(p["y"] - r["y"]) > 2.2:
+                    continue
+                q = _prop_rect(p)
+                if f[0] < q[2] + 0.05 and f[2] > q[0] - 0.05 and f[1] < q[3] + 0.05 and f[3] > q[1] - 0.05:
+                    bad = True
+                    break
+            if bad:
+                continue
         for p in props:
             if p["type"] in FLOORISH_SKIP or abs(p["y"] - r["y"]) > 2.2:
                 continue
@@ -3008,14 +3025,17 @@ def free_spot(rid, clear=0.7, inset=0.45, near=None, sides=(N, S, E, W)):
         if not bad:
             return x, z, side
     if clear > 0.3:
-        return free_spot(rid, clear=0.3, inset=inset, near=near, sides=sides)
+        return free_spot(rid, clear=0.3, inset=inset, near=near, sides=sides, size=size)
     raise SystemExit(f"LAYOUT ERROR: no free wall spot in {rid}")
 
 
 def place(type_, rid, near=None, clear=0.7, sides=(N, S, E, W), **kw):
     d_ = kw.get("d") or PROP_SIZE.get(type_, (0.8, 0.8))[1]
     inset = max(0.45, WALL_IN + d_ / 2 + 0.05) if type_ not in ("console", "liftfix", "breaker", "job", "powerscreen") else 0.45
-    x, z, side = free_spot(rid, clear=clear, near=near, sides=sides, inset=inset)
+    size = None
+    if type_ in PROP_SIZE:
+        size = (kw.get("w") or PROP_SIZE[type_][0], d_)
+    x, z, side = free_spot(rid, clear=clear, near=near, sides=sides, inset=inset, size=size)
     return prop(type_, x, z, side, ya=R(rid)["y"], **kw)
 
 
@@ -3319,6 +3339,61 @@ def snap_to_wall(p):
 for p in props:
     if p["type"] in WALL_PROPS:
         snap_to_wall(p)
+
+
+# signs and screens on the same patch of wall would z-fight (flicker): drop exact duplicates, slide the others apart
+WALLSIGN = ("sign", "scpstatus", "status", "powerscreen", "plaque")
+
+
+def _sign_span(p):
+    along_x = abs(math.sin(math.radians(p["rot"]))) < 0.5
+    return along_x, (p["x"] if along_x else p["z"]), (p["z"] if along_x else p["x"]), p["w"] / 2, (p["h"] or 0.5) / 2
+
+
+def _sign_clash(a, b):
+    if a is b or b["type"] not in WALLSIGN or not b["w"] or a["rot"] % 180 != b["rot"] % 180:
+        return False
+    ax, ua, pa, wa, ha = _sign_span(a)
+    _, ub, pb, wb, hb = _sign_span(b)
+    return abs(pa - pb) < 0.12 and abs(ua - ub) < wa + wb + 0.04 and abs(a["y"] - b["y"]) < ha + hb + 0.02
+
+
+def _sign_over_opening(p):
+    ax, u, pl, w, h = _sign_span(p)
+    for o in openings:
+        if (o["axis"] == "x") != ax or abs((o["z"] if ax else o["x"]) - pl) > 0.4:
+            continue
+        if abs((o["x"] if ax else o["z"]) - u) < w + o["width"] / 2 and p["y"] - h < o["y"] + o["height"] and p["y"] + h > o["y"]:
+            return True
+    return False
+
+
+_moved = 0
+for p in list(props):
+    if p["type"] not in WALLSIGN or not p["w"] or p not in props:
+        continue
+    others = [q for q in props if _sign_clash(p, q)]
+    if not others:
+        continue
+    if any(q["text"] == p["text"] and q["type"] == p["type"] for q in others):
+        props.remove(p)
+        continue
+    ax, u0, _, _, _ = _sign_span(p)
+    for t in sorted({k * 0.1 for k in range(-40, 41)} - {0.0}, key=abs):
+        if ax: p["x"] = round(u0 + t, 3)
+        else: p["z"] = round(u0 + t, 3)
+        r = _room_of(p)
+        if r is not None and not any(_sign_clash(p, q) for q in props) and not _sign_over_opening(p):
+            _moved += 1
+            break
+    else:
+        # no room along the wall: stack it just above the other one
+        if ax: p["x"] = u0
+        else: p["z"] = u0
+        q = [q for q in props if _sign_clash(p, q)][0]
+        p["y"] = round(q["y"] + ((q["h"] or 0.5) + (p["h"] or 0.5)) / 2 + 0.06, 3)
+        if any(_sign_clash(p, q2) for q2 in props):
+            print(f"  (couldn't separate the sign '{p['text'][:30]}' from another one)")
 
 # ------------------------------------------------------------------ the SCPs stand on their cell's floor
 for s_ in scps:
