@@ -543,6 +543,16 @@ map texture. The downloaded SCP models are 2,700–12,000 triangles each.
 * Doors only run code while they open or close, and contained SCPs more than 40 m from you
   update four times a second instead of every frame.
 
+## Signs and lettering
+
+* Every sign, screen and door label is kept readable: nothing is built over it (the steel tunnels' wall lining and
+  frame posts, brick piers and pilasters, pipes, crates, wall lamps and the SCP emblem all leave that patch of wall
+  bare), and nothing is wider than its wall or taller than its room.
+* An SCP door's hazard label goes on the left of the door, or on the right when the left is taken by a sign,
+  another door or the end of the wall.
+* Text shrinks to fit its plate and is cut short with "…" rather than spilling over the edge. The lettering
+  painted on hall walls is at most about half a metre tall.
+
 ## Changing the facility
 
 Everything about the layout lives in **`tools/make_layout.py`**: rooms, doors and their levels,

@@ -130,6 +130,7 @@ public static class SCPWorldBuilder
             EditorUtility.DisplayProgressBar("SCP Foundation", "Systems", 0.1f);
             BuildSystems();
             EditorUtility.DisplayProgressBar("SCP Foundation", "Rooms", 0.2f);
+            PlanTextZones();
             foreach (var r in L.rooms) { BuildRoom(r); DressRoom(r); }
             EditorUtility.DisplayProgressBar("SCP Foundation", "Doors", 0.4f);
             foreach (var o in L.openings) BuildOpening(o);
@@ -429,6 +430,7 @@ public static class SCPWorldBuilder
         t.enableWordWrapping = true;
         t.enableAutoSizing = true;
         t.fontSizeMin = 0.05f;
+        t.overflowMode = TextOverflowModes.Ellipsis;     // never spill past the plate or screen it's on
         t.fontSizeMax = fontMax;
         t.richText = true;
         t.color = Color.white;
@@ -534,9 +536,79 @@ public static class SCPWorldBuilder
     }
 
     /// <summary>Is a spot on a wall free for a lamp: no opening and nothing hung or standing there.</summary>
+    /// <summary>A patch of wall with lettering on it (a sign, a screen, a door label). Nothing else is built over it:
+    /// no lining, frame posts, piers, pipes or lamps, so the text can always be seen.</summary>
+    class TextZone { public string axis; public float c, a0, a1, y0, y1; public int inward; }
+    static readonly List<TextZone> textZones = new List<TextZone>();
+    static readonly Dictionary<Opening, float> cellLabelX = new Dictionary<Opening, float>();
+
+    /// <summary>The zone covered by a rectangle on a wall-hung object at <paramref name="o"/> facing yaw (+z into the wall).</summary>
+    static TextZone ZoneAt(Vector3 o, float yaw, float lx0, float lx1, float ly0, float ly1)
+    {
+        var q = Quaternion.Euler(0f, yaw, 0f);
+        Vector3 ax = q * Vector3.right, fz = q * Vector3.forward;
+        bool alongX = Mathf.Abs(ax.x) > 0.5f;
+        Vector3 p0 = o + ax * lx0, p1 = o + ax * lx1;
+        float a0 = alongX ? p0.x : p0.z, a1 = alongX ? p1.x : p1.z;
+        return new TextZone
+        {
+            axis = alongX ? "x" : "z", c = alongX ? o.z : o.x, a0 = Mathf.Min(a0, a1), a1 = Mathf.Max(a0, a1),
+            y0 = o.y + ly0, y1 = o.y + ly1, inward = (alongX ? fz.z : fz.x) > 0f ? -1 : 1
+        };
+    }
+
+    /// <summary>Is there lettering on this wall (axis/at as WallOpenings; inward: +1 if the room is on the high side)
+    /// between a0..a1 along it and y0..y1?</summary>
+    static bool TextOn(string axis, float at, int inward, float a0, float a1, float y0, float y1)
+    {
+        foreach (var z in textZones)
+            if (z.axis == axis && z.inward == inward && Mathf.Abs(z.c - (at + inward * WallT)) < 0.35f
+                && z.a1 > a0 - 0.05f && z.a0 < a1 + 0.05f && z.y1 > y0 && z.y0 < y1) return true;
+        return false;
+    }
+
+    /// <summary>Is there lettering on a wall within 0.7 m of this point (and within half along the wall, y0..y1)?</summary>
+    static bool TextNear(Vector3 p, float half, float y0, float y1)
+    {
+        foreach (var z in textZones)
+        {
+            float across = z.axis == "x" ? p.z : p.x, along = z.axis == "x" ? p.x : p.z;
+            if (Mathf.Abs(z.c - across) < 0.7f && along > z.a0 - half && along < z.a1 + half && z.y1 > y0 && z.y0 < y1) return true;
+        }
+        return false;
+    }
+
+    static bool ZoneFree(TextZone z, TextZone skip = null)
+    {
+        foreach (var o in textZones)
+            if (o != skip && o.axis == z.axis && o.inward == z.inward && Mathf.Abs(o.c - z.c) < 0.35f
+                && o.a1 > z.a0 - 0.05f && o.a0 < z.a1 + 0.05f && o.y1 > z.y0 && o.y0 < z.y1) return false;
+        return true;
+    }
+
+    /// <summary>Before anything is built: where every sign, screen and door label goes.</summary>
+    static void PlanTextZones()
+    {
+        textZones.Clear();
+        cellLabelX.Clear();
+        foreach (var p in L.props)
+        {
+            if (Array.IndexOf(WallHung, p.type) < 0 || p.type == "tether") continue;
+            float w = Mathf.Max(p.w, 0.4f), h = Mathf.Max(p.h, 0.4f);
+            textZones.Add(ZoneAt(new Vector3(p.x, p.y, p.z), p.rot, -w / 2f - 0.05f, w / 2f + 0.05f, -h / 2f - 0.05f, h / 2f + 0.05f));
+        }
+        foreach (var o in L.openings) DoorPlaque(o, true);
+        foreach (var o in L.openings) if (o.kind == "cell") CellLabel(o, true);
+    }
+
     static bool WallSpotFree(Room r, Vector3 c, string axis, float halfAlong, float y0, float y1)
     {
         if (BlockedByOpening(c)) return false;
+        {
+            bool low = axis == "x" ? c.z - r.z0 < r.z1 - c.z : c.x - r.x0 < r.x1 - c.x;
+            float wat = axis == "x" ? (low ? r.z0 : r.z1) : (low ? r.x0 : r.x1), al = axis == "x" ? c.x : c.z;
+            if (TextOn(axis, wat, low ? 1 : -1, al - halfAlong, al + halfAlong, y0, y1)) return false;
+        }
         foreach (var o in L.openings)
         {
             if (o.axis != axis) continue;
@@ -702,7 +774,7 @@ public static class SCPWorldBuilder
         if (painted)
         {
             string text = "<b>" + Stencil(r.name) + "</b>";
-            float pw = Mathf.Min(len * 0.55f, 14f);
+            float pw = Mathf.Min(len * 0.45f, 9f);
             for (int sd = 0; sd < 2; sd++)
             {
                 float at = sd == 0 ? at0 : at1;
@@ -713,7 +785,7 @@ public static class SCPWorldBuilder
                 var pt = Child(t, "Stencil");
                 pt.position = pos;
                 pt.rotation = Quaternion.Euler(0, yaw, 0);
-                Text("Stencil", pt, new Vector3(0, 0, -0.004f), new Vector2(pw, paintH), 40f, "<color=#8a6c44c8>" + text + "</color>");
+                Text("Stencil", pt, new Vector3(0, 0, -0.004f), new Vector2(pw, paintH), 7f, "<color=#8a6c44c8>" + text + "</color>");
             }
         }
 
@@ -834,7 +906,7 @@ public static class SCPWorldBuilder
                 float along = (alongX ? r.x0 : r.z0) + u;
                 if (ops.Any(o => Mathf.Abs(o.x - along) < o.y + 0.9f)) continue;
                 var c = alongX ? new Vector3(r.x0 + u, r.y, r.z0 + v) : new Vector3(r.x0 + v, r.y, r.z0 + u);
-                if (PropIn(r, c.x - 0.8f, c.x + 0.8f, c.z - 0.8f, c.z + 0.8f)) continue;
+                if (PropIn(r, c.x - 0.8f, c.x + 0.8f, c.z - 0.8f, c.z + 0.8f) || TextNear(c, 0.5f, r.y, r.y + r.h)) continue;
                 Box("Pillar", t, c + Vector3.up * (r.h / 2f), new Vector3(0.7f, r.h, 0.7f), concrete);
                 Box("PillarBase", t, c + Vector3.up * 0.25f, new Vector3(0.92f, 0.5f, 0.92f), concrete, false);
                 Box("PillarCap", t, c + Vector3.up * (r.h - 0.15f), new Vector3(0.86f, 0.3f, 0.86f), concrete, false);
@@ -1087,7 +1159,7 @@ public static class SCPWorldBuilder
                 if (WallOpenings(side, at, r).Any(o => Mathf.Abs(o.x - along) < o.y + 0.5f)) continue;
                 float v = sd == 0 ? WallT + 0.17f : wid - WallT - 0.17f;
                 var pc = P(u, r.y, v);
-                if (PropIn(r, pc.x - 0.5f, pc.x + 0.5f, pc.z - 0.5f, pc.z + 0.5f)) continue;
+                if (PropIn(r, pc.x - 0.5f, pc.x + 0.5f, pc.z - 0.5f, pc.z + 0.5f) || TextNear(pc, 1.3f, r.y, top)) continue;
                 float ph = top - c - r.y;
                 Box("Pilaster", t, pc + Vector3.up * (ph / 2f), S(0.42f, ph, 0.34f), pierMat);
                 Box("PilasterCap", t, pc + Vector3.up * (ph - 0.08f), S(0.52f, 0.16f, 0.4f), pierMat, false);
@@ -1114,7 +1186,7 @@ public static class SCPWorldBuilder
             float along = (alongX ? r.x0 : r.z0) + u;
             if (len < 8f || WallOpenings(side, at, r).Any(o => Mathf.Abs(o.x - along) < o.y + 0.6f)) continue;
             var ec = P(u, r.y + 1.9f, sd == 0 ? WallT + 0.02f : wid - WallT - 0.02f);
-            if (PropIn(r, ec.x - 0.6f, ec.x + 0.6f, ec.z - 0.6f, ec.z + 0.6f)) continue;
+            if (PropIn(r, ec.x - 0.6f, ec.x + 0.6f, ec.z - 0.6f, ec.z + 0.6f) || TextNear(ec, 0.35f, ec.y - 0.35f, ec.y + 0.35f)) continue;
             var em = Child(t, "SCP Emblem");
             em.position = ec;
             // +z into the wall
@@ -1228,7 +1300,7 @@ public static class SCPWorldBuilder
             {
                 float v = sd == 0 ? WallT + 0.04f : wid - WallT - 0.04f;
                 var lc = P(u, spring - 0.3f, v);
-                if (BlockedByOpening(lc)) continue;
+                if (BlockedByOpening(lc) || TextNear(lc, 0.12f, lc.y - 0.1f, lc.y + 0.1f)) continue;
                 Box("WallLamp", t, lc, new Vector3(0.14f, 0.08f, 0.14f), wallLamp, false);
             }
         }
@@ -1280,6 +1352,7 @@ public static class SCPWorldBuilder
                 float at = alongX ? (sd == 0 ? r.z0 : r.z1) : (sd == 0 ? r.x0 : r.x1);
                 float along = (alongX ? r.x0 : r.z0) + u;
                 if (WallOpenings(side, at, r).Any(o => Mathf.Abs(o.x - along) < o.y + 0.45f)) continue;
+                if (TextOn(side, at, sd == 0 ? 1 : -1, along - 0.25f, along + 0.25f, r.y, spring)) continue;
                 float v = sd == 0 ? WallT + 0.14f : wid - WallT - 0.14f;
                 var c = P(u, r.y, v);
                 if (PropIn(r, c.x - 0.5f, c.x + 0.5f, c.z - 0.5f, c.z + 0.5f)) continue;
@@ -1314,7 +1387,7 @@ public static class SCPWorldBuilder
     }
 
     /// <summary>Beside every SCP cell door, on the outside: "SCP-xxx" and its class next to a hazard sign.</summary>
-    static void CellLabel(Opening o)
+    static void CellLabel(Opening o, bool plan = false)
     {
         var s = L.scps.FirstOrDefault(x => x.id == o.scp);
         if (s == null || o.a < 0 || o.b < 0) return;
@@ -1325,9 +1398,33 @@ public static class SCPWorldBuilder
         float ox = (outside.x0 + outside.x1) / 2f, oz = (outside.z0 + outside.z1) / 2f;
         // +z of the label points into the wall, i.e. away from the outside room
         float yaw = o.axis == "x" ? (oz > o.z ? 180f : 0f) : (ox > o.x ? -90f : 90f);
-        var t = Place("SCP-" + s.id + " Label", env, o.x, o.y, o.z, yaw);
         float size = 0.42f;
-        HazardPlate(t, new Vector3(-(o.width / 2f + 0.35f + size * 2.3f), 1.75f, -(WallT + 0.02f)), size, "SCP-" + s.id, (s.cls ?? "").ToUpperInvariant());
+        if (plan)
+        {
+            // the plate and its label take about 2.5 plate-widths of wall beside the door: on the left if that's clear
+            // (of the wall's ends, other doors and other signs), else on the right, else on the left over whatever is there
+            var q = Quaternion.Euler(0f, yaw, 0f);
+            var origin = new Vector3(o.x, o.y, o.z) + q * new Vector3(0f, 0f, -(WallT + 0.02f));
+            string axis = o.axis;
+            float at = axis == "x" ? o.z : o.x;
+            int inward = axis == "x" ? (oz > o.z ? 1 : -1) : (ox > o.x ? 1 : -1);
+            float wa = axis == "x" ? outside.x0 : outside.z0, wb = axis == "x" ? outside.x1 : outside.z1;
+            var ops = WallOpenings(axis, at, outside);
+            float best = -(o.width / 2f + 0.35f + size * 2.3f);
+            foreach (float lx in new[] { best, o.width / 2f + 0.35f + size * 0.5f })
+            {
+                var z = ZoneAt(origin, yaw, lx - size / 2f - 0.05f, lx + size * 2f + 0.05f, 1.75f - size / 2f - 0.05f, 1.75f + size / 2f + 0.05f);
+                bool inWall = z.a0 >= wa + WallT + 0.1f && z.a1 <= wb - WallT - 0.1f;
+                bool overDoor = ops.Any(v => v.x + v.y > z.a0 && v.x - v.y < z.a1);
+                if (inWall && !overDoor && ZoneFree(z)) { best = lx; break; }
+            }
+            cellLabelX[o] = best;
+            textZones.Add(ZoneAt(origin, yaw, best - size / 2f - 0.05f, best + size * 2f + 0.05f, 1.75f - size / 2f - 0.05f, 1.75f + size / 2f + 0.05f));
+            return;
+        }
+        var t = Place("SCP-" + s.id + " Label", env, o.x, o.y, o.z, yaw);
+        float px = cellLabelX.TryGetValue(o, out var cx) ? cx : -(o.width / 2f + 0.35f + size * 2.3f);
+        HazardPlate(t, new Vector3(px, 1.75f, -(WallT + 0.02f)), size, "SCP-" + s.id, (s.cls ?? "").ToUpperInvariant());
     }
 
     /// <summary>A room counts as a corridor when it's long and narrow, or named like one.</summary>
@@ -1339,7 +1436,7 @@ public static class SCPWorldBuilder
 
     /// <summary>A dark rounded name plaque over a door, on the corridor side, naming the room behind it
     /// (LABORATORY, PERSONNEL, JANITOR CLOSET...), as in the reference footage.</summary>
-    static void DoorPlaque(Opening o)
+    static void DoorPlaque(Opening o, bool plan = false)
     {
         if (o.kind != "door" || o.a < 0 || o.b < 0) return;
         var ra = L.rooms[o.a]; var rb = L.rooms[o.b];
@@ -1357,9 +1454,15 @@ public static class SCPWorldBuilder
             name = name.ToUpperInvariant();
             float hx = (hall.x0 + hall.x1) / 2f, hz = (hall.z0 + hall.z1) / 2f;
             float yaw = o.axis == "x" ? (hz > o.z ? 180f : 0f) : (hx > o.x ? -90f : 90f);
-            var t = Place(behind.name + " Plaque", env, o.x, o.y, o.z, yaw);
             float pw = Mathf.Clamp(0.22f + name.Length * 0.085f, 0.9f, 1.9f), ph = 0.28f;
             float cy = o.height + 0.3f, cz = -(WallT + 0.035f);
+            if (plan)
+            {
+                var org = new Vector3(o.x, o.y, o.z) + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0f, cz);
+                textZones.Add(ZoneAt(org, yaw, -pw / 2f - 0.08f, pw / 2f + 0.08f, cy - ph / 2f - 0.08f, cy + ph / 2f + 0.08f));
+                continue;
+            }
+            var t = Place(behind.name + " Plaque", env, o.x, o.y, o.z, yaw);
             var body = Mat("PlaqueDark", C(0.2f, 0.2f, 0.21f), 0f);
             var rim = Mat("PlaqueRim", C(0.32f, 0.32f, 0.33f), 0f);
             Box("Back", t, new Vector3(0, cy, cz + 0.012f), new Vector3(pw + 0.06f, ph + 0.06f, 0.02f), rim, false);
@@ -1409,17 +1512,27 @@ public static class SCPWorldBuilder
             for (int i = 0; i < nb; i++)
             {
                 float a0 = i * bay, a1 = a0 + bay, base0 = alongX ? r.x0 : r.z0;
+                int inw = sd == 0 ? 1 : -1;
                 if (ops.Any(o => o.x + o.y > base0 + a0 - 0.1f && o.x - o.y < base0 + a1 + 0.1f))
                 {
-                    // a door in this bay: just a hazard plate beside it
+                    // a door in this bay: just a hazard plate beside it (whichever side isn't lettered already)
                     var o = ops.First(o2 => o2.x + o2.y > base0 + a0 - 0.1f && o2.x - o2.y < base0 + a1 + 0.1f);
-                    float pu = o.x - base0 + (o.y + 0.55f) * (o.x - base0 + o.y + 0.9f < len ? 1f : -1f);
+                    float dir = o.x - base0 + o.y + 0.9f < len ? 1f : -1f;
+                    float pu = o.x - base0 + (o.y + 0.55f) * dir;
+                    if (TextOn(side, at, inw, base0 + pu - 0.25f, base0 + pu + 0.25f, r.y + 1.4f, r.y + 1.9f))
+                    {
+                        pu = o.x - base0 - (o.y + 0.55f) * dir;
+                        if (pu < 0.4f || pu > len - 0.4f || TextOn(side, at, inw, base0 + pu - 0.25f, base0 + pu + 0.25f, r.y + 1.4f, r.y + 1.9f)
+                            || ops.Any(o2 => Mathf.Abs(o2.x - (base0 + pu)) < o2.y + 0.25f)) continue;
+                    }
                     var hp = Child(t, "Hazard");
                     hp.position = P(pu, r.y + 1.65f, sd == 0 ? WallT : wid - WallT);
                     hp.rotation = Quaternion.LookRotation(alongX ? new Vector3(0, 0, sd == 0 ? -1f : 1f) : new Vector3(sd == 0 ? -1f : 1f, 0, 0));
                     HazardPlate(hp, new Vector3(0, 0, -0.03f), 0.38f, null, null);
                     continue;
                 }
+                // lettering in this bay: leave the lining (and its kick plate and amber line) off, or it'd cover the text
+                if (TextOn(side, at, inw, base0 + a0, base0 + a1, r.y, fy)) continue;
                 float hgt = fy - r.y;
                 Box("Lining", t, P((a0 + a1) / 2f, r.y + hgt / 2f, v), S(bay - 0.02f, hgt, 0.03f), lining, false);
                 Box("Kick", t, P((a0 + a1) / 2f, r.y + 0.3f, v + (sd == 0 ? 0.02f : -0.02f)), S(bay - 0.02f, 0.6f, 0.03f), kick, false);
@@ -1436,7 +1549,8 @@ public static class SCPWorldBuilder
                 float at = alongX ? (sd == 0 ? r.z0 : r.z1) : (sd == 0 ? r.x0 : r.x1);
                 float along = (alongX ? r.x0 : r.z0) + u;
                 float sgn = sd == 0 ? 1f : -1f, wv = sd == 0 ? WallT : wid - WallT;
-                bool door = WallOpenings(side, at, r).Any(o => Mathf.Abs(o.x - along) < o.y + 0.25f);
+                bool door = WallOpenings(side, at, r).Any(o => Mathf.Abs(o.x - along) < o.y + 0.25f)
+                            || TextOn(side, at, sd == 0 ? 1 : -1, along - 0.3f, along + 0.3f, r.y, fy);
                 if (!door)
                 {
                     Box("FramePost", t, P(u, r.y + (fy - r.y) / 2f, wv + sgn * 0.17f), S(0.42f, fy - r.y, 0.34f), frame);
@@ -1475,6 +1589,12 @@ public static class SCPWorldBuilder
             {
                 float y = Mathf.Min(o.y + o.height + 0.3f, top - 0.3f);
                 var pos = alongX ? new Vector3(at + inward * (WallT + 0.05f), y, o.z) : new Vector3(o.x, y, at + inward * (WallT + 0.05f));
+                // a name plaque over the door: the lamp goes above it, or not at all
+                if (TextNear(pos, 0.45f, y - 0.11f, y + 0.11f))
+                {
+                    pos.y = y = o.y + o.height + 0.75f;
+                    if (y > top - 0.2f || TextNear(pos, 0.45f, y - 0.11f, y + 0.11f)) continue;
+                }
                 Box("DoorLamp", t, pos, alongX ? new Vector3(0.1f, 0.22f, 0.9f) : new Vector3(0.9f, 0.22f, 0.1f), amber, false);
             }
         }
@@ -1787,6 +1907,7 @@ public static class SCPWorldBuilder
             float at = alongX ? (sd == 0 ? r.z0 : r.z1) : (sd == 0 ? r.x0 : r.x1);
             float along = (alongX ? r.x0 : r.z0) + u;
             if (WallOpenings(side, at, r).Any(o => Mathf.Abs(o.x - along) < o.y + 1.3f)) continue;
+            if (TextOn(side, at, sd == 0 ? 1 : -1, along - 0.8f, along + 0.8f, r.y, pipeTop)) continue;
             float v = sd == 0 ? WallT + 0.62f : wid - WallT - 0.62f;
             var c = P(u, r.y, v);
             if (PropIn(r, c.x - 1.0f, c.x + 1.0f, c.z - 1.0f, c.z + 1.0f)) continue;
@@ -2101,7 +2222,7 @@ public static class SCPWorldBuilder
             {
                 float v = sd == 0 ? WallT + 0.04f : wid - WallT - 0.04f;
                 var lc = alongX ? new Vector3(r.x0 + u, top - 0.55f, r.z0 + v) : new Vector3(r.x0 + v, top - 0.55f, r.z0 + u);
-                if (BlockedByOpening(lc)) continue;
+                if (BlockedByOpening(lc) || TextNear(lc, 0.12f, lc.y - 0.1f, lc.y + 0.1f)) continue;
                 Box("WallLamp", t, lc, new Vector3(0.12f, 0.08f, 0.12f), wallLamp, false);
             }
         }
@@ -3315,7 +3436,7 @@ public static class SCPWorldBuilder
             case "paint":
                 // big lettering painted straight onto the wall
                 t.position = new Vector3(p.x, p.y, p.z);
-                Text("Paint", t, new Vector3(0, 0, -0.004f), new Vector2(p.w, p.h), 14f, "<color=#8a6c44c8>" + p.text + "</color>");    // faded stencil paint
+                Text("Paint", t, new Vector3(0, 0, -0.004f), new Vector2(p.w, p.h), 8f, "<color=#8a6c44c8>" + p.text + "</color>");    // faded stencil paint
                 break;
             case "windowwall": BuildWindowWall(t, p.w, p.h, C(0.74f, 0.77f, 0.8f)); break;
             case "keycard": BuildKeycard(t, p); break;

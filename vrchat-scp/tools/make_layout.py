@@ -3341,6 +3341,46 @@ for p in props:
         snap_to_wall(p)
 
 
+# lettering must fit its wall: nothing wider than the wall between the side walls, nothing poking up into the ceiling
+# (a sign that did was cut off at its ends or top, and only half of it could be read)
+def _front_room(p):
+    a = math.radians(p["rot"])
+    qx, qz = p["x"] - math.sin(a) * 0.6, p["z"] - math.cos(a) * 0.6
+    return next((r for r in rooms if r["x0"] <= qx <= r["x1"] and r["z0"] <= qz <= r["z1"]
+                 and r["y"] - 0.05 <= p["y"] <= r["y"] + r["h"]), None)
+
+
+def _wall_span(p, r):
+    along_x = abs(math.sin(math.radians(p["rot"]))) < 0.5
+    lo, hi = (r["x0"], r["x1"]) if along_x else (r["z0"], r["z1"])
+    return lo + WALL_T + 0.15, hi - WALL_T - 0.15
+
+
+def fit_to_wall(p):
+    r = _front_room(p)
+    if r is None or not p["w"]:
+        return
+    along_x = abs(math.sin(math.radians(p["rot"]))) < 0.5
+    lo, hi = _wall_span(p, r)
+    key = "x" if along_x else "z"
+    if p["w"] > hi - lo:
+        p["w"] = round(hi - lo, 3)
+    c = min(max(p[key], lo + p["w"] / 2), hi - p["w"] / 2)
+    p[key] = round(c, 3)
+    h = p["h"] or 0.5
+    ceil = r["y"] + r["h"] - 0.12
+    if p["y"] + h / 2 > ceil:
+        drop = min(p["y"] + h / 2 - ceil, max(0.0, p["y"] - h / 2 - (r["y"] + 0.3)))
+        p["y"] = round(p["y"] - drop, 3)
+        if p["y"] + h / 2 > ceil and p["h"]:
+            p["h"] = round(max(0.2, 2 * (ceil - p["y"])), 3)
+
+
+for p in props:
+    if p["type"] in WALL_PROPS + ("paint",):
+        fit_to_wall(p)
+
+
 # signs and screens on the same patch of wall would z-fight (flicker): drop exact duplicates, slide the others apart
 WALLSIGN = ("sign", "scpstatus", "status", "powerscreen", "plaque")
 
@@ -3379,11 +3419,14 @@ for p in list(props):
         props.remove(p)
         continue
     ax, u0, _, _, _ = _sign_span(p)
+    home = _front_room(p)
     for t in sorted({k * 0.1 for k in range(-40, 41)} - {0.0}, key=abs):
         if ax: p["x"] = round(u0 + t, 3)
         else: p["z"] = round(u0 + t, 3)
-        r = _room_of(p)
-        if r is not None and not any(_sign_clash(p, q) for q in props) and not _sign_over_opening(p):
+        r = _front_room(p)
+        lo_, hi_ = _wall_span(p, r) if r is not None else (0, 0)
+        if r is not None and r is home and lo_ <= (p["x"] if ax else p["z"]) - p["w"] / 2 and (p["x"] if ax else p["z"]) + p["w"] / 2 <= hi_ \
+                and not any(_sign_clash(p, q) for q in props) and not _sign_over_opening(p):
             _moved += 1
             break
     else:
