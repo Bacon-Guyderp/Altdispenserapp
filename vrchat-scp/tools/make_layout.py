@@ -713,7 +713,9 @@ HP.room("hcz_maint", "Maintenance", 860, 560, 960, 640, h=3.6)
 HP.room("c049", "SCP-049 Viewing Area", 195, 520, 300, 590, h=3.6)
 HP.room("s049", "SCP-049 Containment Chamber", 130, 590, 300, 730, h=5.0, style="CELL")
 HP.room("hcz_049_prep", "SCP-049 Prep. Zone", 300, 520, 390, 620, h=4.0)
-HP.room("c939", "SCP-939 Viewing Area", 300, 640, 390, 700, h=3.6)
+HP.room("c939", "SCP-939 Viewing Area", 300, 640, 345, 700, h=3.6)
+HP.room("hcz_939_prep", "SCP-939 Prep. Zone", 345, 640, 390, 700, h=3.6)
+HP.room("hcz_682_prep", "SCP-682 Prep. Zone", 300, 195, 400, 260, h=3.6)
 HP.room("s939", "SCP-939 Containment Chamber", 300, 700, 390, 785, h=5.0, style="CELL")
 HP.room("hcz_106_hall", "SCP-106 Access", 390, 750, 440, 800, h=4.0)
 HP.room("c106", "SCP-106 Viewing Area", 300, 800, 440, 880, h=3.6)
@@ -732,7 +734,8 @@ link("hcz_entr", "hcz_n", "arch", width=6)
 link("hcz_n", "hcz_tunnel_w", "arch", width=5)
 link("hcz_682_hall", "hcz_n", "door", width=2.0, level=3, name="SCP-682 Viewing Area")
 link("hcz_682_hall", "c682", "door", width=2.0, level=3, name="SCP-682 Viewing Area")
-link("c682", "s682", "cell", width=3.0, level=4, scp="682", height=3.2, frac=0.15)
+link("c682", "hcz_682_prep", "door", width=1.6, level=3, name="SCP-682 Prep. Zone")
+link("hcz_682_prep", "s682", "cell", width=3.0, level=4, scp="682", height=3.2, frac=0.5)
 CHAMBER_WIN["682"] = ("c682", link("c682", "s682", "window", width=4.0, frac=0.8))
 link("hcz_n", "hcz_e", "arch", width=6)
 link("hcz_e", "hcz_096_link", "door", width=2.4, level=3, name="SCP-096 Prep. Zone")
@@ -753,8 +756,9 @@ link("hcz_w", "hcz_049_prep", "door", width=2.4, level=3, name="SCP-049 Prep. Zo
 link("hcz_049_prep", "c049", "door", level=2, name="SCP-049 Viewing Area")
 link("hcz_049_prep", "s049", "cell", width=2.2, level=3, scp="049")
 CHAMBER_WIN["049"] = ("c049", link("c049", "s049", "window", width=2.4))
-link("hcz_w", "c939", "door", level=3, name="SCP-939 Viewing Area")
-link("hcz_w", "s939", "cell", width=2.4, level=4, scp="939")
+link("hcz_w", "hcz_939_prep", "door", level=3, name="SCP-939 Prep. Zone")
+link("hcz_939_prep", "c939", "door", width=1.2, level=3, name="SCP-939 Viewing Area")
+link("hcz_939_prep", "s939", "cell", width=2.4, level=4, scp="939")
 CHAMBER_WIN["939"] = ("c939", link("c939", "s939", "window", width=2.4))
 link("hcz_w", "hcz_106_hall", "arch", width=3.5)
 link("hcz_106_hall", "c106", "door", width=2.0, level=4, name="SCP-106 Viewing Area")
@@ -2111,6 +2115,8 @@ if sorted(_placed) != sorted(new_info) or len(set(_placed)) != len(_placed):
     raise SystemExit(f"LAYOUT ERROR: wing cells {sorted(set(_placed) ^ set(new_info))} placed wrong (duplicates: "
                      f"{sorted({s for s in _placed if _placed.count(s) > 1})})")
 OBS_DEPTH = 2.6      # each wing cell gets an observation room on its corridor side
+PREP_ZONES = ("HCZ", "SHCZ", "UHCZ")
+PREP_ROOMS = []      # (scp id, prep room id) for the wing cells in PREP_ZONES
 for sid, cid, side_, x0, z0, x1, z1, zone, y_abs, door_at in wing_cells:
     side = SIDE[side_]
     _, cls, title, beh, desc, proc = new_info[sid]
@@ -2125,6 +2131,17 @@ for sid, cid, side_, x0, z0, x1, z1, zone, y_abs, door_at in wing_cells:
     else:
         obs = (x0, z0, x0 + OBS_DEPTH, z1); x0 += OBS_DEPTH
     cr.update(x0=round(x0, 3), z0=round(z0, 3), x1=round(x1, 3), z1=round(z1, 3))
+    # HCZ and deeper: the corridor-side strip is split into a prep zone (the way in, with the cell door and the
+    # gear lockers) and the observation room (the window), with a door between them
+    prep_w = 0.0
+    if zone in PREP_ZONES and door_at is None:
+        prep_w = 3.6 if ((x1 - x0) if side in "NS" else (z1 - z0)) < 8.5 else 4.2
+        if side in "NS":
+            prep, obs = (obs[0], obs[1], obs[0] + prep_w, obs[3]), (obs[0] + prep_w, obs[1], obs[2], obs[3])
+        else:
+            prep, obs = (obs[0], obs[1], obs[2], obs[1] + prep_w), (obs[0], obs[1] + prep_w, obs[2], obs[3])
+        room(cid + "_prep", f"SCP-{sid} Prep. Zone", zone, *prep, h=cr["h"], y=y_abs - FLOOR_Y[zone])
+        PREP_ROOMS.append((sid, cid + "_prep"))
     room(cid + "_obs", f"SCP-{sid} Observation", zone, *obs, h=cr["h"], y=y_abs - FLOOR_Y[zone])
     proc = CANON_PROC.get(sid, OBJ_PROC.get(sid, proc))
     cr["name"] = f"SCP-{sid} Containment Cell"
@@ -2163,19 +2180,37 @@ for sid, cid, side_, x0, z0, x1, z1, zone, y_abs, door_at in wing_cells:
     start = x0 if side in "NS" else z0
     lvl = 4 if sid == "005" else WING_LEVEL.get((zone, "Joke" if sid.endswith("-J") else cls),
                                                 {"Safe": 1, "Euclid": 2, "Keter": 3}.get(cls, 2))       # the key that opens everything is kept safe
-    door_u = start + 1.5 if door_at is None else door_at
+    door_u = (start + 1.9 if prep_w else start + 1.5) if door_at is None else door_at
     win_u = start + length - 1.8 if length < 9.5 else start + length - 2.2
     win_w = 2.4 if length < 9.5 else 3.0
     obs_lvl = max(1, lvl - 1)
+    way_in = f"SCP-{sid} Prep. Zone" if prep_w else f"SCP-{sid} Observation"
+    band = (wall + cwall) / 2
     if side in "NS":
-        opening(door_u, cwall, "door", level=obs_lvl, name=f"SCP-{sid} Observation", ya=y_abs)
+        opening(door_u, cwall, "door", level=obs_lvl, name=way_in, ya=y_abs)
         opening(door_u, wall, "cell", width=2.0, level=lvl, scp=sid, ya=y_abs)
         opening(win_u, wall, "window", width=win_w, ya=y_abs)
+        if prep_w:
+            opening(start + prep_w, band, "door", width=1.2, level=obs_lvl, name=f"SCP-{sid} Observation", ya=y_abs)
     else:
-        opening(cwall, door_u, "door", level=obs_lvl, name=f"SCP-{sid} Observation", ya=y_abs)
+        opening(cwall, door_u, "door", level=obs_lvl, name=way_in, ya=y_abs)
         opening(wall, door_u, "cell", width=2.0, level=lvl, scp=sid, ya=y_abs)
         opening(wall, win_u, "window", width=win_w, ya=y_abs)
-    s["doorU"], s["plaqueU"], s["wall"], s["cwall"] = door_u, (start + 3.6 if door_at is None else door_u - 2.1), wall, cwall
+        if prep_w:
+            opening(band, start + prep_w, "door", width=1.2, level=obs_lvl, name=f"SCP-{sid} Observation", ya=y_abs)
+    plaque = start + prep_w + 1.0 if prep_w else start + 3.6
+    if prep_w:
+        # the prep zone's gear: two lockers on its end wall, and a cabinet by the corridor wall if there's room
+        for e in (-0.45, 0.45):
+            if side in "NS":
+                prop("locker", start + 0.5, band + e, W, ya=y_abs)
+            else:
+                prop("locker", band + e, start + 0.5, S, ya=y_abs)
+        if prep_w >= 4.0 and side != "N":          # (on a north-facing strip it would crowd the door to the observation room)
+            cu, cside = start + 3.25, {"S": S, "N": N, "E": E, "W": W}[side]
+            ci = cwall + (0.45 if side in "SW" else -0.45)
+            prop("cabinet", *((cu, ci) if side in "NS" else (ci, cu)), cside, ya=y_abs)
+    s["doorU"], s["plaqueU"], s["wall"], s["cwall"] = door_u, (plaque if door_at is None else door_u - 2.1), wall, cwall
     s["_y"] = y_abs
     h_ = OBS_DEPTH / 2
     out = {"S": (door_u, wall - h_), "N": (door_u, wall + h_), "E": (wall + h_, door_u), "W": (wall - h_, door_u)}[side]
@@ -3024,6 +3059,9 @@ FURNISH = {
     "cdz_mrc_exit": [("plant", {})],
 }
 _skipped = []
+# prep zones: lockers for the protective gear, a cabinet and supply crates before going in
+FURNISH["hcz_682_prep"] = [("locker", {})] * 3 + [("crate", {}), ("crate", {}), ("cabinet", {}), ("table", dict(w=1.8, d=0.8))]
+FURNISH["hcz_939_prep"] = [("locker", {}), ("locker", {}), ("cabinet", {}), ("crate", {})]
 for rid, things in FURNISH.items():
     for type_, kw in things:
         try:

@@ -110,7 +110,9 @@ Medium Risk Containment, the reference itself, is the tallest of them: two tiers
 and stairs with brass rails, its name painted above the upper tier and a high vault overhead.
 
 Each SCP chamber has an **observation room** with a window into the cell and a console showing the
-SCP's live status.
+SCP's live status. Every chamber in Heavy Containment and below (HCZ, SHCZ and UHCZ, including SCP-682 and
+SCP-939) also has a **prep zone**: the door off the corridor leads into it, the cell door is in it, gear
+lockers stand against its end wall, and a second door leads on to the observation room.
 
 **Outside its containment, an SCP is only a number and a class.** The sign over each chamber door,
 the hazard plate by the cell door and the status screens give "SCP-xxx" and Safe / Euclid / Keter
@@ -140,7 +142,9 @@ site: finding out what each one does, and how to recontain it, is up to you (or 
 
 Three wings and two deeper zones hold 65 more SCPs, from classics to obscure ones. Each chamber has a door off
 the corridor (with the SCP's number above it) into a small **observation room**. Inside are the
-cell door, a window into the cell and, for the ones that can breach, a live status screen.
+cell door, a window into the cell and, for the ones that can breach, a live status screen. In the HCZ, SHCZ
+and UHCZ the corridor door opens into a **prep zone** instead (cell door and lockers), with the observation
+room through a door beside it.
 
 **SCPs that can breach (26).** They follow the same breach rules as the others.
 
