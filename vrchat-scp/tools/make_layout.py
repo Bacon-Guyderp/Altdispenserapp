@@ -957,10 +957,10 @@ BASE = FLOOR_Y["HCZ"]
 wing_cell("035", "HCZ", HP.x(775), HP.z(300), HP.x(865), HP.z(150), S, 4.2)
 wing_cell("008", "HCZ", HP.x(700), HP.z(880), HP.x(790), HP.z(760), N, 4.2)
 wing_cell("457", "HCZ", HP.x(870), HP.z(880), HP.x(960), HP.z(760), N, 4.2)      # SCP-689 on the plan
-HCZ_WING = ["076", "3199", "966", "1048", "2006", "055", "002", "019", "610", "247", "811", "280", "1013", "4666", "2845", "017"]
+HCZ_WING = ["076", "3199", "966", "1048", "2006", "055", "002", "019", "610", "247", "811", "280", "1013", "4666", "2845", "017", "1120"]
 for k in range(9):
     wing_cell(HCZ_WING[k], "HCZ", HP.x(1290 + 75 * k), HP.z(760), HP.x(1365 + 75 * k), HP.z(670), S, 4.2)
-for k, px in enumerate((1290, 1365, 1440, 1575, 1650, 1725, 1800)):
+for k, px in enumerate((1290, 1365, 1440, 1575, 1650, 1725, 1800, 1875)):
     wing_cell(HCZ_WING[9 + k], "HCZ", HP.x(px), HP.z(920), HP.x(px + 75), HP.z(830), N, 4.2)
 
 # SHCZ / UHCZ
@@ -1513,6 +1513,11 @@ NEW_SCPS += [
         lethal=True, chase=2.6, wander=1.2, sense=16, voice="scrape", death="SCP-017 (consumed by its shadow)", fx="smoke"),
      "A short humanoid made of shadow. Anything that its shadow falls on is consumed, and it only moves where there's darkness.",
      "Bullets go straight through it. Keep it in sight (in the light) and press <b>Restrain</b> 3 times."),
+    ("1120", "Euclid", "Freeze Tag", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while it's down)",
+        lethal=True, hp=14, chase=3.4, wander=0.5, sense=20, voice="scrape", death="SCP-1120 (you turned to stone)"),
+     "Human skeletons encased in a crust of volcanic rock. Usually dormant; once active, it charges the nearest living person, "
+     "and its touch paralyses them and turns their flesh to stone.",
+     "Don't let it touch you. The rock shrugs off most hits: 14 (rifles and shotguns help), then press <b>Escort</b> while it's down."),
 ]
 
 MODELS["008"] = humanoid("#8a9a6a", "#4a5244", 0.95, EYES(1.98 * 0.95, 0.27, col="#d8e0a0", dx=0.08, size=0.05))
@@ -1537,6 +1542,7 @@ MODELS["2845"] = [Cp((0, 1.2, 0), (0.6, 1.0, 0.6), "#0c0c0e", rot=(90, 0, 0)), S
                   Cp((-0.25, 0.55, -0.55), (0.1, 0.55, 0.1), "#0c0c0e"), Cp((0.25, 0.55, -0.55), (0.1, 0.55, 0.1), "#0c0c0e"),
                   Cy((-0.2, 2.25, 0.8), (0.04, 0.4, 0.04), "#2a2a2a", rot=(0, 0, 25)), Cy((0.2, 2.25, 0.8), (0.04, 0.4, 0.04), "#2a2a2a", rot=(0, 0, -25))] \
                  + [Sp((dx, 1.8 + dy, 1.08), (0.05, 0.05, 0.03), "#f0f0f0", m=1) for dx, dy in ((-0.1, 0), (0.1, 0), (0, 0.1), (-0.06, -0.1), (0.06, -0.1), (0, -0.02))]
+MODELS["1120"] = humanoid("#5a5650", "#4e4a45", 0.83)      # stand-in; Models/SCP-1120.obj (the Fir Warning skeleton) replaces it
 MODELS["017"] = humanoid("#000000", "#000000", 0.7) + [Cy((0, 0.01, 0), (1.6, 0.01, 1.6), "#000000")]
 
 # ---- Super Heavy Containment: the most dangerous Keters

@@ -136,9 +136,9 @@ site: finding out what each one does, and how to recontain it, is up to you (or 
 | **SCP-914** "The Clockwork" | Safe | Doesn't breach. | Put items in **Intake**, set the dial (Rough / Coarse / 1:1 / Fine / Very Fine) and press **Refine**. Rough and Coarse grind them up, 1:1 and Fine send them to **Output**, and Very Fine might pull them apart. |
 | **SCP-500** "Panacea" | Safe | Doesn't breach. | Take a pill (pull the trigger while holding it) to cure SCP-049's Pestilence, or an SCP-008 or SCP-610 infection. |
 
-### The wings and the deep zones: 64 more SCPs
+### The wings and the deep zones: 65 more SCPs
 
-Three wings and two deeper zones hold 64 more SCPs, from classics to obscure ones. Each chamber has a door off
+Three wings and two deeper zones hold 65 more SCPs, from classics to obscure ones. Each chamber has a door off
 the corridor (with the SCP's number above it) into a small **observation room**. Inside are the
 cell door, a window into the cell and, for the ones that can breach, a live status screen.
 
@@ -172,6 +172,7 @@ cell door, a window into the cell and, for the ones that can breach, a live stat
 | **SCP-2521** "●●\|●●●●●\|●●\|●" | Keter | SHCZ | Takes anyone it reaches. Bullets do nothing. **Type its number on an incident terminal and it appears right behind you.** | Keep it in sight and press **Restrain** 3 times. |
 | **SCP-1983** "Doorway to Nowhere" | Keter | SHCZ | A shadow creature from beyond the doorway; its touch kills. | 8 hits, then press **Escort**. |
 | **SCP-017** "Shadow Person" | Keter | HCZ North | A small shadow figure; its touch kills. Bullets go straight through it. | Keep it in sight (in the light) and press **Restrain** 3 times. |
+| **SCP-1120** "Freeze Tag" | Euclid | HCZ North | Skeletons crusted in volcanic rock. Usually still; once loose it charges the nearest person, and its touch turns you to stone. | 14 hits (the rock shrugs off most of them; rifles and shotguns help), then press **Escort**. |
 
 **SCPs that stay in their cells (30).** The harmless ones and the items are in Light Containment; the ones that hunt are in Heavy. Each one works. Some hand out real items, some are
 items you can carry, and some are traps. Open the cell (each needs its own clearance level) and press it.
@@ -335,7 +336,7 @@ there when you die or respawn.
 * **Site Director console** (Admin Zone Control Room, Level 3): random breaches on/off, breach a random
   SCP, facility **lockdown** (checkpoints seal and even SCPs can't break through, except 106),
   emergency recontain-all, reset items and guns, and **friendly fire** on/off. Next to it, the
-  **Breach Testing** console breaches any one of the 36 mobile SCPs.
+  **Breach Testing** console breaches any one of the 37 mobile SCPs.
   It also has **power failure** (trips a random generator), **jam a random lift**, **restore power + lifts**
   and **random breakdowns on/off**.
 * **Elevator Control console** (Heavy Containment): switch each lift off or on.
@@ -430,14 +431,17 @@ attribution.
 
 ### 3D models
 
-43 SCPs use downloaded 3D models (Sketchfab, plus a cat model the world owner supplied), in `Assets/SCPFoundation/Models/`. Each one
+44 SCPs use downloaded or supplied 3D models (Sketchfab, plus a cat model and a skeleton the world owner supplied), in `Assets/SCPFoundation/Models/`. Each one
 was rescaled to metres, given its feet at 0 and its front on +z, reduced to 12,000 triangles or
 fewer (SCP-2521: 16,000, its strands fused into one surface) with textures of 1024 px or smaller, and baked into a single static mesh for Quest. **Build
 Facility** uses `Models/SCP-<id>.fbx` whenever it exists, and draws it with the `SCP/Model` shader
 so it's lit like the rest of the site. Delete a file to go back to the primitive version. Pickups can have one too:
 `Models/Item-<shape>.fbx` replaces a food item of that shape (SCP-426's toast is `Item-toast.fbx`), and `Item-bell`, `Item-cowbell` and `Item-mask` replace SCP-662, SCP-513 and SCP-1499. SCP-500's jar is `Item-pillbottle.fbx`.
 
-SCP-247 and SCP-529 use the "Standard Cat" model ripped by Centrixe (The Models Resource), which the world owner supplied; SCP-529 is its front half. It isn't openly licensed, so credit the ripper as their readme asks and leave it out of anything you redistribute if that matters to you. SCP-457 burns with a particle fire that goes out while it's subdued; SCP-017 uses the same figure trailing black smoke. SCP-1981's TV streams its tape through the VRChat video player (YouTube links may not play on Quest; it falls back to the static flicker). The
+SCP-1120 uses the skeleton from the world owner's own Fir Warning world (Rattlebone Manor), only its model: its
+lighter version, put back together into one mesh (about 2,500 triangles) by `tools/make_scp1120.py`, which also
+turns the bone texture into a grey, pitted crust of volcanic rock with bone showing through in places. It's
+`Models/SCP-1120.obj` (Build Facility takes an `.obj` as well as an `.fbx`). SCP-247 and SCP-529 use the "Standard Cat" model ripped by Centrixe (The Models Resource), which the world owner supplied; SCP-529 is its front half. It isn't openly licensed, so credit the ripper as their readme asks and leave it out of anything you redistribute if that matters to you. SCP-457 burns with a particle fire that goes out while it's subdued; SCP-017 uses the same figure trailing black smoke. SCP-1981's TV streams its tape through the VRChat video player (YouTube links may not play on Quest; it falls back to the static flicker). The
 Reception credits board lists these too.
 
 | SCP | Model | Author | License |

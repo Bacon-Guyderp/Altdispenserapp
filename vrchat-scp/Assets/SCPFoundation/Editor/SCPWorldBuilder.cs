@@ -2603,13 +2603,14 @@ public static class SCPWorldBuilder
     // ------------------------------------------------------------------ downloaded models
 
     /// <summary>
-    /// Uses Models/SCP-&lt;id&gt;.fbx when it exists (a downloaded, credited model, already scaled to metres
+    /// Uses Models/SCP-&lt;id&gt;.fbx (or .obj) when it exists (a downloaded, credited model, already scaled to metres
     /// with its front on +z and its feet at 0). Returns its eye point, or null to fall back to primitives.
     /// </summary>
     static Transform ImportedModel(Scp s, Transform v, Transform rootT, out float top)
     {
         top = 0f;
         string path = Root + "/Models/SCP-" + s.id + ".fbx";
+        if (!File.Exists(path)) path = Root + "/Models/SCP-" + s.id + ".obj";
         if (!File.Exists(path)) return null;
         var mi = AssetImporter.GetAtPath(path) as ModelImporter;
         if (mi != null && !string.IsNullOrEmpty(s.fx) && !mi.isReadable)
@@ -2823,14 +2824,15 @@ public static class SCPWorldBuilder
     /// <summary>An imported material, redone with SCP/Model so it is lit like the rest of the facility.</summary>
     static Material ModelMat(string id, Material src)
     {
-        if (src == null) return Mat("ModelGrey", C(0.5f, 0.5f, 0.5f));
-        string name = "SCP" + id + "_" + new string(src.name.Select(ch => char.IsLetterOrDigit(ch) ? ch : '_').ToArray());
+        if (src == null && !File.Exists(Root + "/Models/SCP-" + id + ".png")) return Mat("ModelGrey", C(0.5f, 0.5f, 0.5f));
+        string name = "SCP" + id + "_" + new string((src != null ? src.name : "Tex").Select(ch => char.IsLetterOrDigit(ch) ? ch : '_').ToArray());
         if (mats.TryGetValue(name, out var cached)) return cached;
         var shader = Shader.Find("SCP/Model") ?? Shader.Find("Unlit/Texture");
         Texture tex = null;
         foreach (var prop in new[] { "_MainTex", "_BaseMap", "_BaseColorMap" })
-            if (tex == null && src.HasProperty(prop)) tex = src.GetTexture(prop);
-        var col = src.HasProperty("_Color") ? src.GetColor("_Color") : src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : Color.white;
+            if (tex == null && src != null && src.HasProperty(prop)) tex = src.GetTexture(prop);
+        if (tex == null) tex = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Models/SCP-" + id + ".png");   // an OBJ's texture
+        var col = src == null ? Color.white : src.HasProperty("_Color") ? src.GetColor("_Color") : src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : Color.white;
         col.a = 1f;
         var m = MakeMat(name, shader, col);
         if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", tex);

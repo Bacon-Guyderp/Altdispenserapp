@@ -48,7 +48,7 @@ def meta(path, g, is_dir):
                        "    compressionFormat: 1\n    quality: 0.5\n    conversionMode: 0\n    preloadAudioData: 0\n"
                        "  platformSettingOverrides: {}\n  forceToMono: 0\n  normalize: 1\n  loadInBackground: 1\n"
                        "  ambisonic: 0\n  3D: 1\n") + tail
-    if ext == ".fbx":
+    if ext in (".fbx", ".obj"):
         # a static model: no rig, animation, cameras or lights; materials embedded, textures found next to it
         return head + ("ModelImporter:\n  serializedVersion: 22200\n  internalIDToNameTable: []\n  externalObjects: {}\n"
                        "  materials:\n    materialImportMode: 2\n    materialName: 0\n    materialSearch: 1\n    materialLocation: 1\n"
