@@ -532,7 +532,14 @@ map texture. The downloaded SCP models are 2,700–12,000 triangles each.
 * Everything is marked occluder/occludee static. For a big boost, run
   **SCP Foundation > Bake Occlusion Culling** once after building (it takes a minute or two) so
   Unity stops drawing the rooms behind walls. Run it again after each rebuild.
-* The camera's far clip is 100 m (fog hides the edge).
+* **Build Facility** also merges the props (furniture, sign plates, door frames, the contained SCPs' models)
+  into one mesh per floor, 24 m square and material. Anything a script moves, shows, hides or recolours is
+  left as it is, and so are SCPs that walk, items, guns and pickups.
+* **Floors you're not on aren't drawn.** The merged geometry is grouped by floor (each zone's storey; the
+  stair towers and the main lift shaft are groups of their own), and the **Floor Culler** (`SCPCuller`) switches
+  a floor's group on only while you're within 4 m of its height. Floors are 14 m apart, so nothing changes
+  on screen; Unity just has far less to cull and draw, whether or not occlusion culling is baked.
+* The fog is solid by 62 m and the camera's far clip is 66 m.
 * Doors only run code while they open or close, and contained SCPs more than 40 m from you
   update four times a second instead of every frame.
 

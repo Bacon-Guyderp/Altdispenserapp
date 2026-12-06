@@ -148,9 +148,16 @@ public static class SCPWorldBuilder
         finally { EditorUtility.ClearProgressBar(); }
 
         EditorUtility.DisplayProgressBar("SCP Foundation", "Merging meshes", 0.95f);
-        try { CombineStatic(env); }
+        try
+        {
+            MakeBands();
+            CombineStatic(env);
+            CombineLoose(ScriptRefs());
+            BuildCuller();
+        }
         finally { EditorUtility.ClearProgressBar(); }
         MarkStatic(env);
+        MarkStatic(culledRoot);
         foreach (var b in root.GetComponentsInChildren<UdonSharpBehaviour>(true)) Sync(b);
         AssetDatabase.SaveAssets();
         UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(root.gameObject.scene);
@@ -4531,7 +4538,7 @@ public static class SCPWorldBuilder
         camGo.transform.SetParent(root, false);
         var cam = camGo.AddComponent<Camera>();
         cam.nearClipPlane = 0.02f;
-        cam.farClipPlane = 80f;      // the fog is solid by 75 m: nothing past it needs drawing
+        cam.farClipPlane = 66f;      // the fog is solid by 62 m: nothing past it needs drawing
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = new Color(0.035f, 0.03f, 0.026f);
         cam.enabled = false;
@@ -4541,8 +4548,8 @@ public static class SCPWorldBuilder
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Linear;
         RenderSettings.fogColor = new Color(0.035f, 0.03f, 0.026f);     // a dim, dusty, warm haze
-        RenderSettings.fogStartDistance = 18f;
-        RenderSettings.fogEndDistance = 75f;
+        RenderSettings.fogStartDistance = 15f;
+        RenderSettings.fogEndDistance = 62f;
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.ambientLight = new Color(0.6f, 0.6f, 0.6f);
         RenderSettings.skybox = null;
@@ -4604,6 +4611,8 @@ public static class SCPWorldBuilder
                     r.receiveShadows = false;
                     r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
                     r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                    var band = BandAt(r.bounds.center);
+                    if (band != null) go.transform.SetParent(band.t, true);       // culled with its floor (SCPCuller)
                     after++;
                     for (int k = start; k < i; k++)
                     {
@@ -4618,6 +4627,161 @@ public static class SCPWorldBuilder
             }
         }
         Debug.Log("SCP Foundation: merged " + before + " environment renderers into " + after + ".");
+    }
+
+    // ------------------------------------------------------------------ floor bands (SCPCuller) and merging the loose props
+
+    class FloorBand { public string key; public float y0 = 1e9f, y1 = -1e9f, x0 = 1e9f, z0 = 1e9f, x1 = -1e9f, z1 = -1e9f; public Transform t; }
+    static Dictionary<string, FloorBand> bands;
+    static Transform culledRoot;
+
+    /// <summary>A storey of a zone; the tall rooms (stair towers, the main lift shaft) are bands of their own.</summary>
+    static string BandKey(Room r) => r.h > 9f ? "Tall " + r.id : r.zone + " " + Mathf.RoundToInt(r.y);
+
+    static void MakeBands()
+    {
+        bands = new Dictionary<string, FloorBand>();
+        culledRoot = Child(root, "Culled By Floor");
+        foreach (var r in L.rooms)
+        {
+            string k = BandKey(r);
+            if (!bands.TryGetValue(k, out var b)) bands[k] = b = new FloorBand { key = k, t = Child(culledRoot, k) };
+            b.y0 = Mathf.Min(b.y0, r.y); b.y1 = Mathf.Max(b.y1, r.y + r.h);
+            b.x0 = Mathf.Min(b.x0, r.x0); b.z0 = Mathf.Min(b.z0, r.z0); b.x1 = Mathf.Max(b.x1, r.x1); b.z1 = Mathf.Max(b.z1, r.z1);
+        }
+    }
+
+    /// <summary>The band of the smallest room holding a point (null: outside every room, so never culled).</summary>
+    static FloorBand BandAt(Vector3 p)
+    {
+        Room best = null;
+        float bestV = float.MaxValue;
+        foreach (var r in L.rooms)
+        {
+            if (p.x < r.x0 - 0.3f || p.x > r.x1 + 0.3f || p.z < r.z0 - 0.3f || p.z > r.z1 + 0.3f) continue;
+            if (p.y < r.y - 0.6f || p.y > r.y + r.h + 0.6f) continue;
+            float v = (r.x1 - r.x0) * (r.z1 - r.z0) * r.h;
+            if (v < bestV) { bestV = v; best = r; }
+        }
+        return best == null ? null : bands[BandKey(best)];
+    }
+
+    /// <summary>Every Transform, GameObject and Renderer a script holds: those it moves, shows, hides or recolours.</summary>
+    static HashSet<Object> ScriptRefs()
+    {
+        var set = new HashSet<Object>();
+        foreach (var b in root.GetComponentsInChildren<UdonSharpBehaviour>(true))
+        {
+            var it = new SerializedObject(b).GetIterator();
+            while (it.Next(true))
+            {
+                if (it.propertyType != SerializedPropertyType.ObjectReference || it.name.StartsWith("m_") || it.name.StartsWith("_udonSharp")) continue;
+                var o = it.objectReferenceValue;
+                if (o is Transform || o is GameObject || o is Renderer || o is MeshFilter) set.Add(o);
+            }
+        }
+        return set;
+    }
+
+    /// <summary>True if a renderer must stay its own object: a script holds it or one of its parents, or it's part of
+    /// something that moves (an SCP, an item, a gun, a pickup, a physics object).</summary>
+    static bool Pinned(Transform t, HashSet<Object> refs)
+    {
+        if (t.GetComponent<UdonSharpBehaviour>() != null || t.GetComponent<TMP_Text>() != null) return true;
+        for (var x = t; x != null && x != root; x = x.parent)
+        {
+            if (refs.Contains(x) || refs.Contains(x.gameObject)) return true;
+            foreach (var c in x.GetComponents<Component>())
+                if (c != null && (refs.Contains(c) || c is Rigidbody || c is Animator || c is VRC_Pickup || c is VRCObjectSync
+                                  || c is SCPEntity || c is SCPItem || c is SCPKeycard || c is SCPGun || c is SCPGunNet)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Performance: the props (furniture, signs' backing plates, door frames, the contained SCPs' models...) are each
+    /// made of several little boxes, all separate renderers. Everything no script touches is merged, per floor band,
+    /// 24 m square and material, into one mesh. Colliders and scripts stay where they were.
+    /// </summary>
+    static void CombineLoose(HashSet<Object> refs)
+    {
+        var groups = new Dictionary<string, List<MeshFilter>>();
+        var mats = new Dictionary<string, Material>();
+        var where = new Dictionary<string, FloorBand>();
+        foreach (Transform top in root.Cast<Transform>().ToList())
+        {
+            if (top == env || top == culledRoot) continue;
+            foreach (var mf in top.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mr = mf.GetComponent<MeshRenderer>();
+                if (mr == null || !mr.enabled || mf.sharedMesh == null || !mf.sharedMesh.isReadable || mr.sharedMaterials.Length != 1 || mr.sharedMaterial == null) continue;
+                if (!mf.gameObject.activeInHierarchy || Pinned(mf.transform, refs)) continue;
+                var c = mr.bounds.center;
+                var band = BandAt(c);
+                string key = (band != null ? band.key : "-") + "|" + Mathf.FloorToInt(c.x / 24f) + "," + Mathf.FloorToInt(c.z / 24f) + "|" + mr.sharedMaterial.GetInstanceID();
+                if (!groups.TryGetValue(key, out var list)) { groups[key] = list = new List<MeshFilter>(); mats[key] = mr.sharedMaterial; where[key] = band; }
+                list.Add(mf);
+            }
+        }
+        var always = Child(culledRoot, "Always Shown");
+        int before = 0, after = 0;
+        foreach (var kv in groups)
+        {
+            var list = kv.Value;
+            before += list.Count;
+            if (list.Count < 2) { after += list.Count; continue; }
+            var parent = where[kv.Key] != null ? where[kv.Key].t : always;
+            int start = 0;
+            while (start < list.Count)
+            {
+                var ci = new List<CombineInstance>();
+                int verts = 0, i = start;
+                for (; i < list.Count; i++)
+                {
+                    int v = list[i].sharedMesh.vertexCount;
+                    if (ci.Count > 0 && verts + v > 64000) break;
+                    verts += v;
+                    ci.Add(new CombineInstance { mesh = list[i].sharedMesh, subMeshIndex = 0, transform = parent.worldToLocalMatrix * list[i].transform.localToWorldMatrix });
+                }
+                var mesh = new Mesh { name = "Props " + kv.Key };
+                mesh.CombineMeshes(ci.ToArray(), true, true);
+                var go = new GameObject("Merged Props " + mats[kv.Key].name);
+                go.transform.SetParent(parent, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.AddComponent<MeshRenderer>();
+                r.sharedMaterial = mats[kv.Key];
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                after++;
+                for (int k = start; k < i; k++)
+                {
+                    var src = list[k].gameObject;
+                    Object.DestroyImmediate(src.GetComponent<MeshRenderer>());
+                    Object.DestroyImmediate(src.GetComponent<MeshFilter>());
+                    if (src.transform.childCount == 0 && src.GetComponents<Component>().Length == 1) Object.DestroyImmediate(src);
+                }
+                start = i;
+            }
+        }
+        Debug.Log("SCP Foundation: merged " + before + " prop renderers into " + after + ".");
+    }
+
+    /// <summary>The floor-band culler (SCPCuller): one entry per band that ended up with something in it.</summary>
+    static void BuildCuller()
+    {
+        var used = bands.Values.Where(b => b.t.childCount > 0).ToList();
+        foreach (var b in bands.Values.Where(b => b.t.childCount == 0).ToList()) Object.DestroyImmediate(b.t.gameObject);
+        var c = Add<SCPCuller>(Child(root.Find("Systems"), "Floor Culler").gameObject);
+        c.groups = used.Select(b => b.t.gameObject).ToArray();
+        c.y0 = used.Select(b => b.y0).ToArray();
+        c.y1 = used.Select(b => b.y1).ToArray();
+        c.x0 = used.Select(b => b.x0).ToArray();
+        c.z0 = used.Select(b => b.z0).ToArray();
+        c.x1 = used.Select(b => b.x1).ToArray();
+        c.z1 = used.Select(b => b.z1).ToArray();
+        Debug.Log("SCP Foundation: " + used.Count + " floor bands for the culler.");
     }
 
     [MenuItem("SCP Foundation/Bake Occlusion Culling (optional, faster world)", priority = 20)]
@@ -4641,7 +4805,7 @@ public static class SCPWorldBuilder
     // ------------------------------------------------------------------ UdonSharp glue (reflection keeps this working across U# versions)
 
     internal static readonly string[] Scripts = { "SCPFacility", "SCPEntity", "SCPDoor", "SCPKeycard", "SCPItem", "SCPPlayer",
-                                                  "SCPNav", "SCPButton", "SCPKeypad", "SCPLift", "SCPMainLift", "SCP914", "SCPPocketExit", "SCPTether", "SCPObject", "SCPGun", "SCPGunNet", "SCPDuty", "SCPJob" };
+                                                  "SCPNav", "SCPButton", "SCPKeypad", "SCPLift", "SCPMainLift", "SCP914", "SCPPocketExit", "SCPTether", "SCPCuller", "SCPObject", "SCPGun", "SCPGunNet", "SCPDuty", "SCPJob" };
 
     /// <summary>Makes the U# program asset for each script. created = true when any were new (they compile first).</summary>
     internal static bool EnsureProgramAssets(out bool created)
