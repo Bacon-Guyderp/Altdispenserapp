@@ -162,7 +162,7 @@ public static class SCPWorldBuilder
     {
         mats.Clear(); entities.Clear(); scpLabels.Clear(); doors.Clear(); cellBlockDoors.Clear();
         cards.Clear(); items.Clear(); objects.Clear(); cameras.Clear(); guns.Clear(); lifts.Clear(); boards.Clear(); classDSpawns.Clear(); pendingButtons.Clear(); clips.Clear(); keypads.Clear(); powerScreens.Clear(); jobs.Clear(); duty = null;
-        cellDoorsByScp.Clear(); pocketExits.Clear(); liftDoors.Clear(); mainLifts.Clear(); liftCalls.Clear();
+        cellDoorsByScp.Clear(); pocketExits.Clear(); tethers.Clear(); liftDoors.Clear(); mainLifts.Clear(); liftCalls.Clear();
         facility = null; player = null; nav = null; scp914 = null; props = null; doorsRoot = null;
         pdExitIndex = 0;
         lobbySpawn = medicalSpawn = pocketArrive = pocketEscape = maskArrive = livingArrive = cookoutArrive = null;
@@ -503,7 +503,7 @@ public static class SCPWorldBuilder
         return BrickMat("Brick" + r.zone + (k < 1f ? (k < 0.9f ? "Cell" : "Chk") : ""), ZoneBrick(r.zone) * k, 1f);
     }
 
-    static readonly string[] WallHung = { "sign", "status", "map", "credits", "plaque", "scpstatus", "paint", "keypad", "console" };
+    static readonly string[] WallHung = { "tether", "sign", "status", "map", "credits", "plaque", "scpstatus", "paint", "keypad", "console" };
 
     /// <summary>How high things reach on one wall of a room: doors and windows, signs and anything standing against it.</summary>
     static float WallClear(Room r, string axis, float at)
@@ -3340,6 +3340,10 @@ public static class SCPWorldBuilder
                 Box("Acid", t, new Vector3(0, 0.45f, 0), new Vector3(w - 0.3f, 0.02f, d - 0.3f), Unlit("Acid", C(0.35f, 0.75f, 0.15f)), false);
                 break;
             }
+            case "tether":
+                t.position = new Vector3(p.x, p.y, p.z);
+                BuildTether(t, p);
+                break;
             case "pd_exit":
             {
                 var frame = Mat("PDFrame", C(0.16f, 0.12f, 0.09f));
@@ -3365,6 +3369,28 @@ public static class SCPWorldBuilder
 
     static int pdExitIndex;
     static readonly List<SCPPocketExit> pocketExits = new List<SCPPocketExit>();
+    static readonly List<SCPTether> tethers = new List<SCPTether>();
+
+    /// <summary>A safety tether anchor on the wall: a steel plate, an eye bolt and a coiled line with a harness clip.</summary>
+    static void BuildTether(Transform t, Prop p)
+    {
+        var steel = Mat("TetherSteel", C(0.55f, 0.57f, 0.6f), 0.4f, 0.4f);
+        var yellow = Mat("TetherLine", C(0.95f, 0.75f, 0.1f));
+        Box("Plate", t, new Vector3(0, 0, 0.02f), new Vector3(0.3f, 0.4f, 0.04f), steel, false);
+        Prim(PrimitiveType.Cylinder, "Eye", t, new Vector3(0, 0.08f, -0.04f), new Vector3(0.1f, 0.015f, 0.1f), steel, false).transform.localRotation = Quaternion.Euler(90f, 0, 0);
+        for (int k = 0; k < 3; k++)
+            Prim(PrimitiveType.Cylinder, "Coil", t, new Vector3(0, -0.12f - 0.03f * k, -0.07f), new Vector3(0.22f - 0.02f * k, 0.012f, 0.22f - 0.02f * k), yellow, false)
+                .transform.localRotation = Quaternion.Euler(90f, 0, 0);
+        Box("Clip", t, new Vector3(0.12f, -0.2f, -0.08f), new Vector3(0.04f, 0.1f, 0.03f), steel, false);
+        Text("Label", t, new Vector3(0, 0.3f, -0.01f), new Vector2(0.5f, 0.1f), 0.7f, "SAFETY TETHER");
+        var col = t.gameObject.AddComponent<BoxCollider>();
+        col.isTrigger = true;
+        col.center = new Vector3(0, -0.05f, -0.05f);
+        col.size = new Vector3(0.45f, 0.6f, 0.2f);
+        var te = Add<SCPTether>(t.gameObject);
+        InteractText(te, "Clip in / unclip (safety tether)", 2.5f);
+        tethers.Add(te);
+    }
 
     static Color ClassColor(string cls) => cls == "Apollyon" ? C(0.25f, 0.02f, 0.02f) : cls == "Thaumiel" ? C(0.35f, 0.15f, 0.55f) :
                                            cls == "Keter" ? C(0.7f, 0.08f, 0.06f) : cls == "Euclid" ? C(0.85f, 0.6f, 0.05f) : C(0.15f, 0.55f, 0.2f);
@@ -4374,6 +4400,15 @@ public static class SCPWorldBuilder
         player.stingSound = Audio(Child(hud, "Sting").gameObject, "sting", 0.7f, 5f);
         player.hudText = Text("Message", hud, Vector3.zero, new Vector2(0.55f, 0.22f), 0.16f, "", hudFontMat);
         player.hudStatus = Text("Status", hud, new Vector3(0, -0.14f, 0), new Vector2(0.55f, 0.05f), 0.12f, "", hudFontMat);
+        var tl = Child(pgo.transform, "Tether Line").gameObject.AddComponent<LineRenderer>();
+        tl.sharedMaterial = Unlit("TetherLineLit", C(0.95f, 0.75f, 0.1f));
+        tl.useWorldSpace = true;
+        tl.positionCount = 3;
+        tl.startWidth = tl.endWidth = 0.025f;
+        tl.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        tl.receiveShadows = false;
+        tl.enabled = false;
+        player.tetherLine = tl;
         player.hudTask = Text("Task", hud, new Vector3(0, -0.205f, 0), new Vector2(0.6f, 0.07f), 0.09f, "", hudFontMat);
         var dgo = Child(sys, "Duty").gameObject;
         duty = Add<SCPDuty>(dgo);
@@ -4419,6 +4454,7 @@ public static class SCPWorldBuilder
         var feed = objects.FirstOrDefault(o => o.scpId == "895");
         foreach (var c in cameras) c.hazard = feed != null ? feed.transform : null;
         foreach (var x in pocketExits) x.player = player;
+        foreach (var x in tethers) x.player = player;
         if (scp914 != null) scp914.facility = facility;
         foreach (var kv in entities)
         {
@@ -4604,7 +4640,7 @@ public static class SCPWorldBuilder
     // ------------------------------------------------------------------ UdonSharp glue (reflection keeps this working across U# versions)
 
     internal static readonly string[] Scripts = { "SCPFacility", "SCPEntity", "SCPDoor", "SCPKeycard", "SCPItem", "SCPPlayer",
-                                                  "SCPNav", "SCPButton", "SCPKeypad", "SCPLift", "SCPMainLift", "SCP914", "SCPPocketExit", "SCPObject", "SCPGun", "SCPGunNet", "SCPDuty", "SCPJob" };
+                                                  "SCPNav", "SCPButton", "SCPKeypad", "SCPLift", "SCPMainLift", "SCP914", "SCPPocketExit", "SCPTether", "SCPObject", "SCPGun", "SCPGunNet", "SCPDuty", "SCPJob" };
 
     /// <summary>Makes the U# program asset for each script. created = true when any were new (they compile first).</summary>
     internal static bool EnsureProgramAssets(out bool created)

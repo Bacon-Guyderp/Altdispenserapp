@@ -2407,6 +2407,9 @@ P("barrier", "lcz_ml", 0.75, 0.25, E, w=1.6)
 P("barrier", "lcz_ml", 0.75, 0.75, E, w=1.6)
 wall_prop("sign", "lcz_ml", E, u=22.5, w=4.6, h=0.5, y=3.4, text="<b>LIGHT CONTAINMENT ZONE</b>")
 wall_prop("sign", "lcz_joke", W, w=3.4, h=0.5, y=2.9, text="<b>JOKE CONTAINMENT WING</b>")
+# safety tethers inside the cells of the SCPs that pull you in: clip in and the pull can't drag you
+for _cid in ("cell_123", "cell_1960-J"):
+    wall_prop("tether", _cid, W, u=R(_cid)["z0"] + 1.6, w=0.45, h=0.6, y=1.3)
 wall_prop("sign", "lcz_wing", S, w=3.4, h=0.45, y=3.2, text="LCZ CONTAINMENT WING")
 prop("sign", -51.0, 0.25, S, w=3.6, h=0.45, ya=FLOOR_Y["LCZ"] + 3.3, text="<b>LCZ CONTAINMENT WING</b>  <size=70%>Safe / Euclid</size>")
 for fx in (0.2, 0.8):

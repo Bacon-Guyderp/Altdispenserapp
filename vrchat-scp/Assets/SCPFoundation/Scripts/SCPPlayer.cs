@@ -25,6 +25,7 @@ public class SCPPlayer : UdonSharpBehaviour
     public Transform maskArrive;        // SCP-1499-1, where SCP-1499's gas mask takes you
     public Transform livingArrive;      // inside SCP-002: the fleshy living room
     public Transform cookoutArrive;     // SCP-106-J's cookout dimension
+    public LineRenderer tetherLine;     // the safety line, when you're clipped in (SCPTether)
     public AudioSource deathSound, stingSound;
 
     [HideInInspector] public bool classD;
@@ -44,6 +45,7 @@ public class SCPPlayer : UdonSharpBehaviour
     [HideInInspector] public bool inCookout;      // a guest at SCP-106-J's cookout
     private float _cookEnd, _nextCookLine;
     private bool _coat;
+    private SCPTether _tether;
     [HideInInspector] public bool petrified;      // SCP-1120 touched you: paralysed, turning to stone
     private float _stoneEnd, _stoneLen, _nextStoneLine;
     private string _stoneCause = "";
@@ -129,6 +131,7 @@ public class SCPPlayer : UdonSharpBehaviour
         }
         UpdateEffects(lp);
         UpdateHealth();
+        UpdateTether(lp);
         if (inMask)
         {
             if (Time.time > _maskEnd) LeaveMask();
@@ -338,6 +341,54 @@ public class SCPPlayer : UdonSharpBehaviour
         StartEffect("speed", 45f);
         Networking.LocalPlayer.TeleportTo(_maskReturn, _maskReturnRot);
         ShowFor("You stumble out of a stove, full, a little sauced, and somehow wiser about life.\n<color=#ffd040>Fully healed, and you've got energy to burn (faster for a while).</color>", 6f);
+    }
+
+    // ------------------------------------------------------------------ safety tethers (SCP-123, SCP-1960-J)
+
+    /// <summary>Clipped in to a safety tether: pulls can't drag you, and SCP-123 can't take what you hold.</summary>
+    public bool Tethered() { return _tether != null; }
+
+    public void ToggleTether(SCPTether t)
+    {
+        if (_tether == t) { Unclip("You unclip from the safety tether."); return; }
+        _tether = t;
+        if (tetherLine != null) tetherLine.enabled = true;
+        ShowFor("<color=#ffd040>You clip your harness to the safety tether.</color>\nThe pull can't drag you now, and nothing gets torn out of your hands. " +
+                "The line is " + Mathf.RoundToInt(t.length) + " m long.\n<size=70%>Press the anchor again to unclip. Walking out of reach unclips you.</size>", 6f);
+    }
+
+    private void Unclip(string msg)
+    {
+        _tether = null;
+        if (tetherLine != null) tetherLine.enabled = false;
+        if (msg != "") ShowFor(msg, 3f);
+    }
+
+    private void UpdateTether(VRCPlayerApi lp)
+    {
+        if (_tether == null) return;
+        Vector3 anchor = _tether.transform.position;
+        Vector3 hip = lp.GetPosition() + Vector3.up * 0.95f;
+        Vector3 d = hip - anchor;
+        float dist = d.magnitude;
+        if (dist > _tether.length + 3f) { Unclip("Your tether unclips."); return; }     // teleported, or left the cell
+        if (dist > _tether.length)
+        {
+            // the line is taut: it holds you back
+            Vector3 back = -d / dist;
+            Vector3 v = lp.GetVelocity();
+            float outward = Vector3.Dot(v, -back);
+            if (outward > 0f) v += back * outward;
+            lp.SetVelocity(v + back * (dist - _tether.length) * 4f);
+        }
+        if (tetherLine != null)
+        {
+            // a little slack when it isn't taut
+            Vector3 mid = (anchor + hip) * 0.5f + Vector3.down * Mathf.Max(0f, (_tether.length - dist) * 0.25f);
+            tetherLine.SetPosition(0, anchor);
+            tetherLine.SetPosition(1, mid);
+            tetherLine.SetPosition(2, hip);
+        }
     }
 
     public void LeaveMask()
@@ -587,6 +638,7 @@ public class SCPPlayer : UdonSharpBehaviour
         inLiving = false;
         inCookout = false;
         petrified = false;
+        Unclip("");
         Transform t = RoleSpawn();
         if (t != null) Networking.LocalPlayer.TeleportTo(t.position, t.rotation);
         if (deathSound != null) deathSound.Play();

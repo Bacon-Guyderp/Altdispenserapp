@@ -417,6 +417,12 @@ public class SCPObject : UdonSharpBehaviour
         if (lp == null || p == null || !p.CanBeHurt()) return;
         Vector3 me = lp.GetPosition() + Vector3.up * 1.0f;
         Vector3 d = orb.position - me;
+        if (p.Tethered())
+        {
+            // the tether holds you against the pull; you can still walk into it, though
+            if (d.magnitude < 1.05f) p.Die(deathCause != "" ? deathCause : "SCP-1960-J (you suffocated the moment you touched it)");
+            return;
+        }
         if (Mathf.Abs(d.y) > 3f) return;
         float dist = d.magnitude;
         if (dist > 7f) return;
@@ -554,7 +560,11 @@ public class SCPObject : UdonSharpBehaviour
             if (Mathf.Abs(d.y) < 3f)
             {
                 float dist = d.magnitude;
-                if (dist < hazardRange)
+                if (dist < hazardRange && p.Tethered())
+                {
+                    if (dist < 1.6f) p.StartEffect("slow", 0.6f);      // still twice as heavy, but nothing is dragged in
+                }
+                else if (dist < hazardRange)
                 {
                     // the pull: gentle at 3 m, and close up your weight doubles
                     Vector3 dir = d / Mathf.Max(dist, 0.01f);
