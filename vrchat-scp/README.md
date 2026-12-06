@@ -172,7 +172,7 @@ cell door, a window into the cell and, for the ones that can breach, a live stat
 | **SCP-2521** "●●\|●●●●●\|●●\|●" | Keter | SHCZ | Takes anyone it reaches. Bullets do nothing. **Type its number on an incident terminal and it appears right behind you.** | Keep it in sight and press **Restrain** 3 times. |
 | **SCP-1983** "Doorway to Nowhere" | Keter | SHCZ | A shadow creature from beyond the doorway; its touch kills. | 8 hits, then press **Escort**. |
 | **SCP-017** "Shadow Person" | Keter | HCZ North | A small shadow figure; its touch kills. Bullets go straight through it. | Keep it in sight (in the light) and press **Restrain** 3 times. |
-| **SCP-1120** "Freeze Tag" | Euclid | HCZ North | Skeletons crusted in volcanic rock. Usually still; once loose it charges the nearest person, and its touch turns you to stone. | 14 hits (the rock shrugs off most of them; rifles and shotguns help), then press **Escort**. |
+| **SCP-1120** "Freeze Tag" | Euclid | HCZ North | Animated skeletons. Usually still; once loose it charges the nearest person, and its touch turns you to stone. | 14 hits (the rock shrugs off most of them; rifles and shotguns help), then press **Escort**. |
 
 **SCPs that stay in their cells (30).** The harmless ones and the items are in Light Containment; the ones that hunt are in Heavy. Each one works. Some hand out real items, some are
 items you can carry, and some are traps. Open the cell (each needs its own clearance level) and press it.
@@ -439,8 +439,8 @@ so it's lit like the rest of the site. Delete a file to go back to the primitive
 `Models/Item-<shape>.fbx` replaces a food item of that shape (SCP-426's toast is `Item-toast.fbx`), and `Item-bell`, `Item-cowbell` and `Item-mask` replace SCP-662, SCP-513 and SCP-1499. SCP-500's jar is `Item-pillbottle.fbx`.
 
 SCP-1120 uses the skeleton from the world owner's own Fir Warning world (Rattlebone Manor), only its model: its
-lighter version, put back together into one mesh (about 2,500 triangles) by `tools/make_scp1120.py`, which also
-turns the bone texture into a grey, pitted crust of volcanic rock with bone showing through in places. It's
+lighter version, put back together into one mesh (about 2,500 triangles) by `tools/make_scp1120.py`, with
+Fir Warning's skeleton texture as it is (`--rock` turns it into a crust of volcanic rock instead). It's
 `Models/SCP-1120.obj` (Build Facility takes an `.obj` as well as an `.fbx`). SCP-247 and SCP-529 use the "Standard Cat" model ripped by Centrixe (The Models Resource), which the world owner supplied; SCP-529 is its front half. It isn't openly licensed, so credit the ripper as their readme asks and leave it out of anything you redistribute if that matters to you. SCP-457 burns with a particle fire that goes out while it's subdued; SCP-017 uses the same figure trailing black smoke. SCP-1981's TV streams its tape through the VRChat video player (YouTube links may not play on Quest; it falls back to the static flicker). The
 Reception credits board lists these too.
 

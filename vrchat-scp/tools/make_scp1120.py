@@ -7,11 +7,11 @@ tools/textures/skeleton.png) and writes:
   * Assets/SCPFoundation/Models/SCP-1120.obj: one static mesh (the parts put back together at their pivots,
     arms hanging), 1.74 m tall, feet at 0, facing +z, in metres. OBJ is right-handed, so x is mirrored here
     and Unity's importer mirrors it back.
-  * Assets/SCPFoundation/Models/SCP-1120.png: the bone texture turned into grey, pitted pyroclastic rock, with
-    patches of bone showing through where the crust has broken away.
-Only the model is reused, none of Fir Warning's skeleton behaviour.
+  * Assets/SCPFoundation/Models/SCP-1120.png: Fir Warning's own skeleton texture, unchanged.
+Add --rock to turn the texture into grey, pitted volcanic rock instead (patches of bone showing through).
+Only the model and its texture are reused, none of Fir Warning's skeleton behaviour.
 """
-import math, os, random, sys
+import math, os, random, shutil, sys
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -107,12 +107,17 @@ def rock_texture(src, path, size=512):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    args = [a for a in sys.argv[1:] if a != "--rock"]
+    if len(args) != 2:
         sys.exit(__doc__)
-    parts, order = load_parts(sys.argv[1])
+    parts, order = load_parts(args[0])
     os.makedirs(MODELS, exist_ok=True)
     write_obj(parts, order, os.path.join(MODELS, "SCP-1120.obj"))
-    rock_texture(sys.argv[2], os.path.join(MODELS, "SCP-1120.png"))
+    tex = os.path.join(MODELS, "SCP-1120.png")
+    if "--rock" in sys.argv:
+        rock_texture(args[1], tex)
+    else:
+        shutil.copyfile(args[1], tex)
     nv = sum(len(p["v"]) for p in parts.values())
     nt = sum(len(p["t"]) for p in parts.values())
     print(f"wrote SCP-1120.obj ({nv} vertices, {nt} triangles) and SCP-1120.png")
