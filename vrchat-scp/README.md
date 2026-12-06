@@ -387,7 +387,9 @@ then **Build Facility** in Unity. `make_layout.py` checks the plan: every door h
 wall shared by two rooms (and clear of an octagon's cut corners), doors on one wall can't overlap,
 rooms can't overlap (rooms on different floors can sit over each other), every room has to be
 reachable from Reception on foot or by elevator, and every SCP walker's floor has to be connected
-on the SCPs' walking graph (which runs up and down every staircase, a few nodes per flight). Rooms are laid out per zone in plan pixels (`Plan(...).room(...)`) and
+on the SCPs' walking graph (which runs up and down every staircase, a few nodes per flight). Nothing may
+stand within 1.5 m of a doorway (1 m inside a cell): furniture placed there slides along the wall to the
+nearest free spot, taking whatever sits on it along. Rooms are laid out per zone in plan pixels (`Plan(...).room(...)`) and
 joined with `link(a, b, kind)`, which finds the shared wall and centres the opening on it.
 
 | Piece | File |

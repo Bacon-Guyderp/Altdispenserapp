@@ -2007,7 +2007,7 @@ for k, g in enumerate(("pistol", "pistol", "smg", "shotgun")):
 P("ammo", "armory", 0.9, 0.5, E)
 P("locker", "armory", 0.08, 0.5, W)
 # Admin Zone: Site Director's consoles, archives, auditorium
-P("console", "admin", 0.82, 0.62, E, text="SITE DIRECTOR CONTROL", buttons=[
+P("console", "admin", 0.892, 0.19, E, text="SITE DIRECTOR CONTROL", buttons=[
     btn("Breach: random SCP", "facility", "BreachRandom"),
     btn("Random breaches on/off", "facility", "ToggleRandom"),
     btn("Facility lockdown on/off", "facility", "ToggleLockdown"),
@@ -2170,7 +2170,7 @@ P("table", "cdz_armory", 0.5, 0.75, N, w=2.6, d=1.0)
 for k, g in enumerate(("rifle", "pistol", "pistol")):
     x, z = at("cdz_armory", 0.5, 0.75)
     prop("gun", x - 0.8 + 0.8 * k, z, N, item=g, ya=0.79)
-P("ammo", "cdz_armory", 0.92, 0.5, E)
+P("ammo", "cdz_armory", 0.92, 0.22, E)
 for k in range(3):
     P("locker", "cdz_armory", 0.05, 0.25 + 0.25 * k, W)
 # gym, assembly line, junction, cafeteria, black market, yard
@@ -2487,7 +2487,7 @@ for rid in ("cdz_br1", "cdz_br2"):
     P("bench", rid, 0.5, 0.32, N, w=3.0)
     P("bench", rid, 0.5, 0.68, S, w=3.0)
 wall_prop("sign", "cdz_cdc_hall", W, w=3.6, h=0.4, y=2.6, text="CDC Armory Hallway  >>>")
-P("counter", "cdz_armory2", 0.5, 0.5, W, w=6.0)
+P("counter", "cdz_armory2", 0.5, 0.36, W, w=4.6)     # a gap at the north end, by the door in
 P("table", "cdz_armory2", 0.75, 0.2, N, w=1.6, d=0.8)
 for k in range(2):
     x, z = at("cdz_armory2", 0.75, 0.2)
@@ -2620,9 +2620,15 @@ for k in range(8):
 FLOORISH_SKIP = ("sign", "status", "map", "credits", "plaque", "scpstatus", "paint", "gate", "windowwall")
 
 
+PROP_SIZE = {"bed": (2.0, 0.9), "shelf": (1.6, 0.4), "crate": (1.0, 1.0), "generator": (1.2, 2.2), "locker": (0.6, 0.5),
+             "cabinet": (0.6, 0.5), "chair": (0.5, 0.5), "plant": (0.6, 0.6), "barrier": (1.2, 0.8), "bench": (1.6, 0.45),
+             "counter": (1.6, 0.7), "couch": (2.0, 0.9), "desk": (1.6, 0.8), "table": (1.6, 0.8)}
+
+
 def _prop_rect(p):
     """A prop's footprint on the floor (x0, z0, x1, z1), roughly."""
-    w, d = (p["w"] or 0.8), (p["d"] or 0.8)
+    dw, dd = PROP_SIZE.get(p["type"], (0.8, 0.8))
+    w, d = (p["w"] or dw), (p["d"] or dd)
     if p["type"] in ("console",):
         d = max(d, 0.8)
     cx, cz = p["x"], p["z"]
@@ -2673,8 +2679,60 @@ def free_spot(rid, clear=0.7, inset=0.45, near=None, sides=(N, S, E, W)):
 
 
 def place(type_, rid, near=None, clear=0.7, sides=(N, S, E, W), **kw):
-    x, z, side = free_spot(rid, clear=clear, near=near, sides=sides)
+    d_ = kw.get("d") or PROP_SIZE.get(type_, (0.8, 0.8))[1]
+    inset = max(0.45, WALL_IN + d_ / 2 + 0.05) if type_ not in ("console", "liftfix", "breaker", "job", "powerscreen") else 0.45
+    x, z, side = free_spot(rid, clear=clear, near=near, sides=sides, inset=inset)
     return prop(type_, x, z, side, ya=R(rid)["y"], **kw)
+
+
+# ------------------------------------------------------------------ furniture for rooms that were left bare
+# (corridors get pipes and crates from the builder; these are the rooms that would otherwise be empty)
+FURNISH = {
+    "res_lhall": [("bench", dict(w=2.0)), ("bench", dict(w=2.0)), ("plant", {}), ("plant", {})],
+    "res_spawn": [("desk", dict(w=1.6, d=0.8)), ("desk", dict(w=1.6, d=0.8)), ("locker", {}), ("locker", {}), ("cabinet", {}), ("plant", {})],
+    "ez_rally_hall": [("bench", dict(w=2.0)), ("bench", dict(w=2.0))],
+    "ez_break": [("locker", {})] * 6 + [("bench", dict(w=2.0)), ("bench", dict(w=2.0))],
+    "ez_admin_link": [("plant", {}), ("plant", {})],
+    "ez_sw": [("bench", dict(w=2.0)), ("plant", {}), ("plant", {})],
+    "med_view": [("bench", dict(w=2.0)), ("bench", dict(w=2.0)), ("bench", dict(w=2.0)), ("plant", {})],
+    "cdz_west": [("bench", dict(w=2.0))] * 4 + [("crate", {}), ("crate", {}), ("plant", {}), ("plant", {})],
+    "cdz_jn_n": [("crate", {}), ("bench", dict(w=1.6))],
+    "cdz_jn_s": [("bench", dict(w=1.6)), ("plant", {})],
+    "cdz_lr_hall": [("bench", dict(w=1.6)), ("crate", {})],
+    "cdz_hr": [("desk", dict(w=2.0, d=0.8, text="High Risk Security")), ("locker", {}), ("locker", {}), ("locker", {}), ("cabinet", {}),
+               ("barrier", dict(w=1.6)), ("crate", {})],
+    "cdz_airlock": [("locker", {}), ("locker", {})],
+    "cdz_classe": [("bench", dict(w=2.0)), ("bench", dict(w=2.0)), ("table", dict(w=1.6, d=0.8)), ("cabinet", {})],
+    "cdz_lr_entr": [("desk", dict(w=1.6, d=0.8, text="Low Risk Desk")), ("bench", dict(w=2.0)), ("bench", dict(w=2.0)), ("plant", {})],
+    "cdz_solitary1": [("bed", {})], "cdz_solitary2": [("bed", {})], "cdz_solitary3": [("bed", {})],
+    "lcz_jn": [("bench", dict(w=2.0)), ("bench", dict(w=2.0)), ("plant", {}), ("plant", {}), ("crate", {})],
+    "lcz_jn_s": [("crate", {}), ("plant", {})],
+    "lcz_loop": [("crate", {}), ("crate", {}), ("cabinet", {})],
+    "lcz_c": [("plant", {}), ("plant", {})],
+    "lcz_hub_se": [("bench", dict(w=2.0)), ("crate", {})],
+    "lcz_hub_sw": [("bench", dict(w=2.0)), ("crate", {})],
+    "hcz_tunnel_w": [("crate", {})] * 3 + [("cabinet", {}), ("cabinet", {}), ("shelf", {})],
+    "hcz_e": [("crate", {})] * 3 + [("cabinet", {}), ("locker", {}), ("shelf", {})],
+    "hcz_096_link": [("cabinet", {})],
+    "hcz_106_hall": [("cabinet", {})],
+    "hcz_096_prep": [("locker", {})] * 4 + [("crate", {})] * 3 + [("shelf", {}), ("shelf", {}), ("cabinet", {}), ("cabinet", {}),
+                     ("table", dict(w=2.4, d=1.0)), ("desk", dict(w=2.0, d=0.8, text="SCP-096 Prep."))],
+    "hcz_049_prep": [("table", dict(w=1.6, d=0.8)), ("cabinet", {}), ("cabinet", {}), ("shelf", {}), ("bed", {})],
+    "hcz_106_prep": [("locker", {}), ("locker", {}), ("crate", {}), ("crate", {}), ("crate", {}), ("cabinet", {}),
+                     ("table", dict(w=2.4, d=1.0)), ("shelf", {})],
+    "cdz_cbe": [("bench", dict(w=2.0)), ("bench", dict(w=2.0))],
+    "cdz_cdc_hall": [("bench", dict(w=2.0)), ("bench", dict(w=2.0))],
+    "cdz_mrc_exit": [("plant", {})],
+}
+_skipped = []
+for rid, things in FURNISH.items():
+    for type_, kw in things:
+        try:
+            place(type_, rid, **dict(kw))
+        except SystemExit:
+            _skipped.append(f"{type_} in {rid}")      # no room for it: leave it out
+if _skipped:
+    print("  furniture with no room for it:", ", ".join(_skipped))
 
 
 # a maintenance panel beside each lift door, on both floors
@@ -2795,6 +2853,110 @@ for role_, chains in JOBS.items():
         for k, (rid, title, verb, presses, shape) in enumerate(chain):
             place("job", rid, clear=0.6, item=role_, text=title, effect=verb, level=presses, shape=shape, scp=ids[k],
                   next=ids[k + 1] if k + 1 < len(chain) else "")
+
+# ------------------------------------------------------------------ keep every doorway clear
+# Nothing may stand in the 1.5 m in front of a door, arch or gate on either side (1 m for a cell's door). Anything that does slides along
+# the wall (or away from it) to the nearest free spot, taking what sits on it (items, guns, chairs) with it.
+DOOR_CLEAR = 1.5
+NOT_BLOCKING = ("sign", "status", "map", "credits", "plaque", "scpstatus", "paint", "windowwall", "role_spawn", "spawn",
+                "respawn", "classd_spawn", "pd_exit", "pd_arrive", "pd_escape", "mask_arrive", "living_arrive", "item", "gun",
+                "keycard", "mat", "platform", "railing", "gate", "lift", "mainlift", "liftcall", "stairs", "figure", "monolith")
+
+
+_AXIS = {}
+
+
+def _axis(o):
+    """The way an opening's wall runs: "z" for a wall at constant x (worked out before the checks set o["axis"])."""
+    if o["axis"]:
+        return o["axis"]
+    k = id(o)
+    if k not in _AXIS:
+        on_x = any((abs(r["x0"] - o["x"]) < EPS or abs(r["x1"] - o["x"]) < EPS) and r["z0"] - EPS <= o["z"] <= r["z1"] + EPS
+                   and r["y"] - 0.5 <= o["y"] <= r["y"] + r["h"] for r in rooms)
+        _AXIS[k] = "z" if on_x else "x"
+    return _AXIS[k]
+
+
+def _blocks(rect_, y, o):
+    if o["kind"] == "window" or not (o["y"] - 0.3 <= y <= o["y"] + 1.8):
+        return False
+    x0, z0, x1, z1 = rect_
+    hw = o["width"] / 2
+    c = 1.0 if o["kind"] in ("cell", "bars") else DOOR_CLEAR     # cells are tiny: a bed may sit a bit closer
+    if _axis(o) == "z":
+        return x0 < o["x"] + c and x1 > o["x"] - c and z0 < o["z"] + hw and z1 > o["z"] - hw
+    return z0 < o["z"] + c and z1 > o["z"] - c and x0 < o["x"] + hw and x1 > o["x"] - hw
+
+
+def _room_of(p):
+    return next((r for r in rooms if r["x0"] <= p["x"] <= r["x1"] and r["z0"] <= p["z"] <= r["z1"]
+                 and r["y"] - 0.1 <= p["y"] <= r["y"] + r["h"]), None)
+
+
+def blocked_doors(p):
+    if p["type"] in NOT_BLOCKING:
+        return []
+    rr = _prop_rect(p)
+    return [o for o in openings if _blocks(rr, p["y"], o)]
+
+
+def unblock(p):
+    r = _room_of(p)
+    if r is None:
+        return False
+    rr = _prop_rect(p)
+    riders = [q for q in props if q is not p and abs(q["y"] - p["y"]) < 1.2
+              and (q["type"] in ("item", "gun", "keycard") and rr[0] <= q["x"] <= rr[2] and rr[1] <= q["z"] <= rr[3]
+                   or q["type"] == "chair" and rr[0] - 0.8 <= q["x"] <= rr[2] + 0.8 and rr[1] - 0.8 <= q["z"] <= rr[3] + 0.8)]
+    o = blocked_doors(p)[0]
+    along = (0.0, 1.0) if _axis(o) == "z" else (1.0, 0.0)      # the door's wall runs this way
+    away = (1.0, 0.0) if _axis(o) == "z" else (0.0, 1.0)
+    steps = sorted({k * 0.25 for k in range(-32, 33)} - {0.0}, key=abs)
+    moves = [(0.0, 0.0)] + [(along[0] * t, along[1] * t) for t in steps] + [(away[0] * t, away[1] * t) for t in steps]
+    group = [p] + riders
+    others = [q for q in props if q not in group and q["type"] not in NOT_BLOCKING and abs(q["y"] - p["y"]) < 2.0]
+    if _try_moves(p, group, others, moves, r):
+        return True
+    if riders:
+        return False
+    rot0 = p["rot"]            # a small room (a cell): turn it round to fit along the other wall
+    p["rot"] = (rot0 + 90) % 360
+    if _try_moves(p, group, others, moves, r):
+        return True
+    p["rot"] = rot0
+    return False
+
+
+def _try_moves(p, group, others, moves, r):
+    for dx, dz in moves:
+        ok = True
+        for q in group:
+            if q["type"] in ("item", "gun", "keycard"):
+                continue
+            moved = dict(q, x=q["x"] + dx, z=q["z"] + dz)
+            a = _prop_rect(moved)
+            if a[0] < r["x0"] + WALL_IN or a[2] > r["x1"] - WALL_IN or a[1] < r["z0"] + WALL_IN or a[3] > r["z1"] - WALL_IN:
+                ok = False; break
+            if any(_blocks(a, q["y"], o2) for o2 in openings):
+                ok = False; break
+            for q2 in others:
+                b = _prop_rect(q2)
+                if a[0] < b[2] + 0.1 and a[2] > b[0] - 0.1 and a[1] < b[3] + 0.1 and a[3] > b[1] - 0.1:
+                    ok = False; break
+            if not ok:
+                break
+        if ok:
+            for q in group:
+                q["x"], q["z"] = round(q["x"] + dx, 3), round(q["z"] + dz, 3)
+            return True
+    return False
+
+
+for p in list(props):
+    if blocked_doors(p) and not unblock(p):
+        print(f"  (removed a {p['type']} that blocked a doorway at {p['x']},{p['z']})")
+        props.remove(p)
 
 # ------------------------------------------------------------------ wall-mounted props sit on the wall's surface
 
@@ -3042,6 +3204,10 @@ for i in range(len(nodes)):
     adj_start.append(len(adj_flat))
     adj_flat.extend(sorted(adj[i]))
 adj_start.append(len(adj_flat))
+
+for p in props:
+    for o in blocked_doors(p):
+        fail(f"a {p['type']} at {p['x']},{p['z']} blocks the {o['kind']} '{o['name']}'")
 
 # every department job is somewhere that role can get to with its clearance (Class-D: once the guards open the cells)
 for role_ in ROLE_KEYS:
