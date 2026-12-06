@@ -254,10 +254,14 @@ in the machine, and **Reset items** returns everything.
 **Breaches:** while random breaches are on, every 4–8 minutes one contained SCP breaches (the
 first one comes 2–4 minutes after the instance opens). Keter SCPs are three times as likely as
 Safe ones and Euclid SCPs twice as likely, with at most 3 out at once. A breach opens the cell
-doors, sounds the siren, pulses every ceiling light red and posts an announcement. Breached SCPs
+doors, sounds the siren (from ceiling speakers all through the site), pulses every ceiling light red and posts an announcement. Breached SCPs
 walk the halls and chase players. The dangerous ones force open doors in their way. The harmless
 ones (SCP-999, SCP-131, Josie the Half-Cat, Eric's Toy, the Young Girl, the Startling Statue, Builder
 Bear, Too Spooky) don't: they only get through doors someone has opened.
+
+Every sound in the world is spatialised through VRChat's spatial audio: it comes from where it happens
+and fades with distance (the siren from the nearest speaker, SCPs from where they are, your own death
+and damage sounds from right in front of you). The builder has no way to make a flat 2D sound.
 
 **Dying** sends you back to your role's spawn (Class-D: a cell; Medical: the infirmary).
 

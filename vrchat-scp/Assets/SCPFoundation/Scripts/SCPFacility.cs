@@ -24,7 +24,8 @@ public class SCPFacility : UdonSharpBehaviour
     public TextMeshPro[] boards;
     public Material lampMaterial;        // every ceiling light shares it: white normally, pulsing red in a breach
     public Color lampNormal = new Color(1f, 0.97f, 0.9f), lampAlarm = new Color(1f, 0.1f, 0.05f);
-    public AudioSource siren;
+    public AudioSource[] sirens;     // ceiling speakers through the site
+    private bool _sirenOn;
     public float minBreachMinutes = 4f, maxBreachMinutes = 8f;
     public int maxBreachedAtOnce = 3;
 
@@ -594,11 +595,18 @@ public class SCPFacility : UdonSharpBehaviour
                 lampMaterial.SetColor("_Color", lampNormal);
             }
         }
-        if (siren != null)
+        if (sirens != null)
         {
             bool want = _alarm && (player == null || !player.sirenMuted);
-            if (want && !siren.isPlaying) siren.Play();
-            else if (!want && siren.isPlaying) siren.Stop();
+            if (want != _sirenOn)
+            {
+                _sirenOn = want;
+                for (int i = 0; i < sirens.Length; i++)
+                {
+                    if (sirens[i] == null) continue;
+                    if (want) sirens[i].Play(); else sirens[i].Stop();
+                }
+            }
         }
 
         if (Time.time > _nextBoard)

@@ -353,7 +353,9 @@ public static class SCPWorldBuilder
         }
     }
 
-    static AudioSource Audio(GameObject go, string clip, float volume, float maxDist, bool loop = false, bool spatial = true)
+    /// <summary>Every sound in the world is spatialised: it comes from where it happens and fades with distance,
+    /// through VRChat's spatial audio (head-related, so you can tell which way it is). Don't add 2D sounds.</summary>
+    static AudioSource Audio(GameObject go, string clip, float volume, float maxDist, bool loop = false)
     {
         var a = go.AddComponent<AudioSource>();
         clips.TryGetValue(clip, out var c);
@@ -361,11 +363,19 @@ public static class SCPWorldBuilder
         a.volume = volume;
         a.loop = loop;
         a.playOnAwake = false;
-        a.spatialBlend = spatial ? 1f : 0f;
+        a.spatialBlend = 1f;
+        a.spatialize = true;
         a.rolloffMode = AudioRolloffMode.Linear;
-        a.minDistance = 1f;
+        a.minDistance = Mathf.Min(1f, maxDist * 0.5f);
         a.maxDistance = maxDist;
         a.dopplerLevel = 0f;
+        var sp = go.GetComponent<VRCSpatialAudioSource>() ?? go.AddComponent<VRCSpatialAudioSource>();
+        sp.EnableSpatialization = true;
+        sp.UseAudioSourceVolumeCurve = true;      // keep the linear fall-off and range set here
+        sp.Gain = 0f;                             // volumes are already balanced; no extra boost
+        sp.Near = a.minDistance;
+        sp.Far = maxDist;
+        sp.VolumetricRadius = 0f;
         return a;
     }
 
@@ -4286,13 +4296,41 @@ public static class SCPWorldBuilder
 
     // ------------------------------------------------------------------ systems
 
+    /// <summary>The breach siren plays from ceiling speakers spread through the site (about one every 18 m on
+    /// each floor), so you hear it from the nearest speaker, not inside your head.</summary>
+    static AudioSource[] BuildSirenSpeakers(Transform parent)
+    {
+        var picked = new List<Vector3>();
+        foreach (var r in L.rooms.OrderByDescending(r => (r.x1 - r.x0) * (r.z1 - r.z0)))
+        {
+            if (r.zone == "PD" || r.zone == "INTAKE" || r.zone == "D1499" || r.zone == "D002") continue;   // other dimensions
+            var c = new Vector3((r.x0 + r.x1) / 2f, r.y + r.h - 0.3f, (r.z0 + r.z1) / 2f);
+            bool near = false;
+            foreach (var q in picked)
+                if (Mathf.Abs(q.y - c.y) < 3f && new Vector2(q.x - c.x, q.z - c.z).magnitude < 18f) { near = true; break; }
+            if (!near) picked.Add(c);
+        }
+        var list = new List<AudioSource>();
+        var grille = Mat("SirenGrille", C(0.15f, 0.15f, 0.16f));
+        for (int i = 0; i < picked.Count; i++)
+        {
+            var sp = Child(parent, "Siren " + i);
+            sp.position = picked[i];
+            Box("Grille", sp, new Vector3(0, 0.27f, 0), new Vector3(0.3f, 0.04f, 0.3f), grille, false);
+            var a = Audio(sp.gameObject, "siren", 0.35f, 22f, true);
+            a.priority = 200;      // the SCPs' own sounds win if too many voices play at once
+            list.Add(a);
+        }
+        return list.ToArray();
+    }
+
     static void BuildSystems()
     {
         var sys = Child(root, "Systems");
         var fgo = Child(sys, "Facility").gameObject;
         facility = Add<SCPFacility>(fgo);
         facility.lampMaterial = lampMat;
-        facility.siren = Audio(fgo, "siren", 0.25f, 10f, true, false);
+        facility.sirens = BuildSirenSpeakers(Child(fgo.transform, "Siren Speakers"));
 
         nav = Add<SCPNav>(Child(sys, "Nav").gameObject);
         nav.roomX0 = L.rooms.Select(r => r.x0).ToArray();
@@ -4313,16 +4351,17 @@ public static class SCPWorldBuilder
         var pgo = Child(sys, "Local Player").gameObject;
         player = Add<SCPPlayer>(pgo);
         player.nav = nav;
-        player.deathSound = Audio(pgo, "death", 0.7f, 5f, false, false);
-        player.stingSound = Audio(pgo, "sting", 0.7f, 5f, false, false);
         var hud = Child(pgo.transform, "HUD");
         player.hud = hud;
+        // your own sounds come from right in front of your face (the HUD follows your head)
+        player.deathSound = Audio(hud.gameObject, "death", 0.7f, 5f);
+        player.stingSound = Audio(Child(hud, "Sting").gameObject, "sting", 0.7f, 5f);
         player.hudText = Text("Message", hud, Vector3.zero, new Vector2(0.55f, 0.22f), 0.16f, "", hudFontMat);
         player.hudStatus = Text("Status", hud, new Vector3(0, -0.14f, 0), new Vector2(0.55f, 0.05f), 0.12f, "", hudFontMat);
         player.hudTask = Text("Task", hud, new Vector3(0, -0.205f, 0), new Vector2(0.6f, 0.07f), 0.09f, "", hudFontMat);
         var dgo = Child(sys, "Duty").gameObject;
         duty = Add<SCPDuty>(dgo);
-        duty.doneSound = Audio(dgo, "beep", 0.5f, 5f, false, false);
+        duty.doneSound = Audio(Child(hud, "Task Beep").gameObject, "beep", 0.5f, 5f);
         foreach (var tx in new[] { player.hudText, player.hudStatus, player.hudTask })
         {
             tx.fontSizeMin = 0.01f;
