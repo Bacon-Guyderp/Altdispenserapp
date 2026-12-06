@@ -887,7 +887,8 @@ public class SCPEntity : UdonSharpBehaviour
             _nextThink = Time.time + 0.2f;
             Think();
         }
-        if (Time.time > _nextDoorCheck && kind != K106)
+        // only dangerous SCPs force doors open; the harmless ones (999, 131, Josie...) wait for someone to open them
+        if (Time.time > _nextDoorCheck && kind != K106 && IsHostile())
         {
             _nextDoorCheck = Time.time + 0.5f;
             if (facility != null) facility.OpenDoorsNear(transform.position, 2.2f);

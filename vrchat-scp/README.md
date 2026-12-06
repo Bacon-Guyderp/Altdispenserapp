@@ -250,7 +250,9 @@ in the machine, and **Reset items** returns everything.
 first one comes 2–4 minutes after the instance opens). Keter SCPs are three times as likely as
 Safe ones and Euclid SCPs twice as likely, with at most 3 out at once. A breach opens the cell
 doors, sounds the siren, pulses every ceiling light red and posts an announcement. Breached SCPs
-walk the halls, force open doors in their way and chase players.
+walk the halls and chase players. The dangerous ones force open doors in their way. The harmless
+ones (SCP-999, SCP-131, Josie the Half-Cat, Eric's Toy, the Young Girl, the Startling Statue, Builder
+Bear, Too Spooky) don't: they only get through doors someone has opened.
 
 **Dying** sends you back to your role's spawn (Class-D: a cell; Medical: the infirmary).
 
