@@ -20,6 +20,8 @@ using VRC.SDK3.Video.Components.Base;
 ///   FORGET     SCP-055: you forget why you came in, drop what you hold and find yourself outside
 ///   FEED       SCP-895: watch the camera feed twice and it kills you (and it ruins SCP-978's photos)
 ///   DISPLAY    SCP-005, 978, 662, 714: a pedestal; the SCP itself is the item you pick up from it
+///   GRAVITY    SCP-123: a contained black hole. It pulls you in within 3 m, doubles your weight close up, and
+///              swallows anything held near it (or put in on purpose: it's proposed as a disposal unit)
 ///   COOKOUT    SCP-106-J: say hello (or hang around) and he pulls you into the cookout dimension and feeds you
 ///   ORBIT      SCP-1960-J: a stone sphere circling its cell; it pulls you in, and touching it suffocates you
 ///   FORK       SCP-014-J: viewing needs a request filed in advance, then quarantine; tampering gets you terminated
@@ -31,7 +33,8 @@ using VRC.SDK3.Video.Components.Base;
 public class SCPObject : UdonSharpBehaviour
 {
     public const int DISPENSER = 1, COMPEL = 2, HEAL = 3, TRACKER = 4, AI = 5, TV = 6, POD = 7, FORGET = 8, FEED = 9, DISPLAY = 10, READ = 11, CHAIR = 12, RESET = 13, REWRITE = 14, CALM = 15,
-                     COOKOUT = 16, ORBIT = 17, FORK = 18, BOTTLE = 19;     // the joke wing
+                     COOKOUT = 16, ORBIT = 17, FORK = 18, BOTTLE = 19,     // the joke wing
+                     GRAVITY = 20;
 
     public SCPFacility facility;
     public string scpId = "";
@@ -149,6 +152,9 @@ public class SCPObject : UdonSharpBehaviour
                 return;
             case ORBIT: p.ShowFor(Head() + Line() + "\n<size=70%>Observe from a distance. Contact is fatal without a full environmental suit.</size>", 6f); return;
             case FORK: ViewFork(p); return;
+            case GRAVITY:
+                if (!Swallow(p, true)) p.ShowFor(Head() + Line() + "\n<size=70%>Hold something and press again to put it through the gaps.</size>", 6f);
+                return;
             case BOTTLE: Experiment(p); return;
             case CHAIR:
                 p.HealHp();
@@ -426,7 +432,29 @@ public class SCPObject : UdonSharpBehaviour
             p.ShowFor("<color=#b0b0b0>It's completely silent. You can't hear a thing. The sphere is pulling you toward it.</color>", 2f);
         }
     }
-    private float _nextSilence;
+    private float _nextSilence, _nextPull;
+
+    /// <summary>SCP-123 takes whatever you're holding: it accelerates through the gaps into the centre and is gone.</summary>
+    private bool Swallow(SCPPlayer p, bool onPurpose)
+    {
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        bool any = false;
+        for (int h = 0; h < 2; h++)
+        {
+            VRC_Pickup pk = lp.GetPickupInHand(h == 0 ? VRC_Pickup.PickupHand.Left : VRC_Pickup.PickupHand.Right);
+            if (pk == null) continue;
+            any = true;
+            pk.Drop();
+            Networking.SetOwner(lp, pk.gameObject);
+            VRCObjectSync sync = (VRCObjectSync)pk.GetComponent(typeof(VRCObjectSync));
+            if (sync != null) sync.Respawn();      // gone from here (it turns back up where it was first found)
+        }
+        if (!any) return false;
+        if (sound != null) sound.Play();
+        p.ShowFor(Head() + (onPurpose ? "You push it through a gap. It accelerates into the centre and vanishes. Disposed of."
+                                      : "<color=#ff9040>It's ripped out of your hands, whips through a gap and vanishes into the centre.</color>\n<size=70%>Nothing dangling near SCP-123.</size>"), 5f);
+        return true;
+    }
 
     public override void OnVideoEnd()
     {
@@ -519,6 +547,28 @@ public class SCPObject : UdonSharpBehaviour
                 p.ShowFor("<color=#ff6060>" + (scpId == "140" ? "You feel compelled to write in it, in your own blood..." : "You feel compelled to finish the composition...") + "</color>\n<b>" + Mathf.CeilToInt(6f - _compel) + "</b>  <size=70%>Walk away!</size>", 1f);
             }
             else _compel = 0f;
+        }
+        else if (mode == GRAVITY && hazard != null)
+        {
+            Vector3 d = hazard.position - (me + Vector3.up * 1.0f);
+            if (Mathf.Abs(d.y) < 3f)
+            {
+                float dist = d.magnitude;
+                if (dist < hazardRange)
+                {
+                    // the pull: gentle at 3 m, and close up your weight doubles
+                    Vector3 dir = d / Mathf.Max(dist, 0.01f);
+                    dir.y = 0f;
+                    lp.SetVelocity(lp.GetVelocity() + dir * 1.2f * (1f - dist / hazardRange));
+                    if (dist < 1.6f) p.StartEffect("slow", 0.6f);
+                    if (dist < 1.1f) Swallow(p, false);
+                    else if (Time.time > _nextPull)
+                    {
+                        _nextPull = Time.time + 5f;
+                        p.ShowFor("<color=#b0b0c0>You feel a pull toward the sphere. " + (dist < 1.6f ? "You feel twice as heavy." : "Loose things around you tug toward it.") + "</color>", 2f);
+                    }
+                }
+            }
         }
         else if (mode == COOKOUT)
         {

@@ -940,6 +940,7 @@ for sid in ("999", "131"):
 
 # LCZ: the plan's named chambers hold these wing SCPs
 wing_cell("012", "LCZ", -16, 25, -6, 35, S, 3.6)           # SCP-151 on the plan
+wing_cell("123", "LCZ", -6, 25, 6, 36, S, 5.4)             # a room at least 5 x 5 x 5 m, as its procedures ask
 wing_cell("978", "LCZ", 16, 10, 26, 20, N, 3.6)            # SCP-963
 wing_cell("1162", "LCZ", 26, 10, 36, 20, N, 3.6)           # SCP-1182
 wing_cell("426", "LCZ", 14, 31, 26, 41, W, 3.6)            # SCP-427
@@ -1534,6 +1535,20 @@ NEW_SCPS += [
      "bring it down. Once it's down or dormant, press <b>Escort</b>."),
 ]
 
+# ---- LCZ north corridor
+NEW_SCPS += [
+    ("123", "Euclid", "Contained Black Hole", dict(kind=KOBJ, press="Insert an object", lines=[
+        "A grey geodesic sphere, 65 cm across, strapped to a table. Through the gaps you can see a pinprick of perfect black at its centre.",
+        "You lean closer. Your sleeves tug toward it. Everything here feels a little heavier.",
+        "Light bends around the centre. The far wall looks warped through the gaps.",
+        "A note on the table: NO HOOKS. NO STRAPS, LACES OR DANGLING CLOTHING. TIE BACK LONG HAIR."]),
+     "A hollow geodesic sphere of 60 grey panels holding a black sphere about a millimetre wide: a black hole of around 10^29 kg, "
+     "its gravity damped by the shell. Within 3 m you feel the pull; at its surface your weight doubles. Anything put through the gaps "
+     "accelerates into the centre and vanishes.",
+     "Level 2 to enter. Nothing dangling near it: get within a metre holding something and it's pulled out of your hands and swallowed. "
+     "Press <b>Insert an object</b> while holding something to dispose of it (proposed as a disposal unit, Addendum 123a)."),
+]
+
 # ---- the Joke Containment Wing (joke articles from scp-wiki.wikidot.com/joke-scps; their own object classes)
 NEW_SCPS += [
     ("682-J", "KETUR", "SUPER BESTEST LIZERD EVER", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while it's tiny)",
@@ -1621,6 +1636,14 @@ NEW_SCPS += [
      "Keep the bottle corked. Never shoot it: that's an XK-Tweetle-Beetle-Battle-Breaching-Bottle Situation, and the "
      "beetles wreck everything nearby until MTF Epsilon-11 \"Nine-Tailed Fox in Socks\" sweeps them up."),
 ]
+# SCP-123: a sturdy table, the geodesic sphere strapped on top (dark gaps between its panels), chains to the table legs
+MODELS["123"] = [B((0, 0.75, 0), (1.4, 0.08, 1.0), "#4a4c50"), *[B((dx, 0.36, dz), (0.08, 0.72, 0.08), "#3a3c40") for dx in (-0.62, 0.62) for dz in (-0.42, 0.42)],
+                 Sp((0, 1.13, 0), (0.65, 0.65, 0.65), "#8c8f94"),
+                 *[B((0.33 * math.cos(math.radians(a)) * math.cos(math.radians(e)), 1.13 + 0.33 * math.sin(math.radians(e)),
+                      0.33 * math.sin(math.radians(a)) * math.cos(math.radians(e))), (0.06, 0.06, 0.06), "#050505", m=1, rot=(e, -a, 0))
+                   for a in range(0, 360, 45) for e in (-30, 0, 30)],
+                 B((0, 1.13, 0), (0.05, 0.68, 0.68), "#5a4a30"), B((0, 1.13, 0), (0.68, 0.68, 0.05), "#5a4a30"),       # the straps
+                 Cy((0.5, 0.95, 0), (0.02, 0.25, 0.02), "#9a9da3", rot=(0, 0, 50)), Cy((-0.5, 0.95, 0), (0.02, 0.25, 0.02), "#9a9da3", rot=(0, 0, -50))]
 MODELS["682-J"] = [Cp((0, 0.55, 0), (0.7, 1.1, 0.6), "#5c8a3a", rot=(90, 0, 0)), Sp((0, 0.75, 1.0), (0.55, 0.45, 0.7), "#6a9a44"),
                    B((0, 0.6, 1.25), (0.42, 0.06, 0.3), "#f4f4f0"), Cp((0, 0.4, -1.0), (0.25, 0.7, 0.25), "#5c8a3a", rot=(70, 0, 0))] \
                   + [Cp((dx, 0.25, dz), (0.16, 0.28, 0.16), "#4e7a30") for dx in (-0.3, 0.3) for dz in (-0.45, 0.45)] \
@@ -1795,7 +1818,7 @@ MODELS["3000"] = [B((0, 0.5, 0), (3.0, 1.0, 1.6), "#20303a"), B((0, 1.6, 0), (3.
 # ------------------------------------------------------------------ what each in-cell SCP actually does
 # omode: 1 dispenser, 2 compel, 3 heal, 4 tracker, 5 AI, 6 TV, 7 pod, 8 forget, 9 camera feed, 10 display (the SCP is an item)
 OM = dict(dispenser=1, compel=2, heal=3, tracker=4, ai=5, tv=6, pod=7, forget=8, feed=9, display=10, read=11, chair=12,
-          reset=13, rewrite=14, calm=15, cookout=16, orbit=17, fork=18, bottle=19)
+          reset=13, rewrite=14, calm=15, cookout=16, orbit=17, fork=18, bottle=19, gravity=20)
 
 
 def stock(item, label="", effect="", shape="", color="", tag="", level=0, type_="item"):
@@ -1932,6 +1955,7 @@ OBJ_FUNC = {
     "122": dict(omode="calm"),
     "3000": dict(omode="heal"),
     "1609": dict(omode="chair", press="Sit down"),
+    "123": dict(omode="gravity", hazard=(0, 1.13, 0), hrange=3.0),
     # the joke wing
     "106-J": dict(omode="cookout", hrange=2.6),
     "1960-J": dict(omode="orbit"),
