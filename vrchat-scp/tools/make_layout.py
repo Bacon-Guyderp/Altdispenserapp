@@ -651,6 +651,9 @@ LCZ_093 = stairwell("lcz_093_stairs", "SCP-093 Stairs", LZ, -24, 54, -10, 58, E)
 link("lcz_ml", "lcz_ne", "arch", width=4)
 link("lcz_ml", "lcz_se", "arch", width=4)
 link("lcz_ml", "lcz_wing", "arch", width=3.6)
+# the Joke Containment Wing: west of the Main Elevator Hall, past the lift shaft
+room("lcz_joke", "Joke Containment Wing", LZ, -116, 20, -53.5, 24, h=4.4)
+link("lcz_ml", "lcz_joke", "door", width=2.4, level=1, name="Joke Containment Wing")
 link("lcz_ne", "lcz_storage", "door", width=2.0, level=1, name="LCZ Storage")
 link("lcz_se", "lcz_storage", "door", width=2.0, level=1, name="LCZ Storage")
 link("lcz_ne", "lcz_armory", "door", level=3, name="LCZ Armoury")
@@ -951,6 +954,12 @@ for k in range(10):
     wing_cell(_lw[2 * k], "LCZ", -63, -90 + 9 * k, -53, -81 + 9 * k, E, 3.6)
     wing_cell(_lw[2 * k + 1], "LCZ", -49, -90 + 9 * k, -39, -81 + 9 * k, W, 3.6)
 wing_cell(_lw[20], "LCZ", -56, -100, -46, -90, N, 3.6, door_at=-51.0)
+# the Joke Containment Wing (scp-wiki.wikidot.com/joke-scps): six cells on the north side, five on the south
+JOKE_WING = ["682-J", "173-J", "106-J", "049-J", "NUMBERONEDOGGO-J", "1960-J", "018-J", "014-J", "123-J", "007-J", "543-J"]
+for k in range(6):
+    wing_cell(JOKE_WING[k], "LCZ", -71 - 9 * k, 24, -62 - 9 * k, 33, S, 3.6)
+for k in range(5):
+    wing_cell(JOKE_WING[6 + k], "LCZ", -71 - 9 * k, 11, -62 - 9 * k, 20, N, 3.6)
 
 # HCZ
 BASE = FLOOR_Y["HCZ"]
@@ -1522,6 +1531,127 @@ NEW_SCPS += [
      "bring it down. Once it's down or dormant, press <b>Escort</b>."),
 ]
 
+# ---- the Joke Containment Wing (joke articles from scp-wiki.wikidot.com/joke-scps; their own object classes)
+NEW_SCPS += [
+    ("682-J", "KETUR", "SUPER BESTEST LIZERD EVER", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        hp=6, chase=2.8, wander=1.3, sense=14, voice="growl",
+        touch="The lizard chomps your arm, lets go and announces it is the bestest lizerd ever."),
+     "A big lizard with big teeth, written up in crayon. It says it can turn into anything, eat anything, and never die.",
+     "Its bites hurt (it's still 682). Wear it down (6 hits), then press <b>Escort</b> while it is subdued."),
+    ("173-J", "Euclid", "The Original \"The Sculpture\"", dict(kind=KGEN, ai="statue", recon="restrain", press="Pat it (keep watching)",
+        chase=3.0, wander=1.0, sense=12, voice="scrape",
+        touch="The sculpture grabs your head and tries to steer you to the window. It wants to go outside and play."),
+     "A concrete-and-rebar sculpture with a cat face spray-painted on. It only moves when nobody is looking, and it just wants to play.",
+     "Keep looking at it, pat it and tell it to run along: press <b>Pat it</b> 3 times while someone watches it."),
+    ("049-J", "euclid", "The Plague Fellow", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
+        hp=4, chase=2.2, wander=1.1, sense=12, voice="laugh",
+        touch="The Plague Fellow whacks you with a shoe. \"You are cured.\" You are not."),
+     "A plague doctor in robes made of moss and smaller plague doctor masks. He insists he is the cure. He cures nothing.",
+     "Don't let him treat you: his medicine is a shoe. 4 hits, then press <b>Escort</b> while he is down."),
+    ("NUMBERONEDOGGO-J", "Safe", "The Goodest of Good Boys", dict(kind=KGEN, ai="friend", recon="follow", press="Pet him",
+        chase=2.6, wander=1.3, sense=9, voice="sting",
+        touch="Indigo the husky leans on your legs and looks into your soul with one brown eye and one blue. Good boy.",
+        follow="Indigo wags and trots after you. Walk him back to his unit."),
+     "Indigo, an 18-month-old Siberian Husky with one brown eye and one blue. Dr. Holland proposed him for SCP-001 36 times.",
+     "Harmless and very good. He wanders out looking for pats. Press <b>Pet him</b>: he follows you home."),
+    ("106-J", "Keter-Coquam", "The Barbecue Man", dict(kind=KOBJ, press="Say hello", lines=[
+        "An old man basted in a thick marinade looks up from his armchair. \"Hungry?\"",
+        "He hands you a burger on a paper plate and asks how your life is going. Really going.",
+        "Smoke from the grill drifts out of a door that wasn't there. Through it: a suburban lawn and folding chairs.",
+        "The sauce gets on your sleeve. It leaves grill marks that won't wash out.",
+        "Classic rock plays from somewhere. He turns it up and flips another patty."]),
+     "An elderly man who looks basted in marinade, watching TV in an armchair. He drags guests into his cookout dimension and feeds them for days.",
+     "Does not breach. Keep your distance unless you have a few days free. Don't accept the burger."),
+    ("1960-J", "Keter", "Stone Sphere", dict(kind=KOBJ, press="Observe the sphere", lines=[
+        "A dim white stone ball hangs in the air, turning slowly in a circle. Nothing holds it up.",
+        "It goes grey as you look at it. The room goes very quiet.",
+        "The readout says freezing. Then scorching. There's no heat source.",
+        "A probe drifts close, sends three blurry photos, and is never heard from again.",
+        "Research has classified it as an apocalyptic risk. It looks like a rock. It is a rock."]),
+     "A white basalt sphere floating in a circle with no visible support. The Foundation treats this ordinary-looking rock as an end-of-the-world threat.",
+     "Does not breach. Observe from the window. Do not touch the rock."),
+    ("018-J", "Safe", "Normal Trench Coat Worn By An Adult", dict(kind=KOBJ, press="Look at the coat", lines=[
+        "A very long brown trench coat hangs in the locker. It's about three metres tall.",
+        "There's a giggle from somewhere inside the coat.",
+        "Two small hands poke out of one sleeve, then quickly pull back in.",
+        "A sign on the locker: DO NOT SERVE ALCOHOL TO THE COAT.",
+        "Everyone who walks past sees one perfectly normal tall adult."]),
+     "A brown trench coat. When two or more children wear it together, everyone sees one perfectly normal adult.",
+     "Does not breach. Keep it in its locker. Do not give it access to secure areas or alcohol because it looks grown up."),
+    ("014-J", "Keter", "A Fork", dict(kind=KOBJ, press="Look at the fork", lines=[
+        "An antique dinner fork from the 1890s. One tine is bent. There are brown stains.",
+        "It gives off an air of tremendous importance. People whisper near it.",
+        "Viewing requests must be filed three weeks in advance. You did not file one.",
+        "A notice reminds you that you're now in 48-hour quarantine. Wash your hands.",
+        "A memo from Agent Spoon asks for it to be decommissioned. DENIED - O5 Council."]),
+     "An antique dinner fork with a bent tine and brown stains. It is Very Important.",
+     "Keter. Book viewings three weeks ahead. Anyone who touches it is quarantined for 48 hours. Wash your hands."),
+    ("123-J", "Safe", "Amazing Butter-like Substance!", dict(kind=KOBJ, press="Try some", lines=[
+        "You spread some on a cracker. It tastes exactly like butter.",
+        "You become certain this was the healthy choice. Your cholesterol feels great.",
+        "The label says it's not butter. You can't believe it.",
+        "Someone from Research insists you try some too. And your coworkers. Everyone, really."]),
+     "A plastic tub of edible oil spread labelled \"I Can't Believe It's Not Butter\". It tastes like butter and convinces you it's good for you.",
+     "Does not breach. Kept in the staff fridge. Side effects: shock, paranoia, a healthier lifestyle."),
+    ("007-J", "Euclid", "Unidentified Muffin Creature", dict(kind=KOBJ, press="Look at the plate", lines=[
+        "There's an empty plate on the desk. A few blueberry crumbs. The muffin is gone.",
+        "Its whereabouts are unknown. The officer on duty has crumbs on his face. He says it walked off.",
+        "The cafeteria is under armed guard in case the other pastries wake up.",
+        "A three-day quarantine form for muffin-related exposure is waiting on your desk."]),
+     "A sentient blueberry muffin that vanished from a desk. An officer with crumbs on his face says it walked off.",
+     "Whereabouts unknown. Do not engage it. The cafeteria is under armed guard."),
+    ("543-J", "Grinchlike Constantinople", "Tweetle Beetles", dict(kind=KOBJ, press="Look at the bottle", lines=[
+        "Tweetle beetles in a bottle, battling in a bottle. The bottle is corked.",
+        "When two of them touch, the whole crowd splits into teams and the battle starts again.",
+        "Somebody tried a puddle and some paddles. It made the battle worse.",
+        "Behind the glass, a poodle eats noodles with a bottle on its back. Nobody knows why."]),
+     "Beetles that split into two teams and fight the moment they touch, in rhyme. They are kept battling in a bottle.",
+     "Does not breach. Keep them corked in their bottle. Never add a puddle, paddles, a poodle or noodles."),
+]
+MODELS["682-J"] = [Cp((0, 0.55, 0), (0.7, 1.1, 0.6), "#5c8a3a", rot=(90, 0, 0)), Sp((0, 0.75, 1.0), (0.55, 0.45, 0.7), "#6a9a44"),
+                   B((0, 0.6, 1.25), (0.42, 0.06, 0.3), "#f4f4f0"), Cp((0, 0.4, -1.0), (0.25, 0.7, 0.25), "#5c8a3a", rot=(70, 0, 0))] \
+                  + [Cp((dx, 0.25, dz), (0.16, 0.28, 0.16), "#4e7a30") for dx in (-0.3, 0.3) for dz in (-0.45, 0.45)] \
+                  + EYES(0.98, 1.2, col="#ffe040", dx=0.16, size=0.12)
+MODELS["173-J"] = [Cp((0, 0.95, 0), (0.55, 0.95, 0.45), "#b0aaa0"), Sp((0, 1.85, 0), (0.5, 0.5, 0.46), "#c0bab0"),
+                   B((-0.15, 1.95, 0.22), (0.08, 0.12, 0.02), "#2a6ad0"), B((0.15, 1.95, 0.22), (0.08, 0.12, 0.02), "#2a6ad0"),
+                   B((0, 1.82, 0.24), (0.06, 0.05, 0.02), "#e050a0"), B((-0.12, 1.75, 0.23), (0.14, 0.015, 0.01), "#202020", rot=(0, 0, 15)),
+                   B((0.12, 1.75, 0.23), (0.14, 0.015, 0.01), "#202020", rot=(0, 0, -15)),
+                   Cy((0, 2.18, 0), (0.85, 0.03, 0.85), "#d8a030"), Cy((0, 2.3, 0), (0.3, 0.16, 0.3), "#d8a030"),     # the sombrero
+                   Cy((0.2, 0.05, 0.1), (0.04, 0.9, 0.04), "#7a4a2a", rot=(0, 0, 80))]                                # rebar
+MODELS["049-J"] = humanoid("#e8e0c0", "#4a5a2e", 0.95, [B((0, 1.92, 0.3), (0.08, 0.08, 0.4), "#d8d0b0"),
+                                                         Sp((0.25, 1.5, 0.15), (0.12, 0.14, 0.12), "#3a4a22"),
+                                                         B((0.38, 1.05, 0.25), (0.12, 0.08, 0.26), "#6a3a1a")])   # a shoe
+MODELS["NUMBERONEDOGGO-J"] = [Cp((0, 0.45, 0), (0.3, 0.55, 0.3), "#8a8e96", rot=(90, 0, 0)), Sp((0, 0.62, 0.42), (0.28, 0.27, 0.3), "#9aa0a8"),
+                              B((0, 0.56, 0.6), (0.12, 0.1, 0.16), "#f0f0f0"), Sp((0, 0.58, 0.69), (0.05, 0.04, 0.04), "#101010"),
+                              B((-0.09, 0.8, 0.4), (0.06, 0.12, 0.04), "#6a6e76", rot=(0, 0, 10)), B((0.09, 0.8, 0.4), (0.06, 0.12, 0.04), "#6a6e76", rot=(0, 0, -10)),
+                              Sp((-0.07, 0.66, 0.56), (0.04, 0.04, 0.02), "#6a3a10", m=1), Sp((0.07, 0.66, 0.56), (0.04, 0.04, 0.02), "#40a0ff", m=1),
+                              Cp((0, 0.62, -0.4), (0.07, 0.2, 0.07), "#9aa0a8", rot=(-40, 0, 0))] \
+                             + [Cp((dx, 0.18, dz), (0.08, 0.2, 0.08), "#d8d8d8") for dx in (-0.1, 0.1) for dz in (-0.25, 0.25)]
+MODELS["106-J"] = [B((0, 0.25, -0.1), (1.0, 0.5, 0.9), "#7a3a2a"), B((0, 0.75, -0.5), (1.0, 0.9, 0.2), "#7a3a2a"),
+                   B((-0.55, 0.45, -0.1), (0.15, 0.5, 0.9), "#6a3020"), B((0.55, 0.45, -0.1), (0.15, 0.5, 0.9), "#6a3020"),
+                   Cp((0, 0.9, -0.15), (0.38, 0.4, 0.28), "#8a4a1c"), Sp((0, 1.4, -0.12), (0.26, 0.3, 0.26), "#9a5424"),
+                   Cp((-0.15, 0.55, 0.25), (0.13, 0.35, 0.13), "#8a4a1c", rot=(90, 0, 0)), Cp((0.15, 0.55, 0.25), (0.13, 0.35, 0.13), "#8a4a1c", rot=(90, 0, 0)),
+                   B((0, 0.45, 1.6), (0.9, 0.9, 0.6), "#2a2a2c"), B((0, 1.2, 1.4), (1.2, 0.7, 0.08), "#101418"),          # TV
+                   B((0, 1.2, 1.35), (1.1, 0.6, 0.01), "#3a6ab0", m=1)]
+MODELS["1960-J"] = pedestal(0.3, 1.2, "#3a3c40") + [Sp((0, 1.6, 0), (1.0, 1.0, 1.0), "#e4e2dc")]
+MODELS["018-J"] = [B((0, 1.6, -0.3), (1.0, 3.2, 0.1), "#5a5d63"), Cp((0, 1.7, 0), (0.6, 1.5, 0.45), "#8a6a40"),
+                   Sp((0, 3.0, 0), (0.25, 0.25, 0.25), "#e0b090"), Cy((0, 3.15, 0), (0.4, 0.03, 0.4), "#3a2a1a"),
+                   Cy((0, 3.25, 0), (0.22, 0.12, 0.22), "#3a2a1a"), Sp((0.32, 1.8, 0.2), (0.08, 0.08, 0.08), "#e0b090"),
+                   Cp((-0.12, 0.3, 0), (0.1, 0.25, 0.1), "#303030"), Cp((0.12, 0.3, 0), (0.1, 0.25, 0.1), "#303030"),
+                   Cp((0.0, 0.3, 0.08), (0.1, 0.22, 0.1), "#4a3020")]
+MODELS["014-J"] = pedestal() + [B((0, 0.95, 0), (0.5, 0.02, 0.35), "#2a2a2e"), B((0, 1.05, 0), (0.5, 0.18, 0.35), "#a8c8e0", m=1),
+                                B((0, 0.975, -0.05), (0.03, 0.01, 0.2), "#c8c8cc"), B((0, 0.975, 0.08), (0.06, 0.01, 0.06), "#c8c8cc"),
+                                B((0.04, 0.975, 0.13), (0.008, 0.01, 0.05), "#c8c8cc", rot=(0, 25, 0))]
+MODELS["123-J"] = pedestal() + [Cy((0, 0.96, 0), (0.22, 0.06, 0.22), "#f0d040"), Cy((0, 1.0, 0), (0.23, 0.01, 0.23), "#e8e0c0")]
+MODELS["007-J"] = [B((0, 0.38, 0), (1.2, 0.05, 0.7), "#6a4a2a"), B((-0.55, 0.18, -0.3), (0.05, 0.36, 0.05), "#5a3a1a"),
+                   B((0.55, 0.18, -0.3), (0.05, 0.36, 0.05), "#5a3a1a"), B((-0.55, 0.18, 0.3), (0.05, 0.36, 0.05), "#5a3a1a"),
+                   B((0.55, 0.18, 0.3), (0.05, 0.36, 0.05), "#5a3a1a"), Cy((0, 0.415, 0), (0.24, 0.01, 0.24), "#f4f4f4"),
+                   Sp((0.04, 0.425, 0.03), (0.02, 0.01, 0.02), "#c09050"), Sp((-0.05, 0.425, -0.02), (0.015, 0.01, 0.015), "#3a3a80")]
+MODELS["543-J"] = pedestal() + [Cy((0, 1.1, 0), (0.22, 0.2, 0.22), "#a8d0b8", m=1), Cy((0, 1.36, 0), (0.08, 0.06, 0.08), "#a8d0b8", m=1),
+                                Cy((0, 1.44, 0), (0.07, 0.04, 0.07), "#9a6a3a")] \
+                               + [Sp((dx, 0.97, dz), (0.04, 0.03, 0.05), c) for dx, dz, c in
+                                  ((-0.05, 0.02, "#2a2a6a"), (0.04, -0.03, "#6a2a2a"), (0.0, 0.05, "#2a2a6a"), (0.06, 0.04, "#6a2a2a"))]
+
 MODELS["008"] = humanoid("#8a9a6a", "#4a5244", 0.95, EYES(1.98 * 0.95, 0.27, col="#d8e0a0", dx=0.08, size=0.05))
 MODELS["610"] = [Sp((0, 0.6, 0), (1.2, 1.0, 1.0), "#8a3a3a"), Sp((0.3, 1.1, 0.1), (0.7, 0.7, 0.6), "#a04848"),
                  Sp((-0.35, 0.9, -0.2), (0.6, 0.6, 0.6), "#7a2e30"), Cp((0.5, 0.3, 0.4), (0.15, 0.35, 0.15), "#a04848", rot=(30, 0, -30))]
@@ -1710,6 +1840,11 @@ CANON = {
                  _followText="SCP-1048 waves and toddles after you. Walk it back to its cell."),
     # travels almost instantly between places
     "4666": dict(_behind=True),
+    # Indigo the husky wanders the site looking for pats
+    "NUMBERONEDOGGO-J": dict(freeRoam=True, touchHeals=True),
+    # the joke ones still bite: a lizard nibble and a medicinal shoe
+    "682-J": dict(touchDamage=15),
+    "049-J": dict(touchDamage=5),
 }
 CANON_PROC = {
     "053": "She is harmless. <b>Never hurt her</b>: anyone who does dies seconds later, and she heals at once. Press <b>Hold her hand</b> and walk her back to her room.",
@@ -1824,7 +1959,7 @@ MODELS["294"] = MODELS["294"][:-1]       # the cup comes out of the machine for 
 # ------------------------------------------------------------------ the wing SCPs: one chamber each (cell, observation room, doors, window)
 FACE_YAW = {"S": 180, "N": 0, "E": 90, "W": -90}      # an SCP faces its cell door
 SIDE = {S: "S", N: "N", E: "E", W: "W"}
-WING_LEVEL = {("LCZ", "Safe"): 1, ("LCZ", "Euclid"): 2, ("LCZ", "Keter"): 3,
+WING_LEVEL = {("LCZ", "Safe"): 1, ("LCZ", "Joke"): 1, ("LCZ", "Euclid"): 2, ("LCZ", "Keter"): 3,
               ("HCZ", "Safe"): 3, ("HCZ", "Euclid"): 3, ("HCZ", "Keter"): 4,
               ("SHCZ", "Keter"): 4, ("UHCZ", "Apollyon"): 5, ("UHCZ", "Thaumiel"): 5}
 
@@ -1853,7 +1988,7 @@ for sid, cid, side_, x0, z0, x1, z1, zone, y_abs, door_at in wing_cells:
     cr["name"] = f"SCP-{sid} Containment Cell"
     cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
     s = dict(id=sid, kind=beh["kind"], cls=cls, title=title, room=cid, x=cx, z=cz, yaw=FACE_YAW[side],
-             breach=beh["kind"] == KGEN, desc=desc, proc=proc, url=WIKI + "scp-" + sid,
+             breach=beh["kind"] == KGEN, desc=desc, proc=proc, url=WIKI + "scp-" + sid.lower(),
              model=MODELS[sid], press=beh.get("press", ""), lines=beh.get("lines", []), mode=beh.get("mode", 0),
              ai=AI.get(beh.get("ai", "hunt")), recon=RECON.get(beh.get("recon", "subdue")),
              lethal=beh.get("lethal", False), infects=beh.get("infects", False), behind=beh.get("behind", False), regen=beh.get("regen", False), hp=beh.get("hp", 1),
@@ -1883,7 +2018,7 @@ for sid, cid, side_, x0, z0, x1, z1, zone, y_abs, door_at in wing_cells:
     length = (x1 - x0) if side in "NS" else (z1 - z0)
     wall = {"S": z0, "N": z1, "E": x1, "W": x0}[side]                # between the observation room and the cell
     start = x0 if side in "NS" else z0
-    lvl = 4 if sid == "005" else WING_LEVEL[(zone, cls)]       # the key that opens everything is kept safe
+    lvl = 4 if sid == "005" else WING_LEVEL[(zone, "Joke" if sid.endswith("-J") else cls)]       # the key that opens everything is kept safe
     door_u = start + 1.5 if door_at is None else door_at
     win_u = start + length - 1.8 if length < 9.5 else start + length - 2.2
     win_w = 2.4 if length < 9.5 else 3.0
@@ -2229,6 +2364,7 @@ BASE = FLOOR_Y["LCZ"]
 P("barrier", "lcz_ml", 0.75, 0.25, E, w=1.6)
 P("barrier", "lcz_ml", 0.75, 0.75, E, w=1.6)
 wall_prop("sign", "lcz_ml", E, u=22.5, w=4.6, h=0.5, y=3.4, text="<b>LIGHT CONTAINMENT ZONE</b>")
+wall_prop("sign", "lcz_joke", W, w=3.4, h=0.5, y=2.9, text="<b>JOKE CONTAINMENT WING</b>")
 wall_prop("sign", "lcz_wing", S, w=3.4, h=0.45, y=3.2, text="LCZ CONTAINMENT WING")
 prop("sign", -51.0, 0.25, S, w=3.6, h=0.45, ya=FLOOR_Y["LCZ"] + 3.3, text="<b>LCZ CONTAINMENT WING</b>  <size=70%>Safe / Euclid</size>")
 for fx in (0.2, 0.8):
@@ -3338,7 +3474,7 @@ def draw_panel(title, zones, level, scale, labels=True):
             continue
         x, y = Pt(s["x"], s["z"])
         col = {"Safe": (40, 170, 60), "Euclid": (230, 170, 0), "Keter": (200, 20, 20), "Apollyon": (20, 20, 20),
-               "Thaumiel": (140, 60, 220)}[s["cls"]]
+               "Thaumiel": (140, 60, 220)}.get(s["cls"], (240, 120, 200))      # joke classes: pink
         rr = scale * 1.1
         d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=col, outline=(0, 0, 0))
         d.text((x, y - rr - 2), "SCP-" + s["id"], fill=(10, 10, 10), font=font(int(scale * 1.2)), anchor="md")
