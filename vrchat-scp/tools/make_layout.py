@@ -962,6 +962,36 @@ for k in range(6):
 for k in range(5):
     wing_cell(JOKE_WING[6 + k], "LCZ", -71 - 9 * k, 11, -62 - 9 * k, 20, N, 3.6)
 
+# the Dr. Wondertainment Wing (scp-wiki tag "dr-wondertainment"): past the Joke Wing, a spine corridor with six
+# branches west, ten cells on each side of each branch. Its SCPs come from tools/wondertainment.jsonl
+WOND = []
+_wf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wondertainment.jsonl")
+if os.path.exists(_wf):
+    for _ln in open(_wf, encoding="utf-8"):
+        _ln = _ln.strip()
+        if _ln.startswith("{"):
+            _d = json.loads(_ln)
+            if "error" not in _d:
+                WOND.append(_d)
+    WOND.sort(key=lambda d: int(d["id"]))
+WOND_BRANCH_Z = [-40 + 20 * i for i in range(6)]
+if WOND:
+    room("wond_lobby", "Dr. Wondertainment Wing Entrance", LZ, -120, 19, -116, 25, h=4.4)
+    room("wond_spine", "Dr. Wondertainment Wing", LZ, -124, -52, -120, 72, h=4.4)
+    link("lcz_joke", "wond_lobby", "door", width=2.4, level=1, name="Dr. Wondertainment Wing")
+    link("wond_lobby", "wond_spine", "arch", width=3.6)
+    for i, zc in enumerate(WOND_BRANCH_Z):
+        room(f"wond_b{i}", f"Dr. Wondertainment Wing, Aisle {i + 1}", LZ, -194, zc - 2, -124, zc + 2, h=4.4)
+        link("wond_spine", f"wond_b{i}", "arch", width=3.6)
+    for n, d in enumerate(WOND[:120]):
+        i, r = divmod(n, 20)
+        north, k = r < 10, r % 10
+        zc = WOND_BRANCH_Z[i]
+        if north:
+            wing_cell(d["id"], "LCZ", -131 - 7 * k, zc + 2, -124 - 7 * k, zc + 10, S, 3.6)
+        else:
+            wing_cell(d["id"], "LCZ", -131 - 7 * k, zc - 10, -124 - 7 * k, zc - 2, N, 3.6)
+
 # HCZ
 BASE = FLOOR_Y["HCZ"]
 wing_cell("035", "HCZ", HP.x(775), HP.z(300), HP.x(865), HP.z(150), S, 4.2)
@@ -1817,8 +1847,9 @@ MODELS["3000"] = [B((0, 0.5, 0), (3.0, 1.0, 1.6), "#20303a"), B((0, 1.6, 0), (3.
 
 # ------------------------------------------------------------------ what each in-cell SCP actually does
 # omode: 1 dispenser, 2 compel, 3 heal, 4 tracker, 5 AI, 6 TV, 7 pod, 8 forget, 9 camera feed, 10 display (the SCP is an item)
+TOY_EFFECT = {}      # SCPObject.TOY: what pressing a toy does to you
 OM = dict(dispenser=1, compel=2, heal=3, tracker=4, ai=5, tv=6, pod=7, forget=8, feed=9, display=10, read=11, chair=12,
-          reset=13, rewrite=14, calm=15, cookout=16, orbit=17, fork=18, bottle=19, gravity=20)
+          reset=13, rewrite=14, calm=15, cookout=16, orbit=17, fork=18, bottle=19, gravity=20, toy=21)
 
 
 def stock(item, label="", effect="", shape="", color="", tag="", level=0, type_="item"):
@@ -1986,6 +2017,75 @@ OBJ_PROC = {
 }
 PICKUP_Y = {"018-J": 1.02, "005": 1.02, "978": 1.02, "662": 0.92, "714": 1.02, "268": 1.02, "018": 1.02, "1499": 1.02, "148": 1.02, "513": 1.02}
 
+# ---- the Dr. Wondertainment Wing, from tools/wondertainment.jsonl (each article read and paraphrased)
+import ast as _ast
+_PARTS = dict(B=B, Sp=Sp, Cp=Cp, Cy=Cy)
+
+
+def _lit_part(src):
+    """One model part from the data file, e.g. 'B((0, 0.45, 0), (0.6, 0.9, 0.6), "#5a5d63", rot=(0, 30, 0))'.
+    Parsed, never executed: only B/Sp/Cp/Cy calls with literal arguments are accepted."""
+    node = _ast.parse(src.strip(), mode="eval").body
+    if not isinstance(node, _ast.Call) or not isinstance(node.func, _ast.Name) or node.func.id not in _PARTS:
+        raise ValueError(src)
+    args = [_ast.literal_eval(a) for a in node.args]
+    kw = {k.arg: _ast.literal_eval(k.value) for k in node.keywords if k.arg in ("rot", "m")}
+    return _PARTS[node.func.id](*args, **kw)
+
+
+def _food(p):
+    if p.get("shape") == "candy":
+        return stock("candy")
+    if p.get("effect"):
+        return stock("food", p.get("label", "something"), p["effect"], p.get("shape", "can"), p.get("color", "#c0a060"))
+    return stock("junk", p.get("label", "a toy"), shape=p.get("shape", "jar"), color=p.get("color", "#e05050"))
+
+
+for d in WOND:
+    sid = d["id"]
+    death = d.get("death", "")
+    lines = [l for l in d.get("lines", []) if l][:5] or [d.get("desc", "")]
+    if d.get("kind") == "gen":
+        beh = dict(kind=KGEN, ai=d.get("ai", "hunt") if d.get("ai") in AI else "hunt",
+                   recon=d.get("recon", "subdue") if d.get("recon") in RECON and d.get("recon") != "none" else "subdue",
+                   press=d.get("press") or "Escort (while subdued)", lethal=bool(d.get("lethal")), hp=max(1, min(15, int(d.get("hp", 4) or 4))),
+                   chase=max(1.0, min(5.0, float(d.get("chase", 2.5) or 2.5))), wander=1.2, sense=14, voice="sting",
+                   touch=d.get("touch", ""), death=death, follow=d.get("follow", ""), lines=lines)
+        canon = {}
+        if int(d.get("touchDamage", 0) or 0) > 0 and not beh["lethal"]:
+            canon["touchDamage"] = max(5, min(50, int(d["touchDamage"])))
+        if d.get("touchHeals"):
+            canon["touchHeals"] = True
+        if canon:
+            CANON[sid] = canon
+    else:
+        beh = dict(kind=KOBJ, press=d.get("press") or "Inspect", lines=lines, death=death)
+        om = d.get("omode", "toy")
+        if om == "pod":
+            om = "compel"
+        if om == "dispenser" and d.get("pool"):
+            OBJ_FUNC[sid] = dict(omode="dispenser", tray=(0, 0.95, 0.15), press=beh["press"], pool=[_food(p) for p in d["pool"][:3]])
+        elif om == "display" and d.get("pickup"):
+            OBJ_FUNC[sid] = dict(omode="display", press=beh["press"], pickup=_food(d["pickup"]))
+            PICKUP_Y[sid] = 1.02
+        elif om == "compel":
+            OBJ_FUNC[sid] = dict(omode="compel", hazard=(0, 0, 0), hrange=2.0)
+        elif om in ("feed", "heal"):
+            OBJ_FUNC[sid] = dict(omode=om)
+        else:
+            OBJ_FUNC[sid] = dict(omode="toy")
+            TOY_EFFECT[sid] = d.get("effect", "") or ""
+    NEW_SCPS.append((sid, d.get("cls", "Safe"), d.get("title", ""), beh, d.get("desc", ""), d.get("proc", "")))
+    try:
+        parts = [_lit_part(m) for m in d.get("model", [])]
+    except (ValueError, SyntaxError) as ex:
+        print(f"  SCP-{sid}: bad model part ({ex}); using a pedestal")
+        parts = []
+    if OBJ_FUNC.get(sid, {}).get("omode") == "display":
+        parts = pedestal()                    # the toy itself is the pickup on top
+    MODELS[sid] = parts or (pedestal() + [Sp((0, 1.1, 0), (0.35, 0.35, 0.35), "#e05080")])
+
+
 # models: the display SCPs are the items themselves now, so their pedestals are empty
 MODELS["005"] = pedestal(1.0, 0.5)
 MODELS["978"] = pedestal(1.0, 0.5)
@@ -2038,6 +2138,7 @@ for sid, cid, side_, x0, z0, x1, z1, zone, y_abs, door_at in wing_cells:
              touchRange=beh.get("touch_range", 1.3), sight=True, weapon=beh.get("weapon", "stungun"),
              touchText=beh.get("touch", ""), death=beh.get("death", ""), followText=beh.get("follow", ""),
              voice=beh.get("voice", "sting"), wing=side, fx=beh.get("fx", ""), video="")
+    s["toyEffect"] = TOY_EFFECT.get(sid, "")
     canon = dict(CANON_DEFAULTS); canon.update(CANON.get(sid, {}))
     for k, v in canon.items():
         if k.startswith("_"): s[k[1:]] = v      # overrides of the usual fields (chase, touch text, ...)
@@ -2060,7 +2161,8 @@ for sid, cid, side_, x0, z0, x1, z1, zone, y_abs, door_at in wing_cells:
     length = (x1 - x0) if side in "NS" else (z1 - z0)
     wall = {"S": z0, "N": z1, "E": x1, "W": x0}[side]                # between the observation room and the cell
     start = x0 if side in "NS" else z0
-    lvl = 4 if sid == "005" else WING_LEVEL[(zone, "Joke" if sid.endswith("-J") else cls)]       # the key that opens everything is kept safe
+    lvl = 4 if sid == "005" else WING_LEVEL.get((zone, "Joke" if sid.endswith("-J") else cls),
+                                                {"Safe": 1, "Euclid": 2, "Keter": 3}.get(cls, 2))       # the key that opens everything is kept safe
     door_u = start + 1.5 if door_at is None else door_at
     win_u = start + length - 1.8 if length < 9.5 else start + length - 2.2
     win_w = 2.4 if length < 9.5 else 3.0

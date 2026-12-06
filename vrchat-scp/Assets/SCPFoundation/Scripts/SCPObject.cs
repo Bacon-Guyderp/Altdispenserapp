@@ -20,6 +20,7 @@ using VRC.SDK3.Video.Components.Base;
 ///   FORGET     SCP-055: you forget why you came in, drop what you hold and find yourself outside
 ///   FEED       SCP-895: watch the camera feed twice and it kills you (and it ruins SCP-978's photos)
 ///   DISPLAY    SCP-005, 978, 662, 714: a pedestal; the SCP itself is the item you pick up from it
+///   TOY        Dr. Wondertainment's toys (and others): show a line and do <see cref="toyEffect"/> to whoever pressed it
 ///   GRAVITY    SCP-123: a contained black hole. It pulls you in within 3 m, doubles your weight close up, and
 ///              swallows anything held near it (or put in on purpose: it's proposed as a disposal unit)
 ///   COOKOUT    SCP-106-J: say hello (or hang around) and he pulls you into the cookout dimension and feeds you
@@ -34,7 +35,7 @@ public class SCPObject : UdonSharpBehaviour
 {
     public const int DISPENSER = 1, COMPEL = 2, HEAL = 3, TRACKER = 4, AI = 5, TV = 6, POD = 7, FORGET = 8, FEED = 9, DISPLAY = 10, READ = 11, CHAIR = 12, RESET = 13, REWRITE = 14, CALM = 15,
                      COOKOUT = 16, ORBIT = 17, FORK = 18, BOTTLE = 19,     // the joke wing
-                     GRAVITY = 20;
+                     GRAVITY = 20, TOY = 21;
 
     public SCPFacility facility;
     public string scpId = "";
@@ -42,6 +43,7 @@ public class SCPObject : UdonSharpBehaviour
     public string title = "";
     public string[] lines;              // flavour: one is shown with each use
     public int mode;
+    public string toyEffect = "";       // TOY: speed | jump | slow | sleep | cure | heal | damage:N | haunt | amnesia | protect | die | butter | boost
     public string deathCause = "";
     public AudioSource sound;
     public AudioSource music;           // songs that play when someone comes near (SCP-012)
@@ -152,6 +154,7 @@ public class SCPObject : UdonSharpBehaviour
                 return;
             case ORBIT: p.ShowFor(Head() + Line() + "\n<size=70%>Observe from a distance. Contact is fatal without a full environmental suit.</size>", 6f); return;
             case FORK: ViewFork(p); return;
+            case TOY: PlayToy(p); return;
             case GRAVITY:
                 if (!Swallow(p, true)) p.ShowFor(Head() + Line() + "\n<size=70%>Hold something and press again to put it through the gaps.</size>", 6f);
                 return;
@@ -188,6 +191,37 @@ public class SCPObject : UdonSharpBehaviour
         }
         if (mode == ORBIT) { p.Show("The bullet hits SCP-1960-J and is annihilated. The sphere is essentially unharmed."); return; }
         p.Show("The bullet ricochets off SCP-" + scpId + ". Shooting SCPs in their cells is a write-up.");
+    }
+
+    /// <summary>A toy (or any simple object): its line, then what it does to you.</summary>
+    private void PlayToy(SCPPlayer p)
+    {
+        string e = toyEffect;
+        string msg = Head() + Line();
+        if (e == "" ) { p.ShowFor(msg, 6f); return; }
+        if (e == "die") { p.Die(deathCause != "" ? deathCause : "SCP-" + scpId); return; }
+        if (e.StartsWith("damage:"))
+        {
+            int n = 20;
+            int.TryParse(e.Substring(7), out n);
+            p.ShowFor(msg, 6f);
+            p.Damage(n, deathCause != "" ? deathCause : "SCP-" + scpId);
+            return;
+        }
+        if (e == "heal") { p.HealHp(); p.ShowFor(msg + "\n<color=#60ff60>You feel completely better.</color>", 6f); return; }
+        if (e == "haunt") { p.Haunt(); p.ShowFor(msg, 6f); return; }
+        if (e == "amnesia") { p.Amnesia(30f); p.ShowFor(msg, 6f); return; }
+        if (e == "protect") { p.Protect(20f); p.ShowFor(msg + "\n<color=#ffe080>For 20 seconds, nothing can hurt you.</color>", 6f); return; }
+        if (e == "sleep") { p.Sleep(6f); p.ShowFor(msg + "\n<color=#a0a0ff>You suddenly feel very sleepy...</color>", 6f); return; }
+        if (e == "cure") { p.Heal(); p.ShowFor(msg + "\n<color=#60ff60>You feel completely healthy.</color>", 6f); return; }
+        if (e == "speed" || e == "jump" || e == "slow" || e == "boost")
+        {
+            p.StartEffect(e, e == "slow" ? 20f : 40f);
+            p.ShowFor(msg + "\n" + (e == "speed" ? "<color=#ffd040>You feel wired: you run faster.</color>" : e == "jump" ? "<color=#80d0ff>You feel light: you jump higher.</color>"
+                                     : e == "slow" ? "<color=#c0a080>Your legs feel like lead.</color>" : "<color=#ff9040>Your heart pounds. You're incredibly fast.</color>"), 6f);
+            return;
+        }
+        p.ShowFor(msg, 6f);
     }
 
     /// <summary>SCP-014-J: request a viewing (approval takes "three weeks"), look, then quarantine and a psych evaluation.</summary>

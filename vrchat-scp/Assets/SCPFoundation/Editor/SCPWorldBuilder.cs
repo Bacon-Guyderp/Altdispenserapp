@@ -39,7 +39,7 @@ public static class SCPWorldBuilder
     {
         public string id, cls, title, room, desc, proc, url; public int kind; public float x, y, z, yaw; public bool breach;
         // east-wing SCPs: model, and behaviour (generic SCPEntity) or lines (SCPObject)
-        public Part[] model; public string press, weapon, touchText, death, followText, voice; public string[] lines;
+        public Part[] model; public string press, weapon, touchText, death, followText, voice, toyEffect; public string[] lines;
         public int mode, ai, recon, hp; public bool lethal, regen, sight, infects, behind; public float chase, wander, sense, touchRange;
         public bool retaliates, killReset, freeRoam, lightFlee, auraGrows, invisible, stare, warns, touchHeals, petrifies; public float lullTime, auraDps, auraRange; public int touchDamage;
         // in-cell SCPs (SCPObject): what they do
@@ -2533,6 +2533,7 @@ public static class SCPWorldBuilder
         o.lines = s.lines ?? new string[0];
         o.mode = s.omode;
         o.orb = vis.Find("orb");
+        o.toyEffect = s.toyEffect ?? "";
         o.deathCause = s.death;
         o.maxTakes = s.maxTakes;
         o.swap = s.swap;
