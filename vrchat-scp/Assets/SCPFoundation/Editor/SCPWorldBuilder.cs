@@ -3475,6 +3475,7 @@ public static class SCPWorldBuilder
                 Prim(PrimitiveType.Cylinder, "Barrel", t, new Vector3(0, 0.03f, 0.14f), new Vector3(0.03f, 0.03f, 0.03f), accent, false)
                     .transform.localRotation = Quaternion.Euler(90f, 0, 0);
                 MakePickup(t, new Vector3(0.06f, 0.16f, 0.26f), new Vector3(0, 0, 0.01f), "Stun gun");
+                GunHold(t, new Vector3(0, -0.03f, -0.07f));
                 it = Add<SCPItem>(t.gameObject);
                 var muzzle = Child(t, "Muzzle");
                 muzzle.localPosition = new Vector3(0, 0.03f, 0.17f);
@@ -3502,6 +3503,7 @@ public static class SCPWorldBuilder
                 Box("Nozzle", t, new Vector3(0, 0.44f, 0.09f), new Vector3(0.025f, 0.025f, 0.1f), black, false);
                 Text("Label", t, new Vector3(0, 0.2f, 0.061f), new Vector2(0.1f, 0.06f), 0.4f, "FIRE").transform.localRotation = Quaternion.Euler(0, 180f, 0);
                 MakePickup(t, new Vector3(0.13f, 0.48f, 0.13f), new Vector3(0, 0.24f, 0.01f), "Fire extinguisher (SCP-457)");
+                GunHold(t, new Vector3(0, 0.43f, 0.0f));      // carried by the handle, tank hanging below, nozzle forward
                 it = Add<SCPItem>(t.gameObject);
                 var muzzle = Child(t, "Muzzle");
                 muzzle.localPosition = new Vector3(0, 0.44f, 0.15f);
@@ -3757,6 +3759,20 @@ public static class SCPWorldBuilder
 
     // ------------------------------------------------------------------ guns
 
+    /// <summary>Held like a gun: the hand closes on <paramref name="palm"/> and the barrel (the model's +z) points where
+    /// the player aims. VRChat lines up Exact Gun's +X with the aim and its +Z with up, so the grip point is turned
+    /// to put +X down the barrel (model +z) and +Z on the model's up (+y).</summary>
+    static void GunHold(Transform t, Vector3 palm)
+    {
+        var pk = t.GetComponent<VRCPickup>();
+        pk.orientation = VRC_Pickup.PickupOrientation.Gun;
+        pk.AutoHold = VRC_Pickup.AutoHoldMode.Yes;
+        var gripPoint = Child(t, "GunGrip");
+        gripPoint.localPosition = palm;
+        gripPoint.localRotation = Quaternion.LookRotation(Vector3.up, Vector3.right);   // +X = barrel, +Z = up, +Y = right
+        pk.ExactGun = gripPoint;
+    }
+
     static void BuildGun(Transform t, string kind, float y)
     {
         t.position = new Vector3(t.position.x, y + 0.04f, t.position.z);
@@ -3780,12 +3796,7 @@ public static class SCPWorldBuilder
         if (kind == "shotgun") Box("Pump", t, new Vector3(0, 0.02f, len * 0.5f), new Vector3(0.05f, 0.04f, 0.15f), grip, false);
         float zMin = kind == "rifle" || kind == "shotgun" ? -0.25f : -0.04f, zMax = len * 0.95f;
         MakePickup(t, new Vector3(0.06f, 0.18f, zMax - zMin), new Vector3(0, 0.01f, (zMin + zMax) / 2f), name);
-        var pk = t.GetComponent<VRCPickup>();
-        pk.orientation = VRC_Pickup.PickupOrientation.Gun;
-        pk.AutoHold = VRC_Pickup.AutoHoldMode.Yes;
-        var gripPoint = Child(t, "GunGrip");
-        gripPoint.localPosition = new Vector3(0, -0.03f, 0);
-        pk.ExactGun = gripPoint;
+        GunHold(t, new Vector3(0, -0.03f, 0));
         var rb = t.GetComponent<Rigidbody>();
         rb.mass = 1.2f;
         var g = Add<SCPGun>(t.gameObject);
