@@ -3396,12 +3396,6 @@ public static class SCPWorldBuilder
             pendingButtons.Add((sb, b.target));
             InteractText(sb, b.label);
         }
-        if (scpScreen)
-        {
-            var s = L.scps.First(x => x.id == p.scp);
-            var proc = Text("Procedure", t, new Vector3(0, 0.5f, -0.16f), new Vector2(panelW - 0.1f, 0.7f), 0.7f, "<b>Recontainment:</b> " + s.proc);
-            proc.alignment = TextAlignmentOptions.TopLeft;
-        }
     }
 
     static void RegisterLabel(string scp, TextMeshPro t)
@@ -4257,7 +4251,7 @@ public static class SCPWorldBuilder
         var sb = new System.Text.StringBuilder();
         sb.Append("<b>SCP FOUNDATION - SITE PHOENIX (fan-made)</b>\n<size=70%>");
         sb.Append("Report as staff or Class-D at the console. Your role is your door clearance. SCPs breach at random; ");
-        sb.Append("follow the procedure on each SCP's plaque to recontain it. Running gets you heard by SCP-939. Don't look at SCP-096's face.\n\n");
+        sb.Append("outside each chamber you only get the SCP's number and class: work out the rest. Running gets you heard by SCP-939. Don't look at SCP-096's face.\n\n");
         sb.Append("Based on the SCP Foundation (scpwiki.com), licensed CC BY-SA 3.0:\n");
         sb.Append(string.Join(",  ", L.scps.OrderBy(s => int.Parse(s.id)).Select(s => "SCP-" + s.id + " \"" + s.title + "\"")));
         sb.Append("\nEach one's article: scp-wiki.wikidot.com/scp-<number> (e.g. scp-wiki.wikidot.com/scp-173).\n");

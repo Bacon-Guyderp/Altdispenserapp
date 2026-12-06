@@ -109,8 +109,13 @@ badge readers either side; concrete barriers sit along corridors and in test roo
 Medium Risk Containment, the reference itself, is the tallest of them: two tiers of barred cells, catwalks
 and stairs with brass rails, its name painted above the upper tier and a high vault overhead.
 
-Each SCP chamber has an **observation room** with a window into the cell, a plaque (class,
-description and procedure) and a console showing the SCP's live status.
+Each SCP chamber has an **observation room** with a window into the cell and a console showing the
+SCP's live status.
+
+**Outside its containment, an SCP is only a number and a class.** The sign over each chamber door,
+the hazard plate by the cell door and the status screens give "SCP-xxx" and Safe / Euclid / Keter
+(and whether it's contained). There are no description plaques or written procedures anywhere in the
+site: finding out what each one does, and how to recontain it, is up to you (or this README).
 
 ## The SCPs
 
@@ -135,8 +140,7 @@ description and procedure) and a console showing the SCP's live status.
 
 Three wings and two deeper zones hold 64 more SCPs, from classics to obscure ones. Each chamber has a door off
 the corridor (with the SCP's number above it) into a small **observation room**. Inside are the
-cell door, a window into the cell, a plaque with the SCP's description and procedure, and, for the
-ones that can breach, a live status screen above the plaque.
+cell door, a window into the cell and, for the ones that can breach, a live status screen.
 
 **SCPs that can breach (26).** They follow the same breach rules as the others.
 
@@ -218,12 +222,12 @@ The Foundation fights them with **Thaumiel** SCPs, the anomalies it uses to cont
 | **SCP-2000** "Deus Ex Machina" | Thaumiel | **Resets the site**: every breached SCP, Apollyon included, is back in its cell. Needs 2 minutes to cycle. |
 | **SCP-1968** "Global Retrocausality Torus" | Thaumiel | **Rewrites history** so the worst current breach (Apollyon first) never happened. Needs 1 minute. |
 | **SCP-179** "Sauelsuesor" | Thaumiel | Watch the solar feed: she points toward every breached SCP. |
-| **SCP-122** "no more monstɘrs" | Thaumiel | Switch on the night light: nothing can hurt you for 30 s. (Its plaque in the world spells the title "no more monsters", since the font has no ɘ.) |
+| **SCP-122** "no more monstɘrs" | Thaumiel | Switch on the night light: nothing can hurt you for 30 s. (In the world its title is spelt "no more monsters", since the font has no ɘ.) |
 | **SCP-3000** "Anantashesha" | Thaumiel | Take a dose of Y-909: it cures infections and anything else wrong with you. |
 
 Apollyon SCPs breach rarely (they have the lowest random-breach weight). The Site Director's
-**Emergency recontain all** also works on them. SCP-2521's title is pictures, so in the world its
-plaque reads "(its title is not written down)".
+**Emergency recontain all** also works on them. SCP-2521's title is pictures, so in the world it
+reads "(its title is not written down)".
 
 **Food and drinks** (SCP-294, 261, 458, 426): pull the trigger to consume. Effects last about
 45 s: coffee, soda and pizza make you **run faster**; cola, chips and toast make you **jump higher**;
@@ -491,5 +495,5 @@ model stands on it. Every other SCP is still built from
 primitives, either because no openly licensed model was found, because the ones that exist
 don't fit (wrong look, no visible effect), or because the SCP is a small item. SCP-173's model is SCP: Secret
 Laboratory's own design; **the well-known sculpture photo is not used**, since that artwork isn't
-under the CC license. The plaque texts and procedures
+under the CC license. The SCP descriptions and procedures
 are written fresh for this world, the layout is original, and every sound is synthesized.

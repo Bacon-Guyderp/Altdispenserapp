@@ -1868,7 +1868,7 @@ for sid, cid, side_, x0, z0, x1, z1, zone, y_abs, door_at in wing_cells:
     if s["breach"] and abs(y_abs - FLOOR_Y[zone]) > 0.1:
         raise SystemExit(f"LAYOUT ERROR: SCP-{sid} can breach, so its cell must be on its zone's main floor")
     scps.append(s)
-    # the chamber: cell door, window and (props, below) the plaque, status screen and sign on the corridor wall
+    # the chamber: cell door, window and (props, below) the status screen and sign on the corridor wall
     length = (x1 - x0) if side in "NS" else (z1 - z0)
     wall = {"S": z0, "N": z1, "E": x1, "W": x0}[side]                # between the observation room and the cell
     start = x0 if side in "NS" else z0
@@ -2258,9 +2258,7 @@ wall_prop("sign", "lcz_cp_hall", S, w=4.4, h=0.5, y=3.1, text="<b>HEAVY CONTAINM
 P("barrier", "lcz_173prep", 0.3, 0.5, N, w=2.0)
 P("barrier", "lcz_173prep", 0.7, 0.5, N, w=2.0)
 P("scp914", "r914", 0.6, 0.55, N)
-wall_prop("plaque", "r914", S, u=at("r914", 0.2, 0)[0], scp="914", w=1.6, h=2.0, y=1.7)
 P("scp500", "r500", 0.5, 0.55, N)
-wall_prop("plaque", "r500", S, u=at("r500", 0.8, 0)[0], scp="500", w=1.4, h=2.0, y=1.7)
 # the equipment for the wing: candy for SCP-999, decoys and stun guns
 P("table", "lcz_ne", 0.92, 0.75, N, w=2.6, d=0.8)
 for k, it in enumerate(("decoy", "stungun", "stungun")):
@@ -2299,7 +2297,7 @@ P("table", "hcz_s", 0.88, 0.85, N, w=3.0, d=0.8)
 for k, it in enumerate(("extinguisher", "extinguisher", "stungun", "stungun")):
     x, z = at("hcz_s", 0.88, 0.85)
     prop("item", x - 1.05 + 0.7 * k, z, N, item=it, ya=R("hcz_s")["y"] + 0.79)
-wall_prop("sign", "hcz_s", N, u=at("hcz_s", 0.88, 0)[0], w=3.0, h=0.45, y=2.6, text="EQUIPMENT  <size=70%>extinguishers: SCP-457</size>")
+wall_prop("sign", "hcz_s", N, u=at("hcz_s", 0.88, 0)[0], w=3.0, h=0.45, y=2.6, text="EQUIPMENT")
 P("warhead", "hcz_nuke", 0.5, 0.45, S)
 P("desk", "hcz_nuke", 0.5, 0.9, N, w=2.0, d=0.8, text="Warhead status: <color=#40ff40>STANDBY</color>")
 for fx in (0.15, 0.85):
@@ -2324,7 +2322,7 @@ P("keypad", "shcz_chk", 0.7, 0.3, N)
 P("keypad", "shcz", 0.85, 0.8, E, text="SCP-2521 INCIDENT LOG")
 BASE = FLOOR_Y["UHCZ"]
 wall_prop("sign", "uhcz_chk", N, w=4.4, h=0.55, y=3.0, text="<color=#c060ff><b>ULTRA HEAVY CONTAINMENT</b></color>  -  Level 5")
-wall_prop("sign", "uhcz", N, w=3.6, h=0.6, y=3.6, text="<b>APOLLYON</b> cannot be contained.\n<size=70%>Use the <b>THAUMIEL</b> SCPs: 1968 and 2000.</size>")
+wall_prop("sign", "uhcz", N, w=3.6, h=0.6, y=3.6, text="<b>ULTRA HEAVY CONTAINMENT</b>")
 P("table", "uhcz_chk", 0.2, 0.5, W, w=2.4, d=0.8)
 for k, it in enumerate(("medkit", "pill", "pill")):
     x, z = at("uhcz_chk", 0.2, 0.5)
@@ -2513,7 +2511,7 @@ prop("item", x_, z_ - 0.8, W, item="candy", ya=1.12)
 wall_prop("sign", "cdz_airlock", N, w=3.0, h=0.4, y=2.6, text="CLASS-E AIRLOCK  -  Level 3")
 BASE = 0.0
 
-# ------------------------------------------------------------------ props: the original chambers (console, plaque, procedure gear)
+# ------------------------------------------------------------------ props: the original chambers (console, procedure gear)
 
 def chamber(sid, extra_buttons=(), items=()):
     obs, win = CHAMBER_WIN[sid]
@@ -2539,7 +2537,6 @@ def chamber(sid, extra_buttons=(), items=()):
     wx = win["x"] - d[0] * 1.1 if d[0] else off
     wz = win["z"] - d[1] * 1.1 if d[1] else off
     prop("console", wx, wz, face, ya=r["y"], text=f"SCP-{sid}", scp=sid, buttons=list(extra_buttons))
-    wall_prop("plaque", obs, back, u=(cu - half * 0.5), scp=sid, w=1.6, h=2.0, ya=r["y"] + 1.7)
     for k, it in enumerate(items):
         ux = cu + half * 0.45 + 0.6 * (k - (len(items) - 1) / 2)
         px_, pz_ = (cx - d[0] * ((r["x1"] - r["x0"]) / 2 - 0.8), ux) if d[0] else (ux, cz - d[1] * ((r["z1"] - r["z0"]) / 2 - 0.8))
@@ -2558,7 +2555,7 @@ chamber("106", extra_buttons=(btn("Broadcast Lure", "scp:106", "Lure"), btn("Sea
 chamber("682", extra_buttons=(btn("Acid Vat Recall", "scp:682", "AcidRecall"),), items=("stungun", "stungun", "stungun"))
 chamber("939", extra_buttons=(btn("Seal Cell", "scp:939", "SealCell"),), items=("decoy", "decoy"))
 
-# Wing chambers: a sign over the corridor door; the plaque and (for SCPs that can breach) a status screen
+# Wing chambers: a sign over the corridor door; and (for SCPs that can breach) a status screen
 # inside the observation room, on the wall with the cell door and window.
 VIEW = {"S": N, "N": S, "E": W, "W": E}        # looking from the corridor at the cell
 for s in scps:
@@ -2573,7 +2570,7 @@ for s in scps:
     rot = VIEW[side]
     yb = s.pop("_y")
     px, pz = at_(s["plaqueU"])
-    prop("plaque", px, pz, rot, scp=s["id"], w=1.4, h=2.0, ya=yb + 1.7)
+    # (no description plaque: outside an SCP's chamber you only get its number and class)
     dx, dz = at_(s["doorU"], s["cwall"])
     prop("sign", dx, dz, rot, w=2.0, h=0.45, ya=yb + 3.25, text=f"SCP-{s['id']}  <size=70%>{s['cls']}</size>")
     if s["breach"]:
