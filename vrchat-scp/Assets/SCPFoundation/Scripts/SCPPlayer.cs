@@ -246,6 +246,19 @@ public class SCPPlayer : UdonSharpBehaviour
             else { health = 100; msg += "\n<color=#60ff60>A healthier lifestyle: your cholesterol is down and your wounds are healed.</color>"; }
         }
         else if (effect == "boost") { StartEffect("boost", 30f); msg += "\n<color=#ff9040>Your heart pounds. You're incredibly fast... and it hurts.</color>"; }
+        else if (effect == "heal") { HealHp(); msg += "\n<color=#60ff60>You feel completely better.</color>"; }
+        else if (effect == "haunt") { Haunt(); msg += "\n<color=#b090b0>Something feels very wrong.</color>"; }
+        else if (effect == "amnesia") { Amnesia(30f); }
+        else if (effect == "protect") { Protect(20f); msg += "\n<color=#ffe080>For 20 seconds, nothing can hurt you.</color>"; }
+        else if (effect == "die") { Die("Ate " + what); return; }
+        else if (effect.StartsWith("damage:"))
+        {
+            int n = 20;
+            int.TryParse(effect.Substring(7), out n);
+            ShowFor(msg + "\n<color=#ff6060>That was a mistake.</color>", 5f);
+            Damage(n, "Ate " + what);
+            return;
+        }
         else msg += "\nIt's warm and comforting.";
         ShowFor(msg, 5f);
         if (effect == "boost") Damage(15, "SCP-207");
