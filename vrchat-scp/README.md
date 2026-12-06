@@ -135,7 +135,7 @@ site: finding out what each one does, and how to recontain it, is up to you (or 
 | **SCP-939** "With Many Voices" | Keter | Blind. It hears anyone **running** (or right next to it) and anything making noise. It **calls out in the voices of people it has killed** to lure you, its breath (**AMN-C227**) wipes your memory (no zone names or infection timer for 30 s), and a **camera flash** makes it cower. | Walk, don't run. Switch on a **Sound Decoy**, throw it into the cell, and press **Seal Cell** once 939 is inside. |
 | **SCP-999** "Tickle Monster" | Safe | Needs no containment: it roams the site and hugs anyone hurt or unhappy. Its hugs **heal** you. | Nothing to do. Hold **candy** and press **Give Candy** and it follows you anywhere. |
 | **SCP-131** "Eye Pods" | Safe | Needs no containment: they roam the site. Near you, they **swarm your feet when a dangerous SCP is close**. | Nothing to do. Press **Call** and they follow you. |
-| **SCP-914** "The Clockwork" | Safe | Doesn't breach. | Put items in **Intake**, set the dial (Rough / Coarse / 1:1 / Fine / Very Fine) and press **Refine**. Rough and Coarse grind them up, 1:1 and Fine send them to **Output**, and Very Fine might pull them apart. |
+| **SCP-914** "The Clockwork" | Safe | Doesn't breach. | A **supply table** by the Intake booth holds things to try. Put them in **Intake**, set the dial (Rough / Coarse / 1:1 / Fine / Very Fine) and press **Refine** on the panel or the big red **ACTIVATE** button. Each object has its own result on each setting (see *SCP-914 recipes* below); results come out of **Output**. Anyone standing in the Intake booth is refined too. |
 | **SCP-500** "Panacea" | Safe | Doesn't breach. | Take a pill (pull the trigger while holding it) to cure SCP-049's Pestilence, or an SCP-008 or SCP-610 infection. |
 
 ### The wings and the deep zones: 65 more SCPs
@@ -542,6 +542,31 @@ map texture. The downloaded SCP models are 2,700–12,000 triangles each.
 * The fog is solid by 62 m and the camera's far clip is 66 m.
 * Doors only run code while they open or close, and contained SCPs more than 40 m from you
   update four times a second instead of every frame.
+
+## SCP-914 recipes
+
+The supply table in SCP-914's chamber has a wrench, a pocket watch, a coin, a battery, a coffee mug, a bandage roll,
+an old radio and a rubber duck. Something ground up goes back to the table; the results wait on a shelf under the
+chamber floor and go back there when used up. On **Very Fine** a remarkable result comes apart into dust 1 time in 4.
+
+| Put in | Rough | Coarse | 1:1 | Fine | Very Fine |
+|---|---|---|---|---|---|
+| Wrench | metal filings | loose parts | left-handed wrench | multi-tool | humming wrench |
+| Pocket watch | metal filings | loose parts | backwards watch | watch with 37 hands | racing watch (use: run faster) |
+| Coin | metal filings | dust | strange coin | two-headed coin | lucky coin (use: 20 s invulnerable) |
+| Battery | dust | loose parts | battery | sound decoy | stun gun |
+| Coffee mug | dust | ceramic shards | mug | cup of coffee (run faster) | very strong coffee (SCP-207-style boost) |
+| Bandage roll | dust | cotton fibres | bandage | medkit | SCP-500 pill |
+| Old radio | metal filings | loose parts | radio | tuned radio | whispering radio (use: haunted) |
+| Rubber duck | dust | yellow rubber | duck | lifelike duck | candy (works on SCP-999) |
+| Medkit | dust | cotton fibres | medkit | medkit | SCP-500 pill |
+| Stun gun | metal filings | loose parts | stun gun | stun gun | sound decoy |
+| Loose parts | dust | metal filings | loose parts | loose parts | watch with 37 hands |
+
+Other items: Rough and Coarse destroy them, 1:1 and Fine pass them through, Very Fine passes them 60% of the time.
+A person in the Intake booth: **Rough** kills, **Coarse** comes out badly hurt, **1:1** comes out unchanged,
+**Fine** comes out healed and faster, **Very Fine** either dies or comes out fast and invulnerable for a while.
+Recipes live in `REFINE_914` in `tools/make_layout.py`.
 
 ## Signs and lettering
 

@@ -2587,6 +2587,80 @@ wall_prop("sign", "lcz_cp_hall", S, w=4.4, h=0.5, y=3.1, text="<b>HEAVY CONTAINM
 P("barrier", "lcz_173prep", 0.3, 0.5, N, w=2.0)
 P("barrier", "lcz_173prep", 0.7, 0.5, N, w=2.0)
 P("scp914", "r914", 0.6, 0.55, N)
+
+# ---- things to put in SCP-914: everyday objects on a supply table by the intake booth, and what each setting makes
+# of them (Rough | Coarse | 1:1 | Fine | Very Fine). "" = nothing comes out, "=" = the same object comes out.
+# The results wait in a stash under the chamber floor; an object that's ground up goes back to the table.
+REFINE_914 = [
+    # input      rough      coarse    1:1          fine          very fine
+    ("wrench",  "filings", "parts",  "wrench_l",  "multitool",  "hum_wrench"),
+    ("watch",   "filings", "parts",  "watch_back", "watch_many", "watch_fast"),
+    ("coin",    "filings", "dust",   "coin_other", "coin_two",  "coin_lucky"),
+    ("battery", "dust",    "parts",  "=",         "decoy",      "stungun"),
+    ("mug",     "dust",    "shards", "=",         "coffee",     "coffee_vf"),
+    ("bandage", "dust",    "fibers", "=",         "medkit",     "pill"),
+    ("radio",   "filings", "parts",  "=",         "radio_fine", "radio_vf"),
+    ("duck",    "dust",    "goo",    "=",         "duck_fine",  "candy"),
+    # the site's own equipment, and the scraps
+    ("medkit",  "dust",    "fibers", "=",         "=",          "pill"),
+    ("stungun", "filings", "parts",  "=",         "=",          "decoy"),
+    ("filings", "",        "",       "=",         "=",          "parts"),
+    ("parts",   "dust",    "filings", "=",        "=",          "watch_many"),
+    ("dust",    "",        "",       "=",         "=",          "="),
+]
+# name|what it is (part objects: shape, colour; an effect makes it usable once: pull the trigger)
+INPUTS_914 = [
+    ("wrench", "#7a7f88", "Wrench|A plain steel wrench. Try putting it in SCP-914."),
+    ("watch", "#b08a40", "Pocket watch|A cheap brass pocket watch. Try putting it in SCP-914."),
+    ("coin", "#c08040", "Coin|An ordinary coin. Try putting it in SCP-914."),
+    ("battery", "#30343a", "Battery|A heavy-duty battery. Try putting it in SCP-914."),
+    ("mug", "#e8e4dc", "Coffee mug|An empty Foundation coffee mug. Try putting it in SCP-914."),
+    ("bandage", "#efeae0", "Bandage roll|A roll of cotton bandage. Try putting it in SCP-914."),
+    ("radio", "#3a4450", "Old radio|A battered handheld radio. Try putting it in SCP-914."),
+    ("duck", "#f0d020", "Rubber duck|Somebody's rubber duck. Try putting it in SCP-914."),
+]
+# key: (count, item, shape, colour, text, effect)
+OUTPUTS_914 = {
+    "filings": (3, "part", "filings", "#8a8d92", "Metal filings|A small pile of metal shavings.", ""),
+    "parts": (3, "part", "parts", "#9a8a60", "Loose parts|Springs, screws and tiny gears. It used to be something.", ""),
+    "dust": (3, "part", "dust", "#b0a890", "Dust|A neat little heap of very fine dust.", ""),
+    "shards": (1, "part", "shards", "#e8e4dc", "Ceramic shards|What's left of the mug, sorted by size.", ""),
+    "fibers": (1, "part", "fibers", "#efeae0", "Cotton fibres|A fluffy tangle of loose cotton.", ""),
+    "goo": (1, "part", "goo", "#f0d020", "Yellow rubber|A soft lump of yellow rubber. It still squeaks.", ""),
+    "wrench_l": (1, "part", "wrench", "#7a7f88", "Left-handed wrench|Exactly like the one you put in, except it only turns anticlockwise.", ""),
+    "multitool": (1, "part", "multitool", "#c0c4cc", "Multi-tool|A gleaming multi-tool with more attachments than could possibly fold into it.", ""),
+    "hum_wrench": (1, "part", "wrench", "#d8b040", "Humming wrench|A golden wrench that hums. Nearby bolts loosen slightly when it looks at them.", ""),
+    "watch_back": (1, "part", "watch", "#b08a40", "Backwards watch|A pocket watch that runs backwards, very accurately.", ""),
+    "watch_many": (1, "part", "watch", "#d0d0d8", "Pocket watch (37 hands)|It has thirty-seven hands, and every one of them is right.", ""),
+    "watch_fast": (1, "part", "watch", "#e0c050", "Racing watch|It ticks far too fast. Pull the trigger to wind it.", "speed"),
+    "coin_other": (1, "part", "coin", "#a87040", "Strange coin|A coin from a country nobody has heard of.", ""),
+    "coin_two": (1, "part", "coin", "#d8b040", "Two-headed coin|Heads on both sides, in very fine engraving.", ""),
+    "coin_lucky": (1, "part", "coin", "#f0d060", "Lucky coin|It always lands the way you call it. Pull the trigger to flip it.", "protect"),
+    "radio_fine": (1, "part", "radio", "#506070", "Tuned radio|It only picks up the Foundation's internal channels. Mostly complaints about the coffee.", ""),
+    "radio_vf": (1, "part", "radio", "#302838", "Whispering radio|Someone on the other end knows your name. Pull the trigger to listen.", "haunt"),
+    "duck_fine": (1, "part", "duck", "#f0d020", "Lifelike duck|A rubber duck with very lifelike eyes. It blinks when you aren't looking.", ""),
+    "coffee": (1, "food", "cup", "#5a3a20", "a perfect cup of hot coffee", "speed"),
+    "coffee_vf": (1, "food", "cup", "#1a0e08", "a coffee so strong you can hear it", "boost"),
+    "decoy": (1, "decoy", "", "", "", ""),
+    "stungun": (1, "stungun", "", "", "", ""),
+    "medkit": (1, "medkit", "", "", "", ""),
+    "pill": (1, "pill", "", "", "", ""),
+    "candy": (1, "candy", "", "", "", ""),
+}
+_r914 = R("r914")
+next(q for q in props if q["type"] == "scp914")["text"] = "\n".join("|".join(row) for row in REFINE_914)
+# the supply table, against the west wall, south of the intake booth
+P("table", "r914", 0.08, 0.17, E, w=2.6, d=0.8)
+for k_, (shape_, col_, text_) in enumerate(INPUTS_914):
+    prop("item", _r914["x0"] + 1.28 + (0.18 if k_ % 2 else -0.18), _r914["z0"] + 2.04 + 0.3 * (k_ - 3.5), E,
+         item="part", shape=shape_, color=col_, text=text_, scp="914in:" + shape_, ya=_r914["y"] + 0.79)
+# the results, on a shelf 3.5 m under the chamber floor (SCP914 hands them out; used ones come back here)
+_k = 0
+for key_, (n_, item_, shape_, col_, text_, eff_) in OUTPUTS_914.items():
+    for _ in range(n_):
+        prop("item", _r914["x0"] + 2.0 + 0.7 * (_k % 16), _r914["z0"] + 2.0 + 0.7 * (_k // 16), N,
+             item=item_, shape=shape_, color=col_, text=text_, effect=eff_, scp="914out:" + key_, ya=_r914["y"] - 3.5)
+        _k += 1
 P("scp500", "r500", 0.5, 0.55, N)
 # the equipment for the wing: candy for SCP-999, decoys and stun guns
 P("table", "lcz_ne", 0.92, 0.75, N, w=2.6, d=0.8)
@@ -3693,7 +3767,7 @@ for role_ in ROLE_KEYS:
                 fail(f"{role_} can't get to its job '{p['text']}' in {rooms[rr]['id']}")
 
 for p in props:
-    if p["type"] in ("pd_exit", "pd_arrive", "pd_escape"):
+    if p["type"] in ("pd_exit", "pd_arrive", "pd_escape") or p["scp"].startswith("914out:"):     # (914's stash is under the floor)
         continue
     inside = [r for r in rooms if r["x0"] - EPS <= p["x"] <= r["x1"] + EPS and r["z0"] - EPS <= p["z"] <= r["z1"] + EPS
               and r["y"] - 0.1 <= p["y"] <= r["y"] + r["h"]]

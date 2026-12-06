@@ -24,6 +24,8 @@ using VRC.SDK3.Components;
 ///   mask     SCP-1499: pull the trigger to put it on (and again to take it off)
 ///   telekill SCP-148: hold it and SCP-012, 055, 895 and 1981 can't touch your mind
 ///   cowbell  SCP-513: ringing it gets you haunted for a minute
+///   part     an everyday object to put in SCP-914 (or something 914 made). label is "Name|description";
+///            with an effect it can be used once (pull the trigger), then it goes back to 914's stash
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.Continuous)]
 public class SCPItem : UdonSharpBehaviour
@@ -38,6 +40,7 @@ public class SCPItem : UdonSharpBehaviour
     public string effect = "";          // food: what it does to you
     public string label = "";           // food / junk: what it is
     public Transform hazard;            // camera: SCP-895, which kills anyone who photographs near it
+    public string refineKey = "";       // what SCP-914 sees it as (its recipe), if not its itemType
 
     [UdonSynced] public bool active;    // decoy beeping
     private float _activeUntil, _nextShot, _beamOff, _nextBeep;
@@ -97,6 +100,19 @@ public class SCPItem : UdonSharpBehaviour
         {
             if (p != null) p.Show(label);
         }
+        else if (itemType == "part")
+        {
+            if (p == null) return;
+            if (effect == "") { p.Show("<b>" + PartName() + "</b>\n" + PartText()); return; }
+            string msg = "<b>" + PartName() + "</b>\n";
+            if (effect == "speed") { p.StartEffect("speed", 45f); msg += "<color=#ffd040>Everything around you seems to slow down. You're faster.</color>"; }
+            else if (effect == "protect") { p.Protect(20f); msg += "<color=#ffe080>You call heads. Heads. For 20 seconds, nothing can hurt you.</color>"; }
+            else if (effect == "haunt") { p.Haunt(); msg += "<color=#b090b0>It says your name. Then it says where you are.</color>"; }
+            else if (effect == "heal") { p.HealHp(); msg += "<color=#60ff60>You feel completely better.</color>"; }
+            p.ShowFor(msg + "\n<size=70%>It crumbles away.</size>", 6f);
+            if (sound != null) sound.Play();
+            ResetHome();
+        }
         else if (p != null)
         {
             if (itemType == "bag") p.Show("Head bag: sneak up on SCP-096 while it is calm, without seeing its face, and press <b>Bag</b> on it.");
@@ -126,6 +142,7 @@ public class SCPItem : UdonSharpBehaviour
         else if (itemType == "mask") p.Show("<b>SCP-1499</b>, the gas mask.\nPull the trigger (click) to put it on.");
         else if (itemType == "telekill") p.Show("<b>SCP-148</b>, the Telekill alloy.\nWhile you hold it, mind-affecting SCPs (012, 055, 895, 1981) can't affect you.");
         else if (itemType == "cowbell") p.Show("<b>SCP-513</b>, a cowbell.\nDon't ring it.");
+        else if (itemType == "part") p.Show("<b>" + PartName() + "</b>\n" + PartText());
     }
 
     private void Fire(SCPPlayer p)
@@ -282,6 +299,19 @@ public class SCPItem : UdonSharpBehaviour
             _nextBeep = Time.time + 0.9f;
             sound.Play();
         }
+    }
+
+    /// <summary>A part's name and description (label is "Name|description").</summary>
+    public string PartName()
+    {
+        int k = label.IndexOf('|');
+        return k < 0 ? label : label.Substring(0, k);
+    }
+
+    public string PartText()
+    {
+        int k = label.IndexOf('|');
+        return k < 0 ? "" : label.Substring(k + 1);
     }
 
     public bool IsHeld()

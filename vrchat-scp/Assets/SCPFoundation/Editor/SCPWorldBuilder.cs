@@ -65,6 +65,8 @@ public static class SCPWorldBuilder
     static SCPPlayer player;
     static SCPNav nav;
     static SCP914 scp914;
+    static readonly List<SCPItem> pool914 = new List<SCPItem>();
+    static readonly List<string> pool914Key = new List<string>();
     static readonly Dictionary<string, SCPEntity> entities = new Dictionary<string, SCPEntity>();
     static readonly Dictionary<string, List<TextMeshPro>> scpLabels = new Dictionary<string, List<TextMeshPro>>();
     static readonly List<SCPDoor> doors = new List<SCPDoor>();
@@ -171,7 +173,7 @@ public static class SCPWorldBuilder
         mats.Clear(); entities.Clear(); scpLabels.Clear(); doors.Clear(); cellBlockDoors.Clear();
         cards.Clear(); items.Clear(); objects.Clear(); cameras.Clear(); guns.Clear(); lifts.Clear(); boards.Clear(); classDSpawns.Clear(); pendingButtons.Clear(); clips.Clear(); keypads.Clear(); powerScreens.Clear(); jobs.Clear(); duty = null;
         cellDoorsByScp.Clear(); pocketExits.Clear(); tethers.Clear(); liftDoors.Clear(); mainLifts.Clear(); liftCalls.Clear();
-        facility = null; player = null; nav = null; scp914 = null; props = null; doorsRoot = null;
+        facility = null; player = null; nav = null; scp914 = null; pool914.Clear(); pool914Key.Clear(); props = null; doorsRoot = null;
         pdExitIndex = 0;
         lobbySpawn = medicalSpawn = pocketArrive = pocketEscape = maskArrive = livingArrive = cookoutArrive = null;
         roleSpawns = new Transform[RoleOrder.Length];
@@ -3456,7 +3458,7 @@ public static class SCPWorldBuilder
             case "monolith":    // SCP-1499-1's huge black buildings
                 Box("Monolith", t, new Vector3(0, p.h / 2f, 0), new Vector3(p.w, p.h, p.d), Mat("Monolith", C(0.03f, 0.03f, 0.04f)));
                 break;
-            case "scp914": Build914(t); break;
+            case "scp914": Build914(t, p); break;
             case "scp500": Build500(t); break;
             case "acidvat":
             {
@@ -3912,6 +3914,102 @@ public static class SCPWorldBuilder
                 MakePickup(t, new Vector3(0.06f, 0.04f, 0.04f), new Vector3(0, 0.02f, 0), "SCP-500 pill");
                 it = Add<SCPItem>(t.gameObject);
                 break;
+            case "part":
+            {
+                // everyday things to put in SCP-914, and what it makes of them
+                var col = Hex(p?.color, C(0.6f, 0.6f, 0.62f));
+                string shape = p?.shape ?? "";
+                var m = Mat("Part" + ColorUtility.ToHtmlStringRGB(col), col, 0f, 0.3f);
+                var steel = Mat("PartSteel", C(0.55f, 0.57f, 0.6f), 0f, 0.4f);
+                Vector3 size;
+                switch (shape)
+                {
+                    case "wrench":
+                        Box("Handle", t, new Vector3(0, 0.012f, 0), new Vector3(0.035f, 0.016f, 0.2f), m, false);
+                        Prim(PrimitiveType.Cylinder, "Jaw", t, new Vector3(0, 0.012f, 0.115f), new Vector3(0.065f, 0.008f, 0.065f), m, false);
+                        Box("Gap", t, new Vector3(0, 0.013f, 0.135f), new Vector3(0.025f, 0.018f, 0.04f), Mat("PartDark", C(0.08f, 0.08f, 0.09f)), false);
+                        size = new Vector3(0.07f, 0.03f, 0.26f);
+                        break;
+                    case "multitool":
+                        Box("Body", t, new Vector3(0, 0.015f, 0), new Vector3(0.04f, 0.022f, 0.12f), m, false);
+                        for (int k = -1; k <= 1; k++)
+                            Box("Tool", t, new Vector3(0, 0.015f + k * 0.006f, 0.07f + Mathf.Abs(k) * 0.015f), new Vector3(0.012f, 0.004f, 0.06f), steel, false)
+                                .transform.localRotation = Quaternion.Euler(0, k * 25f, 0);
+                        size = new Vector3(0.07f, 0.03f, 0.2f);
+                        break;
+                    case "watch":
+                        Prim(PrimitiveType.Cylinder, "Case", t, new Vector3(0, 0.01f, 0), new Vector3(0.06f, 0.01f, 0.06f), m, false);
+                        Prim(PrimitiveType.Cylinder, "Face", t, new Vector3(0, 0.021f, 0), new Vector3(0.05f, 0.001f, 0.05f), Mat("Paper", C(0.95f, 0.95f, 0.92f)), false);
+                        Box("Hand", t, new Vector3(0, 0.023f, 0.008f), new Vector3(0.003f, 0.001f, 0.02f), Mat("PartDark", C(0.08f, 0.08f, 0.09f)), false);
+                        Prim(PrimitiveType.Cylinder, "Crown", t, new Vector3(0, 0.01f, 0.034f), new Vector3(0.012f, 0.008f, 0.012f), m, false)
+                            .transform.localRotation = Quaternion.Euler(90f, 0, 0);
+                        size = new Vector3(0.07f, 0.03f, 0.08f);
+                        break;
+                    case "coin":
+                        Prim(PrimitiveType.Cylinder, "Coin", t, new Vector3(0, 0.003f, 0), new Vector3(0.03f, 0.003f, 0.03f), Mat("PartCoin" + ColorUtility.ToHtmlStringRGB(col), col, 0f, 0.6f), false);
+                        size = new Vector3(0.05f, 0.03f, 0.05f);
+                        break;
+                    case "battery":
+                        Prim(PrimitiveType.Cylinder, "Cell", t, new Vector3(0, 0.03f, 0), new Vector3(0.035f, 0.03f, 0.035f), m, false)
+                            .transform.localRotation = Quaternion.Euler(90f, 0, 0);
+                        Prim(PrimitiveType.Cylinder, "Band", t, new Vector3(0, 0.03f, 0.02f), new Vector3(0.036f, 0.012f, 0.036f), Mat("PartCopper", C(0.75f, 0.45f, 0.2f)), false)
+                            .transform.localRotation = Quaternion.Euler(90f, 0, 0);
+                        size = new Vector3(0.05f, 0.05f, 0.08f);
+                        break;
+                    case "mug":
+                        Prim(PrimitiveType.Cylinder, "Mug", t, new Vector3(0, 0.05f, 0), new Vector3(0.08f, 0.05f, 0.08f), m, false);
+                        Box("Handle", t, new Vector3(0.05f, 0.05f, 0), new Vector3(0.02f, 0.06f, 0.012f), m, false);
+                        Box("Logo", t, new Vector3(0, 0.055f, -0.041f), new Vector3(0.03f, 0.03f, 0.002f), Unlit("MugLogo", C(0.15f, 0.15f, 0.18f)), false);
+                        size = new Vector3(0.11f, 0.1f, 0.09f);
+                        break;
+                    case "bandage":
+                        Prim(PrimitiveType.Cylinder, "Roll", t, new Vector3(0, 0.035f, 0), new Vector3(0.07f, 0.035f, 0.07f), m, false);
+                        Prim(PrimitiveType.Cylinder, "Core", t, new Vector3(0, 0.036f, 0), new Vector3(0.025f, 0.036f, 0.025f), Mat("PartDark", C(0.08f, 0.08f, 0.09f)), false);
+                        size = new Vector3(0.08f, 0.07f, 0.08f);
+                        break;
+                    case "radio":
+                        Box("Body", t, new Vector3(0, 0.07f, 0), new Vector3(0.07f, 0.14f, 0.035f), m, false);
+                        Box("Grille", t, new Vector3(0, 0.05f, -0.018f), new Vector3(0.05f, 0.05f, 0.002f), Mat("PartDark", C(0.08f, 0.08f, 0.09f)), false);
+                        Prim(PrimitiveType.Cylinder, "Aerial", t, new Vector3(0.022f, 0.19f, 0), new Vector3(0.008f, 0.05f, 0.008f), steel, false);
+                        size = new Vector3(0.07f, 0.24f, 0.04f);
+                        break;
+                    case "duck":
+                        Prim(PrimitiveType.Sphere, "Body", t, new Vector3(0, 0.04f, 0), new Vector3(0.1f, 0.08f, 0.12f), m, false);
+                        Prim(PrimitiveType.Sphere, "Head", t, new Vector3(0, 0.1f, 0.04f), new Vector3(0.06f, 0.06f, 0.06f), m, false);
+                        Box("Beak", t, new Vector3(0, 0.1f, 0.075f), new Vector3(0.03f, 0.01f, 0.03f), Mat("Beak", C(1f, 0.5f, 0.1f)), false);
+                        size = new Vector3(0.1f, 0.13f, 0.13f);
+                        break;
+                    case "shards":
+                        for (int k = 0; k < 4; k++)
+                            Box("Shard", t, new Vector3((k - 1.5f) * 0.025f, 0.008f, (k % 2) * 0.02f), new Vector3(0.03f, 0.012f, 0.02f + k * 0.005f), m, false)
+                                .transform.localRotation = Quaternion.Euler(0, k * 37f, 0);
+                        size = new Vector3(0.12f, 0.03f, 0.08f);
+                        break;
+                    case "parts":
+                        for (int k = 0; k < 5; k++)
+                            Prim(k % 2 == 0 ? PrimitiveType.Cylinder : PrimitiveType.Cube, "Part", t, new Vector3((k - 2) * 0.022f, 0.008f, (k % 3 - 1) * 0.02f),
+                                 new Vector3(0.018f, 0.008f, 0.018f), k % 2 == 0 ? m : steel, false);
+                        size = new Vector3(0.12f, 0.03f, 0.08f);
+                        break;
+                    case "fibers":
+                        Prim(PrimitiveType.Sphere, "Fluff", t, new Vector3(0, 0.03f, 0), new Vector3(0.12f, 0.06f, 0.1f), m, false);
+                        size = new Vector3(0.12f, 0.06f, 0.1f);
+                        break;
+                    case "goo":
+                        Prim(PrimitiveType.Sphere, "Lump", t, new Vector3(0, 0.025f, 0), new Vector3(0.09f, 0.05f, 0.08f), m, false);
+                        size = new Vector3(0.09f, 0.05f, 0.08f);
+                        break;
+                    default:        // filings, dust: a little heap
+                        Prim(PrimitiveType.Sphere, "Heap", t, new Vector3(0, 0.01f, 0), new Vector3(0.1f, 0.035f, 0.1f), m, false);
+                        size = new Vector3(0.1f, 0.03f, 0.1f);
+                        break;
+                }
+                string nm = p != null && p.text != "" ? p.text.Split('|')[0] : "Object";
+                MakePickup(t, size, new Vector3(0, size.y / 2f, 0), nm);
+                it = Add<SCPItem>(t.gameObject);
+                it.sound = Audio(t.gameObject, "click", 0.5f, 6f);
+                break;
+            }
             default:
                 Debug.LogWarning("SCP Foundation: unknown item " + type);
                 return null;
@@ -3933,6 +4031,9 @@ public static class SCPWorldBuilder
         {
             it.effect = p.effect ?? "";
             it.label = p.text ?? "";
+            string tag = p.scp ?? "";
+            if (tag.StartsWith("914in:") || tag.StartsWith("914out:")) it.refineKey = type == "part" ? tag.Substring(tag.IndexOf(':') + 1) : "";
+            if (tag.StartsWith("914out:")) { pool914.Add(it); pool914Key.Add(tag.Substring(7)); }
         }
         items.Add(it);
         return it;
@@ -4345,7 +4446,7 @@ public static class SCPWorldBuilder
 
     static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpper(s[0]) + s.Substring(1);
 
-    static void Build914(Transform t)
+    static void Build914(Transform t, Prop prop)
     {
         var brass = Mat("914Brass", C(0.6f, 0.45f, 0.2f), 0.5f, 0.25f);
         var iron = Mat("914Iron", C(0.25f, 0.24f, 0.22f), 0.5f, 0.2f);
@@ -4389,6 +4490,22 @@ public static class SCPWorldBuilder
         s.output = outT;
         s.gears = gears.ToArray();
         s.sound = Audio(go, "machine", 0.9f, 30f);
+        s.recipes = (prop.text ?? "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        // the results wait on a hidden shelf under the chamber floor (the items themselves are wired up in Wire)
+        var stash = L.props.Where(q => (q.scp ?? "").StartsWith("914out:")).ToList();
+        if (stash.Count > 0)
+        {
+            float sx0 = stash.Min(q => q.x) - 0.6f, sx1 = stash.Max(q => q.x) + 0.6f, sz0 = stash.Min(q => q.z) - 0.6f, sz1 = stash.Max(q => q.z) + 0.6f;
+            float sy = stash.Min(q => q.y);
+            var shelfMat = Mat("Metal", C(0.45f, 0.47f, 0.5f));
+            Box("914 Stash Shelf", env, new Vector3((sx0 + sx1) / 2f, sy - 0.1f, (sz0 + sz1) / 2f), new Vector3(sx1 - sx0, 0.2f, sz1 - sz0), shelfMat);
+            // a low wall round it, so nothing rolls off
+            Box("914 Stash Rim", env, new Vector3((sx0 + sx1) / 2f, sy + 0.2f, sz0), new Vector3(sx1 - sx0, 0.6f, 0.1f), shelfMat);
+            Box("914 Stash Rim", env, new Vector3((sx0 + sx1) / 2f, sy + 0.2f, sz1), new Vector3(sx1 - sx0, 0.6f, 0.1f), shelfMat);
+            Box("914 Stash Rim", env, new Vector3(sx0, sy + 0.2f, (sz0 + sz1) / 2f), new Vector3(0.1f, 0.6f, sz1 - sz0), shelfMat);
+            Box("914 Stash Rim", env, new Vector3(sx1, sy + 0.2f, (sz0 + sz1) / 2f), new Vector3(0.1f, 0.6f, sz1 - sz0), shelfMat);
+            s.stashY = sy + 1f;
+        }
 
         // control panel: dial and buttons
         var panel = Child(t, "Controls");
@@ -4421,6 +4538,29 @@ public static class SCPWorldBuilder
             sb.click = Audio(b, "click", 0.5f, 6f);
             InteractText(sb, evt == "Run" ? "Refine" : (evt == "DialLeft" ? "Turn dial left" : "Turn dial right"));
         }
+        Text("HowTo", panel, new Vector3(0, 0.62f, -0.26f), new Vector2(1.7f, 0.5f), 0.55f,
+             "1. Put something in the <b>INTAKE</b> booth (left)\n2. Pick a setting with < and >\n3. Press <b>ACTIVATE</b>\n4. Collect it from <b>OUTPUT</b> (right)");
+
+        // the big red ACTIVATE button, on its own post beside the controls
+        var post = Child(t, "Activate Button");
+        post.localPosition = new Vector3(1.55f, 0, -1.45f);
+        var stripe = Mat("HazardYellow", C(0.95f, 0.78f, 0.1f));
+        Box("Post", post, new Vector3(0, 0.5f, 0), new Vector3(0.36f, 1.0f, 0.36f), iron);
+        Box("PostBand", post, new Vector3(0, 0.85f, 0), new Vector3(0.37f, 0.08f, 0.37f), stripe, false);
+        Box("Top", post, new Vector3(0, 1.02f, 0), new Vector3(0.46f, 0.04f, 0.46f), stripe, false);
+        var big = new GameObject("Button Run");
+        big.transform.SetParent(post, false);
+        big.transform.localPosition = new Vector3(0, 1.1f, 0);
+        big.AddComponent<BoxCollider>().size = new Vector3(0.34f, 0.16f, 0.34f);
+        Prim(PrimitiveType.Cylinder, "Mushroom", big.transform, new Vector3(0, 0.02f, 0), new Vector3(0.3f, 0.05f, 0.3f), Unlit("ButtonRedGlow", C(0.85f, 0.1f, 0.08f)), false);
+        Prim(PrimitiveType.Cylinder, "Stem", big.transform, new Vector3(0, -0.04f, 0), new Vector3(0.14f, 0.04f, 0.14f), iron, false);
+        var lab = Text("Label", post, new Vector3(0, 0.7f, -0.19f), new Vector2(0.34f, 0.12f), 0.6f, "<b>ACTIVATE</b>");
+        lab.color = new Color(0.95f, 0.78f, 0.1f);
+        var bb = Add<SCPButton>(big);
+        bb.target = s;
+        bb.eventName = "Run";
+        bb.click = Audio(big, "click", 0.7f, 8f);
+        InteractText(bb, "Activate SCP-914");
     }
 
     static void Build500(Transform t)
@@ -4584,7 +4724,12 @@ public static class SCPWorldBuilder
         foreach (var c in cameras) c.hazard = feed != null ? feed.transform : null;
         foreach (var x in pocketExits) x.player = player;
         foreach (var x in tethers) x.player = player;
-        if (scp914 != null) scp914.facility = facility;
+        if (scp914 != null)
+        {
+            scp914.facility = facility;
+            scp914.pool = pool914.ToArray();
+            scp914.poolKey = pool914Key.ToArray();
+        }
         foreach (var kv in entities)
         {
             var e = kv.Value;
