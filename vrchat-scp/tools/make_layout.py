@@ -1515,9 +1515,11 @@ NEW_SCPS += [
      "Bullets go straight through it. Keep it in sight (in the light) and press <b>Restrain</b> 3 times."),
     ("1120", "Euclid", "Freeze Tag", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while it's down)",
         lethal=True, hp=14, chase=3.4, wander=0.5, sense=20, voice="scrape", death="SCP-1120 (you turned to stone)"),
-     "Human skeletons encased in a crust of volcanic rock. Usually dormant; once active, it charges the nearest living person, "
-     "and its touch paralyses them and turns their flesh to stone.",
-     "Don't let it touch you. The rock shrugs off most hits: 14 (rifles and shotguns help), then press <b>Escort</b> while it's down."),
+     "Human skeletons encased in a crust of volcanic rock. Usually dormant; once active, it charges the nearest living person "
+     "(switching to anyone closer). Its touch paralyses you, and over three minutes your flesh turns to stone, soles to crown. "
+     "Then it lies down on its back and goes dormant again.",
+     "Never touch it. Procedure 1120-Epsilon: herd it back into its cell. Stun guns spark off the rock; 14 gunshots on the bone "
+     "bring it down. Once it's down or dormant, press <b>Escort</b>."),
 ]
 
 MODELS["008"] = humanoid("#8a9a6a", "#4a5244", 0.95, EYES(1.98 * 0.95, 0.27, col="#d8e0a0", dx=0.08, size=0.05))
@@ -1669,7 +1671,7 @@ def cups(tag, n, effect, label, color):
 
 # Canon behaviours, from each SCP's wiki article (scp-wiki.wikidot.com, CC BY-SA 3.0)
 CANON_DEFAULTS = dict(retaliates=False, killReset=False, freeRoam=False, lightFlee=False, auraGrows=False,
-                      invisible=False, stare=False, warns=False, touchHeals=False,
+                      invisible=False, stare=False, warns=False, touchHeals=False, petrifies=False,
                       lullTime=0.0, auraDps=0.0, auraRange=0.0, touchDamage=0)
 CANON = {
     # a toddler who makes the people around her violent toward her; anyone who hurts her dies, and she heals at once
@@ -1685,6 +1687,9 @@ CANON = {
                 _touchText="The kitten purrs and rubs its head against you."),
     # a sudden bright light makes it flee
     "280": dict(lightFlee=True),
+    # its touch paralyses you and turns you to stone over ~3 minutes; then it lies down and goes dormant.
+    # The rock shrugs off stun guns; it can be herded back into its cell (Procedure 1120-Epsilon)
+    "1120": dict(petrifies=True),
     # lives in your blind spots and darts at you
     "372": dict(touchDamage=20, _ai=1, _behind=True, _touchText="Something lashes you from the edge of your vision. When you turn, nothing's there."),
     # invisible except in infrared; its waves stop you sleeping until you collapse

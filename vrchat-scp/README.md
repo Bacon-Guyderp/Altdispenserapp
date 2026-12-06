@@ -172,7 +172,7 @@ cell door, a window into the cell and, for the ones that can breach, a live stat
 | **SCP-2521** "●●\|●●●●●\|●●\|●" | Keter | SHCZ | Takes anyone it reaches. Bullets do nothing. **Type its number on an incident terminal and it appears right behind you.** | Keep it in sight and press **Restrain** 3 times. |
 | **SCP-1983** "Doorway to Nowhere" | Keter | SHCZ | A shadow creature from beyond the doorway; its touch kills. | 8 hits, then press **Escort**. |
 | **SCP-017** "Shadow Person" | Keter | HCZ North | A small shadow figure; its touch kills. Bullets go straight through it. | Keep it in sight (in the light) and press **Restrain** 3 times. |
-| **SCP-1120** "Freeze Tag" | Euclid | HCZ North | Animated skeletons. Usually still; once loose it charges the nearest person, and its touch turns you to stone. | 14 hits (the rock shrugs off most of them; rifles and shotguns help), then press **Escort**. |
+| **SCP-1120** "Freeze Tag" | Euclid | HCZ North | Animated skeletons in a volcanic-rock crust. Once loose it charges the nearest person (switching to anyone closer). Its touch paralyses you and turns you to stone over 3 minutes, feet first, with no cure; then it lies on its back, dormant. | Herd it back into its cell (Procedure 1120-Epsilon), or press **Escort** once it's dormant or down (14 gunshots; stun guns spark off the rock). |
 
 **SCPs that stay in their cells (30).** The harmless ones and the items are in Light Containment; the ones that hunt are in Heavy. Each one works. Some hand out real items, some are
 items you can carry, and some are traps. Open the cell (each needs its own clearance level) and press it.

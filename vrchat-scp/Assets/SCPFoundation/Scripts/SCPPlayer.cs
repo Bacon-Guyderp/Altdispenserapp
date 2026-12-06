@@ -40,6 +40,9 @@ public class SCPPlayer : UdonSharpBehaviour
     [HideInInspector] public int health = 100;     // guns (and SCP-207) hurt; SCPs still kill outright
     [HideInInspector] public bool inMask;
     [HideInInspector] public bool inLiving;       // inside SCP-002, until it finishes with you
+    [HideInInspector] public bool petrified;      // SCP-1120 touched you: paralysed, turning to stone
+    private float _stoneEnd, _stoneLen, _nextStoneLine;
+    private string _stoneCause = "";
 
     private string _infectCause = "the Pestilence (SCP-049)";
     private float _msgUntil, _infectEnd, _safeUntil, _nextZoneCheck, _pillCooldown;
@@ -101,6 +104,25 @@ public class SCPPlayer : UdonSharpBehaviour
                                     : "<color=#ff6060>INFECTED: take an SCP-500 pill  " + Mathf.CeilToInt(left) + " s</color>";
         }
         if (inPocket) status = "<color=#c08060>SCP-106's pocket dimension: pick an exit</color>";
+        if (petrified)
+        {
+            float left = _stoneEnd - Time.time;
+            if (left <= 0f) { petrified = false; Die(_stoneCause); }
+            else
+            {
+                // soles to crown, like the article says
+                float f = 1f - left / _stoneLen;
+                string part = f < 0.2f ? "your feet" : (f < 0.4f ? "your legs" : (f < 0.6f ? "your hips and stomach" : (f < 0.8f ? "your chest and arms" : "your neck and face")));
+                status = "<color=#b0a090>PARALYSED - turning to stone: " + part + "  " + Mathf.CeilToInt(left) + " s</color>";
+                if (Time.time > _nextStoneLine)
+                {
+                    _nextStoneLine = Time.time + 20f;
+                    string[] h = new string[] { "You can't move a muscle. The rock creeps upward.", "It burns, then it goes numb, then it's stone.",
+                                                "You can still move your eyes. That's almost worse.", "Grey crust spreads across your skin like frost." };
+                    ShowFor("<color=#c0b0a0>" + h[Random.Range(0, h.Length)] + "</color>", 5f);
+                }
+            }
+        }
         UpdateEffects(lp);
         UpdateHealth();
         if (inMask)
@@ -336,7 +358,7 @@ public class SCPPlayer : UdonSharpBehaviour
             _appliedJump = jump;
             lp.SetJumpImpulse(_baseJump * jump);
         }
-        bool sleep = Time.time < _sleepEnd;
+        bool sleep = Time.time < _sleepEnd || petrified;
         if (sleep != _sleeping)
         {
             _sleeping = sleep;
@@ -501,12 +523,27 @@ public class SCPPlayer : UdonSharpBehaviour
         health = 100;
         inMask = false;
         inLiving = false;
+        petrified = false;
         Transform t = RoleSpawn();
         if (t != null) Networking.LocalPlayer.TeleportTo(t.position, t.rotation);
         if (deathSound != null) deathSound.Play();
         ShowFor("<color=#ff4040><b>YOU DIED</b></color>\nKilled by " + cause + ".\n<size=70%>" +
                 (role == ROLE_NONE ? "Back to Personnel Intake." : classD ? "Back to your cell, D-class." :
                  role == ROLE_MEDICAL ? "You wake up in the Medical Department." : "You wake up back at your post (" + RoleName(role) + ").") + "</size>", 6f);
+    }
+
+    /// <summary>SCP-1120's touch: paralysed where you stand, turning to stone from the soles up. No cure.</summary>
+    public bool Petrify(string cause, float seconds)
+    {
+        if (petrified || !CanBeHurt()) return false;
+        petrified = true;
+        _stoneCause = cause;
+        _stoneLen = seconds;
+        _stoneEnd = Time.time + seconds;
+        _nextStoneLine = Time.time + 8f;
+        if (stingSound != null) stingSound.Play();
+        ShowFor("<color=#c0b0a0>SCP-1120 grabs you. You can't move.</color>\nYour feet are going numb and grey. There's no cure.", 7f);
+        return true;
     }
 
     /// <summary>An infection from a breached SCP (SCP-008, SCP-610): fatal in 45 s unless SCP-500 cures it.</summary>

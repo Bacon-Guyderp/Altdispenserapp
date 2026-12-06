@@ -68,6 +68,10 @@ public class SCPEntity : UdonSharpBehaviour
     public bool stare;                      // SCP-1013: eye contact paralyses
     public bool warns;                      // SCP-131: swarms your feet when something dangerous is near
     public bool touchHeals;                 // SCP-999 (and 1048): its hug patches you up
+    public bool petrifies;                  // SCP-1120: its touch turns you to stone over 3 minutes, then it lies down dormant;
+                                            // stun guns spark off the rock, and it can be herded back into its cell
+    [UdonSynced] public bool dormant;       // SCP-1120 lying supine after it got someone (stays down until escorted)
+    private bool _leftCell;
     private float _lull, _auraAcc, _auraNear, _nextStare, _nextWarn;
     private Renderer[] _renderers;
 
@@ -167,6 +171,7 @@ public class SCPEntity : UdonSharpBehaviour
         {
             if (kind == K049) return "<color=#ffd040>BREACHED - SEDATED</color>";
             if (kind == K682) return "<color=#ffd040>BREACHED - INCAPACITATED</color>";
+            if (kind == KGEN && dormant) return "<color=#ffd040>BREACHED - DORMANT</color>";
             if (kind == KGEN) return "<color=#ffd040>BREACHED - SUBDUED</color>";
             return "<color=#ffd040>BREACHED - STUNNED</color>";
         }
@@ -189,6 +194,8 @@ public class SCPEntity : UdonSharpBehaviour
         TakeOwner();
         state = BREACHED;
         roused = false;
+        dormant = false;
+        _leftCell = false;
         hp = MaxHp();
         restraint = 0;
         targetId = -1;
@@ -207,6 +214,8 @@ public class SCPEntity : UdonSharpBehaviour
         TakeOwner();
         state = CONTAINED;
         roused = false;
+        dormant = false;
+        _leftCell = false;
         hp = MaxHp();
         restraint = 0;
         targetId = -1;
@@ -319,6 +328,7 @@ public class SCPEntity : UdonSharpBehaviour
                 Tell("<b>" + Name() + "</b> is <color=#ff3030>Apollyon</color> class: it cannot be contained by hand.\nUse a Thaumiel SCP in the Ultra Heavy Containment Zone: <b>SCP-1968</b> rewrites history to undo its breach, <b>SCP-2000</b> resets the whole site.");
                 return;
             case R_SUBDUE:
+                if (state != STUNNED && petrifies) { Tell("Don't touch it while it's active! Herd it back into its cell, or bring it down with gunfire (<b>" + hp + "</b> more hits on the bone). It also goes dormant after it gets someone."); return; }
                 if (state != STUNNED) { Tell("Subdue it first: hit it <b>" + hp + "</b> more times with " + WeaponName(weapon) + "."); return; }
                 Recontain("was subdued and escorted back to its cell " + Who());
                 return;
@@ -377,6 +387,7 @@ public class SCPEntity : UdonSharpBehaviour
         if (kind == KGEN)
         {
             if (reconMode != R_SUBDUE) { Tell("No effect on " + Name() + "."); return; }
+            if (petrifies && w == "stungun") { Tell("The charge crackles harmlessly over " + Name() + "'s rock crust. Shoot the bone where it shows through."); return; }
             if (w != weapon) { Tell("That does nothing to " + Name() + ". Use " + WeaponName(weapon) + "."); return; }
             if (state == STUNNED) { Tell(Name() + " is already subdued. Press <b>Escort</b> on it."); return; }
             SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Owner, "NetHit");
@@ -473,6 +484,17 @@ public class SCPEntity : UdonSharpBehaviour
     }
 
     public void NetTouched() { _stateEnd = Time.time + 4f; }
+
+    /// <summary>SCP-1120 touched someone: it stops, lies on its back and goes dormant until it's escorted home.</summary>
+    public void NetPetrified()
+    {
+        if (!petrifies || state == CONTAINED) return;
+        state = STUNNED;
+        dormant = true;
+        targetId = -1;
+        _hasGoal = false;
+        if (facility != null) facility.Announce(Name() + " has gone dormant. Someone is turning to stone. Escort it back to its cell.");
+    }
 
     // consoles
     public void Lure()
@@ -652,6 +674,13 @@ public class SCPEntity : UdonSharpBehaviour
                     if (Time.time > _touchCooldown) { _touchCooldown = Time.time + 2.5f; p.Damage(touchDamage, Name()); if (touchText != "") p.ShowFor(touchText, 3f); }
                     break;
                 }
+                if (lethal && petrifies)
+                {
+                    if (dormant) break;
+                    if (p.Petrify(deathCause != "" ? deathCause : Name(), 180f))
+                        SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Owner, "NetPetrified");
+                    break;
+                }
                 if (lethal && infects) p.InfectWith(Name(), touchText != "" ? touchText : Name() + " touched you. You're infected.");
                 else if (lethal) p.Die(deathCause != "" ? deathCause : Name());
                 else if (touchText != "" && Time.time > _touchCooldown)
@@ -797,7 +826,8 @@ public class SCPEntity : UdonSharpBehaviour
 
         // posture: where the body settles (smoothed, so changes never snap)
         Vector3 postPos = Vector3.zero, postRot = Vector3.zero;
-        if (stunned) postRot = new Vector3(0f, 0f, 70f * (kind == K682 ? 0.4f : 1f));
+        if (stunned && dormant) { postRot = new Vector3(-90f, 0f, 0f); postPos.y = 0.2f; }   // SCP-1120: flat on its back
+        else if (stunned) postRot = new Vector3(0f, 0f, 70f * (kind == K682 ? 0.4f : 1f));
         else if (kind == K096 && state == CONTAINED) { postPos.y = -0.6f; postRot.x = 25f; }   // crouched in the corner
         else if (kind == K106 && state == CONTAINED && !roused) postPos.y = -1.7f;            // sunk into the floor
         float k = 1f - Mathf.Exp(-5f * dt);
@@ -1126,8 +1156,15 @@ public class SCPEntity : UdonSharpBehaviour
     {
         if (state == STUNNED)
         {
-            if (Time.time > _stateEnd) { state = BREACHED; hp = regenerates ? Mathf.Max(1, MaxHp() / 2) : MaxHp(); }
+            if (!dormant && Time.time > _stateEnd) { state = BREACHED; hp = regenerates ? Mathf.Max(1, MaxHp() / 2) : MaxHp(); }
             return;
+        }
+        if (petrifies && state == BREACHED)
+        {
+            // Procedure 1120-Epsilon: herd it back into its cell
+            bool inCell = InCell(pos);
+            if (!inCell) _leftCell = true;
+            else if (_leftCell) { Recontain("was herded back into its cell (Procedure 1120-Epsilon)"); return; }
         }
         if (regenerates && Time.time > _regen) { _regen = Time.time + 3f; if (hp < MaxHp()) hp++; }
         if (state == FOLLOWING)
