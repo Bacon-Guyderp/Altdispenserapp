@@ -33,8 +33,8 @@ room_index = {}
 # containment zones are sub-levels under them. The main elevator (a real car) runs EZ <-> LCZ;
 # the deeper zones are reached by the lifts at their checkpoints.
 FLOOR_Y = {"EZ": 0.0, "PRISON": 0.0, "LCZ": -14.0, "HCZ": -28.0, "SHCZ": -42.0, "UHCZ": -56.0,
-           "PD": 0.0, "D1499": 0.0, "D002": 0.0, "INTAKE": 0.0}
-FAR = ("PD", "D1499", "D002", "INTAKE")     # not part of the site: no nav nodes, not on the map
+           "PD": 0.0, "D1499": 0.0, "D002": 0.0, "INTAKE": 0.0, "D106J": 0.0}
+FAR = ("PD", "D1499", "D002", "INTAKE", "D106J")     # not part of the site: no nav nodes, not on the map
 SUB = 4.6           # the stair-linked areas are one storey below their zone's floor
 SUB_H = 4.2         # ... and this tall, so they stay clear of the floor above
 BASE = 0.0          # floor of the zone being laid out: prop / opening y is relative to it
@@ -1001,6 +1001,9 @@ room("d1499", "SCP-1499-1", "D1499", 320, -12, 344, 12, h=14.0, style="D1499")
 # ------------------------------------------------------------------ inside SCP-002: a living room made of flesh
 room("living002", "Inside SCP-002", "D002", 290, 20, 300, 28, h=3.0, style="D002")
 
+# ------------------------------------------------------------------ SCP-106-J's cookout dimension: a suburban lawn
+room("cookout106j", "The Cookout Dimension (SCP-106-J)", "D106J", 290, 40, 312, 58, h=9.0, style="LAWN")
+
 
 # ------------------------------------------------------------------ the SCPs
 
@@ -1533,80 +1536,90 @@ NEW_SCPS += [
 
 # ---- the Joke Containment Wing (joke articles from scp-wiki.wikidot.com/joke-scps; their own object classes)
 NEW_SCPS += [
-    ("682-J", "KETUR", "SUPER BESTEST LIZERD EVER", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
-        hp=6, chase=2.8, wander=1.3, sense=14, voice="growl",
-        touch="The lizard chomps your arm, lets go and announces it is the bestest lizerd ever."),
-     "A big lizard with big teeth, written up in crayon. It says it can turn into anything, eat anything, and never die.",
-     "Its bites hurt (it's still 682). Wear it down (6 hits), then press <b>Escort</b> while it is subdued."),
+    ("682-J", "KETUR", "SUPER BESTEST LIZERD EVER", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while it's tiny)",
+        lethal=True, hp=6, chase=2.8, wander=1.3, sense=16, voice="growl", death="SCP-682-J (it ate you. Lizerd wins)"),
+     "A big lizard with big teeth (drawn grey: no white crayons). It can turn into anything, shrink or grow at will, eat anything, "
+     "and never die. IQ of a bajillion and one.",
+     "Don't talk to it, it is very tricky. Its bite eats you. Hit it 6 times: it shatters, puts itself back together very small, "
+     "and 'wins'. Press <b>Escort</b> while it's tiny and put it back in its acid tank."),
     ("173-J", "Euclid", "The Original \"The Sculpture\"", dict(kind=KGEN, ai="statue", recon="restrain", press="Pat it (keep watching)",
-        chase=3.0, wander=1.0, sense=12, voice="scrape",
-        touch="The sculpture grabs your head and tries to steer you to the window. It wants to go outside and play."),
-     "A concrete-and-rebar sculpture with a cat face spray-painted on. It only moves when nobody is looking, and it just wants to play.",
-     "Keep looking at it, pat it and tell it to run along: press <b>Pat it</b> 3 times while someone watches it."),
+        chase=3.6, wander=1.4, sense=14, voice="scrape",
+        touch="You blinked. It stands on you to get your attention, then turns your head toward the window: it wants to go outside and play."),
+     "Concrete and rebar with a cat face in spray paint. It can't move while seen; unwatched, it moves at up to three shenanigans "
+     "per second, stands uncomfortably close, and stands ON you if you blink. Its floor is covered in chocolate pudding. "
+     "Given a sombrero, it enters a fiesta state.",
+     "Don't blink. Keep it in sight and give it a friendly pat: press <b>Pat it</b> 3 times (\"Run along now, you little scamp\")."),
     ("049-J", "euclid", "The Plague Fellow", dict(kind=KGEN, ai="hunt", recon="subdue", press="Escort (while subdued)",
-        hp=4, chase=2.2, wander=1.1, sense=12, voice="laugh",
-        touch="The Plague Fellow whacks you with a shoe. \"You are cured.\" You are not."),
-     "A plague doctor in robes made of moss and smaller plague doctor masks. He insists he is the cure. He cures nothing.",
-     "Don't let him treat you: his medicine is a shoe. 4 hits, then press <b>Escort</b> while he is down."),
+        lethal=True, hp=4, chase=2.3, wander=1.1, sense=14, voice="laugh",
+        death="SCP-049-J (it cured you with a shoe. \"Patient is healed.\")"),
+     "A plague doctor whose robes are moss, tissues and smaller plague doctor masks. He sweats for no reason and says he is the cure. "
+     "He cures nothing: his treatment is a shoe, and it kills.",
+     "Two armed guards with rifles and stun batons. Subdue him (4 hits) and press <b>Escort</b>. He usually slips away anyway, "
+     "especially if anyone argues about 二 and 两."),
     ("NUMBERONEDOGGO-J", "Safe", "The Goodest of Good Boys", dict(kind=KGEN, ai="friend", recon="follow", press="Pet him",
-        chase=2.6, wander=1.3, sense=9, voice="sting",
-        touch="Indigo the husky leans on your legs and looks into your soul with one brown eye and one blue. Good boy.",
-        follow="Indigo wags and trots after you. Walk him back to his unit."),
-     "Indigo, an 18-month-old Siberian Husky with one brown eye and one blue. Dr. Holland proposed him for SCP-001 36 times.",
-     "Harmless and very good. He wanders out looking for pats. Press <b>Pet him</b>: he follows you home."),
+        chase=2.8, wander=1.3, sense=10, voice="sting",
+        touch="Indigo leans on your legs. Wholesomatic radiation washes over you. (Dr. Holland's measurements. Not confirmed.)",
+        follow="He trots after you. Lead him back to his unit (the FREE CHOW box will do the rest).", lines=[
+            "You say \"sit\". He sits. Perfectly.",
+            "He rolls over, then plays dead, then peeks at you with his blue eye to check you saw.",
+            "You spell out W-A-L-K. His ears shoot up. He definitely understood that.",
+            "He stands on his hind legs and sings Pagliacci. Four whole minutes. He bows.",
+            "Somewhere, a researcher sneezes. \"Cats?\" \"Allergies.\"",
+            "Proposal #37 to make him SCP-001 has been filed. DENIED."]),
+     "Indigo, an 18-month-old Siberian Husky with one brown eye and one blue. Dr. Holland proposed him for SCP-001 thirty-six "
+     "times. He knows tricks, sings opera, and would tear bad guys to shreds, but would never hurt a fly.",
+     "Harmless. He roams the site, and being near him heals you. Press <b>Pet him</b> and he follows you back to his unit."),
     ("106-J", "Keter-Coquam", "The Barbecue Man", dict(kind=KOBJ, press="Say hello", lines=[
-        "An old man basted in a thick marinade looks up from his armchair. \"Hungry?\"",
-        "He hands you a burger on a paper plate and asks how your life is going. Really going.",
-        "Smoke from the grill drifts out of a door that wasn't there. Through it: a suburban lawn and folding chairs.",
-        "The sauce gets on your sleeve. It leaves grill marks that won't wash out.",
-        "Classic rock plays from somewhere. He turns it up and flips another patty."]),
-     "An elderly man who looks basted in marinade, watching TV in an armchair. He drags guests into his cookout dimension and feeds them for days.",
-     "Does not breach. Keep your distance unless you have a few days free. Don't accept the burger."),
-    ("1960-J", "Keter", "Stone Sphere", dict(kind=KOBJ, press="Observe the sphere", lines=[
-        "A dim white stone ball hangs in the air, turning slowly in a circle. Nothing holds it up.",
-        "It goes grey as you look at it. The room goes very quiet.",
-        "The readout says freezing. Then scorching. There's no heat source.",
-        "A probe drifts close, sends three blurry photos, and is never heard from again.",
-        "Research has classified it as an apocalyptic risk. It looks like a rock. It is a rock."]),
-     "A white basalt sphere floating in a circle with no visible support. The Foundation treats this ordinary-looking rock as an end-of-the-world threat.",
-     "Does not breach. Observe from the window. Do not touch the rock."),
+        "He doesn't look away from the game. \"Not now, kid, it's the playoffs.\"",
+        "You touch the armrest. It's char-grilled now, with sauce. It'll go cold and stale in four hours.",
+        "He's appraising a raw steak someone left out. He's very distracted.",
+        "Somebody stole one of his sub-articles. He's not angry. He's just disappointed.",
+        "Classic rock plays from the den speakers. He taps his marinated foot."]),
+     "An elderly man basted in a thick marinade, watching sports in an armchair in a basement den. Anything he touches is char-grilled. "
+     "He pulls guests through stoves into his cookout dimension and feeds them, sometimes for days.",
+     "Stay away from him (60 m, officially). Hang around or say hello and you may be invited in: he feeds you, gives you life advice, "
+     "and lets you go eventually. Any ingredients lost to him are to be considered delicious."),
+    ("1960-J", "Keter", "Stone Sphere", dict(kind=KOBJ, press="Observe the sphere", death="SCP-1960-J (you suffocated the moment you touched it)", lines=[
+        "From the door it's bright white. Up close it's dark grey. It circles endlessly with no visible propulsion.",
+        "The temperature readout swings from -200 to 120 degrees. The sphere doesn't change at all.",
+        "Probe SRV-3 got close, sent a few pictures between interruptions, and stopped transmitting.",
+        "A change in its path could be an XK-class end-of-the-world scenario. It's a rock. A basalt rock."]),
+     "A white basalt sphere floating in a circle with no visible support. Everything near it goes silent, it pulls you in, "
+     "and touching it without a full environmental suit suffocates you almost at once.",
+     "Uncontained. Observe from the window. Inside its cell it pulls you toward it, harder the closer you get. Do not touch it."),
     ("018-J", "Safe", "Normal Trench Coat Worn By An Adult", dict(kind=KOBJ, press="Look at the coat", lines=[
-        "A very long brown trench coat hangs in the locker. It's about three metres tall.",
-        "There's a giggle from somewhere inside the coat.",
-        "Two small hands poke out of one sleeve, then quickly pull back in.",
-        "A sign on the locker: DO NOT SERVE ALCOHOL TO THE COAT.",
-        "Everyone who walks past sees one perfectly normal tall adult."]),
-     "A brown trench coat. When two or more children wear it together, everyone sees one perfectly normal adult.",
-     "Does not breach. Keep it in its locker. Do not give it access to secure areas or alcohol because it looks grown up."),
-    ("014-J", "Keter", "A Fork", dict(kind=KOBJ, press="Look at the fork", lines=[
-        "An antique dinner fork from the 1890s. One tine is bent. There are brown stains.",
-        "It gives off an air of tremendous importance. People whisper near it.",
-        "Viewing requests must be filed three weeks in advance. You did not file one.",
-        "A notice reminds you that you're now in 48-hour quarantine. Wash your hands.",
-        "A memo from Agent Spoon asks for it to be decommissioned. DENIED - O5 Council."]),
-     "An antique dinner fork with a bent tine and brown stains. It is Very Important.",
-     "Keter. Book viewings three weeks ahead. Anyone who touches it is quarantined for 48 hours. Wash your hands."),
-    ("123-J", "Safe", "Amazing Butter-like Substance!", dict(kind=KOBJ, press="Try some", lines=[
-        "You spread some on a cracker. It tastes exactly like butter.",
-        "You become certain this was the healthy choice. Your cholesterol feels great.",
-        "The label says it's not butter. You can't believe it.",
-        "Someone from Research insists you try some too. And your coworkers. Everyone, really."]),
-     "A plastic tub of edible oil spread labelled \"I Can't Believe It's Not Butter\". It tastes like butter and convinces you it's good for you.",
-     "Does not breach. Kept in the staff fridge. Side effects: shock, paranoia, a healthier lifestyle."),
-    ("007-J", "Euclid", "Unidentified Muffin Creature", dict(kind=KOBJ, press="Look at the plate", lines=[
-        "There's an empty plate on the desk. A few blueberry crumbs. The muffin is gone.",
-        "Its whereabouts are unknown. The officer on duty has crumbs on his face. He says it walked off.",
-        "The cafeteria is under armed guard in case the other pastries wake up.",
-        "A three-day quarantine form for muffin-related exposure is waiting on your desk."]),
-     "A sentient blueberry muffin that vanished from a desk. An officer with crumbs on his face says it walked off.",
-     "Whereabouts unknown. Do not engage it. The cafeteria is under armed guard."),
-    ("543-J", "Grinchlike Constantinople", "Tweetle Beetles", dict(kind=KOBJ, press="Look at the bottle", lines=[
-        "Tweetle beetles in a bottle, battling in a bottle. The bottle is corked.",
-        "When two of them touch, the whole crowd splits into teams and the battle starts again.",
-        "Somebody tried a puddle and some paddles. It made the battle worse.",
-        "Behind the glass, a poodle eats noodles with a bottle on its back. Nobody knows why."]),
-     "Beetles that split into two teams and fight the moment they touch, in rhyme. They are kept battling in a bottle.",
-     "Does not breach. Keep them corked in their bottle. Never add a puddle, paddles, a poodle or noodles."),
+        "A plain brown trench coat with no labels. The collar only fits one head.",
+        "Recovered in Dubuque, Iowa, after a very large, misshapen adult tried to give blood. It was nine children.",
+        "Incident 018-J-A: 75 children in one coat. They were defeated with a long R-rated film and a warm theatre.",
+        "A sign on the pedestal: DO NOT GIVE THE COAT ALCOHOL, VEHICLES OR CLEARANCE."]),
+     "A brown trench coat. Whoever wears it is seen as one perfectly normal adult, and the wearers get stronger, quicker and "
+     "tougher (not smarter).",
+     "Take it from its pedestal and hold it: you run faster and jump higher while you have it on. Do not grant access to "
+     "anything on the basis of apparent adulthood. Return it when done."),
+    ("014-J", "Keter", "A Fork", dict(kind=KOBJ, press="Request a viewing", lines=[
+        "An antique nickel-silver dinner fork, unwashed since the 1890s. Last used on beef. One tine bent outward.",
+        "It is Very Important. You feel it deeply. You couldn't say why.",
+        "A memo on the wall: Agent Spoon's request to decommission it. DENIED: no evidence of any immediate threat."]),
+     "An antique dinner fork with a bent tine and brown stains. Its qualities are known only to the highest coordinators, "
+     "who say it is Very Important.",
+     "Viewing must be requested three weeks in advance (press once and wait). Viewers are quarantined for 48 hours and "
+     "evaluated. Anyone compromising it is terminated at once: don't shoot it. Wash your hands."),
+    ("123-J", "Safe", "Amazing Butter-like Substance!", dict(kind=KOBJ, press="Spread some on a cracker"),
+     "A tub labelled \"I Can't Believe It's Not Butter\". On a cracker it tastes exactly like butter. Side effects include "
+     "shock, paranoia and a healthier lifestyle.",
+     "Kept in the staff fridge; staff may use it. Take a cracker with some on it and eat it (trigger). Most people come out healthier."),
+    ("007-J", "Euclid, awaiting advancement to Keter", "Unidentified Muffin Creature", dict(kind=KGEN, ai="statue", recon="catch",
+        press="Grab the muffin", chase=2.0, wander=1.2, sense=10, voice="sting",
+        touch="You were near the muffin. There are crumbs on your lips. You didn't eat anything. Officer Blake would like to borrow an SCP form."),
+     "A blueberry muffin. Leave it unattended or unwatched and it's gone, and anyone who was near it has crumbs on their lips. "
+     "The site's other pastries may be waking up.",
+     "Do not engage it. It moves only when nobody is looking, and turns up right behind people. If you find it, press "
+     "<b>Grab the muffin</b> and it goes back on its plate (the cafeteria stays under armed guard)."),
+    ("543-J", "Grinchlike Constantinople", "Tweetle Beetles", dict(kind=KOBJ, press="Run the next experiment"),
+     "Tweetle beetles. When two meet, every beetle nearby splits into two teams and they battle, with anything at hand. "
+     "They're invulnerable, and the battle only stops when they're all separated. They're kept battling in a bottle.",
+     "Keep the bottle corked. Never shoot it: that's an XK-Tweetle-Beetle-Battle-Breaching-Bottle Situation, and the "
+     "beetles wreck everything nearby until MTF Epsilon-11 \"Nine-Tailed Fox in Socks\" sweeps them up."),
 ]
 MODELS["682-J"] = [Cp((0, 0.55, 0), (0.7, 1.1, 0.6), "#5c8a3a", rot=(90, 0, 0)), Sp((0, 0.75, 1.0), (0.55, 0.45, 0.7), "#6a9a44"),
                    B((0, 0.6, 1.25), (0.42, 0.06, 0.3), "#f4f4f0"), Cp((0, 0.4, -1.0), (0.25, 0.7, 0.25), "#5c8a3a", rot=(70, 0, 0))] \
@@ -1633,20 +1646,16 @@ MODELS["106-J"] = [B((0, 0.25, -0.1), (1.0, 0.5, 0.9), "#7a3a2a"), B((0, 0.75, -
                    Cp((-0.15, 0.55, 0.25), (0.13, 0.35, 0.13), "#8a4a1c", rot=(90, 0, 0)), Cp((0.15, 0.55, 0.25), (0.13, 0.35, 0.13), "#8a4a1c", rot=(90, 0, 0)),
                    B((0, 0.45, 1.6), (0.9, 0.9, 0.6), "#2a2a2c"), B((0, 1.2, 1.4), (1.2, 0.7, 0.08), "#101418"),          # TV
                    B((0, 1.2, 1.35), (1.1, 0.6, 0.01), "#3a6ab0", m=1)]
-MODELS["1960-J"] = pedestal(0.3, 1.2, "#3a3c40") + [Sp((0, 1.6, 0), (1.0, 1.0, 1.0), "#e4e2dc")]
-MODELS["018-J"] = [B((0, 1.6, -0.3), (1.0, 3.2, 0.1), "#5a5d63"), Cp((0, 1.7, 0), (0.6, 1.5, 0.45), "#8a6a40"),
-                   Sp((0, 3.0, 0), (0.25, 0.25, 0.25), "#e0b090"), Cy((0, 3.15, 0), (0.4, 0.03, 0.4), "#3a2a1a"),
-                   Cy((0, 3.25, 0), (0.22, 0.12, 0.22), "#3a2a1a"), Sp((0.32, 1.8, 0.2), (0.08, 0.08, 0.08), "#e0b090"),
-                   Cp((-0.12, 0.3, 0), (0.1, 0.25, 0.1), "#303030"), Cp((0.12, 0.3, 0), (0.1, 0.25, 0.1), "#303030"),
-                   Cp((0.0, 0.3, 0.08), (0.1, 0.22, 0.1), "#4a3020")]
+MODELS["1960-J"] = [Sp((0, 1.7, 0), (1.0, 1.0, 1.0), "#e4e2dc", tag="orb")]      # it floats, circling (SCPObject.ORBIT)
+MODELS["018-J"] = pedestal() + [B((0, 1.3, -0.45), (0.9, 2.6, 0.06), "#5a5d63"), Cy((0, 2.2, -0.38), (0.06, 0.06, 0.06), "#9a9da3")]   # coat hook; the coat itself is the pickup
 MODELS["014-J"] = pedestal() + [B((0, 0.95, 0), (0.5, 0.02, 0.35), "#2a2a2e"), B((0, 1.05, 0), (0.5, 0.18, 0.35), "#a8c8e0", m=1),
                                 B((0, 0.975, -0.05), (0.03, 0.01, 0.2), "#c8c8cc"), B((0, 0.975, 0.08), (0.06, 0.01, 0.06), "#c8c8cc"),
                                 B((0.04, 0.975, 0.13), (0.008, 0.01, 0.05), "#c8c8cc", rot=(0, 25, 0))]
-MODELS["123-J"] = pedestal() + [Cy((0, 0.96, 0), (0.22, 0.06, 0.22), "#f0d040"), Cy((0, 1.0, 0), (0.23, 0.01, 0.23), "#e8e0c0")]
-MODELS["007-J"] = [B((0, 0.38, 0), (1.2, 0.05, 0.7), "#6a4a2a"), B((-0.55, 0.18, -0.3), (0.05, 0.36, 0.05), "#5a3a1a"),
-                   B((0.55, 0.18, -0.3), (0.05, 0.36, 0.05), "#5a3a1a"), B((-0.55, 0.18, 0.3), (0.05, 0.36, 0.05), "#5a3a1a"),
-                   B((0.55, 0.18, 0.3), (0.05, 0.36, 0.05), "#5a3a1a"), Cy((0, 0.415, 0), (0.24, 0.01, 0.24), "#f4f4f4"),
-                   Sp((0.04, 0.425, 0.03), (0.02, 0.01, 0.02), "#c09050"), Sp((-0.05, 0.425, -0.02), (0.015, 0.01, 0.015), "#3a3a80")]
+MODELS["123-J"] = [B((0, 0.85, -0.1), (0.75, 1.7, 0.6), "#e8e8ea"), B((0, 1.25, 0.2), (0.7, 0.02, 0.02), "#b0b0b4"),
+                   B((0, 1.0, 0.205), (0.6, 0.35, 0.01), "#9aa0a8"), Cy((0, 1.0, 0.22), (0.16, 0.05, 0.16), "#f0d040")]   # the staff fridge, with the tub
+MODELS["007-J"] = [Cy((0, 0.1, 0), (0.16, 0.1, 0.16), "#c8a060"), Sp((0, 0.2, 0), (0.22, 0.14, 0.22), "#b07840"),
+                   Sp((0.05, 0.25, 0.06), (0.03, 0.03, 0.03), "#3a3a90"), Sp((-0.06, 0.24, -0.03), (0.03, 0.03, 0.03), "#3a3a90"),
+                   Sp((0.0, 0.27, -0.06), (0.03, 0.03, 0.03), "#3a3a90")]
 MODELS["543-J"] = pedestal() + [Cy((0, 1.1, 0), (0.22, 0.2, 0.22), "#a8d0b8", m=1), Cy((0, 1.36, 0), (0.08, 0.06, 0.08), "#a8d0b8", m=1),
                                 Cy((0, 1.44, 0), (0.07, 0.04, 0.07), "#9a6a3a")] \
                                + [Sp((dx, 0.97, dz), (0.04, 0.03, 0.05), c) for dx, dz, c in
@@ -1786,7 +1795,7 @@ MODELS["3000"] = [B((0, 0.5, 0), (3.0, 1.0, 1.6), "#20303a"), B((0, 1.6, 0), (3.
 # ------------------------------------------------------------------ what each in-cell SCP actually does
 # omode: 1 dispenser, 2 compel, 3 heal, 4 tracker, 5 AI, 6 TV, 7 pod, 8 forget, 9 camera feed, 10 display (the SCP is an item)
 OM = dict(dispenser=1, compel=2, heal=3, tracker=4, ai=5, tv=6, pod=7, forget=8, feed=9, display=10, read=11, chair=12,
-          reset=13, rewrite=14, calm=15)
+          reset=13, rewrite=14, calm=15, cookout=16, orbit=17, fork=18, bottle=19)
 
 
 def stock(item, label="", effect="", shape="", color="", tag="", level=0, type_="item"):
@@ -1842,9 +1851,10 @@ CANON = {
     "4666": dict(_behind=True),
     # Indigo the husky wanders the site looking for pats
     "NUMBERONEDOGGO-J": dict(freeRoam=True, touchHeals=True),
-    # the joke ones still bite: a lizard nibble and a medicinal shoe
-    "682-J": dict(touchDamage=15),
-    "049-J": dict(touchDamage=5),
+    # it stands on you if you blink
+    "173-J": dict(touchDamage=35),
+    # the muffin turns up right behind people while nobody is watching
+    "007-J": dict(_behind=True),
 }
 CANON_PROC = {
     "053": "She is harmless. <b>Never hurt her</b>: anyone who does dies seconds later, and she heals at once. Press <b>Hold her hand</b> and walk her back to her room.",
@@ -1922,6 +1932,14 @@ OBJ_FUNC = {
     "122": dict(omode="calm"),
     "3000": dict(omode="heal"),
     "1609": dict(omode="chair", press="Sit down"),
+    # the joke wing
+    "106-J": dict(omode="cookout", hrange=2.6),
+    "1960-J": dict(omode="orbit"),
+    "014-J": dict(omode="fork"),
+    "543-J": dict(omode="bottle"),
+    "018-J": dict(omode="display", press="Look at the coat", pickup=stock("coat")),
+    "123-J": dict(omode="dispenser", tray=(0, 1.05, 0.3), press="Spread some on a cracker", pool=[
+        stock("food", "a cracker with SCP-123-J on it", "butter", "toast", "#e8d08a") for _ in range(3)]),
 }
 OBJ_PROC = {
     "294": "Use the console: <b>Coffee</b> (run faster), <b>Cola</b> (jump higher), <b>Hot chocolate</b> (cures you) or <b>Surprise me</b>. Pull the trigger to drink.",
@@ -1942,7 +1960,7 @@ OBJ_PROC = {
     "662": "Take the bell and ring it (trigger): Mr. Deeds opens the nearest door for you, except containment cells. Nowhere near a door? He brings tea.",
     "714": "Take the ring: while you hold it you are drowsy and slower, but SCP-049 can't infect you.",
 }
-PICKUP_Y = {"005": 1.02, "978": 1.02, "662": 0.92, "714": 1.02, "268": 1.02, "018": 1.02, "1499": 1.02, "148": 1.02, "513": 1.02}
+PICKUP_Y = {"018-J": 1.02, "005": 1.02, "978": 1.02, "662": 0.92, "714": 1.02, "268": 1.02, "018": 1.02, "1499": 1.02, "148": 1.02, "513": 1.02}
 
 # models: the display SCPs are the items themselves now, so their pedestals are empty
 MODELS["005"] = pedestal(1.0, 0.5)
@@ -2748,6 +2766,14 @@ for o in list(openings):
 # ------------------------------------------------------------------ SCP-1499-1, SCP-002, the pocket dimension
 prop("mask_arrive", 332, -9, N)
 prop("living_arrive", 295, 21.2, N)
+prop("cookout_arrive", 301, 44, N)
+prop("counter", 301, 54, S, w=1.6)                                   # the grill
+for x, z in ((295, 49), (307, 49)):
+    prop("table", x, z, N)
+    prop("chair", x - 1.0, z, E)
+    prop("chair", x + 1.0, z, W)
+for x, z in ((293, 56), (309, 56), (293, 42), (309, 42)):
+    prop("tree", x, z, N)
 for x, z, w, h, d in ((324, 6, 3.0, 12.0, 3.0), (340, 3, 4.0, 13.5, 2.5), (330, 10, 2.0, 10.0, 2.0), (343, -6, 1.5, 9.0, 4.0), (321, -5, 1.6, 11.0, 2.4)):
     prop("monolith", x, z, N, w=w, h=h, d=d)
 for x, z, rot in ((329, 2, 200), (336, 6, 160), (325, -2, 120), (340, -4, 230), (333, 9, 180)):

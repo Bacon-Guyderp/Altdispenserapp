@@ -239,23 +239,23 @@ in the machine, and **Reset items** returns everything.
 ### The Joke Containment Wing: 11 joke SCPs
 
 West of the LCZ Main Elevator Hall (Level 1), a corridor of eleven cells for SCPs from the wiki's
-[joke articles](https://scp-wiki.wikidot.com/joke-scps), each with its own joke object class. They follow
-the same rules as the rest (number and class over the door, observation room, cell door and window).
-Three of them can breach, and Indigo roams.
+[joke articles](https://scp-wiki.wikidot.com/joke-scps), each with its own joke object class and doing what its
+article says. They follow the same rules as the rest (number and class over the door, observation room, cell
+door and window).
 
-| SCP | Class | What it does | How to recontain |
+| SCP | Class | What it does (from its article) | How to recontain |
 |---|---|---|---|
-| **SCP-682-J** "SUPER BESTEST LIZERD EVER" | KETUR | 682 written up in crayon. It hunts you and its bite hurts (15 damage). | 6 hits, then press **Escort**. |
-| **SCP-173-J** The Original "The Sculpture" | Euclid | A concrete sculpture with a cat face and a sombrero. Moves only when nobody looks; it just wants to play. Harmless. | Keep watching it and press **Pat it** 3 times. |
-| **SCP-049-J** "The Plague Fellow" | euclid | Claims to be the cure. Treats you with a shoe (5 damage). | 4 hits, then press **Escort**. |
-| **SCP-NUMBERONEDOGGO-J** "The Goodest of Good Boys" | Safe | Indigo, a husky with one brown eye and one blue. Roams the site; his leaning hugs heal you. | Nothing to do. Press **Pet him** and he follows you home. |
-| **SCP-106-J** "The Barbecue Man" | Keter-Coquam | An old man in marinade, in an armchair in front of the TV. He'd love to have you over for the cookout. | Doesn't breach. |
-| **SCP-1960-J** "Stone Sphere" | Keter | A floating white rock treated as the end of the world. It's a rock. | Doesn't breach. |
-| **SCP-018-J** "Normal Trench Coat Worn By An Adult" | Safe | A three-metre trench coat that giggles. | Doesn't breach. |
-| **SCP-014-J** "A Fork" | Keter | A very important fork. Look at it and you're in quarantine. | Doesn't breach. |
-| **SCP-123-J** "Amazing Butter-like Substance!" | Safe | A tub of not-butter. Try some. | Doesn't breach. |
-| **SCP-007-J** "Unidentified Muffin Creature" | Euclid | An empty plate and some crumbs. The muffin walked off. | Doesn't breach. |
-| **SCP-543-J** "Tweetle Beetles" | Grinchlike Constantinople | Tweetle beetles battling in a bottle. | Doesn't breach. |
+| **SCP-682-J** "SUPER BESTEST LIZERD EVER" | KETUR | Hunts you and eats you. Keeps growing and shrinking. Beat it (6 hits) and it shatters, reassembles very small, and "wins". | Press **Escort** while it's tiny: back to its acid tank. |
+| **SCP-173-J** The Original "The Sculpture" | Euclid | Moves only when unwatched, at three shenanigans per second, and stands on you if you blink (35 damage). Its cell floor is slippery chocolate pudding. Loose, it's in a sombrero and a fiesta state. | Keep it in sight and press **Pat it** 3 times ("Run along now, you little scamp"). |
+| **SCP-049-J** "The Plague Fellow" | euclid | Says he's the cure; his cure is a shoe, and it kills you ("Patient is healed"). | 4 hits, then **Escort**. 30% of the time he slips out during an argument about 二 and 两 and you have to start over. |
+| **SCP-NUMBERONEDOGGO-J** "The Goodest of Good Boys" | Safe | Indigo the husky roams the site. Being near him heals you ("wholesomatic radiation"). Pet him for tricks: sit, roll over, W-A-L-K, an opera. | **Pet him** and he follows you back to his unit. |
+| **SCP-106-J** "The Barbecue Man" | Keter-Coquam | Say hello, or hang around near him for 10 s, and he pulls you into the **Cookout Dimension** (a lawn with a grill) for 45 s of burgers and life advice. You come back fully healed and faster for a while. | Doesn't breach. |
+| **SCP-1960-J** "Stone Sphere" | Keter | Circles its cell endlessly. Inside the cell it goes silent and pulls you in, harder the closer you get; touching it suffocates you. Bullets are annihilated. | Uncontained. Watch from the window. |
+| **SCP-018-J** "Normal Trench Coat Worn By An Adult" | Safe | Take the coat: while you hold it, everyone sees one normal tall adult, and you run faster and jump higher. | Put it back on its pedestal. |
+| **SCP-014-J** "A Fork" | Keter | Viewing needs a request filed in advance: press once, wait 21 s ("three weeks"), press again. Then 8 s of quarantine and psych evaluation. Shoot it and the O5 Council terminates you. | Doesn't breach. |
+| **SCP-123-J** "Amazing Butter-like Substance!" | Safe | The staff fridge hands out crackers with it on. Eat one: "I can't believe it's not butter!" Usually you're healed (a healthier lifestyle), sometimes shock (out for 3 s) or paranoia. | Doesn't breach. |
+| **SCP-007-J** "Unidentified Muffin Creature" | Euclid, awaiting advancement to Keter | Loose, it moves only when nobody looks and turns up right behind people, leaving crumbs on their lips. Harmless. | Press **Grab the muffin**. |
+| **SCP-543-J** "Tweetle Beetles" | Grinchlike Constantinople | Press it to run the experiment log (puddle, huddle, paddles, muddle, poodle, noodles). Shoot the bottle and the invulnerable beetles battle their way out (25 damage) until MTF Epsilon-11 "Nine-Tailed Fox in Socks" sweeps them up. | Keep it corked. |
 
 ## Guns
 

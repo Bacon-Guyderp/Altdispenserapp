@@ -4525,6 +4525,19 @@
    "cut": 0.0
   },
   {
+   "id": "cookout106j",
+   "name": "The Cookout Dimension (SCP-106-J)",
+   "zone": "D106J",
+   "x0": 290,
+   "z0": 40,
+   "x1": 312,
+   "z1": 58,
+   "h": 9.0,
+   "y": 0.0,
+   "style": "LAWN",
+   "cut": 0.0
+  },
+  {
    "id": "cell_012_obs",
    "name": "SCP-012 Observation",
    "zone": "LCZ",
@@ -10102,7 +10115,7 @@
    "name": "SCP-012 Observation",
    "axis": "x",
    "a": 133,
-   "b": 348
+   "b": 349
   },
   {
    "id": 306,
@@ -10117,7 +10130,7 @@
    "name": "",
    "axis": "x",
    "a": 268,
-   "b": 348
+   "b": 349
   },
   {
    "id": 307,
@@ -10132,7 +10145,7 @@
    "name": "",
    "axis": "x",
    "a": 268,
-   "b": 348
+   "b": 349
   },
   {
    "id": 308,
@@ -10147,7 +10160,7 @@
    "name": "SCP-978 Observation",
    "axis": "x",
    "a": 144,
-   "b": 349
+   "b": 350
   },
   {
    "id": 309,
@@ -10162,7 +10175,7 @@
    "name": "",
    "axis": "x",
    "a": 269,
-   "b": 349
+   "b": 350
   },
   {
    "id": 310,
@@ -10177,7 +10190,7 @@
    "name": "",
    "axis": "x",
    "a": 269,
-   "b": 349
+   "b": 350
   },
   {
    "id": 311,
@@ -10192,7 +10205,7 @@
    "name": "SCP-1162 Observation",
    "axis": "x",
    "a": 144,
-   "b": 350
+   "b": 351
   },
   {
    "id": 312,
@@ -10207,7 +10220,7 @@
    "name": "",
    "axis": "x",
    "a": 270,
-   "b": 350
+   "b": 351
   },
   {
    "id": 313,
@@ -10222,7 +10235,7 @@
    "name": "",
    "axis": "x",
    "a": 270,
-   "b": 350
+   "b": 351
   },
   {
    "id": 314,
@@ -10237,7 +10250,7 @@
    "name": "SCP-426 Observation",
    "axis": "z",
    "a": 139,
-   "b": 351
+   "b": 352
   },
   {
    "id": 315,
@@ -10252,7 +10265,7 @@
    "name": "",
    "axis": "z",
    "a": 271,
-   "b": 351
+   "b": 352
   },
   {
    "id": 316,
@@ -10267,7 +10280,7 @@
    "name": "",
    "axis": "z",
    "a": 271,
-   "b": 351
+   "b": 352
   },
   {
    "id": 317,
@@ -10282,7 +10295,7 @@
    "name": "SCP-2295 Observation",
    "axis": "x",
    "a": 155,
-   "b": 352
+   "b": 353
   },
   {
    "id": 318,
@@ -10297,7 +10310,7 @@
    "name": "",
    "axis": "x",
    "a": 272,
-   "b": 352
+   "b": 353
   },
   {
    "id": 319,
@@ -10312,7 +10325,7 @@
    "name": "",
    "axis": "x",
    "a": 272,
-   "b": 352
+   "b": 353
   },
   {
    "id": 320,
@@ -10327,7 +10340,7 @@
    "name": "SCP-714 Observation",
    "axis": "x",
    "a": 154,
-   "b": 353
+   "b": 354
   },
   {
    "id": 321,
@@ -10342,7 +10355,7 @@
    "name": "",
    "axis": "x",
    "a": 273,
-   "b": 353
+   "b": 354
   },
   {
    "id": 322,
@@ -10357,7 +10370,7 @@
    "name": "",
    "axis": "x",
    "a": 273,
-   "b": 353
+   "b": 354
   },
   {
    "id": 323,
@@ -10372,7 +10385,7 @@
    "name": "SCP-018 Observation",
    "axis": "x",
    "a": 150,
-   "b": 354
+   "b": 355
   },
   {
    "id": 324,
@@ -10387,7 +10400,7 @@
    "name": "",
    "axis": "x",
    "a": 274,
-   "b": 354
+   "b": 355
   },
   {
    "id": 325,
@@ -10402,7 +10415,7 @@
    "name": "",
    "axis": "x",
    "a": 274,
-   "b": 354
+   "b": 355
   },
   {
    "id": 326,
@@ -10417,7 +10430,7 @@
    "name": "SCP-005 Observation",
    "axis": "z",
    "a": 165,
-   "b": 355
+   "b": 356
   },
   {
    "id": 327,
@@ -10432,7 +10445,7 @@
    "name": "",
    "axis": "z",
    "a": 275,
-   "b": 355
+   "b": 356
   },
   {
    "id": 328,
@@ -10447,7 +10460,7 @@
    "name": "",
    "axis": "z",
    "a": 275,
-   "b": 355
+   "b": 356
   },
   {
    "id": 329,
@@ -10462,7 +10475,7 @@
    "name": "SCP-294 Observation",
    "axis": "z",
    "a": 164,
-   "b": 356
+   "b": 357
   },
   {
    "id": 330,
@@ -10477,7 +10490,7 @@
    "name": "",
    "axis": "z",
    "a": 276,
-   "b": 356
+   "b": 357
   },
   {
    "id": 331,
@@ -10492,7 +10505,7 @@
    "name": "",
    "axis": "z",
    "a": 276,
-   "b": 356
+   "b": 357
   },
   {
    "id": 332,
@@ -10507,7 +10520,7 @@
    "name": "SCP-261 Observation",
    "axis": "z",
    "a": 164,
-   "b": 357
+   "b": 358
   },
   {
    "id": 333,
@@ -10522,7 +10535,7 @@
    "name": "",
    "axis": "z",
    "a": 277,
-   "b": 357
+   "b": 358
   },
   {
    "id": 334,
@@ -10537,7 +10550,7 @@
    "name": "",
    "axis": "z",
    "a": 277,
-   "b": 357
+   "b": 358
   },
   {
    "id": 335,
@@ -10552,7 +10565,7 @@
    "name": "SCP-458 Observation",
    "axis": "z",
    "a": 164,
-   "b": 358
+   "b": 359
   },
   {
    "id": 336,
@@ -10567,7 +10580,7 @@
    "name": "",
    "axis": "z",
    "a": 278,
-   "b": 358
+   "b": 359
   },
   {
    "id": 337,
@@ -10582,7 +10595,7 @@
    "name": "",
    "axis": "z",
    "a": 278,
-   "b": 358
+   "b": 359
   },
   {
    "id": 338,
@@ -10597,7 +10610,7 @@
    "name": "SCP-330 Observation",
    "axis": "z",
    "a": 164,
-   "b": 359
+   "b": 360
   },
   {
    "id": 339,
@@ -10612,7 +10625,7 @@
    "name": "",
    "axis": "z",
    "a": 279,
-   "b": 359
+   "b": 360
   },
   {
    "id": 340,
@@ -10627,7 +10640,7 @@
    "name": "",
    "axis": "z",
    "a": 279,
-   "b": 359
+   "b": 360
   },
   {
    "id": 341,
@@ -10642,7 +10655,7 @@
    "name": "SCP-529 Observation",
    "axis": "z",
    "a": 164,
-   "b": 360
+   "b": 361
   },
   {
    "id": 342,
@@ -10657,7 +10670,7 @@
    "name": "",
    "axis": "z",
    "a": 280,
-   "b": 360
+   "b": 361
   },
   {
    "id": 343,
@@ -10672,7 +10685,7 @@
    "name": "",
    "axis": "z",
    "a": 280,
-   "b": 360
+   "b": 361
   },
   {
    "id": 344,
@@ -10687,7 +10700,7 @@
    "name": "SCP-662 Observation",
    "axis": "z",
    "a": 164,
-   "b": 361
+   "b": 362
   },
   {
    "id": 345,
@@ -10702,7 +10715,7 @@
    "name": "",
    "axis": "z",
    "a": 281,
-   "b": 361
+   "b": 362
   },
   {
    "id": 346,
@@ -10717,7 +10730,7 @@
    "name": "",
    "axis": "z",
    "a": 281,
-   "b": 361
+   "b": 362
   },
   {
    "id": 347,
@@ -10732,7 +10745,7 @@
    "name": "SCP-085 Observation",
    "axis": "z",
    "a": 164,
-   "b": 362
+   "b": 363
   },
   {
    "id": 348,
@@ -10747,7 +10760,7 @@
    "name": "",
    "axis": "z",
    "a": 282,
-   "b": 362
+   "b": 363
   },
   {
    "id": 349,
@@ -10762,7 +10775,7 @@
    "name": "",
    "axis": "z",
    "a": 282,
-   "b": 362
+   "b": 363
   },
   {
    "id": 350,
@@ -10777,7 +10790,7 @@
    "name": "SCP-079 Observation",
    "axis": "z",
    "a": 164,
-   "b": 363
+   "b": 364
   },
   {
    "id": 351,
@@ -10792,7 +10805,7 @@
    "name": "",
    "axis": "z",
    "a": 283,
-   "b": 363
+   "b": 364
   },
   {
    "id": 352,
@@ -10807,7 +10820,7 @@
    "name": "",
    "axis": "z",
    "a": 283,
-   "b": 363
+   "b": 364
   },
   {
    "id": 353,
@@ -10822,7 +10835,7 @@
    "name": "SCP-1981 Observation",
    "axis": "z",
    "a": 164,
-   "b": 364
+   "b": 365
   },
   {
    "id": 354,
@@ -10837,7 +10850,7 @@
    "name": "",
    "axis": "z",
    "a": 284,
-   "b": 364
+   "b": 365
   },
   {
    "id": 355,
@@ -10852,7 +10865,7 @@
    "name": "",
    "axis": "z",
    "a": 284,
-   "b": 364
+   "b": 365
   },
   {
    "id": 356,
@@ -10867,7 +10880,7 @@
    "name": "SCP-895 Observation",
    "axis": "z",
    "a": 164,
-   "b": 365
+   "b": 366
   },
   {
    "id": 357,
@@ -10882,7 +10895,7 @@
    "name": "",
    "axis": "z",
    "a": 285,
-   "b": 365
+   "b": 366
   },
   {
    "id": 358,
@@ -10897,7 +10910,7 @@
    "name": "",
    "axis": "z",
    "a": 285,
-   "b": 365
+   "b": 366
   },
   {
    "id": 359,
@@ -10912,7 +10925,7 @@
    "name": "SCP-066 Observation",
    "axis": "z",
    "a": 164,
-   "b": 366
+   "b": 367
   },
   {
    "id": 360,
@@ -10927,7 +10940,7 @@
    "name": "",
    "axis": "z",
    "a": 286,
-   "b": 366
+   "b": 367
   },
   {
    "id": 361,
@@ -10942,7 +10955,7 @@
    "name": "",
    "axis": "z",
    "a": 286,
-   "b": 366
+   "b": 367
   },
   {
    "id": 362,
@@ -10957,7 +10970,7 @@
    "name": "SCP-053 Observation",
    "axis": "z",
    "a": 164,
-   "b": 367
+   "b": 368
   },
   {
    "id": 363,
@@ -10972,7 +10985,7 @@
    "name": "",
    "axis": "z",
    "a": 287,
-   "b": 367
+   "b": 368
   },
   {
    "id": 364,
@@ -10987,7 +11000,7 @@
    "name": "",
    "axis": "z",
    "a": 287,
-   "b": 367
+   "b": 368
   },
   {
    "id": 365,
@@ -11002,7 +11015,7 @@
    "name": "SCP-650 Observation",
    "axis": "z",
    "a": 164,
-   "b": 368
+   "b": 369
   },
   {
    "id": 366,
@@ -11017,7 +11030,7 @@
    "name": "",
    "axis": "z",
    "a": 288,
-   "b": 368
+   "b": 369
   },
   {
    "id": 367,
@@ -11032,7 +11045,7 @@
    "name": "",
    "axis": "z",
    "a": 288,
-   "b": 368
+   "b": 369
   },
   {
    "id": 368,
@@ -11047,7 +11060,7 @@
    "name": "SCP-372 Observation",
    "axis": "z",
    "a": 164,
-   "b": 369
+   "b": 370
   },
   {
    "id": 369,
@@ -11062,7 +11075,7 @@
    "name": "",
    "axis": "z",
    "a": 289,
-   "b": 369
+   "b": 370
   },
   {
    "id": 370,
@@ -11077,7 +11090,7 @@
    "name": "",
    "axis": "z",
    "a": 289,
-   "b": 369
+   "b": 370
   },
   {
    "id": 371,
@@ -11092,7 +11105,7 @@
    "name": "SCP-268 Observation",
    "axis": "z",
    "a": 164,
-   "b": 370
+   "b": 371
   },
   {
    "id": 372,
@@ -11107,7 +11120,7 @@
    "name": "",
    "axis": "z",
    "a": 290,
-   "b": 370
+   "b": 371
   },
   {
    "id": 373,
@@ -11122,7 +11135,7 @@
    "name": "",
    "axis": "z",
    "a": 290,
-   "b": 370
+   "b": 371
   },
   {
    "id": 374,
@@ -11137,7 +11150,7 @@
    "name": "SCP-207 Observation",
    "axis": "z",
    "a": 164,
-   "b": 371
+   "b": 372
   },
   {
    "id": 375,
@@ -11152,7 +11165,7 @@
    "name": "",
    "axis": "z",
    "a": 291,
-   "b": 371
+   "b": 372
   },
   {
    "id": 376,
@@ -11167,7 +11180,7 @@
    "name": "",
    "axis": "z",
    "a": 291,
-   "b": 371
+   "b": 372
   },
   {
    "id": 377,
@@ -11182,7 +11195,7 @@
    "name": "SCP-1499 Observation",
    "axis": "z",
    "a": 164,
-   "b": 372
+   "b": 373
   },
   {
    "id": 378,
@@ -11197,7 +11210,7 @@
    "name": "",
    "axis": "z",
    "a": 292,
-   "b": 372
+   "b": 373
   },
   {
    "id": 379,
@@ -11212,7 +11225,7 @@
    "name": "",
    "axis": "z",
    "a": 292,
-   "b": 372
+   "b": 373
   },
   {
    "id": 380,
@@ -11227,7 +11240,7 @@
    "name": "SCP-148 Observation",
    "axis": "z",
    "a": 164,
-   "b": 373
+   "b": 374
   },
   {
    "id": 381,
@@ -11242,7 +11255,7 @@
    "name": "",
    "axis": "z",
    "a": 293,
-   "b": 373
+   "b": 374
   },
   {
    "id": 382,
@@ -11257,7 +11270,7 @@
    "name": "",
    "axis": "z",
    "a": 293,
-   "b": 373
+   "b": 374
   },
   {
    "id": 383,
@@ -11272,7 +11285,7 @@
    "name": "SCP-1025 Observation",
    "axis": "z",
    "a": 164,
-   "b": 374
+   "b": 375
   },
   {
    "id": 384,
@@ -11287,7 +11300,7 @@
    "name": "",
    "axis": "z",
    "a": 294,
-   "b": 374
+   "b": 375
   },
   {
    "id": 385,
@@ -11302,7 +11315,7 @@
    "name": "",
    "axis": "z",
    "a": 294,
-   "b": 374
+   "b": 375
   },
   {
    "id": 386,
@@ -11317,7 +11330,7 @@
    "name": "SCP-1609 Observation",
    "axis": "z",
    "a": 164,
-   "b": 375
+   "b": 376
   },
   {
    "id": 387,
@@ -11332,7 +11345,7 @@
    "name": "",
    "axis": "z",
    "a": 295,
-   "b": 375
+   "b": 376
   },
   {
    "id": 388,
@@ -11347,7 +11360,7 @@
    "name": "",
    "axis": "z",
    "a": 295,
-   "b": 375
+   "b": 376
   },
   {
    "id": 389,
@@ -11362,7 +11375,7 @@
    "name": "SCP-513 Observation",
    "axis": "x",
    "a": 164,
-   "b": 376
+   "b": 377
   },
   {
    "id": 390,
@@ -11377,7 +11390,7 @@
    "name": "",
    "axis": "x",
    "a": 296,
-   "b": 376
+   "b": 377
   },
   {
    "id": 391,
@@ -11392,7 +11405,7 @@
    "name": "",
    "axis": "x",
    "a": 296,
-   "b": 376
+   "b": 377
   },
   {
    "id": 392,
@@ -11407,7 +11420,7 @@
    "name": "SCP-682-J Observation",
    "axis": "x",
    "a": 166,
-   "b": 377
+   "b": 378
   },
   {
    "id": 393,
@@ -11422,7 +11435,7 @@
    "name": "",
    "axis": "x",
    "a": 297,
-   "b": 377
+   "b": 378
   },
   {
    "id": 394,
@@ -11437,7 +11450,7 @@
    "name": "",
    "axis": "x",
    "a": 297,
-   "b": 377
+   "b": 378
   },
   {
    "id": 395,
@@ -11452,7 +11465,7 @@
    "name": "SCP-173-J Observation",
    "axis": "x",
    "a": 166,
-   "b": 378
+   "b": 379
   },
   {
    "id": 396,
@@ -11467,7 +11480,7 @@
    "name": "",
    "axis": "x",
    "a": 298,
-   "b": 378
+   "b": 379
   },
   {
    "id": 397,
@@ -11482,7 +11495,7 @@
    "name": "",
    "axis": "x",
    "a": 298,
-   "b": 378
+   "b": 379
   },
   {
    "id": 398,
@@ -11497,7 +11510,7 @@
    "name": "SCP-106-J Observation",
    "axis": "x",
    "a": 166,
-   "b": 379
+   "b": 380
   },
   {
    "id": 399,
@@ -11512,7 +11525,7 @@
    "name": "",
    "axis": "x",
    "a": 299,
-   "b": 379
+   "b": 380
   },
   {
    "id": 400,
@@ -11527,7 +11540,7 @@
    "name": "",
    "axis": "x",
    "a": 299,
-   "b": 379
+   "b": 380
   },
   {
    "id": 401,
@@ -11542,7 +11555,7 @@
    "name": "SCP-049-J Observation",
    "axis": "x",
    "a": 166,
-   "b": 380
+   "b": 381
   },
   {
    "id": 402,
@@ -11557,7 +11570,7 @@
    "name": "",
    "axis": "x",
    "a": 300,
-   "b": 380
+   "b": 381
   },
   {
    "id": 403,
@@ -11572,7 +11585,7 @@
    "name": "",
    "axis": "x",
    "a": 300,
-   "b": 380
+   "b": 381
   },
   {
    "id": 404,
@@ -11587,7 +11600,7 @@
    "name": "SCP-NUMBERONEDOGGO-J Observation",
    "axis": "x",
    "a": 166,
-   "b": 381
+   "b": 382
   },
   {
    "id": 405,
@@ -11602,7 +11615,7 @@
    "name": "",
    "axis": "x",
    "a": 301,
-   "b": 381
+   "b": 382
   },
   {
    "id": 406,
@@ -11617,7 +11630,7 @@
    "name": "",
    "axis": "x",
    "a": 301,
-   "b": 381
+   "b": 382
   },
   {
    "id": 407,
@@ -11632,7 +11645,7 @@
    "name": "SCP-1960-J Observation",
    "axis": "x",
    "a": 166,
-   "b": 382
+   "b": 383
   },
   {
    "id": 408,
@@ -11647,7 +11660,7 @@
    "name": "",
    "axis": "x",
    "a": 302,
-   "b": 382
+   "b": 383
   },
   {
    "id": 409,
@@ -11662,7 +11675,7 @@
    "name": "",
    "axis": "x",
    "a": 302,
-   "b": 382
+   "b": 383
   },
   {
    "id": 410,
@@ -11677,7 +11690,7 @@
    "name": "SCP-018-J Observation",
    "axis": "x",
    "a": 166,
-   "b": 383
+   "b": 384
   },
   {
    "id": 411,
@@ -11692,7 +11705,7 @@
    "name": "",
    "axis": "x",
    "a": 303,
-   "b": 383
+   "b": 384
   },
   {
    "id": 412,
@@ -11707,7 +11720,7 @@
    "name": "",
    "axis": "x",
    "a": 303,
-   "b": 383
+   "b": 384
   },
   {
    "id": 413,
@@ -11722,7 +11735,7 @@
    "name": "SCP-014-J Observation",
    "axis": "x",
    "a": 166,
-   "b": 384
+   "b": 385
   },
   {
    "id": 414,
@@ -11737,7 +11750,7 @@
    "name": "",
    "axis": "x",
    "a": 304,
-   "b": 384
+   "b": 385
   },
   {
    "id": 415,
@@ -11752,7 +11765,7 @@
    "name": "",
    "axis": "x",
    "a": 304,
-   "b": 384
+   "b": 385
   },
   {
    "id": 416,
@@ -11767,7 +11780,7 @@
    "name": "SCP-123-J Observation",
    "axis": "x",
    "a": 166,
-   "b": 385
+   "b": 386
   },
   {
    "id": 417,
@@ -11782,7 +11795,7 @@
    "name": "",
    "axis": "x",
    "a": 305,
-   "b": 385
+   "b": 386
   },
   {
    "id": 418,
@@ -11797,7 +11810,7 @@
    "name": "",
    "axis": "x",
    "a": 305,
-   "b": 385
+   "b": 386
   },
   {
    "id": 419,
@@ -11812,7 +11825,7 @@
    "name": "SCP-007-J Observation",
    "axis": "x",
    "a": 166,
-   "b": 386
+   "b": 387
   },
   {
    "id": 420,
@@ -11827,7 +11840,7 @@
    "name": "",
    "axis": "x",
    "a": 306,
-   "b": 386
+   "b": 387
   },
   {
    "id": 421,
@@ -11842,7 +11855,7 @@
    "name": "",
    "axis": "x",
    "a": 306,
-   "b": 386
+   "b": 387
   },
   {
    "id": 422,
@@ -11857,7 +11870,7 @@
    "name": "SCP-543-J Observation",
    "axis": "x",
    "a": 166,
-   "b": 387
+   "b": 388
   },
   {
    "id": 423,
@@ -11872,7 +11885,7 @@
    "name": "",
    "axis": "x",
    "a": 307,
-   "b": 387
+   "b": 388
   },
   {
    "id": 424,
@@ -11887,7 +11900,7 @@
    "name": "",
    "axis": "x",
    "a": 307,
-   "b": 387
+   "b": 388
   },
   {
    "id": 425,
@@ -11902,7 +11915,7 @@
    "name": "SCP-035 Observation",
    "axis": "x",
    "a": 168,
-   "b": 388
+   "b": 389
   },
   {
    "id": 426,
@@ -11917,7 +11930,7 @@
    "name": "",
    "axis": "x",
    "a": 308,
-   "b": 388
+   "b": 389
   },
   {
    "id": 427,
@@ -11932,7 +11945,7 @@
    "name": "",
    "axis": "x",
    "a": 308,
-   "b": 388
+   "b": 389
   },
   {
    "id": 428,
@@ -11947,7 +11960,7 @@
    "name": "SCP-008 Observation",
    "axis": "x",
    "a": 194,
-   "b": 389
+   "b": 390
   },
   {
    "id": 429,
@@ -11962,7 +11975,7 @@
    "name": "",
    "axis": "x",
    "a": 309,
-   "b": 389
+   "b": 390
   },
   {
    "id": 430,
@@ -11977,7 +11990,7 @@
    "name": "",
    "axis": "x",
    "a": 309,
-   "b": 389
+   "b": 390
   },
   {
    "id": 431,
@@ -11992,7 +12005,7 @@
    "name": "SCP-457 Observation",
    "axis": "x",
    "a": 194,
-   "b": 390
+   "b": 391
   },
   {
    "id": 432,
@@ -12007,7 +12020,7 @@
    "name": "",
    "axis": "x",
    "a": 310,
-   "b": 390
+   "b": 391
   },
   {
    "id": 433,
@@ -12022,7 +12035,7 @@
    "name": "",
    "axis": "x",
    "a": 310,
-   "b": 390
+   "b": 391
   },
   {
    "id": 434,
@@ -12037,7 +12050,7 @@
    "name": "SCP-076 Observation",
    "axis": "x",
    "a": 198,
-   "b": 391
+   "b": 392
   },
   {
    "id": 435,
@@ -12052,7 +12065,7 @@
    "name": "",
    "axis": "x",
    "a": 311,
-   "b": 391
+   "b": 392
   },
   {
    "id": 436,
@@ -12067,7 +12080,7 @@
    "name": "",
    "axis": "x",
    "a": 311,
-   "b": 391
+   "b": 392
   },
   {
    "id": 437,
@@ -12082,7 +12095,7 @@
    "name": "SCP-3199 Observation",
    "axis": "x",
    "a": 198,
-   "b": 392
+   "b": 393
   },
   {
    "id": 438,
@@ -12097,7 +12110,7 @@
    "name": "",
    "axis": "x",
    "a": 312,
-   "b": 392
+   "b": 393
   },
   {
    "id": 439,
@@ -12112,7 +12125,7 @@
    "name": "",
    "axis": "x",
    "a": 312,
-   "b": 392
+   "b": 393
   },
   {
    "id": 440,
@@ -12127,7 +12140,7 @@
    "name": "SCP-966 Observation",
    "axis": "x",
    "a": 198,
-   "b": 393
+   "b": 394
   },
   {
    "id": 441,
@@ -12142,7 +12155,7 @@
    "name": "",
    "axis": "x",
    "a": 313,
-   "b": 393
+   "b": 394
   },
   {
    "id": 442,
@@ -12157,7 +12170,7 @@
    "name": "",
    "axis": "x",
    "a": 313,
-   "b": 393
+   "b": 394
   },
   {
    "id": 443,
@@ -12172,7 +12185,7 @@
    "name": "SCP-1048 Observation",
    "axis": "x",
    "a": 198,
-   "b": 394
+   "b": 395
   },
   {
    "id": 444,
@@ -12187,7 +12200,7 @@
    "name": "",
    "axis": "x",
    "a": 314,
-   "b": 394
+   "b": 395
   },
   {
    "id": 445,
@@ -12202,7 +12215,7 @@
    "name": "",
    "axis": "x",
    "a": 314,
-   "b": 394
+   "b": 395
   },
   {
    "id": 446,
@@ -12217,7 +12230,7 @@
    "name": "SCP-2006 Observation",
    "axis": "x",
    "a": 198,
-   "b": 395
+   "b": 396
   },
   {
    "id": 447,
@@ -12232,7 +12245,7 @@
    "name": "",
    "axis": "x",
    "a": 315,
-   "b": 395
+   "b": 396
   },
   {
    "id": 448,
@@ -12247,7 +12260,7 @@
    "name": "",
    "axis": "x",
    "a": 315,
-   "b": 395
+   "b": 396
   },
   {
    "id": 449,
@@ -12262,7 +12275,7 @@
    "name": "SCP-055 Observation",
    "axis": "x",
    "a": 198,
-   "b": 396
+   "b": 397
   },
   {
    "id": 450,
@@ -12277,7 +12290,7 @@
    "name": "",
    "axis": "x",
    "a": 316,
-   "b": 396
+   "b": 397
   },
   {
    "id": 451,
@@ -12292,7 +12305,7 @@
    "name": "",
    "axis": "x",
    "a": 316,
-   "b": 396
+   "b": 397
   },
   {
    "id": 452,
@@ -12307,7 +12320,7 @@
    "name": "SCP-002 Observation",
    "axis": "x",
    "a": 198,
-   "b": 397
+   "b": 398
   },
   {
    "id": 453,
@@ -12322,7 +12335,7 @@
    "name": "",
    "axis": "x",
    "a": 317,
-   "b": 397
+   "b": 398
   },
   {
    "id": 454,
@@ -12337,7 +12350,7 @@
    "name": "",
    "axis": "x",
    "a": 317,
-   "b": 397
+   "b": 398
   },
   {
    "id": 455,
@@ -12352,7 +12365,7 @@
    "name": "SCP-019 Observation",
    "axis": "x",
    "a": 198,
-   "b": 398
+   "b": 399
   },
   {
    "id": 456,
@@ -12367,7 +12380,7 @@
    "name": "",
    "axis": "x",
    "a": 318,
-   "b": 398
+   "b": 399
   },
   {
    "id": 457,
@@ -12382,7 +12395,7 @@
    "name": "",
    "axis": "x",
    "a": 318,
-   "b": 398
+   "b": 399
   },
   {
    "id": 458,
@@ -12397,7 +12410,7 @@
    "name": "SCP-610 Observation",
    "axis": "x",
    "a": 198,
-   "b": 399
+   "b": 400
   },
   {
    "id": 459,
@@ -12412,7 +12425,7 @@
    "name": "",
    "axis": "x",
    "a": 319,
-   "b": 399
+   "b": 400
   },
   {
    "id": 460,
@@ -12427,7 +12440,7 @@
    "name": "",
    "axis": "x",
    "a": 319,
-   "b": 399
+   "b": 400
   },
   {
    "id": 461,
@@ -12442,7 +12455,7 @@
    "name": "SCP-247 Observation",
    "axis": "x",
    "a": 198,
-   "b": 400
+   "b": 401
   },
   {
    "id": 462,
@@ -12457,7 +12470,7 @@
    "name": "",
    "axis": "x",
    "a": 320,
-   "b": 400
+   "b": 401
   },
   {
    "id": 463,
@@ -12472,7 +12485,7 @@
    "name": "",
    "axis": "x",
    "a": 320,
-   "b": 400
+   "b": 401
   },
   {
    "id": 464,
@@ -12487,7 +12500,7 @@
    "name": "SCP-811 Observation",
    "axis": "x",
    "a": 198,
-   "b": 401
+   "b": 402
   },
   {
    "id": 465,
@@ -12502,7 +12515,7 @@
    "name": "",
    "axis": "x",
    "a": 321,
-   "b": 401
+   "b": 402
   },
   {
    "id": 466,
@@ -12517,7 +12530,7 @@
    "name": "",
    "axis": "x",
    "a": 321,
-   "b": 401
+   "b": 402
   },
   {
    "id": 467,
@@ -12532,7 +12545,7 @@
    "name": "SCP-280 Observation",
    "axis": "x",
    "a": 198,
-   "b": 402
+   "b": 403
   },
   {
    "id": 468,
@@ -12547,7 +12560,7 @@
    "name": "",
    "axis": "x",
    "a": 322,
-   "b": 402
+   "b": 403
   },
   {
    "id": 469,
@@ -12562,7 +12575,7 @@
    "name": "",
    "axis": "x",
    "a": 322,
-   "b": 402
+   "b": 403
   },
   {
    "id": 470,
@@ -12577,7 +12590,7 @@
    "name": "SCP-1013 Observation",
    "axis": "x",
    "a": 198,
-   "b": 403
+   "b": 404
   },
   {
    "id": 471,
@@ -12592,7 +12605,7 @@
    "name": "",
    "axis": "x",
    "a": 323,
-   "b": 403
+   "b": 404
   },
   {
    "id": 472,
@@ -12607,7 +12620,7 @@
    "name": "",
    "axis": "x",
    "a": 323,
-   "b": 403
+   "b": 404
   },
   {
    "id": 473,
@@ -12622,7 +12635,7 @@
    "name": "SCP-4666 Observation",
    "axis": "x",
    "a": 198,
-   "b": 404
+   "b": 405
   },
   {
    "id": 474,
@@ -12637,7 +12650,7 @@
    "name": "",
    "axis": "x",
    "a": 324,
-   "b": 404
+   "b": 405
   },
   {
    "id": 475,
@@ -12652,7 +12665,7 @@
    "name": "",
    "axis": "x",
    "a": 324,
-   "b": 404
+   "b": 405
   },
   {
    "id": 476,
@@ -12667,7 +12680,7 @@
    "name": "SCP-2845 Observation",
    "axis": "x",
    "a": 198,
-   "b": 405
+   "b": 406
   },
   {
    "id": 477,
@@ -12682,7 +12695,7 @@
    "name": "",
    "axis": "x",
    "a": 325,
-   "b": 405
+   "b": 406
   },
   {
    "id": 478,
@@ -12697,7 +12710,7 @@
    "name": "",
    "axis": "x",
    "a": 325,
-   "b": 405
+   "b": 406
   },
   {
    "id": 479,
@@ -12712,7 +12725,7 @@
    "name": "SCP-017 Observation",
    "axis": "x",
    "a": 198,
-   "b": 406
+   "b": 407
   },
   {
    "id": 480,
@@ -12727,7 +12740,7 @@
    "name": "",
    "axis": "x",
    "a": 326,
-   "b": 406
+   "b": 407
   },
   {
    "id": 481,
@@ -12742,7 +12755,7 @@
    "name": "",
    "axis": "x",
    "a": 326,
-   "b": 406
+   "b": 407
   },
   {
    "id": 482,
@@ -12757,7 +12770,7 @@
    "name": "SCP-1120 Observation",
    "axis": "x",
    "a": 198,
-   "b": 407
+   "b": 408
   },
   {
    "id": 483,
@@ -12772,7 +12785,7 @@
    "name": "",
    "axis": "x",
    "a": 327,
-   "b": 407
+   "b": 408
   },
   {
    "id": 484,
@@ -12787,7 +12800,7 @@
    "name": "",
    "axis": "x",
    "a": 327,
-   "b": 407
+   "b": 408
   },
   {
    "id": 485,
@@ -12802,7 +12815,7 @@
    "name": "SCP-1000 Observation",
    "axis": "z",
    "a": 203,
-   "b": 408
+   "b": 409
   },
   {
    "id": 486,
@@ -12817,7 +12830,7 @@
    "name": "",
    "axis": "z",
    "a": 328,
-   "b": 408
+   "b": 409
   },
   {
    "id": 487,
@@ -12832,7 +12845,7 @@
    "name": "",
    "axis": "z",
    "a": 328,
-   "b": 408
+   "b": 409
   },
   {
    "id": 488,
@@ -12847,7 +12860,7 @@
    "name": "SCP-1440 Observation",
    "axis": "z",
    "a": 203,
-   "b": 409
+   "b": 410
   },
   {
    "id": 489,
@@ -12862,7 +12875,7 @@
    "name": "",
    "axis": "z",
    "a": 329,
-   "b": 409
+   "b": 410
   },
   {
    "id": 490,
@@ -12877,7 +12890,7 @@
    "name": "",
    "axis": "z",
    "a": 329,
-   "b": 409
+   "b": 410
   },
   {
    "id": 491,
@@ -12892,7 +12905,7 @@
    "name": "SCP-2521 Observation",
    "axis": "z",
    "a": 203,
-   "b": 410
+   "b": 411
   },
   {
    "id": 492,
@@ -12907,7 +12920,7 @@
    "name": "",
    "axis": "z",
    "a": 330,
-   "b": 410
+   "b": 411
   },
   {
    "id": 493,
@@ -12922,7 +12935,7 @@
    "name": "",
    "axis": "z",
    "a": 330,
-   "b": 410
+   "b": 411
   },
   {
    "id": 494,
@@ -12937,7 +12950,7 @@
    "name": "SCP-1983 Observation",
    "axis": "z",
    "a": 203,
-   "b": 411
+   "b": 412
   },
   {
    "id": 495,
@@ -12952,7 +12965,7 @@
    "name": "",
    "axis": "z",
    "a": 331,
-   "b": 411
+   "b": 412
   },
   {
    "id": 496,
@@ -12967,7 +12980,7 @@
    "name": "",
    "axis": "z",
    "a": 331,
-   "b": 411
+   "b": 412
   },
   {
    "id": 497,
@@ -12982,7 +12995,7 @@
    "name": "SCP-2317 Observation",
    "axis": "z",
    "a": 203,
-   "b": 412
+   "b": 413
   },
   {
    "id": 498,
@@ -12997,7 +13010,7 @@
    "name": "",
    "axis": "z",
    "a": 332,
-   "b": 412
+   "b": 413
   },
   {
    "id": 499,
@@ -13012,7 +13025,7 @@
    "name": "",
    "axis": "z",
    "a": 332,
-   "b": 412
+   "b": 413
   },
   {
    "id": 500,
@@ -13027,7 +13040,7 @@
    "name": "SCP-1548 Observation",
    "axis": "z",
    "a": 203,
-   "b": 413
+   "b": 414
   },
   {
    "id": 501,
@@ -13042,7 +13055,7 @@
    "name": "",
    "axis": "z",
    "a": 333,
-   "b": 413
+   "b": 414
   },
   {
    "id": 502,
@@ -13057,7 +13070,7 @@
    "name": "",
    "axis": "z",
    "a": 333,
-   "b": 413
+   "b": 414
   },
   {
    "id": 503,
@@ -13072,7 +13085,7 @@
    "name": "SCP-140 Observation",
    "axis": "z",
    "a": 203,
-   "b": 414
+   "b": 415
   },
   {
    "id": 504,
@@ -13087,7 +13100,7 @@
    "name": "",
    "axis": "z",
    "a": 334,
-   "b": 414
+   "b": 415
   },
   {
    "id": 505,
@@ -13102,7 +13115,7 @@
    "name": "",
    "axis": "z",
    "a": 334,
-   "b": 414
+   "b": 415
   },
   {
    "id": 506,
@@ -13117,7 +13130,7 @@
    "name": "SCP-2718 Observation",
    "axis": "z",
    "a": 203,
-   "b": 415
+   "b": 416
   },
   {
    "id": 507,
@@ -13132,7 +13145,7 @@
    "name": "",
    "axis": "z",
    "a": 335,
-   "b": 415
+   "b": 416
   },
   {
    "id": 508,
@@ -13147,7 +13160,7 @@
    "name": "",
    "axis": "z",
    "a": 335,
-   "b": 415
+   "b": 416
   },
   {
    "id": 509,
@@ -13162,7 +13175,7 @@
    "name": "SCP-4891 Observation",
    "axis": "z",
    "a": 205,
-   "b": 416
+   "b": 417
   },
   {
    "id": 510,
@@ -13177,7 +13190,7 @@
    "name": "",
    "axis": "z",
    "a": 336,
-   "b": 416
+   "b": 417
   },
   {
    "id": 511,
@@ -13192,7 +13205,7 @@
    "name": "",
    "axis": "z",
    "a": 336,
-   "b": 416
+   "b": 417
   },
   {
    "id": 512,
@@ -13207,7 +13220,7 @@
    "name": "SCP-3999 Observation",
    "axis": "z",
    "a": 205,
-   "b": 417
+   "b": 418
   },
   {
    "id": 513,
@@ -13222,7 +13235,7 @@
    "name": "",
    "axis": "z",
    "a": 337,
-   "b": 417
+   "b": 418
   },
   {
    "id": 514,
@@ -13237,7 +13250,7 @@
    "name": "",
    "axis": "z",
    "a": 337,
-   "b": 417
+   "b": 418
   },
   {
    "id": 515,
@@ -13252,7 +13265,7 @@
    "name": "SCP-4005 Observation",
    "axis": "z",
    "a": 205,
-   "b": 418
+   "b": 419
   },
   {
    "id": 516,
@@ -13267,7 +13280,7 @@
    "name": "",
    "axis": "z",
    "a": 338,
-   "b": 418
+   "b": 419
   },
   {
    "id": 517,
@@ -13282,7 +13295,7 @@
    "name": "",
    "axis": "z",
    "a": 338,
-   "b": 418
+   "b": 419
   },
   {
    "id": 518,
@@ -13297,7 +13310,7 @@
    "name": "SCP-2000 Observation",
    "axis": "z",
    "a": 205,
-   "b": 419
+   "b": 420
   },
   {
    "id": 519,
@@ -13312,7 +13325,7 @@
    "name": "",
    "axis": "z",
    "a": 339,
-   "b": 419
+   "b": 420
   },
   {
    "id": 520,
@@ -13327,7 +13340,7 @@
    "name": "",
    "axis": "z",
    "a": 339,
-   "b": 419
+   "b": 420
   },
   {
    "id": 521,
@@ -13342,7 +13355,7 @@
    "name": "SCP-1968 Observation",
    "axis": "z",
    "a": 205,
-   "b": 420
+   "b": 421
   },
   {
    "id": 522,
@@ -13357,7 +13370,7 @@
    "name": "",
    "axis": "z",
    "a": 340,
-   "b": 420
+   "b": 421
   },
   {
    "id": 523,
@@ -13372,7 +13385,7 @@
    "name": "",
    "axis": "z",
    "a": 340,
-   "b": 420
+   "b": 421
   },
   {
    "id": 524,
@@ -13387,7 +13400,7 @@
    "name": "SCP-179 Observation",
    "axis": "z",
    "a": 205,
-   "b": 421
+   "b": 422
   },
   {
    "id": 525,
@@ -13402,7 +13415,7 @@
    "name": "",
    "axis": "z",
    "a": 341,
-   "b": 421
+   "b": 422
   },
   {
    "id": 526,
@@ -13417,7 +13430,7 @@
    "name": "",
    "axis": "z",
    "a": 341,
-   "b": 421
+   "b": 422
   },
   {
    "id": 527,
@@ -13432,7 +13445,7 @@
    "name": "SCP-122 Observation",
    "axis": "z",
    "a": 205,
-   "b": 422
+   "b": 423
   },
   {
    "id": 528,
@@ -13447,7 +13460,7 @@
    "name": "",
    "axis": "z",
    "a": 342,
-   "b": 422
+   "b": 423
   },
   {
    "id": 529,
@@ -13462,7 +13475,7 @@
    "name": "",
    "axis": "z",
    "a": 342,
-   "b": 422
+   "b": 423
   },
   {
    "id": 530,
@@ -13477,7 +13490,7 @@
    "name": "SCP-3000 Observation",
    "axis": "z",
    "a": 205,
-   "b": 423
+   "b": 424
   },
   {
    "id": 531,
@@ -13492,7 +13505,7 @@
    "name": "",
    "axis": "z",
    "a": 343,
-   "b": 423
+   "b": 424
   },
   {
    "id": 532,
@@ -13507,7 +13520,7 @@
    "name": "",
    "axis": "z",
    "a": 343,
-   "b": 423
+   "b": 424
   }
  ],
  "props": [
@@ -17971,6 +17984,12 @@
     {
      "label": "Breach SCP-NUMBERONEDOGGO-J",
      "target": "scp:NUMBERONEDOGGO-J",
+     "evt": "AdminBreach",
+     "level": 0
+    },
+    {
+     "label": "Breach SCP-007-J",
+     "target": "scp:007-J",
      "evt": "AdminBreach",
      "level": 0
     },
@@ -30030,9 +30049,27 @@
    "h": 0.45,
    "d": 0.0,
    "level": 0,
-   "text": "SCP-007-J  <size=70%>Euclid</size>",
+   "text": "SCP-007-J  <size=70%>Euclid, awaiting advancement to Keter</size>",
    "item": "",
    "scp": "",
+   "buttons": [],
+   "effect": "",
+   "shape": "",
+   "color": ""
+  },
+  {
+   "type": "scpstatus",
+   "x": -94.4,
+   "z": 17.619999999999997,
+   "y": -10.8,
+   "rot": 180,
+   "w": 1.5,
+   "h": 0.6,
+   "d": 0.0,
+   "level": 0,
+   "text": "",
+   "item": "",
+   "scp": "007-J",
    "buttons": [],
    "effect": "",
    "shape": "",
@@ -32731,6 +32768,222 @@
    "type": "living_arrive",
    "x": 295,
    "z": 21.2,
+   "y": 0.0,
+   "rot": 0,
+   "w": 0.0,
+   "h": 0.0,
+   "d": 0.0,
+   "level": 0,
+   "text": "",
+   "item": "",
+   "scp": "",
+   "buttons": [],
+   "effect": "",
+   "shape": "",
+   "color": ""
+  },
+  {
+   "type": "cookout_arrive",
+   "x": 301,
+   "z": 44,
+   "y": 0.0,
+   "rot": 0,
+   "w": 0.0,
+   "h": 0.0,
+   "d": 0.0,
+   "level": 0,
+   "text": "",
+   "item": "",
+   "scp": "",
+   "buttons": [],
+   "effect": "",
+   "shape": "",
+   "color": ""
+  },
+  {
+   "type": "counter",
+   "x": 301,
+   "z": 54,
+   "y": 0.0,
+   "rot": 180,
+   "w": 1.6,
+   "h": 0.0,
+   "d": 0.0,
+   "level": 0,
+   "text": "",
+   "item": "",
+   "scp": "",
+   "buttons": [],
+   "effect": "",
+   "shape": "",
+   "color": ""
+  },
+  {
+   "type": "table",
+   "x": 295,
+   "z": 49,
+   "y": 0.0,
+   "rot": 0,
+   "w": 0.0,
+   "h": 0.0,
+   "d": 0.0,
+   "level": 0,
+   "text": "",
+   "item": "",
+   "scp": "",
+   "buttons": [],
+   "effect": "",
+   "shape": "",
+   "color": ""
+  },
+  {
+   "type": "chair",
+   "x": 294.0,
+   "z": 49,
+   "y": 0.0,
+   "rot": 90,
+   "w": 0.0,
+   "h": 0.0,
+   "d": 0.0,
+   "level": 0,
+   "text": "",
+   "item": "",
+   "scp": "",
+   "buttons": [],
+   "effect": "",
+   "shape": "",
+   "color": ""
+  },
+  {
+   "type": "chair",
+   "x": 296.0,
+   "z": 49,
+   "y": 0.0,
+   "rot": -90,
+   "w": 0.0,
+   "h": 0.0,
+   "d": 0.0,
+   "level": 0,
+   "text": "",
+   "item": "",
+   "scp": "",
+   "buttons": [],
+   "effect": "",
+   "shape": "",
+   "color": ""
+  },
+  {
+   "type": "table",
+   "x": 307,
+   "z": 49,
+   "y": 0.0,
+   "rot": 0,
+   "w": 0.0,
+   "h": 0.0,
+   "d": 0.0,
+   "level": 0,
+   "text": "",
+   "item": "",
+   "scp": "",
+   "buttons": [],
+   "effect": "",
+   "shape": "",
+   "color": ""
+  },
+  {
+   "type": "chair",
+   "x": 306.0,
+   "z": 49,
+   "y": 0.0,
+   "rot": 90,
+   "w": 0.0,
+   "h": 0.0,
+   "d": 0.0,
+   "level": 0,
+   "text": "",
+   "item": "",
+   "scp": "",
+   "buttons": [],
+   "effect": "",
+   "shape": "",
+   "color": ""
+  },
+  {
+   "type": "chair",
+   "x": 308.0,
+   "z": 49,
+   "y": 0.0,
+   "rot": -90,
+   "w": 0.0,
+   "h": 0.0,
+   "d": 0.0,
+   "level": 0,
+   "text": "",
+   "item": "",
+   "scp": "",
+   "buttons": [],
+   "effect": "",
+   "shape": "",
+   "color": ""
+  },
+  {
+   "type": "tree",
+   "x": 293,
+   "z": 56,
+   "y": 0.0,
+   "rot": 0,
+   "w": 0.0,
+   "h": 0.0,
+   "d": 0.0,
+   "level": 0,
+   "text": "",
+   "item": "",
+   "scp": "",
+   "buttons": [],
+   "effect": "",
+   "shape": "",
+   "color": ""
+  },
+  {
+   "type": "tree",
+   "x": 309,
+   "z": 56,
+   "y": 0.0,
+   "rot": 0,
+   "w": 0.0,
+   "h": 0.0,
+   "d": 0.0,
+   "level": 0,
+   "text": "",
+   "item": "",
+   "scp": "",
+   "buttons": [],
+   "effect": "",
+   "shape": "",
+   "color": ""
+  },
+  {
+   "type": "tree",
+   "x": 293,
+   "z": 42,
+   "y": 0.0,
+   "rot": 0,
+   "w": 0.0,
+   "h": 0.0,
+   "d": 0.0,
+   "level": 0,
+   "text": "",
+   "item": "",
+   "scp": "",
+   "buttons": [],
+   "effect": "",
+   "shape": "",
+   "color": ""
+  },
+  {
+   "type": "tree",
+   "x": 309,
+   "z": 42,
    "y": 0.0,
    "rot": 0,
    "w": 0.0,
@@ -42221,8 +42474,8 @@
    "z": 29.8,
    "yaw": 180,
    "breach": true,
-   "desc": "A big lizard with big teeth, written up in crayon. It says it can turn into anything, eat anything, and never die.",
-   "proc": "Its bites hurt (it's still 682). Wear it down (6 hits), then press <b>Escort</b> while it is subdued.",
+   "desc": "A big lizard with big teeth (drawn grey: no white crayons). It can turn into anything, shrink or grow at will, eat anything, and never die. IQ of a bajillion and one.",
+   "proc": "Don't talk to it, it is very tricky. Its bite eats you. Hit it 6 times: it shatters, puts itself back together very small, and 'wins'. Press <b>Escort</b> while it's tiny and put it back in its acid tank.",
    "url": "https://scp-wiki.wikidot.com/scp-682-j",
    "model": [
     {
@@ -42396,24 +42649,24 @@
      "rz": 0
     }
    ],
-   "press": "Escort (while subdued)",
+   "press": "Escort (while it's tiny)",
    "lines": [],
    "mode": 0,
    "ai": 0,
    "recon": 0,
-   "lethal": false,
+   "lethal": true,
    "infects": false,
    "behind": false,
    "regen": false,
    "hp": 6,
    "chase": 2.8,
    "wander": 1.3,
-   "sense": 14,
+   "sense": 16,
    "touchRange": 1.3,
    "sight": true,
    "weapon": "stungun",
-   "touchText": "The lizard chomps your arm, lets go and announces it is the bestest lizerd ever.",
-   "death": "",
+   "touchText": "",
+   "death": "SCP-682-J (it ate you. Lizerd wins)",
    "followText": "",
    "voice": "growl",
    "wing": "S",
@@ -42432,7 +42685,7 @@
    "lullTime": 0.0,
    "auraDps": 0.0,
    "auraRange": 0.0,
-   "touchDamage": 15,
+   "touchDamage": 0,
    "doorU": -69.5,
    "plaqueU": -67.4,
    "wall": 26.6,
@@ -42454,8 +42707,8 @@
    "z": 29.8,
    "yaw": 180,
    "breach": true,
-   "desc": "A concrete-and-rebar sculpture with a cat face spray-painted on. It only moves when nobody is looking, and it just wants to play.",
-   "proc": "Keep looking at it, pat it and tell it to run along: press <b>Pat it</b> 3 times while someone watches it.",
+   "desc": "Concrete and rebar with a cat face in spray paint. It can't move while seen; unwatched, it moves at up to three shenanigans per second, stands uncomfortably close, and stands ON you if you blink. Its floor is covered in chocolate pudding. Given a sombrero, it enters a fiesta state.",
+   "proc": "Don't blink. Keep it in sight and give it a friendly pat: press <b>Pat it</b> 3 times (\"Run along now, you little scamp\").",
    "url": "https://scp-wiki.wikidot.com/scp-173-j",
    "model": [
     {
@@ -42639,13 +42892,13 @@
    "behind": false,
    "regen": false,
    "hp": 1,
-   "chase": 3.0,
-   "wander": 1.0,
-   "sense": 12,
+   "chase": 3.6,
+   "wander": 1.4,
+   "sense": 14,
    "touchRange": 1.3,
    "sight": true,
    "weapon": "stungun",
-   "touchText": "The sculpture grabs your head and tries to steer you to the window. It wants to go outside and play.",
+   "touchText": "You blinked. It stands on you to get your attention, then turns your head toward the window: it wants to go outside and play.",
    "death": "",
    "followText": "",
    "voice": "scrape",
@@ -42665,7 +42918,7 @@
    "lullTime": 0.0,
    "auraDps": 0.0,
    "auraRange": 0.0,
-   "touchDamage": 0,
+   "touchDamage": 35,
    "doorU": -78.5,
    "plaqueU": -76.4,
    "wall": 26.6,
@@ -42687,8 +42940,8 @@
    "z": 29.8,
    "yaw": 180,
    "breach": false,
-   "desc": "An elderly man who looks basted in marinade, watching TV in an armchair. He drags guests into his cookout dimension and feeds them for days.",
-   "proc": "Does not breach. Keep your distance unless you have a few days free. Don't accept the burger.",
+   "desc": "An elderly man basted in a thick marinade, watching sports in an armchair in a basement den. Anything he touches is char-grilled. He pulls guests through stoves into his cookout dimension and feeds them, sometimes for days.",
+   "proc": "Stay away from him (60 m, officially). Hang around or say hello and you may be invited in: he feeds you, gives you life advice, and lets you go eventually. Any ingredients lost to him are to be considered delicious.",
    "url": "https://scp-wiki.wikidot.com/scp-106-j",
    "model": [
     {
@@ -42881,11 +43134,11 @@
    ],
    "press": "Say hello",
    "lines": [
-    "An old man basted in a thick marinade looks up from his armchair. \"Hungry?\"",
-    "He hands you a burger on a paper plate and asks how your life is going. Really going.",
-    "Smoke from the grill drifts out of a door that wasn't there. Through it: a suburban lawn and folding chairs.",
-    "The sauce gets on your sleeve. It leaves grill marks that won't wash out.",
-    "Classic rock plays from somewhere. He turns it up and flips another patty."
+    "He doesn't look away from the game. \"Not now, kid, it's the playoffs.\"",
+    "You touch the armrest. It's char-grilled now, with sauce. It'll go cold and stale in four hours.",
+    "He's appraising a raw steak someone left out. He's very distracted.",
+    "Somebody stole one of his sub-articles. He's not angry. He's just disappointed.",
+    "Classic rock plays from the den speakers. He taps his marinated foot."
    ],
    "mode": 0,
    "ai": 0,
@@ -42922,6 +43175,21 @@
    "auraDps": 0.0,
    "auraRange": 0.0,
    "touchDamage": 0,
+   "omode": 16,
+   "pool": [],
+   "tray": [
+    0,
+    1,
+    0.5
+   ],
+   "hazard": [
+    0,
+    0,
+    0
+   ],
+   "hrange": 2.6,
+   "maxTakes": 0,
+   "swap": false,
    "doorU": -87.5,
    "plaqueU": -85.4,
    "wall": 26.6,
@@ -42943,8 +43211,8 @@
    "z": 29.8,
    "yaw": 180,
    "breach": true,
-   "desc": "A plague doctor in robes made of moss and smaller plague doctor masks. He insists he is the cure. He cures nothing.",
-   "proc": "Don't let him treat you: his medicine is a shoe. 4 hits, then press <b>Escort</b> while he is down.",
+   "desc": "A plague doctor whose robes are moss, tissues and smaller plague doctor masks. He sweats for no reason and says he is the cure. He cures nothing: his treatment is a shoe, and it kills.",
+   "proc": "Two armed guards with rifles and stun batons. Subdue him (4 hits) and press <b>Escort</b>. He usually slips away anyway, especially if anyone argues about \u4e8c and \u4e24.",
    "url": "https://scp-wiki.wikidot.com/scp-049-j",
    "model": [
     {
@@ -43106,19 +43374,19 @@
    "mode": 0,
    "ai": 0,
    "recon": 0,
-   "lethal": false,
+   "lethal": true,
    "infects": false,
    "behind": false,
    "regen": false,
    "hp": 4,
-   "chase": 2.2,
+   "chase": 2.3,
    "wander": 1.1,
-   "sense": 12,
+   "sense": 14,
    "touchRange": 1.3,
    "sight": true,
    "weapon": "stungun",
-   "touchText": "The Plague Fellow whacks you with a shoe. \"You are cured.\" You are not.",
-   "death": "",
+   "touchText": "",
+   "death": "SCP-049-J (it cured you with a shoe. \"Patient is healed.\")",
    "followText": "",
    "voice": "laugh",
    "wing": "S",
@@ -43137,7 +43405,7 @@
    "lullTime": 0.0,
    "auraDps": 0.0,
    "auraRange": 0.0,
-   "touchDamage": 5,
+   "touchDamage": 0,
    "doorU": -96.5,
    "plaqueU": -94.4,
    "wall": 26.6,
@@ -43159,8 +43427,8 @@
    "z": 29.8,
    "yaw": 180,
    "breach": true,
-   "desc": "Indigo, an 18-month-old Siberian Husky with one brown eye and one blue. Dr. Holland proposed him for SCP-001 36 times.",
-   "proc": "Harmless and very good. He wanders out looking for pats. Press <b>Pet him</b>: he follows you home.",
+   "desc": "Indigo, an 18-month-old Siberian Husky with one brown eye and one blue. Dr. Holland proposed him for SCP-001 thirty-six times. He knows tricks, sings opera, and would tear bad guys to shreds, but would never hurt a fly.",
+   "proc": "Harmless. He roams the site, and being near him heals you. Press <b>Pet him</b> and he follows you back to his unit.",
    "url": "https://scp-wiki.wikidot.com/scp-numberonedoggo-j",
    "model": [
     {
@@ -43386,7 +43654,14 @@
     }
    ],
    "press": "Pet him",
-   "lines": [],
+   "lines": [
+    "You say \"sit\". He sits. Perfectly.",
+    "He rolls over, then plays dead, then peeks at you with his blue eye to check you saw.",
+    "You spell out W-A-L-K. His ears shoot up. He definitely understood that.",
+    "He stands on his hind legs and sings Pagliacci. Four whole minutes. He bows.",
+    "Somewhere, a researcher sneezes. \"Cats?\" \"Allergies.\"",
+    "Proposal #37 to make him SCP-001 has been filed. DENIED."
+   ],
    "mode": 0,
    "ai": 2,
    "recon": 1,
@@ -43395,15 +43670,15 @@
    "behind": false,
    "regen": false,
    "hp": 1,
-   "chase": 2.6,
+   "chase": 2.8,
    "wander": 1.3,
-   "sense": 9,
+   "sense": 10,
    "touchRange": 1.3,
    "sight": true,
    "weapon": "stungun",
-   "touchText": "Indigo the husky leans on your legs and looks into your soul with one brown eye and one blue. Good boy.",
+   "touchText": "Indigo leans on your legs. Wholesomatic radiation washes over you. (Dr. Holland's measurements. Not confirmed.)",
    "death": "",
-   "followText": "Indigo wags and trots after you. Walk him back to his unit.",
+   "followText": "He trots after you. Lead him back to his unit (the FREE CHOW box will do the rest).",
    "voice": "sting",
    "wing": "S",
    "fx": "",
@@ -43443,32 +43718,15 @@
    "z": 29.8,
    "yaw": 180,
    "breach": false,
-   "desc": "A white basalt sphere floating in a circle with no visible support. The Foundation treats this ordinary-looking rock as an end-of-the-world threat.",
-   "proc": "Does not breach. Observe from the window. Do not touch the rock.",
+   "desc": "A white basalt sphere floating in a circle with no visible support. Everything near it goes silent, it pulls you in, and touching it without a full environmental suit suffocates you almost at once.",
+   "proc": "Uncontained. Observe from the window. Inside its cell it pulls you toward it, harder the closer you get. Do not touch it.",
    "url": "https://scp-wiki.wikidot.com/scp-1960-j",
    "model": [
     {
-     "s": "box",
-     "tag": "base",
-     "x": 0,
-     "y": 0.15,
-     "z": 0,
-     "sx": 1.2,
-     "sy": 0.3,
-     "sz": 1.2,
-     "r": 0.22745098039215686,
-     "g": 0.23529411764705882,
-     "b": 0.25098039215686274,
-     "m": 0,
-     "rx": 0,
-     "ry": 0,
-     "rz": 0
-    },
-    {
      "s": "sphere",
-     "tag": "",
+     "tag": "orb",
      "x": 0,
-     "y": 1.6,
+     "y": 1.7,
      "z": 0,
      "sx": 1.0,
      "sy": 1.0,
@@ -43484,11 +43742,10 @@
    ],
    "press": "Observe the sphere",
    "lines": [
-    "A dim white stone ball hangs in the air, turning slowly in a circle. Nothing holds it up.",
-    "It goes grey as you look at it. The room goes very quiet.",
-    "The readout says freezing. Then scorching. There's no heat source.",
-    "A probe drifts close, sends three blurry photos, and is never heard from again.",
-    "Research has classified it as an apocalyptic risk. It looks like a rock. It is a rock."
+    "From the door it's bright white. Up close it's dark grey. It circles endlessly with no visible propulsion.",
+    "The temperature readout swings from -200 to 120 degrees. The sphere doesn't change at all.",
+    "Probe SRV-3 got close, sent a few pictures between interruptions, and stopped transmitting.",
+    "A change in its path could be an XK-class end-of-the-world scenario. It's a rock. A basalt rock."
    ],
    "mode": 0,
    "ai": 0,
@@ -43505,7 +43762,7 @@
    "sight": true,
    "weapon": "stungun",
    "touchText": "",
-   "death": "",
+   "death": "SCP-1960-J (you suffocated the moment you touched it)",
    "followText": "",
    "voice": "sting",
    "wing": "S",
@@ -43525,6 +43782,21 @@
    "auraDps": 0.0,
    "auraRange": 0.0,
    "touchDamage": 0,
+   "omode": 17,
+   "pool": [],
+   "tray": [
+    0,
+    1,
+    0.5
+   ],
+   "hazard": [
+    0,
+    0,
+    0
+   ],
+   "hrange": 0.0,
+   "maxTakes": 0,
+   "swap": false,
    "doorU": -114.5,
    "plaqueU": -112.4,
    "wall": 26.6,
@@ -43546,19 +43818,19 @@
    "z": 14.2,
    "yaw": 0,
    "breach": false,
-   "desc": "A brown trench coat. When two or more children wear it together, everyone sees one perfectly normal adult.",
-   "proc": "Does not breach. Keep it in its locker. Do not give it access to secure areas or alcohol because it looks grown up.",
+   "desc": "A brown trench coat. Whoever wears it is seen as one perfectly normal adult, and the wearers get stronger, quicker and tougher (not smarter).",
+   "proc": "Take it from its pedestal and hold it: you run faster and jump higher while you have it on. Do not grant access to anything on the basis of apparent adulthood. Return it when done.",
    "url": "https://scp-wiki.wikidot.com/scp-018-j",
    "model": [
     {
      "s": "box",
-     "tag": "",
+     "tag": "base",
      "x": 0,
-     "y": 1.6,
-     "z": -0.3,
-     "sx": 1.0,
-     "sy": 3.2,
-     "sz": 0.1,
+     "y": 0.45,
+     "z": 0,
+     "sx": 0.6,
+     "sy": 0.9,
+     "sz": 0.6,
      "r": 0.35294117647058826,
      "g": 0.36470588235294116,
      "b": 0.38823529411764707,
@@ -43568,34 +43840,17 @@
      "rz": 0
     },
     {
-     "s": "capsule",
+     "s": "box",
      "tag": "",
      "x": 0,
-     "y": 1.7,
-     "z": 0,
-     "sx": 0.6,
-     "sy": 1.5,
-     "sz": 0.45,
-     "r": 0.5411764705882353,
-     "g": 0.41568627450980394,
-     "b": 0.25098039215686274,
-     "m": 0,
-     "rx": 0,
-     "ry": 0,
-     "rz": 0
-    },
-    {
-     "s": "sphere",
-     "tag": "",
-     "x": 0,
-     "y": 3.0,
-     "z": 0,
-     "sx": 0.25,
-     "sy": 0.25,
-     "sz": 0.25,
-     "r": 0.8784313725490196,
-     "g": 0.6901960784313725,
-     "b": 0.5647058823529412,
+     "y": 1.3,
+     "z": -0.45,
+     "sx": 0.9,
+     "sy": 2.6,
+     "sz": 0.06,
+     "r": 0.35294117647058826,
+     "g": 0.36470588235294116,
+     "b": 0.38823529411764707,
      "m": 0,
      "rx": 0,
      "ry": 0,
@@ -43605,99 +43860,14 @@
      "s": "cylinder",
      "tag": "",
      "x": 0,
-     "y": 3.15,
-     "z": 0,
-     "sx": 0.4,
-     "sy": 0.03,
-     "sz": 0.4,
-     "r": 0.22745098039215686,
-     "g": 0.16470588235294117,
-     "b": 0.10196078431372549,
-     "m": 0,
-     "rx": 0,
-     "ry": 0,
-     "rz": 0
-    },
-    {
-     "s": "cylinder",
-     "tag": "",
-     "x": 0,
-     "y": 3.25,
-     "z": 0,
-     "sx": 0.22,
-     "sy": 0.12,
-     "sz": 0.22,
-     "r": 0.22745098039215686,
-     "g": 0.16470588235294117,
-     "b": 0.10196078431372549,
-     "m": 0,
-     "rx": 0,
-     "ry": 0,
-     "rz": 0
-    },
-    {
-     "s": "sphere",
-     "tag": "",
-     "x": 0.32,
-     "y": 1.8,
-     "z": 0.2,
-     "sx": 0.08,
-     "sy": 0.08,
-     "sz": 0.08,
-     "r": 0.8784313725490196,
-     "g": 0.6901960784313725,
-     "b": 0.5647058823529412,
-     "m": 0,
-     "rx": 0,
-     "ry": 0,
-     "rz": 0
-    },
-    {
-     "s": "capsule",
-     "tag": "",
-     "x": -0.12,
-     "y": 0.3,
-     "z": 0,
-     "sx": 0.1,
-     "sy": 0.25,
-     "sz": 0.1,
-     "r": 0.18823529411764706,
-     "g": 0.18823529411764706,
-     "b": 0.18823529411764706,
-     "m": 0,
-     "rx": 0,
-     "ry": 0,
-     "rz": 0
-    },
-    {
-     "s": "capsule",
-     "tag": "",
-     "x": 0.12,
-     "y": 0.3,
-     "z": 0,
-     "sx": 0.1,
-     "sy": 0.25,
-     "sz": 0.1,
-     "r": 0.18823529411764706,
-     "g": 0.18823529411764706,
-     "b": 0.18823529411764706,
-     "m": 0,
-     "rx": 0,
-     "ry": 0,
-     "rz": 0
-    },
-    {
-     "s": "capsule",
-     "tag": "",
-     "x": 0.0,
-     "y": 0.3,
-     "z": 0.08,
-     "sx": 0.1,
-     "sy": 0.22,
-     "sz": 0.1,
-     "r": 0.2901960784313726,
-     "g": 0.18823529411764706,
-     "b": 0.12549019607843137,
+     "y": 2.2,
+     "z": -0.38,
+     "sx": 0.06,
+     "sy": 0.06,
+     "sz": 0.06,
+     "r": 0.6039215686274509,
+     "g": 0.615686274509804,
+     "b": 0.6392156862745098,
      "m": 0,
      "rx": 0,
      "ry": 0,
@@ -43706,11 +43876,10 @@
    ],
    "press": "Look at the coat",
    "lines": [
-    "A very long brown trench coat hangs in the locker. It's about three metres tall.",
-    "There's a giggle from somewhere inside the coat.",
-    "Two small hands poke out of one sleeve, then quickly pull back in.",
-    "A sign on the locker: DO NOT SERVE ALCOHOL TO THE COAT.",
-    "Everyone who walks past sees one perfectly normal tall adult."
+    "A plain brown trench coat with no labels. The collar only fits one head.",
+    "Recovered in Dubuque, Iowa, after a very large, misshapen adult tried to give blood. It was nine children.",
+    "Incident 018-J-A: 75 children in one coat. They were defeated with a long R-rated film and a warm theatre.",
+    "A sign on the pedestal: DO NOT GIVE THE COAT ALCOHOL, VEHICLES OR CLEARANCE."
    ],
    "mode": 0,
    "ai": 0,
@@ -43747,6 +43916,39 @@
    "auraDps": 0.0,
    "auraRange": 0.0,
    "touchDamage": 0,
+   "omode": 10,
+   "pool": [],
+   "tray": [
+    0,
+    1,
+    0.5
+   ],
+   "hazard": [
+    0,
+    0,
+    0
+   ],
+   "hrange": 0.0,
+   "maxTakes": 0,
+   "swap": false,
+   "pickup": {
+    "type": "item",
+    "item": "coat",
+    "text": "",
+    "effect": "",
+    "shape": "",
+    "color": "",
+    "scp": "",
+    "level": 0,
+    "x": -66.5,
+    "y": -12.98,
+    "z": 14.2,
+    "rot": 0,
+    "w": 0.0,
+    "h": 0.0,
+    "d": 0.0,
+    "buttons": []
+   },
    "doorU": -69.5,
    "plaqueU": -67.4,
    "wall": 17.4,
@@ -43768,8 +43970,8 @@
    "z": 14.2,
    "yaw": 0,
    "breach": false,
-   "desc": "An antique dinner fork with a bent tine and brown stains. It is Very Important.",
-   "proc": "Keter. Book viewings three weeks ahead. Anyone who touches it is quarantined for 48 hours. Wash your hands.",
+   "desc": "An antique dinner fork with a bent tine and brown stains. Its qualities are known only to the highest coordinators, who say it is Very Important.",
+   "proc": "Viewing must be requested three weeks in advance (press once and wait). Viewers are quarantined for 48 hours and evaluated. Anyone compromising it is terminated at once: don't shoot it. Wash your hands.",
    "url": "https://scp-wiki.wikidot.com/scp-014-j",
    "model": [
     {
@@ -43875,13 +44077,11 @@
      "rz": 0
     }
    ],
-   "press": "Look at the fork",
+   "press": "Request a viewing",
    "lines": [
-    "An antique dinner fork from the 1890s. One tine is bent. There are brown stains.",
-    "It gives off an air of tremendous importance. People whisper near it.",
-    "Viewing requests must be filed three weeks in advance. You did not file one.",
-    "A notice reminds you that you're now in 48-hour quarantine. Wash your hands.",
-    "A memo from Agent Spoon asks for it to be decommissioned. DENIED - O5 Council."
+    "An antique nickel-silver dinner fork, unwashed since the 1890s. Last used on beef. One tine bent outward.",
+    "It is Very Important. You feel it deeply. You couldn't say why.",
+    "A memo on the wall: Agent Spoon's request to decommission it. DENIED: no evidence of any immediate threat."
    ],
    "mode": 0,
    "ai": 0,
@@ -43918,6 +44118,21 @@
    "auraDps": 0.0,
    "auraRange": 0.0,
    "touchDamage": 0,
+   "omode": 18,
+   "pool": [],
+   "tray": [
+    0,
+    1,
+    0.5
+   ],
+   "hazard": [
+    0,
+    0,
+    0
+   ],
+   "hrange": 0.0,
+   "maxTakes": 0,
+   "swap": false,
    "doorU": -78.5,
    "plaqueU": -76.4,
    "wall": 17.4,
@@ -43939,39 +44154,56 @@
    "z": 14.2,
    "yaw": 0,
    "breach": false,
-   "desc": "A plastic tub of edible oil spread labelled \"I Can't Believe It's Not Butter\". It tastes like butter and convinces you it's good for you.",
-   "proc": "Does not breach. Kept in the staff fridge. Side effects: shock, paranoia, a healthier lifestyle.",
+   "desc": "A tub labelled \"I Can't Believe It's Not Butter\". On a cracker it tastes exactly like butter. Side effects include shock, paranoia and a healthier lifestyle.",
+   "proc": "Kept in the staff fridge; staff may use it. Take a cracker with some on it and eat it (trigger). Most people come out healthier.",
    "url": "https://scp-wiki.wikidot.com/scp-123-j",
    "model": [
     {
      "s": "box",
-     "tag": "base",
+     "tag": "",
      "x": 0,
-     "y": 0.45,
-     "z": 0,
-     "sx": 0.6,
-     "sy": 0.9,
+     "y": 0.85,
+     "z": -0.1,
+     "sx": 0.75,
+     "sy": 1.7,
      "sz": 0.6,
-     "r": 0.35294117647058826,
-     "g": 0.36470588235294116,
-     "b": 0.38823529411764707,
+     "r": 0.9098039215686274,
+     "g": 0.9098039215686274,
+     "b": 0.9176470588235294,
      "m": 0,
      "rx": 0,
      "ry": 0,
      "rz": 0
     },
     {
-     "s": "cylinder",
+     "s": "box",
      "tag": "",
      "x": 0,
-     "y": 0.96,
-     "z": 0,
-     "sx": 0.22,
-     "sy": 0.06,
-     "sz": 0.22,
-     "r": 0.9411764705882353,
-     "g": 0.8156862745098039,
-     "b": 0.25098039215686274,
+     "y": 1.25,
+     "z": 0.2,
+     "sx": 0.7,
+     "sy": 0.02,
+     "sz": 0.02,
+     "r": 0.6901960784313725,
+     "g": 0.6901960784313725,
+     "b": 0.7058823529411765,
+     "m": 0,
+     "rx": 0,
+     "ry": 0,
+     "rz": 0
+    },
+    {
+     "s": "box",
+     "tag": "",
+     "x": 0,
+     "y": 1.0,
+     "z": 0.205,
+     "sx": 0.6,
+     "sy": 0.35,
+     "sz": 0.01,
+     "r": 0.6039215686274509,
+     "g": 0.6274509803921569,
+     "b": 0.6588235294117647,
      "m": 0,
      "rx": 0,
      "ry": 0,
@@ -43982,26 +44214,21 @@
      "tag": "",
      "x": 0,
      "y": 1.0,
-     "z": 0,
-     "sx": 0.23,
-     "sy": 0.01,
-     "sz": 0.23,
-     "r": 0.9098039215686274,
-     "g": 0.8784313725490196,
-     "b": 0.7529411764705882,
+     "z": 0.22,
+     "sx": 0.16,
+     "sy": 0.05,
+     "sz": 0.16,
+     "r": 0.9411764705882353,
+     "g": 0.8156862745098039,
+     "b": 0.25098039215686274,
      "m": 0,
      "rx": 0,
      "ry": 0,
      "rz": 0
     }
    ],
-   "press": "Try some",
-   "lines": [
-    "You spread some on a cracker. It tastes exactly like butter.",
-    "You become certain this was the healthy choice. Your cholesterol feels great.",
-    "The label says it's not butter. You can't believe it.",
-    "Someone from Research insists you try some too. And your coworkers. Everyone, really."
-   ],
+   "press": "Spread some on a cracker",
+   "lines": [],
    "mode": 0,
    "ai": 0,
    "recon": 0,
@@ -44037,6 +44264,76 @@
    "auraDps": 0.0,
    "auraRange": 0.0,
    "touchDamage": 0,
+   "omode": 1,
+   "pool": [
+    {
+     "type": "item",
+     "item": "food",
+     "text": "a cracker with SCP-123-J on it",
+     "effect": "butter",
+     "shape": "toast",
+     "color": "#e8d08a",
+     "scp": "",
+     "level": 0,
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "rot": 0,
+     "w": 0.0,
+     "h": 0.0,
+     "d": 0.0,
+     "buttons": []
+    },
+    {
+     "type": "item",
+     "item": "food",
+     "text": "a cracker with SCP-123-J on it",
+     "effect": "butter",
+     "shape": "toast",
+     "color": "#e8d08a",
+     "scp": "",
+     "level": 0,
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "rot": 0,
+     "w": 0.0,
+     "h": 0.0,
+     "d": 0.0,
+     "buttons": []
+    },
+    {
+     "type": "item",
+     "item": "food",
+     "text": "a cracker with SCP-123-J on it",
+     "effect": "butter",
+     "shape": "toast",
+     "color": "#e8d08a",
+     "scp": "",
+     "level": 0,
+     "x": 0.0,
+     "y": 0.0,
+     "z": 0.0,
+     "rot": 0,
+     "w": 0.0,
+     "h": 0.0,
+     "d": 0.0,
+     "buttons": []
+    }
+   ],
+   "tray": [
+    0,
+    1.05,
+    0.3
+   ],
+   "hazard": [
+    0,
+    0,
+    0
+   ],
+   "hrange": 0.0,
+   "maxTakes": 0,
+   "swap": false,
    "doorU": -87.5,
    "plaqueU": -85.4,
    "wall": 17.4,
@@ -44050,115 +44347,30 @@
   },
   {
    "id": "007-J",
-   "kind": 11,
-   "cls": "Euclid",
+   "kind": 10,
+   "cls": "Euclid, awaiting advancement to Keter",
    "title": "Unidentified Muffin Creature",
    "room": "cell_007-J",
    "x": -93.5,
    "z": 14.2,
    "yaw": 0,
-   "breach": false,
-   "desc": "A sentient blueberry muffin that vanished from a desk. An officer with crumbs on his face says it walked off.",
-   "proc": "Whereabouts unknown. Do not engage it. The cafeteria is under armed guard.",
+   "breach": true,
+   "desc": "A blueberry muffin. Leave it unattended or unwatched and it's gone, and anyone who was near it has crumbs on their lips. The site's other pastries may be waking up.",
+   "proc": "Do not engage it. It moves only when nobody is looking, and turns up right behind people. If you find it, press <b>Grab the muffin</b> and it goes back on its plate (the cafeteria stays under armed guard).",
    "url": "https://scp-wiki.wikidot.com/scp-007-j",
    "model": [
-    {
-     "s": "box",
-     "tag": "",
-     "x": 0,
-     "y": 0.38,
-     "z": 0,
-     "sx": 1.2,
-     "sy": 0.05,
-     "sz": 0.7,
-     "r": 0.41568627450980394,
-     "g": 0.2901960784313726,
-     "b": 0.16470588235294117,
-     "m": 0,
-     "rx": 0,
-     "ry": 0,
-     "rz": 0
-    },
-    {
-     "s": "box",
-     "tag": "",
-     "x": -0.55,
-     "y": 0.18,
-     "z": -0.3,
-     "sx": 0.05,
-     "sy": 0.36,
-     "sz": 0.05,
-     "r": 0.35294117647058826,
-     "g": 0.22745098039215686,
-     "b": 0.10196078431372549,
-     "m": 0,
-     "rx": 0,
-     "ry": 0,
-     "rz": 0
-    },
-    {
-     "s": "box",
-     "tag": "",
-     "x": 0.55,
-     "y": 0.18,
-     "z": -0.3,
-     "sx": 0.05,
-     "sy": 0.36,
-     "sz": 0.05,
-     "r": 0.35294117647058826,
-     "g": 0.22745098039215686,
-     "b": 0.10196078431372549,
-     "m": 0,
-     "rx": 0,
-     "ry": 0,
-     "rz": 0
-    },
-    {
-     "s": "box",
-     "tag": "",
-     "x": -0.55,
-     "y": 0.18,
-     "z": 0.3,
-     "sx": 0.05,
-     "sy": 0.36,
-     "sz": 0.05,
-     "r": 0.35294117647058826,
-     "g": 0.22745098039215686,
-     "b": 0.10196078431372549,
-     "m": 0,
-     "rx": 0,
-     "ry": 0,
-     "rz": 0
-    },
-    {
-     "s": "box",
-     "tag": "",
-     "x": 0.55,
-     "y": 0.18,
-     "z": 0.3,
-     "sx": 0.05,
-     "sy": 0.36,
-     "sz": 0.05,
-     "r": 0.35294117647058826,
-     "g": 0.22745098039215686,
-     "b": 0.10196078431372549,
-     "m": 0,
-     "rx": 0,
-     "ry": 0,
-     "rz": 0
-    },
     {
      "s": "cylinder",
      "tag": "",
      "x": 0,
-     "y": 0.415,
+     "y": 0.1,
      "z": 0,
-     "sx": 0.24,
-     "sy": 0.01,
-     "sz": 0.24,
-     "r": 0.9568627450980393,
-     "g": 0.9568627450980393,
-     "b": 0.9568627450980393,
+     "sx": 0.16,
+     "sy": 0.1,
+     "sz": 0.16,
+     "r": 0.7843137254901961,
+     "g": 0.6274509803921569,
+     "b": 0.3764705882352941,
      "m": 0,
      "rx": 0,
      "ry": 0,
@@ -44167,15 +44379,15 @@
     {
      "s": "sphere",
      "tag": "",
-     "x": 0.04,
-     "y": 0.425,
-     "z": 0.03,
-     "sx": 0.02,
-     "sy": 0.01,
-     "sz": 0.02,
-     "r": 0.7529411764705882,
-     "g": 0.5647058823529412,
-     "b": 0.3137254901960784,
+     "x": 0,
+     "y": 0.2,
+     "z": 0,
+     "sx": 0.22,
+     "sy": 0.14,
+     "sz": 0.22,
+     "r": 0.6901960784313725,
+     "g": 0.47058823529411764,
+     "b": 0.25098039215686274,
      "m": 0,
      "rx": 0,
      "ry": 0,
@@ -44184,43 +44396,72 @@
     {
      "s": "sphere",
      "tag": "",
-     "x": -0.05,
-     "y": 0.425,
-     "z": -0.02,
-     "sx": 0.015,
-     "sy": 0.01,
-     "sz": 0.015,
+     "x": 0.05,
+     "y": 0.25,
+     "z": 0.06,
+     "sx": 0.03,
+     "sy": 0.03,
+     "sz": 0.03,
      "r": 0.22745098039215686,
      "g": 0.22745098039215686,
-     "b": 0.5019607843137255,
+     "b": 0.5647058823529412,
+     "m": 0,
+     "rx": 0,
+     "ry": 0,
+     "rz": 0
+    },
+    {
+     "s": "sphere",
+     "tag": "",
+     "x": -0.06,
+     "y": 0.24,
+     "z": -0.03,
+     "sx": 0.03,
+     "sy": 0.03,
+     "sz": 0.03,
+     "r": 0.22745098039215686,
+     "g": 0.22745098039215686,
+     "b": 0.5647058823529412,
+     "m": 0,
+     "rx": 0,
+     "ry": 0,
+     "rz": 0
+    },
+    {
+     "s": "sphere",
+     "tag": "",
+     "x": 0.0,
+     "y": 0.27,
+     "z": -0.06,
+     "sx": 0.03,
+     "sy": 0.03,
+     "sz": 0.03,
+     "r": 0.22745098039215686,
+     "g": 0.22745098039215686,
+     "b": 0.5647058823529412,
      "m": 0,
      "rx": 0,
      "ry": 0,
      "rz": 0
     }
    ],
-   "press": "Look at the plate",
-   "lines": [
-    "There's an empty plate on the desk. A few blueberry crumbs. The muffin is gone.",
-    "Its whereabouts are unknown. The officer on duty has crumbs on his face. He says it walked off.",
-    "The cafeteria is under armed guard in case the other pastries wake up.",
-    "A three-day quarantine form for muffin-related exposure is waiting on your desk."
-   ],
+   "press": "Grab the muffin",
+   "lines": [],
    "mode": 0,
-   "ai": 0,
-   "recon": 0,
+   "ai": 1,
+   "recon": 3,
    "lethal": false,
    "infects": false,
-   "behind": false,
+   "behind": true,
    "regen": false,
    "hp": 1,
-   "chase": 3.0,
-   "wander": 1.4,
-   "sense": 15.0,
+   "chase": 2.0,
+   "wander": 1.2,
+   "sense": 10,
    "touchRange": 1.3,
    "sight": true,
    "weapon": "stungun",
-   "touchText": "",
+   "touchText": "You were near the muffin. There are crumbs on your lips. You didn't eat anything. Officer Blake would like to borrow an SCP form.",
    "death": "",
    "followText": "",
    "voice": "sting",
@@ -44262,8 +44503,8 @@
    "z": 14.2,
    "yaw": 0,
    "breach": false,
-   "desc": "Beetles that split into two teams and fight the moment they touch, in rhyme. They are kept battling in a bottle.",
-   "proc": "Does not breach. Keep them corked in their bottle. Never add a puddle, paddles, a poodle or noodles.",
+   "desc": "Tweetle beetles. When two meet, every beetle nearby splits into two teams and they battle, with anything at hand. They're invulnerable, and the battle only stops when they're all separated. They're kept battling in a bottle.",
+   "proc": "Keep the bottle corked. Never shoot it: that's an XK-Tweetle-Beetle-Battle-Breaching-Bottle Situation, and the beetles wreck everything nearby until MTF Epsilon-11 \"Nine-Tailed Fox in Socks\" sweeps them up.",
    "url": "https://scp-wiki.wikidot.com/scp-543-j",
    "model": [
     {
@@ -44403,13 +44644,8 @@
      "rz": 0
     }
    ],
-   "press": "Look at the bottle",
-   "lines": [
-    "Tweetle beetles in a bottle, battling in a bottle. The bottle is corked.",
-    "When two of them touch, the whole crowd splits into teams and the battle starts again.",
-    "Somebody tried a puddle and some paddles. It made the battle worse.",
-    "Behind the glass, a poodle eats noodles with a bottle on its back. Nobody knows why."
-   ],
+   "press": "Run the next experiment",
+   "lines": [],
    "mode": 0,
    "ai": 0,
    "recon": 0,
@@ -44445,6 +44681,21 @@
    "auraDps": 0.0,
    "auraRange": 0.0,
    "touchDamage": 0,
+   "omode": 19,
+   "pool": [],
+   "tray": [
+    0,
+    1,
+    0.5
+   ],
+   "hazard": [
+    0,
+    0,
+    0
+   ],
+   "hrange": 0.0,
+   "maxTakes": 0,
+   "swap": false,
    "doorU": -105.5,
    "plaqueU": -103.4,
    "wall": 17.4,
@@ -56529,7 +56780,6 @@
   341,
   342,
   343,
-  348,
   349,
   350,
   351,
@@ -56605,6 +56855,7 @@
   421,
   422,
   423,
+  424,
   1,
   2,
   2,
@@ -57158,309 +57409,309 @@
   266,
   267,
   133,
-  348,
+  349,
   268,
-  348,
-  144,
   349,
+  144,
+  350,
   269,
-  349,
+  350,
   144,
-  350,
+  351,
   270,
-  350,
+  351,
   139,
-  351,
+  352,
   271,
-  351,
+  352,
   155,
-  352,
+  353,
   272,
-  352,
+  353,
   154,
-  353,
+  354,
   273,
-  353,
+  354,
   150,
-  354,
+  355,
   274,
-  354,
+  355,
   165,
-  355,
+  356,
   275,
-  355,
-  164,
   356,
+  164,
+  357,
   276,
-  356,
-  164,
   357,
+  164,
+  358,
   277,
-  357,
-  164,
   358,
+  164,
+  359,
   278,
-  358,
-  164,
   359,
+  164,
+  360,
   279,
-  359,
-  164,
   360,
+  164,
+  361,
   280,
-  360,
-  164,
   361,
+  164,
+  362,
   281,
-  361,
-  164,
   362,
+  164,
+  363,
   282,
-  362,
-  164,
   363,
+  164,
+  364,
   283,
-  363,
-  164,
   364,
+  164,
+  365,
   284,
-  364,
-  164,
   365,
+  164,
+  366,
   285,
-  365,
-  164,
   366,
+  164,
+  367,
   286,
-  366,
-  164,
   367,
+  164,
+  368,
   287,
-  367,
-  164,
   368,
+  164,
+  369,
   288,
-  368,
-  164,
   369,
+  164,
+  370,
   289,
-  369,
-  164,
   370,
+  164,
+  371,
   290,
-  370,
-  164,
   371,
+  164,
+  372,
   291,
-  371,
-  164,
   372,
+  164,
+  373,
   292,
-  372,
-  164,
   373,
+  164,
+  374,
   293,
-  373,
-  164,
   374,
+  164,
+  375,
   294,
-  374,
-  164,
   375,
+  164,
+  376,
   295,
-  375,
+  376,
   164,
-  376,
+  377,
   296,
-  376,
-  166,
   377,
+  166,
+  378,
   297,
-  377,
-  166,
   378,
+  166,
+  379,
   298,
-  378,
-  166,
   379,
+  166,
+  380,
   299,
-  379,
-  166,
   380,
+  166,
+  381,
   300,
-  380,
-  166,
   381,
+  166,
+  382,
   301,
-  381,
-  166,
   382,
+  166,
+  383,
   302,
-  382,
-  166,
   383,
+  166,
+  384,
   303,
-  383,
-  166,
   384,
+  166,
+  385,
   304,
-  384,
-  166,
   385,
+  166,
+  386,
   305,
-  385,
-  166,
   386,
+  166,
+  387,
   306,
-  386,
+  387,
   166,
-  387,
+  388,
   307,
-  387,
+  388,
   168,
-  388,
+  389,
   308,
-  388,
-  194,
   389,
+  194,
+  390,
   309,
-  389,
+  390,
   194,
-  390,
+  391,
   310,
-  390,
-  198,
   391,
+  198,
+  392,
   311,
-  391,
-  198,
   392,
+  198,
+  393,
   312,
-  392,
-  198,
   393,
+  198,
+  394,
   313,
-  393,
-  198,
   394,
+  198,
+  395,
   314,
-  394,
-  198,
   395,
+  198,
+  396,
   315,
-  395,
-  198,
   396,
+  198,
+  397,
   316,
-  396,
-  198,
   397,
+  198,
+  398,
   317,
-  397,
-  198,
   398,
+  198,
+  399,
   318,
-  398,
-  198,
   399,
+  198,
+  400,
   319,
-  399,
-  198,
   400,
+  198,
+  401,
   320,
-  400,
-  198,
   401,
+  198,
+  402,
   321,
-  401,
-  198,
   402,
+  198,
+  403,
   322,
-  402,
-  198,
   403,
+  198,
+  404,
   323,
-  403,
-  198,
   404,
+  198,
+  405,
   324,
-  404,
-  198,
   405,
+  198,
+  406,
   325,
-  405,
-  198,
   406,
+  198,
+  407,
   326,
-  406,
+  407,
   198,
-  407,
+  408,
   327,
-  407,
-  203,
   408,
+  203,
+  409,
   328,
-  408,
-  203,
   409,
+  203,
+  410,
   329,
-  409,
-  203,
   410,
+  203,
+  411,
   330,
-  410,
-  203,
   411,
+  203,
+  412,
   331,
-  411,
-  203,
   412,
+  203,
+  413,
   332,
-  412,
-  203,
   413,
+  203,
+  414,
   333,
-  413,
-  203,
   414,
+  203,
+  415,
   334,
-  414,
+  415,
   203,
-  415,
+  416,
   335,
-  415,
-  205,
   416,
+  205,
+  417,
   336,
-  416,
-  205,
   417,
+  205,
+  418,
   337,
-  417,
-  205,
   418,
+  205,
+  419,
   338,
-  418,
-  205,
   419,
+  205,
+  420,
   339,
-  419,
-  205,
   420,
+  205,
+  421,
   340,
-  420,
-  205,
   421,
+  205,
+  422,
   341,
-  421,
-  205,
   422,
+  205,
+  423,
   342,
-  422,
+  423,
   205,
-  423,
+  424,
   343,
-  423,
+  424,
   2,
   132,
   260,

@@ -84,7 +84,7 @@ public static class SCPWorldBuilder
     static SCPDuty duty;
     static readonly List<Transform> classDSpawns = new List<Transform>();
     static readonly List<(SCPButton b, string target)> pendingButtons = new List<(SCPButton, string)>();
-    static Transform lobbySpawn, medicalSpawn, pocketArrive, pocketEscape, maskArrive, livingArrive;
+    static Transform lobbySpawn, medicalSpawn, pocketArrive, pocketEscape, maskArrive, livingArrive, cookoutArrive;
     // same order as SCPPlayer's ROLE_ constants
     static readonly string[] RoleOrder = { "", "classd", "scientist", "security", "mtf", "medical", "engineer", "director" };
     static Transform[] roleSpawns = new Transform[8];
@@ -165,7 +165,7 @@ public static class SCPWorldBuilder
         cellDoorsByScp.Clear(); pocketExits.Clear(); liftDoors.Clear(); mainLifts.Clear(); liftCalls.Clear();
         facility = null; player = null; nav = null; scp914 = null; props = null; doorsRoot = null;
         pdExitIndex = 0;
-        lobbySpawn = medicalSpawn = pocketArrive = pocketEscape = maskArrive = livingArrive = null;
+        lobbySpawn = medicalSpawn = pocketArrive = pocketEscape = maskArrive = livingArrive = cookoutArrive = null;
         roleSpawns = new Transform[RoleOrder.Length];
     }
 
@@ -311,6 +311,7 @@ public static class SCPWorldBuilder
             case "BRICK":      return new Style { floor = C(0.36f, 0.35f, 0.33f), wall = C(0.5f, 0.36f, 0.26f), ceil = C(0.3f, 0.29f, 0.28f), floorGrid = 1f, wallGrid = 0f, panel = 0.5f };
             case "SHAFT":      return new Style { floor = C(0.25f, 0.25f, 0.27f), wall = C(0.45f, 0.46f, 0.48f), ceil = C(0.3f, 0.3f, 0.32f), floorGrid = 0f, wallGrid = 1f };
             case "LIFT":       return new Style { floor = C(0.3f, 0.31f, 0.33f), wall = C(0.66f, 0.68f, 0.7f), ceil = C(0.55f, 0.56f, 0.58f), floorGrid = 0.5f, wallGrid = 0.5f };
+            case "LAWN":       return new Style { floor = C(0.28f, 0.55f, 0.2f), wall = C(0.55f, 0.75f, 0.95f), ceil = C(0.62f, 0.8f, 1f), floorGrid = 0f, wallGrid = 0f };
             case "PD":         return new Style { floor = C(0.09f, 0.06f, 0.05f), wall = C(0.14f, 0.1f, 0.08f), ceil = C(0.05f, 0.04f, 0.04f), floorGrid = 3f, wallGrid = 3f };
         }
         return new Style { floor = C(0.5f, 0.5f, 0.5f), wall = C(0.8f, 0.8f, 0.8f), ceil = C(0.7f, 0.7f, 0.7f), floorGrid = 1f };
@@ -462,7 +463,7 @@ public static class SCPWorldBuilder
     /// <summary>Rooms that get the brick look: the whole site (not the pocket dimension, SCP-1499-1's world,
     /// SCP-002's living room, the padded cells, SCP-106's chamber or the lift cars).</summary>
     static bool Bricked(Room r) =>
-        r.zone != "PD" && r.zone != "D1499" && r.zone != "D002" && r.style != "SOFT" && r.style != "CELL106" && r.style != "LIFT";
+        r.zone != "PD" && r.zone != "D1499" && r.zone != "D002" && r.zone != "D106J" && r.style != "SOFT" && r.style != "CELL106" && r.style != "LIFT";
 
     static Color ZoneBrick(string zone)
     {
@@ -2242,7 +2243,7 @@ public static class SCPWorldBuilder
 
         // Entrance Zone offices get plain grey double doors with a narrow window in each leaf; the rest of the site heavy X-braced ones
         bool officeDoor = o.kind == "door" && NearZone(o, "EZ") && !NearZone(o, "LCZ");
-        bool xDoor = !officeDoor && (o.kind == "door" || o.kind == "cell") && !NearZone(o, "PRISON") && !NearZone(o, "PD") && !NearZone(o, "D1499");
+        bool xDoor = !officeDoor && (o.kind == "door" || o.kind == "cell") && !NearZone(o, "PRISON") && !NearZone(o, "PD") && !NearZone(o, "D1499") && !NearZone(o, "D106J");
         Material panelMat;
         if (officeDoor) panelMat = Mat("DoorOfficeGrey", C(0.6f, 0.61f, 0.62f), 0f);
         else if (xDoor) panelMat = Mat("DoorGrey", C(0.5f, 0.51f, 0.52f), 0f);
@@ -2452,6 +2453,7 @@ public static class SCPWorldBuilder
         e.killReset = s.killReset;
         e.freeRoam = s.freeRoam;
         e.lightFlee = s.lightFlee;
+        e.jokeLines = s.lines ?? new string[0];
         e.petrifies = s.petrifies;
         e.lullTime = s.lullTime;
         e.touchDamage = s.touchDamage;
@@ -2530,6 +2532,7 @@ public static class SCPWorldBuilder
         o.title = s.title;
         o.lines = s.lines ?? new string[0];
         o.mode = s.omode;
+        o.orb = vis.Find("orb");
         o.deathCause = s.death;
         o.maxTakes = s.maxTakes;
         o.swap = s.swap;
@@ -2608,6 +2611,7 @@ public static class SCPWorldBuilder
             if (it != null && it.itemType == "camera") cameras.Add(it);
         }
         objects.Add(o);
+        if (o.orb != null) o.orb.SetParent(t, true);       // SCP-1960-J's sphere moves, so it can't be static
         MarkStatic(vis);
     }
 
@@ -3048,6 +3052,7 @@ public static class SCPWorldBuilder
             }
             case "mask_arrive": maskArrive = Place("SCP-1499 Arrival", root, p.x, p.y, p.z, p.rot); return;
             case "living_arrive": livingArrive = Place("SCP-002 Arrival", root, p.x, p.y, p.z, p.rot); return;
+            case "cookout_arrive": cookoutArrive = Place("SCP-106-J Cookout Arrival", root, p.x, p.y, p.z, p.rot); return;
         }
         bool dynamic = p.type == "keycard" || p.type == "item" || p.type == "console" || p.type == "status" || p.type == "plaque" || p.type == "scpstatus" ||
                        p.type == "scp914" || p.type == "scp500" || p.type == "pd_exit" || p.type == "gun" || p.type == "ammo" ||
@@ -3689,6 +3694,17 @@ public static class SCPWorldBuilder
                 it = Add<SCPItem>(t.gameObject);
                 break;
             }
+            case "coat":
+            {
+                // SCP-018-J: a plain brown trench coat, folded over the pedestal
+                var m = Mat("TrenchCoat", C(0.45f, 0.33f, 0.2f));
+                Box("Coat", t, new Vector3(0, 0.05f, 0), new Vector3(0.36f, 0.1f, 0.5f), m, false);
+                Box("Collar", t, new Vector3(0, 0.11f, 0.2f), new Vector3(0.3f, 0.04f, 0.08f), m, false);
+                Box("Belt", t, new Vector3(0, 0.101f, -0.05f), new Vector3(0.37f, 0.01f, 0.05f), Mat("CoatBelt", C(0.3f, 0.22f, 0.12f)), false);
+                MakePickup(t, new Vector3(0.36f, 0.14f, 0.5f), new Vector3(0, 0.06f, 0), "SCP-018-J (a normal trench coat)");
+                it = Add<SCPItem>(t.gameObject);
+                break;
+            }
             case "telekill":
             {
                 var m = Mat("Telekill", C(0.5f, 0.52f, 0.55f), 0.1f, 0.15f);
@@ -4303,7 +4319,7 @@ public static class SCPWorldBuilder
         var picked = new List<Vector3>();
         foreach (var r in L.rooms.OrderByDescending(r => (r.x1 - r.x0) * (r.z1 - r.z0)))
         {
-            if (r.zone == "PD" || r.zone == "INTAKE" || r.zone == "D1499" || r.zone == "D002") continue;   // other dimensions
+            if (r.zone == "PD" || r.zone == "INTAKE" || r.zone == "D1499" || r.zone == "D002" || r.zone == "D106J") continue;   // other dimensions
             var c = new Vector3((r.x0 + r.x1) / 2f, r.y + r.h - 0.3f, (r.z0 + r.z1) / 2f);
             bool near = false;
             foreach (var q in picked)
@@ -4383,6 +4399,7 @@ public static class SCPWorldBuilder
         foreach (var g in guns) { g.facility = facility; g.net.facility = facility; }
         player.maskArrive = maskArrive;
         player.livingArrive = livingArrive;
+        player.cookoutArrive = cookoutArrive;
         facility.boards = boards.ToArray();
         player.facility = facility;
         player.lobbySpawn = lobbySpawn;

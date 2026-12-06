@@ -24,6 +24,7 @@ public class SCPPlayer : UdonSharpBehaviour
     public Transform pocketArrive, pocketEscape;
     public Transform maskArrive;        // SCP-1499-1, where SCP-1499's gas mask takes you
     public Transform livingArrive;      // inside SCP-002: the fleshy living room
+    public Transform cookoutArrive;     // SCP-106-J's cookout dimension
     public AudioSource deathSound, stingSound;
 
     [HideInInspector] public bool classD;
@@ -40,6 +41,9 @@ public class SCPPlayer : UdonSharpBehaviour
     [HideInInspector] public int health = 100;     // guns (and SCP-207) hurt; SCPs still kill outright
     [HideInInspector] public bool inMask;
     [HideInInspector] public bool inLiving;       // inside SCP-002, until it finishes with you
+    [HideInInspector] public bool inCookout;      // a guest at SCP-106-J's cookout
+    private float _cookEnd, _nextCookLine;
+    private bool _coat;
     [HideInInspector] public bool petrified;      // SCP-1120 touched you: paralysed, turning to stone
     private float _stoneEnd, _stoneLen, _nextStoneLine;
     private string _stoneCause = "";
@@ -146,6 +150,26 @@ public class SCPPlayer : UdonSharpBehaviour
                 }
             }
         }
+        if (inCookout)
+        {
+            float left = _cookEnd - Time.time;
+            if (left <= 0f) LeaveCookout();
+            else
+            {
+                status = "<color=#e0a060>A guest at SCP-106-J's cookout  " + Mathf.CeilToInt(left) + " s</color>";
+                if (Time.time > _nextCookLine)
+                {
+                    _nextCookLine = Time.time + 7f;
+                    string[] h = new string[] { "He hands you a hamburger on a paper plate. \"Eat up, you're a growing kid.\"",
+                                                "\"So how's school? Work? Life? Talk to me.\" He flips a hot dog.",
+                                                "He throws you a football. You catch it. He looks genuinely proud of you.",
+                                                "There are endless patio chairs and paper plates. Nobody ever seems to leave.",
+                                                "\"You want a chicken sandwich too? You want a chicken sandwich too.\"",
+                                                "Everything you touch has grill marks and a thick brown sauce on it now." };
+                    ShowFor("<color=#f0c080>" + h[Random.Range(0, h.Length)] + "</color>", 6f);
+                }
+            }
+        }
         if (Time.time < _hauntEnd && Time.time > _nextHaunt)
         {
             _nextHaunt = Time.time + Random.Range(6f, 12f);
@@ -209,6 +233,15 @@ public class SCPPlayer : UdonSharpBehaviour
         else if (effect == "slow") { StartEffect("slow", 20f); msg += "\n<color=#c0a080>Your legs feel like lead.</color>"; }
         else if (effect == "sleep") { Sleep(5f); msg += "\n<color=#a0a0ff>You suddenly feel very sleepy...</color>"; }
         else if (effect == "cure") { Heal(); msg += "\n<color=#60ff60>You feel completely healthy.</color>"; }
+        else if (effect == "butter")
+        {
+            // SCP-123-J: tastes exactly like butter. Side effects: shock, paranoia, or a healthier lifestyle
+            float r = Random.value;
+            msg = "You have " + what + ". <b>You can't believe it's not butter!</b>";
+            if (r < 0.2f) { Sleep(3f); msg += "\n<color=#a0a0ff>You're told it's vegetable oil. You go into shock.</color>"; }
+            else if (r < 0.35f) { _hauntEnd = Time.time + 30f; _nextHaunt = Time.time + 3f; msg += "\n<color=#b090b0>If that wasn't butter... what else have they been lying about?</color>"; }
+            else { health = 100; msg += "\n<color=#60ff60>A healthier lifestyle: your cholesterol is down and your wounds are healed.</color>"; }
+        }
         else if (effect == "boost") { StartEffect("boost", 30f); msg += "\n<color=#ff9040>Your heart pounds. You're incredibly fast... and it hurts.</color>"; }
         else msg += "\nIt's warm and comforting.";
         ShowFor(msg, 5f);
@@ -282,6 +315,31 @@ public class SCPPlayer : UdonSharpBehaviour
         ShowFor("You put on SCP-1499. The facility is gone.\nA dark plain, huge black buildings, and tall figures that turn to look at you.", 6f);
     }
 
+    /// <summary>SCP-106-J pulls you into his cookout dimension: a suburban lawn, a grill and endless food. He lets you go eventually.</summary>
+    public void VisitCookout()
+    {
+        if (inCookout || inMask || inPocket || inLiving || cookoutArrive == null) return;
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        _maskReturn = lp.GetPosition();
+        _maskReturnRot = lp.GetRotation();
+        inCookout = true;
+        infected = false;
+        _cookEnd = Time.time + 45f;
+        _nextCookLine = Time.time + 6f;
+        lp.TeleportTo(cookoutArrive.position, cookoutArrive.rotation);
+        ShowFor("<color=#f0c080>A hand covered in marinade pulls you through the grill smoke.</color>\nFreshly mowed lawns, folding chairs, a grill. \"Glad you could make it! Hungry?\"", 7f);
+    }
+
+    private void LeaveCookout()
+    {
+        if (!inCookout) return;
+        inCookout = false;
+        health = 100;
+        StartEffect("speed", 45f);
+        Networking.LocalPlayer.TeleportTo(_maskReturn, _maskReturnRot);
+        ShowFor("You stumble out of a stove, full, a little sauced, and somehow wiser about life.\n<color=#ffd040>Fully healed, and you've got energy to burn (faster for a while).</color>", 6f);
+    }
+
     public void LeaveMask()
     {
         if (!inMask) return;
@@ -342,10 +400,14 @@ public class SCPPlayer : UdonSharpBehaviour
         {
             _nextRingCheck = Time.time + 0.5f;
             _ring = HeldItem("ring") != null;
+            bool coat = HeldItem("coat") != null;
+            if (coat && !_coat) ShowFor("<color=#c0a070>You put on SCP-018-J.</color> Everyone now sees one perfectly normal, very tall adult.\n<size=70%>You feel stronger and quicker. (Nobody should serve you alcohol.)</size>", 6f);
+            _coat = coat;
         }
         float move = _effect == "speed" ? 1.6f : (_effect == "boost" ? 2.1f : (_effect == "slow" ? 0.5f : 1f));
         if (_ring) move *= 0.6f;
         float jump = _effect == "jump" ? 2f : 1f;
+        if (_coat) { move *= 1.35f; jump *= 1.5f; }
         if (move != _appliedMove)
         {
             _appliedMove = move;
@@ -507,7 +569,7 @@ public class SCPPlayer : UdonSharpBehaviour
 
     public bool CanBeHurt()
     {
-        return Time.time > _safeUntil && !inPocket && !inMask && !inLiving;
+        return Time.time > _safeUntil && !inPocket && !inMask && !inLiving && !inCookout;
     }
 
     public void Die(string cause)
@@ -523,6 +585,7 @@ public class SCPPlayer : UdonSharpBehaviour
         health = 100;
         inMask = false;
         inLiving = false;
+        inCookout = false;
         petrified = false;
         Transform t = RoleSpawn();
         if (t != null) Networking.LocalPlayer.TeleportTo(t.position, t.rotation);

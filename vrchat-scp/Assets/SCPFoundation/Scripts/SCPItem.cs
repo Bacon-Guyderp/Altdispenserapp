@@ -90,6 +90,7 @@ public class SCPItem : UdonSharpBehaviour
             if (p != null) p.Haunt();
         }
         else if (itemType == "cap") { if (p != null) p.Show("Nobody seems to notice you. Not even the SCPs."); }
+        else if (itemType == "coat") { if (p != null) p.Show("You look like one perfectly normal adult. Very tall. Very normal."); }
         else if (itemType == "telekill") { if (p != null) p.Show("The alloy is cold. Your thoughts feel very quiet."); }
         else if (itemType == "ball") { if (p != null) p.Show("Throw it, then get out of the way."); }
         else if (itemType == "junk")

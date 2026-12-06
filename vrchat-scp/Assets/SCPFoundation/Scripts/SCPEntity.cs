@@ -72,6 +72,9 @@ public class SCPEntity : UdonSharpBehaviour
                                             // stun guns spark off the rock, and it can be herded back into its cell
     [UdonSynced] public bool dormant;       // SCP-1120 lying supine after it got someone (stays down until escorted)
     private bool _leftCell;
+    public string[] jokeLines;              // the joke wing: what Indigo does when you pet him, etc.
+    private int _jokeLast = -1;
+    private float _nextPudding;
     private float _lull, _auraAcc, _auraNear, _nextStare, _nextWarn;
     private Renderer[] _renderers;
 
@@ -204,7 +207,11 @@ public class SCPEntity : UdonSharpBehaviour
         OpenCell();
         if (voice != null) voice.Play();
         if (facility != null)
-            facility.Announce("<color=#ff3030>CONTAINMENT BREACH</color>: " + Name() + " (" + objectClass + ") has breached containment in the " + ZoneText() + ".");
+            facility.Announce("<color=#ff3030>CONTAINMENT BREACH</color>: " + Name() + " (" + objectClass + ") has breached containment in the " + ZoneText() + "." +
+                (scpId == "173-J" ? " It is wearing a sombrero and shaking castanets: it has entered a fiesta state." :
+                 scpId == "682-J" ? " It says it is the bestest and can do anything." :
+                 scpId == "049-J" ? " It says it smells pestilence over there." :
+                 scpId == "007-J" ? " The muffin has walked off. The cafeteria is under armed guard." : ""));
     }
 
     public void AdminBreach() { Breach(); }
@@ -328,6 +335,15 @@ public class SCPEntity : UdonSharpBehaviour
                 Tell("<b>" + Name() + "</b> is <color=#ff3030>Apollyon</color> class: it cannot be contained by hand.\nUse a Thaumiel SCP in the Ultra Heavy Containment Zone: <b>SCP-1968</b> rewrites history to undo its breach, <b>SCP-2000</b> resets the whole site.");
                 return;
             case R_SUBDUE:
+                if (state == STUNNED && scpId == "049-J" && Random.value < 0.3f)
+                {
+                    // it always slips away: this time while the escort argues about 二 versus 两
+                    TakeOwner();
+                    state = BREACHED;
+                    hp = MaxHp();
+                    Tell("While the escort argues about whether it's 二 or 两, SCP-049-J slips out a side door. \"Oh look, more pestilence over there!\"");
+                    return;
+                }
                 if (state != STUNNED && petrifies) { Tell("Don't touch it while it's active! Herd it back into its cell, or bring it down with gunfire (<b>" + hp + "</b> more hits on the bone). It also goes dormant after it gets someone."); return; }
                 if (state != STUNNED) { Tell("Subdue it first: hit it <b>" + hp + "</b> more times with " + WeaponName(weapon) + "."); return; }
                 Recontain("was subdued and escorted back to its cell " + Who());
@@ -336,17 +352,25 @@ public class SCPEntity : UdonSharpBehaviour
                 TakeOwner();
                 state = FOLLOWING;
                 targetId = Networking.LocalPlayer.playerId;
-                Tell(followText != "" ? followText : Name() + " follows you. Walk it back into its cell.");
+                Tell((JokeLine() != "" ? JokeLine() + "\n" : "") + (followText != "" ? followText : Name() + " follows you. Walk it back into its cell."));
                 return;
             case R_RESTRAIN:
                 TakeOwner();
                 observed = ComputeObserved();
                 if (!observed) { Tell("Nobody is looking at it!"); return; }
                 restraint++;
+                if (scpId == "173-J")
+                {
+                    // the original procedure: a friendly pat
+                    if (restraint >= 3) Recontain("was given a friendly pat (\"Run along now, you little scamp\") and ran along back to its cell " + Who());
+                    else Tell("You pat it. \"Run along now, you little scamp.\" <b>" + restraint + " / 3</b>\nDon't blink! (Closing one eye at a time never works.)");
+                    return;
+                }
                 if (restraint >= 3) Recontain("was restrained and carried back to its cell " + Who());
                 else Tell("Restraining " + Name() + "... <b>" + restraint + " / 3</b>\nKeep your eyes on it!");
                 return;
             case R_CATCH:
+                if (scpId == "007-J") { Recontain("(the muffin) was caught and put back on its plate under armed guard " + Who()); return; }
                 Recontain("was caught and carried back to its cell " + Who());
                 return;
         }
@@ -404,6 +428,16 @@ public class SCPEntity : UdonSharpBehaviour
         if (kind == K049) Tell(left > 0 ? "Hit! SCP-049 sedation " + (4 - left) + " / 4" : "SCP-049 is sedated! Press <b>Escort</b> on it.");
         else if (kind == K682) Tell(left > 0 ? "Hit! SCP-682 health " + left + " / 20" : "SCP-682 is down! Press <b>Acid Vat Recall</b> in its observation room.");
         else if (kind == K939) Tell(left > 0 ? "Hit! SCP-939 " + left + " / 6" : "SCP-939 is stunned for a few seconds.");
+    }
+
+    /// <summary>A random line from the joke article (no repeats in a row).</summary>
+    private string JokeLine()
+    {
+        if (jokeLines == null || jokeLines.Length == 0) return "";
+        int i = Random.Range(0, jokeLines.Length);
+        if (i == _jokeLast && jokeLines.Length > 1) i = (i + 1) % jokeLines.Length;
+        _jokeLast = i;
+        return jokeLines[i];
     }
 
     /// <summary>SCP-053: attack her and your heart gives out. She heals at once.</summary>
@@ -468,6 +502,8 @@ public class SCPEntity : UdonSharpBehaviour
             Recontain("was killed. Its body crumbles and it begins to reform inside its coffin");
             return;
         }
+        if (hp <= 0 && scpId == "682-J" && facility != null)
+            facility.Announce("SCP-682-J shatters into pieces! ...The pieces put themselves back together, very small. Lizerd wins. (Escort it to its acid tank while it's tiny.)");
         if (hp <= 0)
         {
             hp = 0;
@@ -629,6 +665,13 @@ public class SCPEntity : UdonSharpBehaviour
         d.y = 0f;
         float dist = d.magnitude;
         if (Mathf.Abs(me.y - transform.position.y) > 2.5f) return;
+        if (scpId == "173-J" && InCell(me) && Time.time > _nextPudding)
+        {
+            // the floor is a few centimetres of chocolate pudding
+            _nextPudding = Time.time + 1f;
+            p.StartEffect("slow", 2f);
+            if (Time.time > _touchCooldown) p.ShowFor("<color=#a07040>You're wading through chocolate pudding. It's very slippery.</color>", 2f);
+        }
         switch (kind)
         {
             case K173:
@@ -850,6 +893,7 @@ public class SCPEntity : UdonSharpBehaviour
             rot.x += Mathf.Sin(_animT * 0.5f) * 1.5f * idle;
         }
         Vector3 scale = _visualScale;
+        if (scpId == "682-J") scale *= stunned ? 0.3f : 1f + 0.3f * Mathf.Sin(_animT * 0.25f);   // it changes size at will
         float breathe = 1f + Mathf.Sin(_animT * 1.8f) * 0.015f * (stunned ? 0.5f : idle);
         scale.y *= breathe;
 

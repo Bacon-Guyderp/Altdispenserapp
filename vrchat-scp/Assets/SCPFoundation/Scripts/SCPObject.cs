@@ -20,13 +20,18 @@ using VRC.SDK3.Video.Components.Base;
 ///   FORGET     SCP-055: you forget why you came in, drop what you hold and find yourself outside
 ///   FEED       SCP-895: watch the camera feed twice and it kills you (and it ruins SCP-978's photos)
 ///   DISPLAY    SCP-005, 978, 662, 714: a pedestal; the SCP itself is the item you pick up from it
+///   COOKOUT    SCP-106-J: say hello (or hang around) and he pulls you into the cookout dimension and feeds you
+///   ORBIT      SCP-1960-J: a stone sphere circling its cell; it pulls you in, and touching it suffocates you
+///   FORK       SCP-014-J: viewing needs a request filed in advance, then quarantine; tampering gets you terminated
+///   BOTTLE     SCP-543-J: the tweetle beetle battle experiments; shoot the bottle and they get out
 ///
 /// Effects happen only to the player who used it. The items it hands out are synced.
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public class SCPObject : UdonSharpBehaviour
 {
-    public const int DISPENSER = 1, COMPEL = 2, HEAL = 3, TRACKER = 4, AI = 5, TV = 6, POD = 7, FORGET = 8, FEED = 9, DISPLAY = 10, READ = 11, CHAIR = 12, RESET = 13, REWRITE = 14, CALM = 15;
+    public const int DISPENSER = 1, COMPEL = 2, HEAL = 3, TRACKER = 4, AI = 5, TV = 6, POD = 7, FORGET = 8, FEED = 9, DISPLAY = 10, READ = 11, CHAIR = 12, RESET = 13, REWRITE = 14, CALM = 15,
+                     COOKOUT = 16, ORBIT = 17, FORK = 18, BOTTLE = 19;     // the joke wing
 
     public SCPFacility facility;
     public string scpId = "";
@@ -65,6 +70,13 @@ public class SCPObject : UdonSharpBehaviour
     private float _nextPress, _armedUntil, _compel, _nextCheck, _playEnd, _playStart, _nextFlicker;
     private bool _playing, _shaken, _musicNear;
     private int _lastSong = -1;
+
+    // the joke wing
+    public Transform orb;               // SCP-1960-J's sphere
+    private Vector3 _orbCentre;
+    private bool _orbInit, _forkPending, _forkApproved;
+    private float _forkReady, _linger;
+    private int _experiment;
 
     private SCPPlayer Me() { return facility != null ? facility.player : null; }
 
@@ -131,6 +143,13 @@ public class SCPObject : UdonSharpBehaviour
                 p.Heal();
                 p.ShowFor(Head() + Line() + "\n<color=#ffe080>For 30 seconds, nothing can hurt you.</color>", 6f);
                 return;
+            case COOKOUT:
+                if (Random.value < 0.5f) { p.ShowFor(Head() + Line(), 6f); return; }
+                p.VisitCookout();
+                return;
+            case ORBIT: p.ShowFor(Head() + Line() + "\n<size=70%>Observe from a distance. Contact is fatal without a full environmental suit.</size>", 6f); return;
+            case FORK: ViewFork(p); return;
+            case BOTTLE: Experiment(p); return;
             case CHAIR:
                 p.HealHp();
                 p.ShowFor(Head() + Line() + "\n<color=#60ff60>You feel completely rested. Your wounds are gone.</color>", 6f);
@@ -148,7 +167,56 @@ public class SCPObject : UdonSharpBehaviour
             p.Die("SCP-1609 (it does not like being attacked)");
             return;
         }
+        if (mode == FORK)
+        {
+            p.Die("order of the O5 Council (anyone compromising SCP-014-J is to be terminated at once)");
+            return;
+        }
+        if (mode == BOTTLE)
+        {
+            // the cork pops: an XK-Tweetle-Beetle-Battle-Breaching-Bottle Situation
+            p.Damage(25, "SCP-543-J (a tweetle beetle battle)");
+            p.ShowFor(Head() + "<color=#ff9040>The bottle cracks and the beetles pour out, battling. They're invulnerable, and everything in the way gets wrecked.</color>\n<size=70%>MTF Epsilon-11 \"Nine-Tailed Fox in Socks\" sweeps them back into a new bottle.</size>", 7f);
+            if (facility != null) facility.Announce("<color=#ff9040>XK-Tweetle-Beetle-Battle-Breaching-Bottle Situation</color> in the Joke Containment Wing. MTF Epsilon-11 is recontaining. Protocol Green Eggs and Hamnestics is in effect.");
+            return;
+        }
+        if (mode == ORBIT) { p.Show("The bullet hits SCP-1960-J and is annihilated. The sphere is essentially unharmed."); return; }
         p.Show("The bullet ricochets off SCP-" + scpId + ". Shooting SCPs in their cells is a write-up.");
+    }
+
+    /// <summary>SCP-014-J: request a viewing (approval takes "three weeks"), look, then quarantine and a psych evaluation.</summary>
+    private void ViewFork(SCPPlayer p)
+    {
+        if (!_forkPending && !_forkApproved)
+        {
+            _forkPending = true;
+            _forkReady = Time.time + 21f;
+            p.ShowFor(Head() + "Viewing requires a formal request filed three weeks in advance. You fill in the form.\n<size=70%>Come back in three weeks (21 seconds).</size>", 6f);
+            return;
+        }
+        if (_forkPending && Time.time < _forkReady)
+        {
+            p.ShowFor(Head() + "Your request is still pending. <b>" + Mathf.CeilToInt(_forkReady - Time.time) + "</b> more \"days\".", 4f);
+            return;
+        }
+        _forkPending = false;
+        _forkApproved = false;
+        p.Sleep(8f);
+        p.ShowFor(Head() + Line() + "\n<color=#ffd040>Request approved. You look at the fork. It is Very Important. You can't say why.</color>\n" +
+                  "<size=70%>48-hour quarantine and psychological evaluation begin now (8 seconds). Afterwards, wash your hands.</size>", 9f);
+    }
+
+    /// <summary>SCP-543-J: the experiment log, one press at a time.</summary>
+    private void Experiment(SCPPlayer p)
+    {
+        string[] e = new string[] {
+            "<b>Experiment 543-J-01</b>: two beetles meet in the bottle. Every beetle picks a team. The battle is on, and the bottle holds.",
+            "<b>Experiment 543-J-02</b>: four metric cups of water make a puddle. The team leaders form a huddle, and the battle stops. For now.",
+            "<b>Experiment 543-J-03</b>: ping-pong paddles go in. The result is a muddle. The battle resumes, louder.",
+            "<b>Experiment 543-J-04</b>: the bottle is placed on a poodle eating noodles. The battle continues. The poodle keeps eating.",
+            "The beetles are battling in the bottle. Experiments are suspended pending a longer name for the next one." };
+        p.ShowFor(Head() + e[_experiment % e.Length], 7f);
+        _experiment++;
     }
 
     /// <summary>SCP-1025: you catch whatever disease you read about.</summary>
@@ -335,6 +403,31 @@ public class SCPObject : UdonSharpBehaviour
         p.ShowFor(Head() + Line() + "\n<size=70%>You're standing in the corridor. Did you drop something?</size>", 6f);
     }
 
+    /// <summary>SCP-1960-J pulls everything toward it, harder the closer you get (1.62 m/s² at contact). Touch it and you suffocate.</summary>
+    private void OrbitPull()
+    {
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        SCPPlayer p = Me();
+        if (lp == null || p == null || !p.CanBeHurt()) return;
+        Vector3 me = lp.GetPosition() + Vector3.up * 1.0f;
+        Vector3 d = orb.position - me;
+        if (Mathf.Abs(d.y) > 3f) return;
+        float dist = d.magnitude;
+        if (dist > 7f) return;
+        if (dist < 1.05f) { p.Die(deathCause != "" ? deathCause : "SCP-1960-J (you suffocated the moment you touched it)"); return; }
+        float pull = 1.62f * 2.5f * (1f - dist / 7f);          // a little stronger than the article, or you'd never notice it
+        Vector3 v = lp.GetVelocity();
+        Vector3 dir = d / dist;
+        dir.y = 0f;
+        lp.SetVelocity(v + dir * pull * Time.deltaTime);
+        if (Time.time > _nextSilence)
+        {
+            _nextSilence = Time.time + 4f;
+            p.ShowFor("<color=#b0b0b0>It's completely silent. You can't hear a thing. The sphere is pulling you toward it.</color>", 2f);
+        }
+    }
+    private float _nextSilence;
+
     public override void OnVideoEnd()
     {
         if (!_playing) return;
@@ -373,6 +466,15 @@ public class SCPObject : UdonSharpBehaviour
 
     void Update()
     {
+        if (mode == ORBIT && orb != null)
+        {
+            // it circles endlessly with no visible means of propulsion
+            if (!_orbInit) { _orbInit = true; _orbCentre = orb.localPosition; }
+            float a = Time.time * 0.35f;
+            orb.localPosition = _orbCentre + new Vector3(Mathf.Cos(a) * 1.4f, 0f, Mathf.Sin(a) * 1.4f);
+            orb.localRotation = Quaternion.Euler(0f, Time.time * 20f, 0f);
+            OrbitPull();
+        }
         if (mode == TV && _playing && screen != null)
         {
             if (Time.time > _playEnd) { _playing = false; screen.sharedMaterial = screenOff; }
@@ -417,6 +519,18 @@ public class SCPObject : UdonSharpBehaviour
                 p.ShowFor("<color=#ff6060>" + (scpId == "140" ? "You feel compelled to write in it, in your own blood..." : "You feel compelled to finish the composition...") + "</color>\n<b>" + Mathf.CeilToInt(6f - _compel) + "</b>  <size=70%>Walk away!</size>", 1f);
             }
             else _compel = 0f;
+        }
+        else if (mode == COOKOUT)
+        {
+            // staff are to stay well away: linger near him and you're invited in
+            Vector3 d = transform.position - me;
+            if (Mathf.Abs(d.y) < 3f && new Vector2(d.x, d.z).magnitude < hazardRange)
+            {
+                _linger += 0.25f;
+                if (_linger >= 10f) { _linger = 0f; p.VisitCookout(); }
+                else if (_linger >= 5f) p.ShowFor("<color=#e0a060>You smell sweet, smoky meat. He's looking at you like you might be hungry.</color>", 1f);
+            }
+            else _linger = 0f;
         }
         else if (mode == POD && hazard != null)
         {
