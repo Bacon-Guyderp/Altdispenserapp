@@ -119,6 +119,8 @@ public class SCPEntity : UdonSharpBehaviour
     private bool _init;
 
     private const int LOS_MASK = 1;   // Default layer: walls, floors, doors
+    private const int BODY_MASK = 1 | (1 << 11);   // what a body bumps into: walls, doors and glass (Environment)
+    public float bodyRadius = 0.3f;   // set by Build Facility from its collider (kept small enough for doorways)
 
     void Start()
     {
@@ -1489,7 +1491,7 @@ public class SCPEntity : UdonSharpBehaviour
                 _pathIdx = 0;
                 _pathLen = 0;
                 Vector3 eye = Vector3.up * 1.0f;
-                if (Flat(_goal - pos) > 12f || Mathf.Abs(_goal.y - pos.y) > 2f || !LineClear(pos + eye, _goal + eye))
+                if (Time.time < _noShortcut || Flat(_goal - pos) > 12f || Mathf.Abs(_goal.y - pos.y) > 2f || !BodyClear(pos, _goal))
                     _pathLen = nav.FindPath(nav.NearestNode(pos), nav.NearestNode(_goal), _path);
             }
             while (_pathIdx < _pathLen && Flat(nav.NodePos(_path[_pathIdx]) - pos) < 0.35f) _pathIdx++;
@@ -1498,7 +1500,7 @@ public class SCPEntity : UdonSharpBehaviour
                 // skip ahead when the goal itself is already in plain sight
                 next = nav.NodePos(_path[_pathIdx]);
                 onPath = true;
-                if (_pathIdx == _pathLen - 1 && Mathf.Abs(_goal.y - pos.y) < 2f && LineClear(pos + Vector3.up, _goal + Vector3.up)) { next = _goal; onPath = false; }
+                if (_pathIdx == _pathLen - 1 && Mathf.Abs(_goal.y - pos.y) < 2f && BodyClear(pos, _goal)) { next = _goal; onPath = false; }
                 // the next node is on another floor: this is an elevator, and it rides it (the main elevator's
                 // landings are one above the other; a checkpoint lift's two cars can be far apart, so once it
                 // stands in one car it comes out of the other)
@@ -1534,12 +1536,30 @@ public class SCPEntity : UdonSharpBehaviour
             if (Time.time < _nextStep) return;
             _nextStep = Time.time + 0.25f;
             float step = Mathf.Min(dist, 3f);
+            step = Mathf.Min(step, FreeDistance(pos, dir, step));          // never jumps through a wall or a shut door
+            if (step < 0.05f) { Blocked(); return; }
             Vector3 jp = pos + dir * step;
             if (onPath) jp.y = Mathf.Lerp(pos.y, next.y, step / dist);     // up or down the stairs too
             transform.SetPositionAndRotation(jp, Quaternion.LookRotation(dir));
             return;
         }
         float stepLen = Mathf.Min(dist, _speed * Time.deltaTime);
+        if (kind != K106)
+        {
+            // bodies are solid: walls, shut doors and glass stop them. Against a wall at an angle it slides along;
+            // head-on (a shut door) it waits.
+            float free = FreeDistance(pos, dir, stepLen);
+            if (free < stepLen)
+            {
+                Vector3 slide = dir - _hitNormal * Vector3.Dot(dir, _hitNormal);
+                slide.y = 0f;
+                float sm = slide.magnitude;
+                if (free > 0.002f) stepLen = free;
+                else if (sm > 0.3f && FreeDistance(pos, slide / sm, stepLen * sm) >= stepLen * sm) { dir = slide / sm; stepLen *= sm; }
+                else { Blocked(); return; }
+            }
+            else _blockedSince = 0f;
+        }
         Vector3 np = pos + dir * stepLen;
         // walkers keep to the floor they are on, except on stairs: there the path's nodes climb (or drop) step by
         // step, and the walker follows the slope so it reaches each node's height as it gets there.
@@ -1550,6 +1570,45 @@ public class SCPEntity : UdonSharpBehaviour
         transform.position = np;
         float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0f, Mathf.MoveTowardsAngle(transform.eulerAngles.y, yaw, 360f * Time.deltaTime), 0f);
+    }
+
+    private float _blockedSince, _noShortcut;
+    private Vector3 _hitNormal;
+
+    /// <summary>How far the body can move along dir (up to max) before it touches a wall, door or glass.</summary>
+    private float FreeDistance(Vector3 pos, Vector3 dir, float max)
+    {
+        RaycastHit hit;
+        float r = bodyRadius;
+        // at chest height: walls, doors and glass, but not tables, crates or stair steps
+        Vector3 o = pos + Vector3.up * 1.3f - dir * 0.05f;
+        if (!Physics.SphereCast(o, r, dir, out hit, max + 0.05f, BODY_MASK, QueryTriggerInteraction.Ignore)) return max;
+        _hitNormal = hit.normal;
+        _hitNormal.y = 0f;
+        float n = _hitNormal.magnitude;
+        _hitNormal = n > 0.01f ? _hitNormal / n : -dir;
+        return Mathf.Max(0f, hit.distance - 0.05f - 0.02f);
+    }
+
+    /// <summary>Could the body walk in a straight line from a to b?</summary>
+    private bool BodyClear(Vector3 a, Vector3 b)
+    {
+        Vector3 d = b - a;
+        d.y = 0f;
+        float len = d.magnitude;
+        if (len < 0.05f) return true;
+        return FreeDistance(a, d / len, len) >= len;
+    }
+
+    /// <summary>Stuck against something: stop taking shortcuts and follow the paths; a wanderer picks somewhere else.</summary>
+    private void Blocked()
+    {
+        if (_blockedSince == 0f) { _blockedSince = Time.time; return; }
+        if (Time.time - _blockedSince < 1.5f) return;
+        _blockedSince = 0f;
+        _noShortcut = Time.time + 6f;
+        _nextRepath = 0f;
+        if (_goalIsWander) _hasGoal = false;
     }
 
     public override void OnOwnershipTransferred(VRCPlayerApi player)

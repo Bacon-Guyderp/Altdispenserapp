@@ -2620,6 +2620,7 @@ public static class SCPWorldBuilder
             cc.height = Mathf.Max(0.8f, top);
             cc.radius = Mathf.Clamp(top * 0.3f, 0.35f, 0.55f);
             cc.center = new Vector3(0, cc.height / 2f, 0);
+            e.bodyRadius = Mathf.Clamp(cc.radius * 0.7f, 0.25f, 0.35f);      // solid against walls, but fits doorways
         }
         else if (s.kind == SCPEntity.K682)
         {
@@ -2627,6 +2628,7 @@ public static class SCPWorldBuilder
             bc.isTrigger = true;
             bc.size = new Vector3(2.2f, 2.4f, 5.5f);
             bc.center = new Vector3(0, 1.2f, 0.3f);
+            e.bodyRadius = 0.45f;
         }
         else
         {
@@ -2636,6 +2638,7 @@ public static class SCPWorldBuilder
             cc.radius = small ? 0.6f : 0.5f;
             cc.height = small ? 1.2f : 2.3f;
             cc.center = new Vector3(0, cc.height / 2f, 0);
+            e.bodyRadius = small ? 0.28f : 0.3f;
         }
         string voice = generic ? (string.IsNullOrEmpty(s.voice) ? "sting" : s.voice) : s.kind == SCPEntity.K096 ? "scream" : s.kind == SCPEntity.K682 || s.kind == SCPEntity.K939 ? "growl"
                      : s.kind == SCPEntity.K173 ? "scrape" : s.kind == SCPEntity.K106 ? "laugh" : "sting";

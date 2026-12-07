@@ -543,6 +543,10 @@ map texture. The downloaded SCP models are 2,700–12,000 triangles each.
 * The fog is solid by 62 m and the camera's far clip is 66 m.
 * Doors only run code while they open or close, and contained SCPs more than 40 m from you
   update four times a second instead of every frame.
+* **SCPs are solid.** Walls, shut doors and glass stop them (SCP-106 is the exception: it phases through).
+  They slide along a wall they brush against, wait at a shut door (the dangerous ones force it open, the
+  harmless ones wait for someone to open it) and find another way when they're stuck. Tables and other low
+  furniture don't block them.
 * Items and SCP props don't run code every frame. Each SCP prop checks four times a second; only
   SCP-1960-J's sphere and a playing tape animate every frame, and only while you're within 30 m. Items do
   nothing until used: a beeping decoy ticks once a second, SCP-018 only tracks its speed while you're near.
