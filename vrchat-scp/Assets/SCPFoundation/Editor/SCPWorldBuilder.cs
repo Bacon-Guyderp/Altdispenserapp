@@ -2842,7 +2842,7 @@ public static class SCPWorldBuilder
         string rtPath = Gen + "/SCP038_Copy.renderTexture";
         var rt = AssetDatabase.LoadAssetAtPath<RenderTexture>(rtPath);
         if (rt == null) { rt = new RenderTexture(512, 1024, 24); AssetDatabase.CreateAsset(rt, rtPath); }
-        var cutShader = Shader.Find("Unlit/Transparent Cutout") ?? Shader.Find("Unlit/Texture");
+        var cutShader = Shader.Find("SCP/Cutout") ?? Shader.Find("Unlit/Transparent Cutout");
         string mPath = Gen + "/SCP038_Copy.mat";
         var cm = AssetDatabase.LoadAssetAtPath<Material>(mPath);
         if (cm == null) { cm = new Material(cutShader); AssetDatabase.CreateAsset(cm, mPath); }
@@ -2850,8 +2850,9 @@ public static class SCPWorldBuilder
         cm.mainTexture = rt;
         cm.SetFloat("_Cutoff", 0.25f);
         var quad = Prim(PrimitiveType.Quad, "Photo", cr, new Vector3(0, 1f, 0), new Vector3(1f, 2f, 1f), cm, false);
-        tr.snapQuad = quad.GetComponent<Renderer>();
-        tr.snapQuad.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        tr.snapMat = cm;
+        tr.snapQuadT = quad.transform;
+        quad.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         var fig = Child(cr, "Pale Figure");
         var pale = Mat("Clone038", C(0.86f, 0.8f, 0.72f), 0f);
         Prim(PrimitiveType.Capsule, "Body", fig, new Vector3(0, 0.9f, 0), new Vector3(0.42f, 0.55f, 0.28f), pale, false);
@@ -2860,6 +2861,7 @@ public static class SCPWorldBuilder
         Prim(PrimitiveType.Capsule, "LegR", fig, new Vector3(0.1f, 0.4f, 0), new Vector3(0.15f, 0.42f, 0.15f), pale, false);
         tr.fallbackFigure = fig.gameObject;
         tr.cloneLabel = Text("Label", cr, new Vector3(0, 2.2f, 0), new Vector2(1.6f, 0.35f), 1.2f, "");
+        tr.cloneLabelT = tr.cloneLabel.transform;
         cr.gameObject.SetActive(false);
         // the camera that photographs a person as they're copied: players only, on a clear background
         var cg = Child(g, "Copy Camera");
@@ -2871,8 +2873,8 @@ public static class SCPWorldBuilder
         cam.nearClipPlane = 0.1f;
         cam.farClipPlane = 12f;
         cam.targetTexture = rt;
-        tr.snapCam = cam;
-        tr.snapFov = cam.fieldOfView;
+        tr.snapCam = cg;
+        tr.snapHalfTan = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
         cg.gameObject.SetActive(false);
     }
 
