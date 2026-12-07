@@ -36,6 +36,7 @@ public class SCPPlayer : UdonSharpBehaviour
     [HideInInspector] public bool sirenMuted;
     [HideInInspector] public bool hudHidden;
     [HideInInspector] public string taskLine = "";   // set by SCPDuty
+    [HideInInspector] public int ability = -1;      // the SCP role's power, picked at random (see AB_NAME)
     [HideInInspector] public bool infected;
     [HideInInspector] public bool inPocket;
     [HideInInspector] public int pocketGoodExit;
@@ -184,6 +185,7 @@ public class SCPPlayer : UdonSharpBehaviour
         if (health < 100) status = "<color=" + (health < 35 ? "#ff5050" : "#ffd040") + ">HP " + health + "</color>" + (status != "" ? "   " + status : "");
         if (status == "" && Amnesic()) status = "<color=#a0a0ff>AMN-C227: you can't hold on to your memories  " + Mathf.CeilToInt(_amnesiaEnd - Time.time) + " s</color>";
         if (status == "" && _effect != "") status = EffectText() + "  " + Mathf.CeilToInt(_effectEnd - Time.time) + " s";
+        if (status == "" && role == ROLE_SCP && ability >= 0) status = AbilityStatus();
         else if (status == "" && _ring) status = "<color=#7fd39a>SCP-714: drowsy, but protected from infection</color>";
         if (hudStatus != null && hudStatus.text != status) hudStatus.text = status;
         if (hudText != null && hudText.text != "" && Time.time > _msgUntil) hudText.text = "";
@@ -531,7 +533,7 @@ public class SCPPlayer : UdonSharpBehaviour
     {
         if (facility != null)
         {
-            if (r == ROLE_SCP) facility.ClaimBadge();
+            if (r == ROLE_SCP) { facility.ClaimBadge(); RollAbility(); }
             else if (role == ROLE_SCP) facility.ReleaseBadge();
         }
         role = r;
@@ -546,8 +548,9 @@ public class SCPPlayer : UdonSharpBehaviour
         else if (r == ROLE_MEDICAL) msg += ".\nMedkits are on the table. People who die wake up here.";
         else if (r == ROLE_ENGINEER) msg += ".\nSCP-096's head bag is here.";
         else if (r == ROLE_DIRECTOR) msg += ".\nThe site controls are on the wall.";
-        else if (r == ROLE_SCP) msg += ".\nYou're held in <b>Anomalous Personnel Holding</b> (Joke Wing). The other SCPs won't hurt you.\n" +
-                                       "Staff can let you out; guns and other players still can.";
+        else if (r == ROLE_SCP) msg += ".\nYou start in <b>Anomalous Personnel Holding</b> (Joke Wing). The other SCPs won't hurt you; guns still can.\n" +
+                                       "Your power: <b>" + AB_NAME[ability] + "</b>: " + AB_TEXT[ability] + "\n" +
+                                       "Use it: <b>F</b> (desktop) or <b>double-tap the trigger</b> with empty hands (VR).";
         int lvl = RoleLevel(r);
         msg += "\n" + (lvl >= 5 ? "Clearance: <b>ALL ACCESS</b> (Level 5, even through a lockdown)"
                      : lvl > 0 ? "Clearance: <b>Level " + lvl + "</b>" : "Clearance: <b>none</b>");
@@ -596,12 +599,170 @@ public class SCPPlayer : UdonSharpBehaviour
         }
     }
 
+    // ------------------------------------------------------------------ the SCP role's power
+
+    private string[] AB_NAME = {
+        "SCP-173: Snap", "SCP-106: Corrode", "SCP-049: The Cure", "SCP-939: Breath", "SCP-096: Rage",
+        "SCP-999: Tickle", "SCP-682: Adapt", "SCP-650: Behind You", "SCP-1120: Stone Touch", "SCP-457: Burn",
+        "SCP-513: Cowbell", "SCP-207: Rush", "SCP-2006: Too Spooky" };
+    private string[] AB_TEXT = {
+        "kill the nearest person within 2.5 m, unless they're looking at you",
+        "drag the nearest person within 2.5 m into the pocket dimension",
+        "give the nearest person within 2 m the Pestilence (45 s to find SCP-500)",
+        "everyone within 6 m forgets things (amnesia) for 25 s",
+        "scream: you're very fast for 12 s, and everyone within 15 m is shaken",
+        "a hug: heal yourself and everyone within 4 m",
+        "nothing can hurt you for 20 s",
+        "appear right behind the nearest person within 25 m",
+        "the nearest person within 2 m starts turning to stone",
+        "burn everyone within 3 m (35 damage)",
+        "everyone within 8 m is haunted for a minute",
+        "you're very fast for 20 s",
+        "everyone within 6 m is frightened and slowed for 8 s" };
+    private float[] AB_COOL = { 25f, 45f, 30f, 30f, 60f, 20f, 60f, 30f, 60f, 20f, 45f, 40f, 25f };
+    private float _abilityReady, _lastTrigger;
+
+    public void RollAbility()
+    {
+        int a = Random.Range(0, AB_NAME.Length);
+        if (a == ability) a = (a + 1) % AB_NAME.Length;
+        ability = a;
+        _abilityReady = 0f;
+    }
+
+    /// <summary>The holding cell's console: a different power.</summary>
+    public void RerollAbility()
+    {
+        if (role != ROLE_SCP) { Show("Only for the SCP role."); return; }
+        RollAbility();
+        ShowFor("Your new power: <b>" + AB_NAME[ability] + "</b>\n" + AB_TEXT[ability], 6f);
+    }
+
+    private string AbilityStatus()
+    {
+        float left = _abilityReady - Time.time;
+        return "<color=#d0a0ff>" + AB_NAME[ability] + "</color>  " + (left > 0f ? Mathf.CeilToInt(left) + " s" : "<b>READY</b> <size=80%>(F / double-tap trigger)</size>");
+    }
+
+    void Update()
+    {
+        if (role == ROLE_SCP && Input.GetKeyDown(KeyCode.F)) UseAbility();
+    }
+
+    public override void InputUse(bool value, VRC.Udon.Common.UdonInputEventArgs args)
+    {
+        if (!value || role != ROLE_SCP) return;
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        if (lp == null || !lp.IsUserInVR()) return;
+        if (lp.GetPickupInHand(VRC_Pickup.PickupHand.Left) != null || lp.GetPickupInHand(VRC_Pickup.PickupHand.Right) != null) return;
+        if (Time.time - _lastTrigger < 0.45f) { _lastTrigger = 0f; UseAbility(); }
+        else _lastTrigger = Time.time;
+    }
+
+    /// <summary>The nearest other player within range (on about the same floor), not another SCP.</summary>
+    private VRCPlayerApi NearestOther(float range)
+    {
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        VRCPlayerApi[] all = new VRCPlayerApi[VRCPlayerApi.GetPlayerCount()];
+        VRCPlayerApi.GetPlayers(all);
+        Vector3 me = lp.GetPosition();
+        VRCPlayerApi best = null;
+        float bestD = range;
+        for (int i = 0; i < all.Length; i++)
+        {
+            VRCPlayerApi pl = all[i];
+            if (pl == null || !pl.IsValid() || pl.isLocal) continue;
+            if (facility != null && facility.IsScpPlayer(pl)) continue;
+            Vector3 d = pl.GetPosition() - me;
+            if (Mathf.Abs(d.y) > 2.5f) continue;
+            d.y = 0f;
+            float m = d.magnitude;
+            if (m < bestD) { bestD = m; best = pl; }
+        }
+        return best;
+    }
+
+    public void UseAbility()
+    {
+        if (role != ROLE_SCP || ability < 0) return;
+        if (Time.time < _abilityReady) { Show(AB_NAME[ability] + " is recharging: " + Mathf.CeilToInt(_abilityReady - Time.time) + " s."); return; }
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        if (lp == null || facility == null) return;
+        Vector3 me = lp.GetPosition();
+        int a = ability;
+        bool used = true;
+        if (a == 0 || a == 1 || a == 2 || a == 8)
+        {
+            VRCPlayerApi t = NearestOther(a == 2 || a == 8 ? 2f : 2.5f);
+            if (t == null) { Show("Nobody is close enough."); return; }
+            used = facility.ScpStrike(a, t.playerId, me, 0f);
+        }
+        else if (a == 3) used = facility.ScpStrike(a, -1, me, 6f);
+        else if (a == 4) { StartEffect("boost", 12f); facility.ScpStrike(a, -1, me, 15f); }
+        else if (a == 5) { HealHp(); Heal(); facility.ScpStrike(a, -1, me, 4f); }
+        else if (a == 6) Protect(20f);
+        else if (a == 7)
+        {
+            VRCPlayerApi t = NearestOther(25f);
+            if (t == null) { Show("Nobody is near enough to stand behind."); return; }
+            Quaternion r = t.GetRotation();
+            Vector3 tp = t.GetPosition();
+            Vector3 back = r * Vector3.back;
+            float dist = 1.0f;
+            RaycastHit hit;
+            if (Physics.Raycast(tp + Vector3.up, back, out hit, 1.2f, 1, QueryTriggerInteraction.Ignore)) dist = Mathf.Max(0.3f, hit.distance - 0.4f);
+            lp.TeleportTo(tp + back * dist, r);
+        }
+        else if (a == 9) used = facility.ScpStrike(a, -1, me, 3f);
+        else if (a == 10) used = facility.ScpStrike(a, -1, me, 8f);
+        else if (a == 11) StartEffect("boost", 20f);
+        else if (a == 12) used = facility.ScpStrike(a, -1, me, 6f);
+        if (!used) { Show("Your power didn't work (you're not on the SCP roster yet). Try again in a moment."); facility.ClaimBadge(); return; }
+        _abilityReady = Time.time + AB_COOL[a];
+        if (stingSound != null) stingSound.Play();
+        Show("<color=#d0a0ff>" + AB_NAME[a] + "</color>");
+    }
+
+    /// <summary>Another player playing an SCP used their power: does it reach us?</summary>
+    public void ScpHit(int kind, int target, Vector3 pos, float radius, int fromId)
+    {
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        if (lp == null || lp.playerId == fromId) return;
+        if (target >= 0 && target != lp.playerId) return;
+        Vector3 me = lp.GetPosition();
+        if (target < 0 && ((me - pos).sqrMagnitude > radius * radius || Mathf.Abs(me.y - pos.y) > 3f)) return;
+        VRCPlayerApi from = VRCPlayerApi.GetPlayerById(fromId);
+        string who = from != null && from.IsValid() ? from.displayName : "an SCP";
+        if (kind == 5) { HealHp(); Heal(); ShowFor("<color=#ffb0e0>" + who + " (as SCP-999) hugs you. You feel wonderful.</color>", 4f); return; }
+        if (role == ROLE_SCP || !CanBeHurt()) return;            // SCPs don't hurt their own
+        if (kind == 0)
+        {
+            // SCP-173 can't move while it's watched
+            if (from != null && from.IsValid())
+            {
+                VRCPlayerApi.TrackingData head = lp.GetTrackingData(VRCPlayerApi.TrackingDataType.Head);
+                Vector3 to = from.GetPosition() + Vector3.up * 1.2f - head.position;
+                if (Vector3.Angle(head.rotation * Vector3.forward, to) < 50f) { ShowFor("<color=#ffd040>" + who + " lunges... but you were looking right at it. It freezes.</color>", 4f); return; }
+            }
+            Die(who + " (as SCP-173: neck snapped)");
+        }
+        else if (kind == 1) SendToPocket();
+        else if (kind == 2) Infect();
+        else if (kind == 3) Amnesia(25f);
+        else if (kind == 4) { StartEffect("slow", 4f); ShowFor("<color=#ff6060>A horrible scream. " + who + " (as SCP-096) is coming.</color>", 4f); }
+        else if (kind == 8) Petrify(who + " (as SCP-1120)", 30f);
+        else if (kind == 9) { Damage(35, who + " (as SCP-457)"); ShowFor("<color=#ff8040>" + who + " (as SCP-457) burns you!</color>", 3f); }
+        else if (kind == 10) Haunt();
+        else if (kind == 12) { StartEffect("slow", 8f); ShowFor("<color=#e080ff>" + who + " (as SCP-2006) is TOO SPOOKY. Your legs turn to jelly.</color>", 4f); }
+        if (stingSound != null && kind != 4 && kind != 12) stingSound.Play();
+    }
+
     // ------------------------------------------------------------------ clearance / held items
 
     /// <summary>Door clearance that comes with a role. There are no keycards: your role is your clearance.</summary>
     public static int RoleLevel(int r)
     {
-        if (r == ROLE_DIRECTOR) return 5;         // all access
+        if (r == ROLE_DIRECTOR || r == ROLE_SCP) return 5;   // all access (an SCP goes where it likes)
         if (r == ROLE_MTF) return 4;
         if (r == ROLE_SECURITY || r == ROLE_ENGINEER) return 3;
         if (r == ROLE_SCIENTIST) return 2;

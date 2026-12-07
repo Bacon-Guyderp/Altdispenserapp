@@ -114,6 +114,17 @@ public class SCPFacility : UdonSharpBehaviour
         _scpNext = 0f;
     }
 
+    /// <summary>The local SCP player uses an ability on others: sent through their roster slot.</summary>
+    public bool ScpStrike(int kind, int target, Vector3 pos, float radius)
+    {
+        if (badges == null) return false;
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        if (lp == null) return false;
+        for (int i = 0; i < badges.Length; i++)
+            if (badges[i] != null && badges[i].Holder() == lp.playerId) { badges[i].Strike(kind, target, pos, radius); return true; }
+        return false;
+    }
+
     public void ReleaseBadge()
     {
         if (badges == null) return;

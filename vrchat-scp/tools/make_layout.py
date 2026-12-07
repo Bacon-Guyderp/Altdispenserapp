@@ -655,7 +655,7 @@ link("lcz_ml", "lcz_wing", "arch", width=3.6)
 room("lcz_joke", "Joke Containment Wing", LZ, -116, 20, -53.5, 24, h=4.4)
 link("lcz_ml", "lcz_joke", "door", width=2.4, level=1, name="Joke Containment Wing")
 # Anomalous Personnel Holding: where players who chose the SCP role start, at the west end of the Joke Wing.
-# Clearance 2 to open, so staff have to let them out.
+# Clearance 2 to open (SCP players have all access, so they let themselves out when they like).
 room("scp_holding", "Anomalous Personnel Holding", LZ, -116, 11, -107, 20, h=4.2, style="CELL")
 link("lcz_joke", "scp_holding", "door", width=1.6, level=2, name="Anomalous Personnel Holding")
 link("lcz_ne", "lcz_storage", "door", width=2.0, level=1, name="LCZ Storage")
@@ -2259,7 +2259,7 @@ ROLES = [  # id, title, sign text, event, the room they spawn in
     ("medical", "MEDICAL STAFF", "Medical Department. Heal the wounded; the dead wake up in the infirmary. Clearance 1.", "RoleMedical", None),
     ("engineer", "CONTAINMENT ENGINEER", "Containment Engineering. Keep the cells and doors working. Clearance 3.", "RoleEngineer", "engineering"),
     ("director", "SITE DIRECTOR", "Admin Zone. Breach controls, lockdown, friendly fire. ALL ACCESS.", "RoleDirector", "admin_spawn"),
-    ("scp", "SCP", "Play an anomaly. Start in Anomalous Personnel Holding (Joke Wing). Hostile SCPs leave you alone. No clearance.", "RoleScp", "scp_holding"),
+    ("scp", "SCP", "Play an anomaly with a random SCP's power (F / double-tap trigger). Hostile SCPs leave you alone. ALL ACCESS.", "RoleScp", "scp_holding"),
 ]
 for k, (rid, title, text, evt, where) in enumerate(ROLES):
     x = 370 + 2.2 * (k - (len(ROLES) - 1) / 2)
@@ -2270,8 +2270,8 @@ for k, (rid, title, text, evt, where) in enumerate(ROLES):
 prop("sign", 370, 7.75, N, w=12, h=0.55, y=3.7, text="<b>PERSONNEL INTAKE</b>  -  choose your role. You'll respawn at your post.")
 # inside Anomalous Personnel Holding
 P("bed", "scp_holding", 0.2, 0.3, E)
-P("console", "scp_holding", 0.8, 0.2, S, text="HOLDING", buttons=[btn("Change role (back to intake)", "player", "ChangeRole")])
-wall_prop("sign", "scp_holding", S, w=4.0, h=0.5, y=2.9, text="<b>ANOMALOUS PERSONNEL HOLDING</b>\n<size=70%>Hostile SCPs ignore you. Staff (Level 2+) can let you out.</size>")
+P("console", "scp_holding", 0.8, 0.2, S, text="HOLDING", buttons=[btn("Get a different power", "player", "RerollAbility"), btn("Change role (back to intake)", "player", "ChangeRole")])
+wall_prop("sign", "scp_holding", S, w=4.0, h=0.5, y=2.9, text="<b>ANOMALOUS PERSONNEL HOLDING</b>\n<size=70%>Hostile SCPs ignore you. Your power: F, or double-tap the trigger in VR.</size>")
 prop("sign", 370, -7.75, S, w=8, h=0.6, y=2.6, text="<b>SITE PHOENIX</b>  <size=70%>Secure. Contain. Protect.</size>")
 prop("plant", 361, -7, N)
 prop("plant", 379, -7, N)

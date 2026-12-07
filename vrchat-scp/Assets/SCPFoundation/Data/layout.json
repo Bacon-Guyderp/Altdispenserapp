@@ -27174,7 +27174,7 @@
    "h": 0.9,
    "d": 0.0,
    "level": 0,
-   "text": "<b>SCP</b>\n<size=70%>Play an anomaly. Start in Anomalous Personnel Holding (Joke Wing). Hostile SCPs leave you alone. No clearance.</size>",
+   "text": "<b>SCP</b>\n<size=70%>Play an anomaly with a random SCP's power (F / double-tap trigger). Hostile SCPs leave you alone. ALL ACCESS.</size>",
    "item": "",
    "scp": "",
    "buttons": [],
@@ -27251,6 +27251,12 @@
    "scp": "",
    "buttons": [
     {
+     "label": "Get a different power",
+     "target": "player",
+     "evt": "RerollAbility",
+     "level": 0
+    },
+    {
      "label": "Change role (back to intake)",
      "target": "player",
      "evt": "ChangeRole",
@@ -27271,7 +27277,7 @@
    "h": 0.5,
    "d": 0.0,
    "level": 0,
-   "text": "<b>ANOMALOUS PERSONNEL HOLDING</b>\n<size=70%>Hostile SCPs ignore you. Staff (Level 2+) can let you out.</size>",
+   "text": "<b>ANOMALOUS PERSONNEL HOLDING</b>\n<size=70%>Hostile SCPs ignore you. Your power: F, or double-tap the trigger in VR.</size>",
    "item": "",
    "scp": "",
    "buttons": [],

@@ -428,12 +428,12 @@ level is high enough.
 
 | Role | Clearance |
 |---|---|
-| Class-D, SCP | none |
+| Class-D | none |
 | Medical Staff | 1 |
 | Researcher | 2 |
 | Security Officer, Containment Engineer | 3 |
 | MTF Operative | 4 |
-| **Site Director** | **all access** (5, including checkpoints during a lockdown) |
+| **Site Director**, **SCP** | **all access** (5, including checkpoints during a lockdown) |
 
 SCP-005, the skeleton key, counts as Level 5 while you hold it: press a door, or pull the
 trigger (click on desktop) next to one. Each door's reader shows its level, and its light shows
@@ -490,13 +490,36 @@ there when you die or respawn.
 | Medical Staff | the infirmary, down the medical stairs | Level 1 clearance, medkits, the beds where the dead wake up, SCP-500 |
 | Containment Engineer | Containment Engineering | Level 3 clearance, SCP-096's head bag |
 | Site Director | the Admin Zone Spawn Area | **all access**, the site and breach-testing consoles in the Control Room |
-| **SCP** | **Anomalous Personnel Holding**, at the west end of the Joke Containment Wing (LCZ) | a bed and a console to change role; the door needs Level 2, so staff have to let you out |
+| **SCP** | **Anomalous Personnel Holding**, at the west end of the Joke Containment Wing (LCZ) | **all access**, a random SCP power; the console rolls a different power or changes role |
 
 **Playing an SCP.** Pick **SCP** at Personnel Intake to roleplay as an anomaly. The hostile SCPs treat you as one of
 their own: they don't chase you, attack you, notice you or count you as a witness (SCP-096 doesn't trigger when you
 see its face), and the SCP props' hazards (SCP-1960-J's pull, the compulsions, the gravity sphere and so on) leave
 you alone. Other players still can hurt you: guns, SCP-053's revenge and items work as usual, and you can still die
-in other ways. Every client knows who's playing an SCP: each SCP player holds one of 40 synced roster slots, and
+in other ways. You have **all access** (Level 5), so you can let yourself out and go anywhere.
+
+You also get **one power, picked at random** from the SCPs. Use it with **F** on desktop, or **double-tap the
+trigger** with empty hands in VR; the HUD shows it and its recharge. The console in the holding cell rolls a
+different one. Your powers never affect other SCP players (except SCP-999's hug, which heals everyone).
+
+| Power | What it does | Recharge |
+|---|---|---|
+| SCP-173: Snap | kills the nearest person within 2.5 m, unless they're looking at you | 25 s |
+| SCP-106: Corrode | drags the nearest person within 2.5 m into the pocket dimension | 45 s |
+| SCP-049: The Cure | gives the nearest person within 2 m the Pestilence (45 s to take SCP-500) | 30 s |
+| SCP-939: Breath | amnesia for 25 s for everyone within 6 m | 30 s |
+| SCP-096: Rage | you're very fast for 12 s; everyone within 15 m hears the scream and is shaken | 60 s |
+| SCP-999: Tickle | heals you and everyone within 4 m | 20 s |
+| SCP-682: Adapt | nothing can hurt you for 20 s | 60 s |
+| SCP-650: Behind You | teleports you right behind the nearest person within 25 m | 30 s |
+| SCP-1120: Stone Touch | the nearest person within 2 m starts turning to stone | 60 s |
+| SCP-457: Burn | 35 damage to everyone within 3 m | 20 s |
+| SCP-513: Cowbell | haunts everyone within 8 m for a minute | 45 s |
+| SCP-207: Rush | you're very fast for 20 s | 40 s |
+| SCP-2006: Too Spooky | frightens and slows everyone within 6 m for 8 s | 25 s |
+
+Powers reach other players through your roster slot: it carries the last power you used, and each client checks
+whether it was in range. Every client knows who's playing an SCP: each SCP player holds one of 40 synced roster slots, and
 a slot drops off by itself when its player leaves.
 
 * **Personnel console** (Entrance Zone Reception): **Change role** takes you back to Personnel Intake. It also mutes
