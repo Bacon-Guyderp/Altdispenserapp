@@ -58,7 +58,8 @@ public class SCPEntity : UdonSharpBehaviour
     // canon behaviours (from each SCP's wiki article)
     public bool retaliates;                 // SCP-053: whoever hurts her dies seconds later
     public bool killReset;                  // SCP-076: only death stops it, and it reforms in its coffin
-    public bool freeRoam;                   // SCP-529, 999, 131: need no containment and wander the site
+    public bool freeRoam;                   // SCP-529, 999, 131: harmless; they stay in their cell until someone opens
+                                            // its door, then wander the site (no alarm). Walk them home to shut them in again.
     public float lullTime;                  // SCP-247: seems a harmless kitten; kills after this long close by
     public bool lightFlee;                  // SCP-280: a sudden bright light (gunfire) sends it back into its dark cell
     public int touchDamage;                 // SCP-372: a hit that hurts instead of killing
@@ -95,6 +96,7 @@ public class SCPEntity : UdonSharpBehaviour
     [UdonSynced] public bool observed;
     [UdonSynced] public int hp;
     [UdonSynced] public int restraint;
+    [UdonSynced] public bool released;      // a free-roamer whose door somebody opened
     [UdonSynced] public bool roused;        // contained, but someone walked into its cell
 
     // procedural animation (every client works it out from how the SCP actually moves)
@@ -128,7 +130,7 @@ public class SCPEntity : UdonSharpBehaviour
         _lastYaw = transform.eulerAngles.y;
         if (Networking.IsOwner(gameObject))
         {
-            state = freeRoam ? BREACHED : CONTAINED;
+            state = CONTAINED;                      // free-roamers too: they wait for someone to let them out
             hp = MaxHp();
             transform.SetPositionAndRotation(homePos, Quaternion.Euler(0f, homeYaw, 0f));
             netPos = homePos;
@@ -168,7 +170,8 @@ public class SCPEntity : UdonSharpBehaviour
 
     public string StateText()
     {
-        if (freeRoam) return "<color=#5fe35f>FREE TO ROAM</color> <size=70%>(no containment needed)</size>";
+        if (freeRoam && state == CONTAINED) return "<color=#5fe35f>CONTAINED</color> <size=70%>(harmless: open its door and it will wander out)</size>";
+        if (freeRoam && state != FOLLOWING) return "<color=#5fe35f>FREE TO ROAM</color> <size=70%>(let out; harmless)</size>";
         if (state == CONTAINED) return "<color=#5fe35f>CONTAINED</color>";
         if (state == STUNNED)
         {
@@ -214,7 +217,26 @@ public class SCPEntity : UdonSharpBehaviour
                  scpId == "007-J" ? " The muffin has walked off. The cafeteria is under armed guard." : ""));
     }
 
-    public void AdminBreach() { Breach(); }
+    public void AdminBreach() { if (freeRoam) { if (state == CONTAINED) Release(); return; } Breach(); }
+
+    /// <summary>A free-roamer's door was opened: it ambles out when it likes. No alarm, it's harmless.</summary>
+    private void Release()
+    {
+        TakeOwner();
+        released = true;
+        state = BREACHED;
+        targetId = -1;
+        _hasGoal = false;
+        if (facility != null) facility.Announce("<color=#5fe35f>NOTICE</color>: " + Name() + "'s cell was opened in the " + ZoneText() + ". It is harmless and free to roam; walk it back to its cell to shut it in again.");
+    }
+
+    private bool CellOpen()
+    {
+        if (cellDoors == null) return false;
+        for (int i = 0; i < cellDoors.Length; i++)
+            if (cellDoors[i] != null && cellDoors[i].isOpen) return true;
+        return false;
+    }
 
     public void Recontain(string how)
     {
@@ -234,7 +256,7 @@ public class SCPEntity : UdonSharpBehaviour
         if (cellDoors != null)
             for (int i = 0; i < cellDoors.Length; i++)
                 if (cellDoors[i] != null) cellDoors[i].SetOpen(false);
-        if (freeRoam) { state = BREACHED; return; }       // home again, and free to wander off
+        if (freeRoam) { released = false; return; }      // home again: it stays put until someone opens the door
         if (facility != null && how != "")
             facility.Announce("<color=#5fe35f>RECONTAINED</color>: " + Name() + " " + how + ".");
     }
@@ -935,6 +957,7 @@ public class SCPEntity : UdonSharpBehaviour
         }
         if (state == CONTAINED)
         {
+            if (freeRoam && Time.time > _nextThink && CellOpen()) { Release(); return; }
             if (kind == K096)
             {
                 if (Time.time > _nextThink)

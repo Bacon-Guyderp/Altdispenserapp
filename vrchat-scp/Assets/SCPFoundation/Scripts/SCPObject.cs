@@ -427,6 +427,7 @@ public class SCPObject : UdonSharpBehaviour
             else video.Stop();
         }
         if (!_playing && screen != null) screen.sharedMaterial = screenOff;
+        if (_playing) StartFrames();
         p.ShowFor(Head() + (_playing ? Line() + "\n<size=70%>(Watching the whole tape is not recommended.)</size>" : "You stop the tape."), 5f);
     }
 
@@ -465,7 +466,7 @@ public class SCPObject : UdonSharpBehaviour
         Vector3 v = lp.GetVelocity();
         Vector3 dir = d / dist;
         dir.y = 0f;
-        lp.SetVelocity(v + dir * pull * Time.deltaTime);
+        lp.SetVelocity(v + dir * pull * 0.25f);       // applied at the 4 Hz tick
         if (Time.time > _nextSilence)
         {
             _nextSilence = Time.time + 4f;
@@ -532,28 +533,64 @@ public class SCPObject : UdonSharpBehaviour
         music.Play();
     }
 
-    void Update()
+    // No per-frame Update (each one costs every client something, and there are ~100 of these): a 4 Hz tick for
+    // the checks, and a per-frame loop only while something actually moves (the orbiting sphere, a flickering TV).
+    private bool _frameLoop;
+
+    void Start()
     {
+        SendCustomEventDelayedSeconds(nameof(_Tick), Random.Range(0.05f, 0.3f));
+        if (mode == ORBIT) StartFrames();
+    }
+
+    private void StartFrames()
+    {
+        if (_frameLoop) return;
+        _frameLoop = true;
+        SendCustomEventDelayedFrames(nameof(_Frame), 1);
+    }
+
+    public void _Frame()
+    {
+        bool again = false;
         if (mode == ORBIT && orb != null)
         {
-            // it circles endlessly with no visible means of propulsion
+            // it circles endlessly with no visible means of propulsion; only animated when someone is near enough to see
             if (!_orbInit) { _orbInit = true; _orbCentre = orb.localPosition; }
             float a = Time.time * 0.35f;
             orb.localPosition = _orbCentre + new Vector3(Mathf.Cos(a) * 1.4f, 0f, Mathf.Sin(a) * 1.4f);
             orb.localRotation = Quaternion.Euler(0f, Time.time * 20f, 0f);
-            OrbitPull();
+            again = true;
         }
         if (mode == TV && _playing && screen != null)
         {
             if (Time.time > _playEnd) { _playing = false; screen.sharedMaterial = screenOff; }
-            else if (!_videoOk && Time.time > _nextFlicker)
+            else
             {
-                _nextFlicker = Time.time + Random.Range(0.05f, 0.4f);
-                screen.sharedMaterial = Random.value < 0.6f ? screenA : screenB;
+                again = true;
+                if (!_videoOk && Time.time > _nextFlicker)
+                {
+                    _nextFlicker = Time.time + Random.Range(0.05f, 0.4f);
+                    screen.sharedMaterial = Random.value < 0.6f ? screenA : screenB;
+                }
             }
         }
-        if (Time.time < _nextCheck) return;
-        _nextCheck = Time.time + 0.25f;
+        if (!again) { _frameLoop = false; return; }
+        // far away: nobody can see it, so the loop slows to the tick rate
+        VRCPlayerApi lpf = Networking.LocalPlayer;
+        if (lpf != null && (lpf.GetPosition() - transform.position).sqrMagnitude > 900f) SendCustomEventDelayedSeconds(nameof(_Frame), 0.5f);
+        else SendCustomEventDelayedFrames(nameof(_Frame), 1);
+    }
+
+    public void _Tick()
+    {
+        SendCustomEventDelayedSeconds(nameof(_Tick), 0.25f);
+        if (mode == ORBIT && orb != null && _orbInit) OrbitPull();
+        _TickBody();
+    }
+
+    private void _TickBody()
+    {
         VRCPlayerApi lp = Networking.LocalPlayer;
         if (music != null && musicClips != null && musicClips.Length > 0 && lp != null) UpdateMusic(lp.GetPosition());
         SCPPlayer p = Me();

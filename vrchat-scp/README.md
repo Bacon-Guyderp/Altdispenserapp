@@ -133,8 +133,8 @@ site: finding out what each one does, and how to recontain it, is up to you (or 
 | **SCP-106** "The Old Man" | Keter | Walks straight through walls and doors toward people. Its touch drags you to the **pocket dimension**: 8 exits, and only one leads back. | Stun guns do nothing. In SCP-106 Observation press **Broadcast Lure**. When it's back in its cell, press **Seal Containment** (you have 40 s). |
 | **SCP-682** "Hard-to-Destroy Reptile" | Keter | Fast, deadly, regenerates. | 20 stun-gun hits (it heals 1 every 3 s) knock it down for 40 s. Then press **Acid Vat Recall** in its observation room. |
 | **SCP-939** "With Many Voices" | Keter | Blind. It hears anyone **running** (or right next to it) and anything making noise. It **calls out in the voices of people it has killed** to lure you, its breath (**AMN-C227**) wipes your memory (no zone names or infection timer for 30 s), and a **camera flash** makes it cower. | Walk, don't run. Switch on a **Sound Decoy**, throw it into the cell, and press **Seal Cell** once 939 is inside. |
-| **SCP-999** "Tickle Monster" | Safe | Needs no containment: it roams the site and hugs anyone hurt or unhappy. Its hugs **heal** you. | Nothing to do. Hold **candy** and press **Give Candy** and it follows you anywhere. |
-| **SCP-131** "Eye Pods" | Safe | Needs no containment: they roam the site. Near you, they **swarm your feet when a dangerous SCP is close**. | Nothing to do. Press **Call** and they follow you. |
+| **SCP-999** "Tickle Monster" | Safe | Harmless. It stays in its cell until someone **opens the cell door**, then roams the site and hugs anyone hurt or unhappy. Its hugs **heal** you. | Hold **candy** and press **Give Candy** and it follows you; walk it into its cell to shut it in again. |
+| **SCP-131** "Eye Pods" | Safe | Harmless. They stay in their cell until someone **opens the cell door**, then roam the site. Near you, they **swarm your feet when a dangerous SCP is close**. | Press **Call** and they follow you; walk them into their cell to shut them in again. |
 | **SCP-914** "The Clockwork" | Safe | Doesn't breach. | A **supply table** by the Intake booth holds things to try. Put them in **Intake**, set the dial (Rough / Coarse / 1:1 / Fine / Very Fine) and press **Refine** on the panel or the big red **ACTIVATE** button. Each object has its own result on each setting (see *SCP-914 recipes* below); results come out of **Output**. Anyone standing in the Intake booth is refined too. |
 | **SCP-038** "The Everything Tree" | Safe | Doesn't breach. In its own chamber beside SCP-914. | Press any object against the bark (hold it there, or drop it against the trunk): a bud swells on a branch and about 30 seconds later a real, working copy drops off. It works on anything, SCP items included. Lean on the bark yourself and a pod grows a copy of **you**: a camera photographs your actual avatar, and the copy stands there wearing it, turning to look at whoever looks at it, until it ages and ferments away (2½ minutes). The apples under it heal you. |
 | **SCP-500** "Panacea" | Safe | Doesn't breach. | Take a pill (pull the trigger while holding it) to cure SCP-049's Pestilence, or an SCP-008 or SCP-610 infection. |
@@ -151,7 +151,7 @@ room through a door beside it.
 
 | SCP | Class | Wing | When it breaches | How to recontain it |
 |---|---|---|---|---|
-| **SCP-529** "Josie the Half-Cat" | Safe | LCZ | Needs no containment: she roams the site. Harmless. | Nothing to do. Pet her if you like. |
+| **SCP-529** "Josie the Half-Cat" | Safe | LCZ | Harmless. She stays in her cell until someone **opens the cell door**, then roams the site. | Walk her back into her cell to shut her in again. |
 | **SCP-066** "Eric's Toy" | Euclid | LCZ | Wanders up to people. Harmless. | Its music is loud but harmless here. Press **Tell it you're not Eric**: it follows you. Walk it back into its cell. |
 | **SCP-053** "Young Girl" | Euclid | LCZ | Wanders up to people. Harmless herself, but **anyone who hurts her dies** seconds later, and she heals at once. | Never shoot her. Press **Hold her hand** and walk her back to her room. |
 | **SCP-650** "Startling Statue" | Euclid | LCZ | Moves only while nobody looks. Once out, every minute or so it turns up **right behind a random player, anywhere in the site**. Harmless. | It is harmless, just startling. Keep it in sight and press **Restrain** on it 3 times: it is carried back. |
@@ -254,7 +254,7 @@ door and window).
 | **SCP-682-J** "SUPER BESTEST LIZERD EVER" | KETUR | Hunts you and eats you. Keeps growing and shrinking. Beat it (6 hits) and it shatters, reassembles very small, and "wins". | Press **Escort** while it's tiny: back to its acid tank. |
 | **SCP-173-J** The Original "The Sculpture" | Euclid | Moves only when unwatched, at three shenanigans per second, and stands on you if you blink (35 damage). Its cell floor is slippery chocolate pudding. Loose, it's in a sombrero and a fiesta state. | Keep it in sight and press **Pat it** 3 times ("Run along now, you little scamp"). |
 | **SCP-049-J** "The Plague Fellow" | euclid | Says he's the cure; his cure is a shoe, and it kills you ("Patient is healed"). | 4 hits, then **Escort**. 30% of the time he slips out during an argument about 二 and 两 and you have to start over. |
-| **SCP-NUMBERONEDOGGO-J** "The Goodest of Good Boys" | Safe | Indigo the husky roams the site. Being near him heals you ("wholesomatic radiation"). Pet him for tricks: sit, roll over, W-A-L-K, an opera. | **Pet him** and he follows you back to his unit. |
+| **SCP-NUMBERONEDOGGO-J** "The Goodest of Good Boys" | Safe | Indigo the husky stays in his unit until someone opens the door, then roams the site. Being near him heals you ("wholesomatic radiation"). Pet him for tricks: sit, roll over, W-A-L-K, an opera. | **Pet him** and he follows you back to his unit. |
 | **SCP-106-J** "The Barbecue Man" | Keter-Coquam | Say hello, or hang around near him for 10 s, and he pulls you into the **Cookout Dimension** (a lawn with a grill) for 45 s of burgers and life advice. You come back fully healed and faster for a while. | Doesn't breach. |
 | **SCP-1960-J** "Stone Sphere" | Keter | Circles its cell endlessly. Inside the cell it goes silent and pulls you in, harder the closer you get; touching it suffocates you. Bullets are annihilated. Clip in to the **safety tether** by the door and the pull can't drag you (you can still walk into it). | Uncontained. Watch from the window. |
 | **SCP-018-J** "Normal Trench Coat Worn By An Adult" | Safe | Take the coat: while you hold it, everyone sees one normal tall adult, and you run faster and jump higher. | Put it back on its pedestal. |
@@ -543,6 +543,11 @@ map texture. The downloaded SCP models are 2,700–12,000 triangles each.
 * The fog is solid by 62 m and the camera's far clip is 66 m.
 * Doors only run code while they open or close, and contained SCPs more than 40 m from you
   update four times a second instead of every frame.
+* Items and SCP props don't run code every frame. Each SCP prop checks four times a second; only
+  SCP-1960-J's sphere and a playing tape animate every frame, and only while you're within 30 m. Items do
+  nothing until used: a beeping decoy ticks once a second, SCP-018 only tracks its speed while you're near.
+  Items no longer send their own network data (VRC Object Sync still moves them); the decoy switches on
+  with a network event. SCP-038 checks once a second while you're more than 40 m away.
 
 ## SCP-038, the Everything Tree
 

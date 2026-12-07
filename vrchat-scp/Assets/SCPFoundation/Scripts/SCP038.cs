@@ -42,7 +42,7 @@ public class SCP038 : UdonSharpBehaviour
     [UdonSynced] public int clonePlayer = -1;
     [UdonSynced] public int cloneEnd, cloneGone;
 
-    private float _nextScan, _near, _nextSelf;
+    private float _nextScan, _near, _nextSelf, _nextFar;
     private float[] _cool;
     private bool _inited, _snapped;
     private int _shownEnd, _snapFrames;
@@ -72,6 +72,13 @@ public class SCP038 : UdonSharpBehaviour
     void Update()
     {
         if (trunk == null) return;
+        // nobody near the tree on this client: once a second is plenty (buds still ripen, copies still expire)
+        VRCPlayerApi lp0 = Networking.LocalPlayer;
+        if (_snapFrames <= 0 && lp0 != null && (lp0.GetPosition() - trunk.position).sqrMagnitude > 1600f)
+        {
+            if (Time.time < _nextFar) return;
+            _nextFar = Time.time + 1f;
+        }
         int now = Now();
         SCPPlayer p = facility != null ? facility.player : null;
 

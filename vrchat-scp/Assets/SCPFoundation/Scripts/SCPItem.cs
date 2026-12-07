@@ -27,7 +27,7 @@ using VRC.SDK3.Components;
 ///   part     an everyday object to put in SCP-914 (or something 914 made). label is "Name|description";
 ///            with an effect it can be used once (pull the trigger), then it goes back to 914's stash
 /// </summary>
-[UdonBehaviourSyncMode(BehaviourSyncMode.Continuous)]
+[UdonBehaviourSyncMode(BehaviourSyncMode.NoVariableSync)]   // position is VRCObjectSync's job; the decoy uses events
 public class SCPItem : UdonSharpBehaviour
 {
     public SCPFacility facility;
@@ -43,8 +43,8 @@ public class SCPItem : UdonSharpBehaviour
     public string refineKey = "";       // what SCP-914 sees it as (its recipe), if not its itemType
     public string cloneKey = "";        // what kind of object it is exactly (SCP-038 grows a copy of the same kind)
 
-    [UdonSynced] public bool active;    // decoy beeping
-    private float _activeUntil, _nextShot, _beamOff, _nextBeep;
+    [System.NonSerialized] public bool active;    // decoy beeping (set on everyone by a network event)
+    private float _activeUntil, _nextShot, _beamOff;
     private bool _shownActive;
 
     public override void OnPickupUseDown()
@@ -54,8 +54,7 @@ public class SCPItem : UdonSharpBehaviour
         else if (itemType == "decoy")
         {
             if (!Networking.IsOwner(gameObject)) Networking.SetOwner(Networking.LocalPlayer, gameObject);
-            active = true;
-            _activeUntil = Time.time + 25f;
+            SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.All, nameof(NetDecoyOn));
             if (p != null) p.Show("Sound decoy <b>ON</b> for 25 seconds. Throw it where you want SCP-939 to go.");
         }
         else if (itemType == "pill")
@@ -173,6 +172,7 @@ public class SCPItem : UdonSharpBehaviour
             beam.SetPosition(1, origin + dir * len);
             beam.enabled = true;
             _beamOff = Time.time + 0.08f;
+            SendCustomEventDelayedSeconds(nameof(_BeamOff), 0.1f);
         }
         if (sound != null) sound.Play();
         if (target != null) target.ShotWith(p, itemType);
@@ -265,6 +265,34 @@ public class SCPItem : UdonSharpBehaviour
         if (sound != null && v > 3f) sound.Play();
     }
 
+    // No per-frame Update on items (there are hundreds): a bouncing ball runs its own frame loop, a beeping decoy
+    // a slow tick, and the beam turns itself off with a delayed event.
+    void Start()
+    {
+        if (itemType == "ball") SendCustomEventDelayedSeconds(nameof(_BallFrame), Random.Range(0.1f, 0.5f));
+    }
+
+    public void _BeamOff()
+    {
+        if (beam != null && Time.time >= _beamOff) beam.enabled = false;
+    }
+
+    public void _BallFrame()
+    {
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        Vector3 pos = transform.position;
+        if (lp == null || (lp.GetPosition() - pos).sqrMagnitude > 900f)
+        {
+            // nowhere near us: it can't hit us, so check again in a while
+            _lastPos = pos;
+            _speed = 0f;
+            SendCustomEventDelayedSeconds(nameof(_BallFrame), 0.5f);
+            return;
+        }
+        BallUpdate();
+        SendCustomEventDelayedFrames(nameof(_BallFrame), 1);
+    }
+
     private void BallUpdate()
     {
         float dt = Time.deltaTime;
@@ -283,23 +311,36 @@ public class SCPItem : UdonSharpBehaviour
         p.Damage(Mathf.RoundToInt(_speed * 1.5f), "SCP-018");
     }
 
-    void Update()
+    public void NetDecoyOn()
     {
-        if (beam != null && beam.enabled && Time.time > _beamOff) beam.enabled = false;
-        if (itemType == "ball") { BallUpdate(); return; }
-        if (itemType != "decoy") return;
-        if (active && Networking.IsOwner(gameObject) && _activeUntil > 0f && Time.time > _activeUntil) { active = false; _activeUntil = 0f; }
-        if (active && _activeUntil == 0f && Networking.IsOwner(gameObject)) _activeUntil = Time.time + 10f;   // inherited a running decoy
-        if (active != _shownActive)
-        {
-            _shownActive = active;
-            if (indicator != null) indicator.sharedMaterial = active ? indicatorOn : indicatorOff;
-        }
-        if (active && sound != null && Time.time > _nextBeep)
-        {
-            _nextBeep = Time.time + 0.9f;
-            sound.Play();
-        }
+        bool was = active;
+        active = true;
+        _activeUntil = Time.time + 25f;
+        ShowDecoy();
+        if (!was) _DecoyTick();
+        SCPPlayer p = facility != null ? facility.player : null;
+    }
+
+    public void NetDecoyOff()
+    {
+        active = false;
+        _activeUntil = 0f;
+        ShowDecoy();
+    }
+
+    public void _DecoyTick()
+    {
+        if (!active) return;
+        if (Time.time > _activeUntil) { active = false; ShowDecoy(); return; }
+        if (sound != null) sound.Play();
+        SendCustomEventDelayedSeconds(nameof(_DecoyTick), 0.9f);
+    }
+
+    private void ShowDecoy()
+    {
+        if (active == _shownActive) return;
+        _shownActive = active;
+        if (indicator != null) indicator.sharedMaterial = active ? indicatorOn : indicatorOff;
     }
 
     /// <summary>A part's name and description (label is "Name|description").</summary>
@@ -327,8 +368,7 @@ public class SCPItem : UdonSharpBehaviour
         if (pickup != null && pickup.IsHeld && !pickup.currentPlayer.isLocal) return;
         if (pickup != null && pickup.IsHeld) pickup.Drop();
         Networking.SetOwner(Networking.LocalPlayer, gameObject);
-        active = false;
-        _activeUntil = 0f;
+        if (active) SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.All, nameof(NetDecoyOff));
         VRCObjectSync sync = (VRCObjectSync)GetComponent(typeof(VRCObjectSync));
         if (sync != null) sync.Respawn();
     }
