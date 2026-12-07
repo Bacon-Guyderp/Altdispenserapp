@@ -92,8 +92,8 @@ public static class SCPWorldBuilder
     static readonly List<(SCPButton b, string target)> pendingButtons = new List<(SCPButton, string)>();
     static Transform lobbySpawn, medicalSpawn, pocketArrive, pocketEscape, maskArrive, livingArrive, cookoutArrive;
     // same order as SCPPlayer's ROLE_ constants
-    static readonly string[] RoleOrder = { "", "classd", "scientist", "security", "mtf", "medical", "engineer", "director" };
-    static Transform[] roleSpawns = new Transform[8];
+    static readonly string[] RoleOrder = { "", "classd", "scientist", "security", "mtf", "medical", "engineer", "director", "scp" };
+    static Transform[] roleSpawns = new Transform[9];
     static readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
 
     [MenuItem("SCP Foundation/Build Facility", priority = 10)]
@@ -4890,6 +4890,16 @@ public static class SCPWorldBuilder
         facility.items = items.ToArray();
         facility.guns = guns.ToArray();
         facility.cap = items.FirstOrDefault(i => i.itemType == "cap");
+        // the SCP role's roster: one slot per player who chose it (VRChat instances hold up to 80 or so)
+        var badgeRoot = Child(facility.transform, "SCP Role Roster");
+        var badges = new List<SCPBadge>();
+        for (int i = 0; i < 40; i++)
+        {
+            var b = Add<SCPBadge>(Child(badgeRoot, "Slot " + i).gameObject);
+            b.facility = facility;
+            badges.Add(b);
+        }
+        facility.badges = badges.ToArray();
         foreach (var g in guns) { g.facility = facility; g.net.facility = facility; }
         player.maskArrive = maskArrive;
         player.livingArrive = livingArrive;
@@ -5263,7 +5273,7 @@ public static class SCPWorldBuilder
     // ------------------------------------------------------------------ UdonSharp glue (reflection keeps this working across U# versions)
 
     internal static readonly string[] Scripts = { "SCPFacility", "SCPEntity", "SCPDoor", "SCPKeycard", "SCPItem", "SCPPlayer",
-                                                  "SCPNav", "SCPButton", "SCPKeypad", "SCPLift", "SCPMainLift", "SCP914", "SCP038", "SCPPocketExit", "SCPTether", "SCPCuller", "SCPObject", "SCPGun", "SCPGunNet", "SCPDuty", "SCPJob" };
+                                                  "SCPNav", "SCPButton", "SCPKeypad", "SCPLift", "SCPMainLift", "SCP914", "SCP038", "SCPBadge", "SCPPocketExit", "SCPTether", "SCPCuller", "SCPObject", "SCPGun", "SCPGunNet", "SCPDuty", "SCPJob" };
 
     /// <summary>Makes the U# program asset for each script. created = true when any were new (they compile first).</summary>
     internal static bool EnsureProgramAssets(out bool created)

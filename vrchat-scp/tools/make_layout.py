@@ -654,6 +654,10 @@ link("lcz_ml", "lcz_wing", "arch", width=3.6)
 # the Joke Containment Wing: west of the Main Elevator Hall, past the lift shaft
 room("lcz_joke", "Joke Containment Wing", LZ, -116, 20, -53.5, 24, h=4.4)
 link("lcz_ml", "lcz_joke", "door", width=2.4, level=1, name="Joke Containment Wing")
+# Anomalous Personnel Holding: where players who chose the SCP role start, at the west end of the Joke Wing.
+# Clearance 2 to open, so staff have to let them out.
+room("scp_holding", "Anomalous Personnel Holding", LZ, -116, 11, -107, 20, h=4.2, style="CELL")
+link("lcz_joke", "scp_holding", "door", width=1.6, level=2, name="Anomalous Personnel Holding")
 link("lcz_ne", "lcz_storage", "door", width=2.0, level=1, name="LCZ Storage")
 link("lcz_se", "lcz_storage", "door", width=2.0, level=1, name="LCZ Storage")
 link("lcz_ne", "lcz_armory", "door", level=3, name="LCZ Armoury")
@@ -2255,14 +2259,19 @@ ROLES = [  # id, title, sign text, event, the room they spawn in
     ("medical", "MEDICAL STAFF", "Medical Department. Heal the wounded; the dead wake up in the infirmary. Clearance 1.", "RoleMedical", None),
     ("engineer", "CONTAINMENT ENGINEER", "Containment Engineering. Keep the cells and doors working. Clearance 3.", "RoleEngineer", "engineering"),
     ("director", "SITE DIRECTOR", "Admin Zone. Breach controls, lockdown, friendly fire. ALL ACCESS.", "RoleDirector", "admin_spawn"),
+    ("scp", "SCP", "Play an anomaly. Start in Anomalous Personnel Holding (Joke Wing). Hostile SCPs leave you alone. No clearance.", "RoleScp", "scp_holding"),
 ]
 for k, (rid, title, text, evt, where) in enumerate(ROLES):
-    x = 362.6 + 2.4 * k
-    prop("console", x, 7.2, N, w=2.0, text=title, buttons=[btn("Choose " + title.title(), "player", evt)])
-    prop("sign", x, 7.75, N, w=2.2, h=0.9, y=2.75, text=f"<b>{title}</b>\n<size=70%>{text}</size>")
+    x = 370 + 2.2 * (k - (len(ROLES) - 1) / 2)
+    prop("console", x, 7.2, N, w=2.0, text=title, buttons=[btn("Choose " + (title if title == "SCP" else title.title()), "player", evt)])
+    prop("sign", x, 7.75, N, w=2.1, h=0.9, y=2.75, text=f"<b>{title}</b>\n<size=70%>{text}</size>")
     if where:
         P("role_spawn", where, 0.5, 0.45, N, item=rid)
 prop("sign", 370, 7.75, N, w=12, h=0.55, y=3.7, text="<b>PERSONNEL INTAKE</b>  -  choose your role. You'll respawn at your post.")
+# inside Anomalous Personnel Holding
+P("bed", "scp_holding", 0.2, 0.3, E)
+P("console", "scp_holding", 0.8, 0.2, S, text="HOLDING", buttons=[btn("Change role (back to intake)", "player", "ChangeRole")])
+wall_prop("sign", "scp_holding", S, w=4.0, h=0.5, y=2.9, text="<b>ANOMALOUS PERSONNEL HOLDING</b>\n<size=70%>Hostile SCPs ignore you. Staff (Level 2+) can let you out.</size>")
 prop("sign", 370, -7.75, S, w=8, h=0.6, y=2.6, text="<b>SITE PHOENIX</b>  <size=70%>Secure. Contain. Protect.</size>")
 prop("plant", 361, -7, N)
 prop("plant", 379, -7, N)

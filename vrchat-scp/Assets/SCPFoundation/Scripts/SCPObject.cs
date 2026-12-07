@@ -449,7 +449,7 @@ public class SCPObject : UdonSharpBehaviour
     {
         VRCPlayerApi lp = Networking.LocalPlayer;
         SCPPlayer p = Me();
-        if (lp == null || p == null || !p.CanBeHurt()) return;
+        if (lp == null || p == null || !p.CanBeHurt() || p.role == SCPPlayer.ROLE_SCP) return;
         Vector3 me = lp.GetPosition() + Vector3.up * 1.0f;
         Vector3 d = orb.position - me;
         if (p.Tethered())
@@ -594,7 +594,7 @@ public class SCPObject : UdonSharpBehaviour
         VRCPlayerApi lp = Networking.LocalPlayer;
         if (music != null && musicClips != null && musicClips.Length > 0 && lp != null) UpdateMusic(lp.GetPosition());
         SCPPlayer p = Me();
-        if (p == null || lp == null || !p.CanBeHurt()) { _compel = 0f; return; }
+        if (p == null || lp == null || !p.CanBeHurt() || p.role == SCPPlayer.ROLE_SCP) { _compel = 0f; return; }
         Vector3 me = lp.GetPosition();
 
         bool shielded = p.Shielded();

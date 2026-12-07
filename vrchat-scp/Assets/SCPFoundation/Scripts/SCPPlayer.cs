@@ -32,7 +32,7 @@ public class SCPPlayer : UdonSharpBehaviour
     [HideInInspector] public int role;            // 0 = not chosen yet, see RoleName
 
     public const int ROLE_NONE = 0, ROLE_CLASSD = 1, ROLE_SCIENTIST = 2, ROLE_SECURITY = 3, ROLE_MTF = 4,
-                     ROLE_MEDICAL = 5, ROLE_ENGINEER = 6, ROLE_DIRECTOR = 7;
+                     ROLE_MEDICAL = 5, ROLE_ENGINEER = 6, ROLE_DIRECTOR = 7, ROLE_SCP = 8;
     [HideInInspector] public bool sirenMuted;
     [HideInInspector] public bool hudHidden;
     [HideInInspector] public string taskLine = "";   // set by SCPDuty
@@ -503,6 +503,7 @@ public class SCPPlayer : UdonSharpBehaviour
         if (r == ROLE_MEDICAL) return "Medical Staff";
         if (r == ROLE_ENGINEER) return "Containment Engineer";
         if (r == ROLE_DIRECTOR) return "Site Director";
+        if (r == ROLE_SCP) return "SCP (anomalous entity)";
         return "Unassigned";
     }
 
@@ -514,10 +515,12 @@ public class SCPPlayer : UdonSharpBehaviour
     public void RoleMedical() { ChooseRole(ROLE_MEDICAL); }
     public void RoleEngineer() { ChooseRole(ROLE_ENGINEER); }
     public void RoleDirector() { ChooseRole(ROLE_DIRECTOR); }
+    public void RoleScp() { ChooseRole(ROLE_SCP); }
 
     /// <summary>Lobby button: back to Personnel Intake to pick another role.</summary>
     public void ChangeRole()
     {
+        if (role == ROLE_SCP && facility != null) facility.ReleaseBadge();
         role = ROLE_NONE;
         classD = false;
         if (lobbySpawn != null) Networking.LocalPlayer.TeleportTo(lobbySpawn.position, lobbySpawn.rotation);
@@ -526,6 +529,11 @@ public class SCPPlayer : UdonSharpBehaviour
 
     public void ChooseRole(int r)
     {
+        if (facility != null)
+        {
+            if (r == ROLE_SCP) facility.ClaimBadge();
+            else if (role == ROLE_SCP) facility.ReleaseBadge();
+        }
         role = r;
         classD = r == ROLE_CLASSD;
         Transform t = RoleSpawn();
@@ -538,6 +546,8 @@ public class SCPPlayer : UdonSharpBehaviour
         else if (r == ROLE_MEDICAL) msg += ".\nMedkits are on the table. People who die wake up here.";
         else if (r == ROLE_ENGINEER) msg += ".\nSCP-096's head bag is here.";
         else if (r == ROLE_DIRECTOR) msg += ".\nThe site controls are on the wall.";
+        else if (r == ROLE_SCP) msg += ".\nYou're held in <b>Anomalous Personnel Holding</b> (Joke Wing). The other SCPs won't hurt you.\n" +
+                                       "Staff can let you out; guns and other players still can.";
         int lvl = RoleLevel(r);
         msg += "\n" + (lvl >= 5 ? "Clearance: <b>ALL ACCESS</b> (Level 5, even through a lockdown)"
                      : lvl > 0 ? "Clearance: <b>Level " + lvl + "</b>" : "Clearance: <b>none</b>");

@@ -21,6 +21,7 @@ public class SCPFacility : UdonSharpBehaviour
     public SCPItem[] items;
     public SCPGun[] guns;
     public SCPItem cap;                  // SCP-268: SCPs ignore whoever holds it
+    public SCPBadge[] badges;            // who chose the SCP role: the hostile SCPs ignore them too
     public TextMeshPro[] boards;
     public Material lampMaterial;        // every ceiling light shares it: white normally, pulsing red in a breach
     public Color lampNormal = new Color(1f, 0.97f, 0.9f), lampAlarm = new Color(1f, 0.1f, 0.05f);
@@ -40,7 +41,7 @@ public class SCPFacility : UdonSharpBehaviour
     [UdonSynced] public bool[] liftOff = new bool[4];
     [UdonSynced] public bool[] genDown = new bool[3];
     [UdonSynced] public bool randomFaults = true;
-    [UdonSynced] public int[] deptDone = new int[8];   // jobs finished this session, per role
+    [UdonSynced] public int[] deptDone = new int[9];   // jobs finished this session, per role
 
     public SCPMainLift mainLift;
     public SCPLift[] lifts;
@@ -69,6 +70,58 @@ public class SCPFacility : UdonSharpBehaviour
         for (int i = 0; i < _log.Length; i++) _log[i] = "";
         _shownSeq = announceSeq;
         RefreshBoards();
+    }
+
+    // ------------------------------------------------------------------ the SCP role
+
+    private int[] _scpIds = new int[32];
+    private int _scpCount;
+    private float _scpNext;
+
+    /// <summary>Is this player playing an SCP? (The hostile SCPs leave them alone.)</summary>
+    public bool IsScpPlayer(VRCPlayerApi pl)
+    {
+        if (pl == null || badges == null || badges.Length == 0) return false;
+        if (Time.time > _scpNext)
+        {
+            _scpNext = Time.time + 0.5f;
+            _scpCount = 0;
+            for (int i = 0; i < badges.Length && _scpCount < _scpIds.Length; i++)
+            {
+                int h = badges[i] != null ? badges[i].Holder() : -1;
+                if (h >= 0) _scpIds[_scpCount++] = h;
+            }
+        }
+        int id = pl.playerId;
+        for (int i = 0; i < _scpCount; i++) if (_scpIds[i] == id) return true;
+        return false;
+    }
+
+    public void ClaimBadge()
+    {
+        if (badges == null) return;
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        if (lp == null) return;
+        int free = -1;
+        for (int i = 0; i < badges.Length; i++)
+        {
+            if (badges[i] == null) continue;
+            int h = badges[i].Holder();
+            if (h == lp.playerId) return;               // already on the roster
+            if (h < 0 && free < 0) free = i;
+        }
+        if (free >= 0) badges[free].Claim();
+        _scpNext = 0f;
+    }
+
+    public void ReleaseBadge()
+    {
+        if (badges == null) return;
+        VRCPlayerApi lp = Networking.LocalPlayer;
+        if (lp == null) return;
+        for (int i = 0; i < badges.Length; i++)
+            if (badges[i] != null && badges[i].Holder() == lp.playerId) badges[i].Release();
+        _scpNext = 0f;
     }
 
     // ------------------------------------------------------------------ announcements

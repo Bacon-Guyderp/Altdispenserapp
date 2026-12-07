@@ -677,6 +677,7 @@ public class SCPEntity : UdonSharpBehaviour
         SCPPlayer p = Me();
         VRCPlayerApi lp = Networking.LocalPlayer;
         if (p == null || lp == null || !p.CanBeHurt()) return;
+        if (p.role == SCPPlayer.ROLE_SCP && IsHostile()) return;      // one of their own: it leaves you alone
         Vector3 me = lp.GetPosition();
         int st = state;
         if (state == CONTAINED)
@@ -1358,10 +1359,12 @@ public class SCPEntity : UdonSharpBehaviour
         return !Physics.Raycast(a, d / len, len, LOS_MASK, QueryTriggerInteraction.Ignore);
     }
 
-    /// <summary>SCP-268: whoever holds the Cap of Neglect goes unnoticed.</summary>
+    /// <summary>SCP-268: whoever holds the Cap of Neglect goes unnoticed. Players in the SCP role are ignored too.</summary>
     private bool Hidden(VRCPlayerApi pl)
     {
-        if (facility == null || facility.cap == null) return false;
+        if (facility == null) return false;
+        if (facility.IsScpPlayer(pl)) return true;
+        if (facility.cap == null) return false;
         VRC_Pickup pk = (VRC_Pickup)facility.cap.GetComponent(typeof(VRC_Pickup));
         return pk != null && pk.IsHeld && pk.currentPlayer == pl;
     }

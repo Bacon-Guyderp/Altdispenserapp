@@ -428,7 +428,7 @@ level is high enough.
 
 | Role | Clearance |
 |---|---|
-| Class-D | none |
+| Class-D, SCP | none |
 | Medical Staff | 1 |
 | Researcher | 2 |
 | Security Officer, Containment Engineer | 3 |
@@ -490,6 +490,14 @@ there when you die or respawn.
 | Medical Staff | the infirmary, down the medical stairs | Level 1 clearance, medkits, the beds where the dead wake up, SCP-500 |
 | Containment Engineer | Containment Engineering | Level 3 clearance, SCP-096's head bag |
 | Site Director | the Admin Zone Spawn Area | **all access**, the site and breach-testing consoles in the Control Room |
+| **SCP** | **Anomalous Personnel Holding**, at the west end of the Joke Containment Wing (LCZ) | a bed and a console to change role; the door needs Level 2, so staff have to let you out |
+
+**Playing an SCP.** Pick **SCP** at Personnel Intake to roleplay as an anomaly. The hostile SCPs treat you as one of
+their own: they don't chase you, attack you, notice you or count you as a witness (SCP-096 doesn't trigger when you
+see its face), and the SCP props' hazards (SCP-1960-J's pull, the compulsions, the gravity sphere and so on) leave
+you alone. Other players still can hurt you: guns, SCP-053's revenge and items work as usual, and you can still die
+in other ways. Every client knows who's playing an SCP: each SCP player holds one of 40 synced roster slots, and
+a slot drops off by itself when its player leaves.
 
 * **Personnel console** (Entrance Zone Reception): **Change role** takes you back to Personnel Intake. It also mutes
   the siren or hides messages, for you only.
