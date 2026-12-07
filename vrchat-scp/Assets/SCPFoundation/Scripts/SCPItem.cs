@@ -41,6 +41,7 @@ public class SCPItem : UdonSharpBehaviour
     public string label = "";           // food / junk: what it is
     public Transform hazard;            // camera: SCP-895, which kills anyone who photographs near it
     public string refineKey = "";       // what SCP-914 sees it as (its recipe), if not its itemType
+    public string cloneKey = "";        // what kind of object it is exactly (SCP-038 grows a copy of the same kind)
 
     [UdonSynced] public bool active;    // decoy beeping
     private float _activeUntil, _nextShot, _beamOff, _nextBeep;

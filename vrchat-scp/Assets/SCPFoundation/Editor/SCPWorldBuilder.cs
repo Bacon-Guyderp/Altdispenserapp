@@ -65,6 +65,10 @@ public static class SCPWorldBuilder
     static SCPPlayer player;
     static SCPNav nav;
     static SCP914 scp914;
+    static SCP038 tree038;
+    static bool buildingSpares;
+    static readonly Dictionary<string, (Prop, string)> cloneKinds = new Dictionary<string, (Prop, string)>();
+    static readonly List<SCPItem> spares038 = new List<SCPItem>();
     static readonly List<SCPItem> pool914 = new List<SCPItem>();
     static readonly List<string> pool914Key = new List<string>();
     static readonly Dictionary<string, SCPEntity> entities = new Dictionary<string, SCPEntity>();
@@ -144,6 +148,7 @@ public static class SCPWorldBuilder
             }
             EditorUtility.DisplayProgressBar("SCP Foundation", "Props", 0.7f);
             foreach (var p in L.props) BuildProp(p);
+            BuildCloneStash();
             EditorUtility.DisplayProgressBar("SCP Foundation", "Wiring", 0.9f);
             Wire();
             SetupScene();
@@ -173,7 +178,7 @@ public static class SCPWorldBuilder
         mats.Clear(); entities.Clear(); scpLabels.Clear(); doors.Clear(); cellBlockDoors.Clear();
         cards.Clear(); items.Clear(); objects.Clear(); cameras.Clear(); guns.Clear(); lifts.Clear(); boards.Clear(); classDSpawns.Clear(); pendingButtons.Clear(); clips.Clear(); keypads.Clear(); powerScreens.Clear(); jobs.Clear(); duty = null;
         cellDoorsByScp.Clear(); pocketExits.Clear(); tethers.Clear(); liftDoors.Clear(); mainLifts.Clear(); liftCalls.Clear();
-        facility = null; player = null; nav = null; scp914 = null; pool914.Clear(); pool914Key.Clear(); props = null; doorsRoot = null;
+        facility = null; player = null; nav = null; scp914 = null; pool914.Clear(); pool914Key.Clear(); tree038 = null; cloneKinds.Clear(); spares038.Clear(); buildingSpares = false; props = null; doorsRoot = null;
         pdExitIndex = 0;
         lobbySpawn = medicalSpawn = pocketArrive = pocketEscape = maskArrive = livingArrive = cookoutArrive = null;
         roleSpawns = new Transform[RoleOrder.Length];
@@ -2741,9 +2746,176 @@ public static class SCPWorldBuilder
             var it = BuildItem(pt, s.pickup.item, s.pickup.y, s.pickup);
             if (it != null && it.itemType == "camera") cameras.Add(it);
         }
+        if (s.id == "038") BuildEverythingTree(t, vis, o);
         objects.Add(o);
         if (o.orb != null) o.orb.SetParent(t, true);       // SCP-1960-J's sphere moves, so it can't be static
         MarkStatic(vis);
+    }
+
+    // ------------------------------------------------------------------ SCP-038, the Everything Tree
+
+    /// <summary>The tree on its planter bed, the mister over it, and everything SCP038 needs: buds on the branches,
+    /// the pod and the copy of a person, and the camera that photographs them.</summary>
+    static void BuildEverythingTree(Transform t, Transform vis, SCPObject o)
+    {
+        var bark = NoiseMat("Bark038", C(0.33f, 0.24f, 0.17f), 0f, 0f, 0.15f);
+        var leaves = Mat("Leaves038", C(0.22f, 0.42f, 0.16f), 0f);
+        var leaves2 = Mat("Leaves038b", C(0.28f, 0.5f, 0.2f), 0f);
+        var apple = Mat("Apple038", C(0.72f, 0.12f, 0.1f), 0f);
+        var pipe = Mat("MisterPipe", C(0.55f, 0.57f, 0.6f), 0f);
+        float H = 4.6f;
+        // the trunk (in two leaning pieces) and the boughs
+        Prim(PrimitiveType.Cylinder, "Trunk", vis, new Vector3(0, 0.9f, 0), new Vector3(0.42f, 0.9f, 0.42f), bark, false);
+        Prim(PrimitiveType.Cylinder, "TrunkUpper", vis, new Vector3(0.05f, 2.2f, 0.03f), new Vector3(0.32f, 0.5f, 0.32f), bark, false)
+            .transform.localRotation = Quaternion.Euler(4f, 0, -5f);
+        for (int i = 0; i < 5; i++)
+        {
+            float a = i * 72f + 20f, r = Mathf.Deg2Rad * a;
+            var b = Prim(PrimitiveType.Cylinder, "Bough", vis, new Vector3(Mathf.Sin(r) * 0.55f, 2.55f + 0.1f * (i % 2), Mathf.Cos(r) * 0.55f), new Vector3(0.14f, 0.6f, 0.14f), bark, false);
+            b.transform.localRotation = Quaternion.Euler(Mathf.Cos(r) * 55f, 0, -Mathf.Sin(r) * 55f);
+        }
+        // the crown: overlapping clumps of leaves, with apples (and, here and there, things that aren't apples)
+        var rnd = new System.Random(38);
+        for (int i = 0; i < 9; i++)
+        {
+            float a = i * 40f * Mathf.Deg2Rad, rr = i == 0 ? 0f : 1.0f + 0.25f * (i % 3);
+            var c = new Vector3(Mathf.Sin(a) * rr, (i == 0 ? 3.6f : 3.0f + 0.3f * (i % 2)), Mathf.Cos(a) * rr);
+            float sz = i == 0 ? 2.2f : 1.5f + 0.2f * (i % 2);
+            Prim(PrimitiveType.Sphere, "Leaves", vis, c, new Vector3(sz, sz * 0.75f, sz), i % 2 == 0 ? leaves : leaves2, false);
+        }
+        for (int i = 0; i < 14; i++)
+        {
+            float a = (float)rnd.NextDouble() * Mathf.PI * 2f, rr = 1.3f + 0.6f * (float)rnd.NextDouble();
+            var pos = new Vector3(Mathf.Sin(a) * rr, 2.45f + 0.9f * (float)rnd.NextDouble(), Mathf.Cos(a) * rr);
+            if (i == 5) Box("Wristwatch", vis, pos, new Vector3(0.05f, 0.07f, 0.02f), Mat("PartB08A40", C(0.69f, 0.54f, 0.25f)), false);
+            else if (i == 11) Box("Paperback", vis, pos, new Vector3(0.12f, 0.17f, 0.03f), Mat("Book038", C(0.2f, 0.3f, 0.55f)), false);
+            else Prim(PrimitiveType.Sphere, "Apple", vis, pos, Vector3.one * 0.09f, apple, false);
+        }
+        // the overhead mister (it waters the tree twice a day)
+        var room = L.rooms.FirstOrDefault(r => r.id == "cell_038");
+        float ceil = room != null ? room.y + room.h - t.position.y - 0.25f : H + 1.2f;
+        Box("MisterPipe", vis, new Vector3(0, ceil, 0), new Vector3(3.2f, 0.08f, 0.08f), pipe, false);
+        Box("MisterPipe", vis, new Vector3(0, ceil, 0), new Vector3(0.08f, 0.08f, 3.2f), pipe, false);
+        for (int i = -1; i <= 1; i += 2)
+            for (int k = 0; k < 2; k++)
+                Prim(PrimitiveType.Cylinder, "Nozzle", vis, k == 0 ? new Vector3(i * 1.4f, ceil - 0.08f, 0) : new Vector3(0, ceil - 0.08f, i * 1.4f),
+                     new Vector3(0.05f, 0.06f, 0.05f), pipe, false);
+        // its collider: just the trunk, so you (and the things you're holding) can reach the bark
+        var bc = t.GetComponent<BoxCollider>();
+        if (bc != null) { bc.center = new Vector3(0, 1.3f, 0); bc.size = new Vector3(0.6f, 2.6f, 0.6f); }
+        var bed = Box("PlanterBed", t, new Vector3(0, 0.06f, 0), new Vector3(3.0f, 0.12f, 3.0f), Mat("Invisible", C(0f, 0f, 0f)), true);
+        bed.GetComponent<Renderer>().enabled = false;
+
+        var g = Child(t, "Everything Tree");
+        var tr = Add<SCP038>(g.gameObject);
+        tree038 = tr;
+        var foot = Child(g, "Trunk Foot");
+        foot.localPosition = new Vector3(0, 0.12f, 0);
+        tr.trunk = foot;
+        tr.sound = Audio(g.gameObject, "click", 0.6f, 10f);
+        // the buds: low on the branches, where a copy can drop clear of the trunk
+        var spots = new List<Transform>();
+        var buds = new List<Transform>();
+        var budMat = Mat("Bud038", C(0.45f, 0.7f, 0.25f), 0f);
+        for (int i = 0; i < 6; i++)
+        {
+            float a = (i * 60f + 30f) * Mathf.Deg2Rad;
+            var sp = Child(g, "Bud Spot " + i);
+            sp.localPosition = new Vector3(Mathf.Sin(a) * 1.5f, 2.5f, Mathf.Cos(a) * 1.5f);
+            spots.Add(sp);
+            var bud = Prim(PrimitiveType.Sphere, "Bud", sp, Vector3.zero, Vector3.one, budMat, false).transform;
+            bud.gameObject.SetActive(false);
+            buds.Add(bud);
+        }
+        tr.spots = spots.ToArray();
+        tr.buds = buds.ToArray();
+        // the pod a person's copy grows in, beside the trunk
+        var pod = Child(g, "Pod");
+        pod.localPosition = new Vector3(0.95f, 0.12f, -0.6f);
+        Prim(PrimitiveType.Sphere, "PodShell", pod, new Vector3(0, 0.55f, 0), new Vector3(0.7f, 1.1f, 0.7f), Mat("Pod038", C(0.42f, 0.55f, 0.22f), 0f), false);
+        pod.gameObject.SetActive(false);
+        tr.pod = pod;
+        // the copy itself: the photograph of their avatar on a cut-out, or a pale figure
+        var cr = Child(g, "Copy");
+        cr.localPosition = new Vector3(0.95f, 0.12f, -0.6f);
+        tr.cloneRoot = cr;
+        string rtPath = Gen + "/SCP038_Copy.renderTexture";
+        var rt = AssetDatabase.LoadAssetAtPath<RenderTexture>(rtPath);
+        if (rt == null) { rt = new RenderTexture(512, 1024, 24); AssetDatabase.CreateAsset(rt, rtPath); }
+        var cutShader = Shader.Find("Unlit/Transparent Cutout") ?? Shader.Find("Unlit/Texture");
+        string mPath = Gen + "/SCP038_Copy.mat";
+        var cm = AssetDatabase.LoadAssetAtPath<Material>(mPath);
+        if (cm == null) { cm = new Material(cutShader); AssetDatabase.CreateAsset(cm, mPath); }
+        cm.shader = cutShader;
+        cm.mainTexture = rt;
+        cm.SetFloat("_Cutoff", 0.25f);
+        var quad = Prim(PrimitiveType.Quad, "Photo", cr, new Vector3(0, 1f, 0), new Vector3(1f, 2f, 1f), cm, false);
+        tr.snapQuad = quad.GetComponent<Renderer>();
+        tr.snapQuad.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var fig = Child(cr, "Pale Figure");
+        var pale = Mat("Clone038", C(0.86f, 0.8f, 0.72f), 0f);
+        Prim(PrimitiveType.Capsule, "Body", fig, new Vector3(0, 0.9f, 0), new Vector3(0.42f, 0.55f, 0.28f), pale, false);
+        Prim(PrimitiveType.Sphere, "Head", fig, new Vector3(0, 1.6f, 0), new Vector3(0.24f, 0.28f, 0.24f), pale, false);
+        Prim(PrimitiveType.Capsule, "LegL", fig, new Vector3(-0.1f, 0.4f, 0), new Vector3(0.15f, 0.42f, 0.15f), pale, false);
+        Prim(PrimitiveType.Capsule, "LegR", fig, new Vector3(0.1f, 0.4f, 0), new Vector3(0.15f, 0.42f, 0.15f), pale, false);
+        tr.fallbackFigure = fig.gameObject;
+        tr.cloneLabel = Text("Label", cr, new Vector3(0, 2.2f, 0), new Vector2(1.6f, 0.35f), 1.2f, "");
+        cr.gameObject.SetActive(false);
+        // the camera that photographs a person as they're copied: players only, on a clear background
+        var cg = Child(g, "Copy Camera");
+        var cam = cg.gameObject.AddComponent<Camera>();
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
+        cam.cullingMask = (1 << 9) | (1 << 10) | (1 << 18);     // Player, PlayerLocal, MirrorReflection (your own avatar, head and all)
+        cam.fieldOfView = 40f;
+        cam.nearClipPlane = 0.1f;
+        cam.farClipPlane = 12f;
+        cam.targetTexture = rt;
+        cam.enabled = false;
+        tr.snapCam = cam;
+    }
+
+    /// <summary>One spare of every kind of object in the facility, on a hidden shelf under SCP-038's cell: the tree
+    /// "grows" a copy by bringing the spare of that kind out. A spare is a real object of its own (a spare stun gun
+    /// fires, a spare SCP-005 opens doors); once used up it comes back here.</summary>
+    static void BuildCloneStash()
+    {
+        if (tree038 == null) return;
+        var room = L.rooms.FirstOrDefault(r => r.id == "cell_038");
+        if (room == null) return;
+        float y = room.y - 3.5f;
+        float x0 = room.x0 + 0.5f, z0 = room.z0 + 0.5f;
+        int perRow = Mathf.Max(1, Mathf.FloorToInt((room.x1 - room.x0 - 1f) / 0.55f));
+        buildingSpares = true;
+        var keys = new List<string>();
+        int n = 0;
+        foreach (var kv in cloneKinds)
+        {
+            var src = kv.Value.Item1;
+            float x = x0 + 0.55f * (n % perRow), z = z0 + 0.55f * (n / perRow);
+            var st = Place("SCP-038 spare: " + src.item + (src.text != "" ? " (" + Cap(src.text.Split('|')[0]) + ")" : ""), props, x, y, z, 0);
+            var it = BuildItem(st, src.item, y, src);
+            if (it == null) { Object.DestroyImmediate(st.gameObject); continue; }
+            it.refineKey = kv.Value.Item2;
+            it.cloneKey = kv.Key;
+            if (it.itemType == "camera") cameras.Add(it);
+            spares038.Add(it);
+            keys.Add(kv.Key);
+            n++;
+        }
+        buildingSpares = false;
+        float zEnd = z0 + 0.55f * ((n - 1) / perRow) + 0.5f;
+        var shelf = Mat("Metal", C(0.45f, 0.47f, 0.5f));
+        Box("038 Stash Shelf", env, new Vector3((room.x0 + room.x1) / 2f, y - 0.1f, (z0 - 0.5f + zEnd) / 2f), new Vector3(room.x1 - room.x0, 0.2f, zEnd - z0 + 1f), shelf);
+        foreach (int e in new[] { -1, 1 })
+        {
+            Box("038 Stash Rim", env, new Vector3((room.x0 + room.x1) / 2f, y + 0.2f, e < 0 ? z0 - 0.5f : zEnd), new Vector3(room.x1 - room.x0, 0.6f, 0.1f), shelf);
+            Box("038 Stash Rim", env, new Vector3(e < 0 ? room.x0 : room.x1, y + 0.2f, (z0 - 0.5f + zEnd) / 2f), new Vector3(0.1f, 0.6f, zEnd - z0 + 1f), shelf);
+        }
+        tree038.pool = spares038.ToArray();
+        tree038.poolKey = keys.ToArray();
+        tree038.stashY = y + 1f;
+        Debug.Log("SCP Foundation: SCP-038 has spares of " + n + " kinds of object");
     }
 
     // ------------------------------------------------------------------ downloaded models
@@ -3702,6 +3874,13 @@ public static class SCPWorldBuilder
                 var m = Mat("Food" + ColorUtility.ToHtmlStringRGB(col), col);
                 Vector3 size;
                 if (!string.IsNullOrEmpty(shape) && ItemModel(t, shape, out size)) { }
+                else if (shape == "apple")
+                {
+                    Prim(PrimitiveType.Sphere, "Apple", t, new Vector3(0, 0.04f, 0), new Vector3(0.085f, 0.078f, 0.085f), m, false);
+                    Prim(PrimitiveType.Cylinder, "Stem", t, new Vector3(0, 0.085f, 0), new Vector3(0.006f, 0.012f, 0.006f), Mat("Wood", C(0.3f, 0.2f, 0.12f)), false);
+                    Box("Leaf", t, new Vector3(0.012f, 0.09f, 0), new Vector3(0.025f, 0.002f, 0.012f), Mat("Leaf038", C(0.25f, 0.5f, 0.18f)), false);
+                    size = new Vector3(0.09f, 0.09f, 0.09f);
+                }
                 else if (shape == "cup")
                 {
                     Prim(PrimitiveType.Cylinder, "Cup", t, new Vector3(0, 0.06f, 0), new Vector3(0.08f, 0.06f, 0.08f), Mat("Paper", C(0.95f, 0.95f, 0.92f)), false);
@@ -4035,6 +4214,11 @@ public static class SCPWorldBuilder
             if (tag.StartsWith("914in:") || tag.StartsWith("914out:")) it.refineKey = type == "part" ? tag.Substring(tag.IndexOf(':') + 1) : "";
             if (tag.StartsWith("914out:")) { pool914.Add(it); pool914Key.Add(tag.Substring(7)); }
         }
+        // what kind of object it is exactly: SCP-038 grows a copy of the same kind (one spare of each is made later)
+        it.cloneKey = type + "|" + (p?.shape ?? "") + "|" + (p?.color ?? "") + "|" + (p?.text ?? "") + "|" + (p?.effect ?? "");
+        if (!buildingSpares && !cloneKinds.ContainsKey(it.cloneKey))
+            cloneKinds[it.cloneKey] = (new Prop { type = "item", item = type, text = p?.text ?? "", effect = p?.effect ?? "", shape = p?.shape ?? "",
+                                                  color = p?.color ?? "", scp = "", buttons = new Btn[0] }, it.refineKey);
         items.Add(it);
         return it;
     }
@@ -4730,6 +4914,7 @@ public static class SCPWorldBuilder
             scp914.pool = pool914.ToArray();
             scp914.poolKey = pool914Key.ToArray();
         }
+        if (tree038 != null) tree038.facility = facility;
         foreach (var kv in entities)
         {
             var e = kv.Value;
@@ -5072,7 +5257,7 @@ public static class SCPWorldBuilder
     // ------------------------------------------------------------------ UdonSharp glue (reflection keeps this working across U# versions)
 
     internal static readonly string[] Scripts = { "SCPFacility", "SCPEntity", "SCPDoor", "SCPKeycard", "SCPItem", "SCPPlayer",
-                                                  "SCPNav", "SCPButton", "SCPKeypad", "SCPLift", "SCPMainLift", "SCP914", "SCPPocketExit", "SCPTether", "SCPCuller", "SCPObject", "SCPGun", "SCPGunNet", "SCPDuty", "SCPJob" };
+                                                  "SCPNav", "SCPButton", "SCPKeypad", "SCPLift", "SCPMainLift", "SCP914", "SCP038", "SCPPocketExit", "SCPTether", "SCPCuller", "SCPObject", "SCPGun", "SCPGunNet", "SCPDuty", "SCPJob" };
 
     /// <summary>Makes the U# program asset for each script. created = true when any were new (they compile first).</summary>
     internal static bool EnsureProgramAssets(out bool created)

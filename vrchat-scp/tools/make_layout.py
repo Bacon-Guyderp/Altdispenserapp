@@ -951,6 +951,7 @@ wing_cell("426", "LCZ", 14, 31, 26, 41, W, 3.6)            # SCP-427
 wing_cell("2295", "LCZ", 22, -27, 32, -17, N, 3.6)         # SCP-2207
 wing_cell("714", "LCZ", 8, -36, 18, -24, N, 3.6)           # SCP-714
 wing_cell("018", "LCZ", 60, -24, 70, -12, N, 4.0)          # SCP-018
+wing_cell("038", "LCZ", -13.8, -10, -3.8, 0, N, 6.0)       # beside SCP-914: a tall room for a tree
 wing_cell("005", "LCZ", -36, 50, -24, 62, E, SUB_H, y=-SUB, door_at=56.0)   # SCP-093, down its stairs
 # LCZ Containment Wing: south of the main elevator hall
 _lw = ["294", "261", "458", "330", "529", "662", "085", "079", "1981", "895", "066",
@@ -1158,6 +1159,8 @@ EYES = lambda y, z, col="#050505", m=1, dx=0.07, size=0.05: [Sp((-dx, y, z), (si
                                                          Sp((dx, y, z), (size, size, size * 0.5), col, m=m)]
 
 MODELS = {
+    # SCP-038: its planter bed (the tree itself is built by SCPWorldBuilder.BuildEverythingTree)
+    "038": [B((0, 0.06, 0), (3.0, 0.12, 3.0), "#5a5d63", tag="base"), B((0, 0.125, 0), (2.7, 0.02, 2.7), "#3a2a1c")],
     # --------------------------------------------------------- objects
     "294": [B((0, 0.9, 0), (0.8, 1.8, 0.7), "#8a8f96"), B((0.2, 1.2, 0.36), (0.25, 0.35, 0.02), "#2a2d33"),
             B((0.2, 1.5, 0.36), (0.3, 0.1, 0.02), "#4fd1ff", m=1), B((-0.12, 0.62, 0.34), (0.32, 0.38, 0.06), "#141414"),
@@ -1276,6 +1279,15 @@ MODELS = {
 
 NEW_SCPS = [
     # id, class, title, behaviour, description, procedure
+    # ---- beside SCP-914 (scp-wiki.wikidot.com/scp-038, paraphrased)
+    ("038", "Safe", "The Everything Tree", dict(kind=KOBJ, press="Look at the tree", lines=[
+        "It looks like an ordinary apple tree. One branch has a wristwatch growing on it, ticking.",
+        "A notice is pinned to the planter: <i>By order of Dr. Klein, NO vending machine snacks, personal items, films, music or canned beer.</i>",
+        "The mister overhead hisses on and soaks the leaves. Twice a day, like clockwork.",
+        "Something touched the bark recently: a small green bud is swelling on a low branch.",
+        "Someone has carved into the trunk: <i>the beer tasted like sap. - K.</i>"]),
+     "An apple tree that copies anything pressed against its bark. The copy buds on a branch and grows to full size within minutes, then drops. Copies of living things age very fast and die within weeks. Anomalous objects only grow partway.",
+     "Safe. Watered twice a day by the overhead mister. Wear a hazmat suit near the bark. Press an object against the trunk to grow a copy; the Klein memo bans snacks from vending machines."),
     # ---- LCZ East Wing, north side
     ("294", "Euclid", "The Coffee Machine", dict(kind=KOBJ, press="Order a drink", lines=[
         "You type \"coffee\". It dispenses a perfectly ordinary cup of coffee.",
@@ -2654,6 +2666,7 @@ P("table", "r914", 0.08, 0.17, E, w=2.6, d=0.8)
 for k_, (shape_, col_, text_) in enumerate(INPUTS_914):
     prop("item", _r914["x0"] + 1.28 + (0.18 if k_ % 2 else -0.18), _r914["z0"] + 2.04 + 0.3 * (k_ - 3.5), E,
          item="part", shape=shape_, color=col_, text=text_, scp="914in:" + shape_, ya=_r914["y"] + 0.79)
+# (SCP-038's copies are set up below, after this block)
 # the results, on a shelf 3.5 m under the chamber floor (SCP914 hands them out; used ones come back here)
 _k = 0
 for key_, (n_, item_, shape_, col_, text_, eff_) in OUTPUTS_914.items():
@@ -2661,6 +2674,15 @@ for key_, (n_, item_, shape_, col_, text_, eff_) in OUTPUTS_914.items():
         prop("item", _r914["x0"] + 2.0 + 0.7 * (_k % 16), _r914["z0"] + 2.0 + 0.7 * (_k // 16), N,
              item=item_, shape=shape_, color=col_, text=text_, effect=eff_, scp="914out:" + key_, ya=_r914["y"] - 3.5)
         _k += 1
+
+# ---- SCP-038, the Everything Tree: a few fallen apples under it. (The spares it grows copies from, one of every kind
+# of object in the facility, are made by SCPWorldBuilder.BuildCloneStash under the cell floor.)
+_t038 = next(s_ for s_ in scps if s_["id"] == "038")
+_y038 = R(_t038["room"])["y"]
+for k_ in range(3):
+    a_ = math.radians(40 + 115 * k_)
+    prop("item", _t038["x"] + 1.05 * math.cos(a_), _t038["z"] + 1.05 * math.sin(a_), N, item="food", shape="apple",
+         color="#b8231c", text="an apple from SCP-038", effect="heal", ya=_y038 + 0.14)
 P("scp500", "r500", 0.5, 0.55, N)
 # the equipment for the wing: candy for SCP-999, decoys and stun guns
 P("table", "lcz_ne", 0.92, 0.75, N, w=2.6, d=0.8)
@@ -3767,7 +3789,7 @@ for role_ in ROLE_KEYS:
                 fail(f"{role_} can't get to its job '{p['text']}' in {rooms[rr]['id']}")
 
 for p in props:
-    if p["type"] in ("pd_exit", "pd_arrive", "pd_escape") or p["scp"].startswith("914out:"):     # (914's stash is under the floor)
+    if p["type"] in ("pd_exit", "pd_arrive", "pd_escape") or p["scp"].startswith("914out:"):     # (stashes under the floor)
         continue
     inside = [r for r in rooms if r["x0"] - EPS <= p["x"] <= r["x1"] + EPS and r["z0"] - EPS <= p["z"] <= r["z1"] + EPS
               and r["y"] - 0.1 <= p["y"] <= r["y"] + r["h"]]
