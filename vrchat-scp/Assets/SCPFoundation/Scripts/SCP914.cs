@@ -89,9 +89,16 @@ public class SCP914 : UdonSharpBehaviour
         {
             string r = recipes[i];
             if (!r.StartsWith(key + "|")) continue;
-            string[] f = r.Split(new char[] { '|' });
-            if (f.Length < 6) return null;
-            return f[1 + setting];
+            // field 1 + setting of "input|rough|coarse|1:1|fine|very fine"
+            int start = 0;
+            for (int n = 0; n < 1 + setting; n++)
+            {
+                int bar = r.IndexOf("|", start);
+                if (bar < 0) return null;
+                start = bar + 1;
+            }
+            int end = r.IndexOf("|", start);
+            return end < 0 ? r.Substring(start) : r.Substring(start, end - start);
         }
         return null;
     }

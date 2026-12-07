@@ -2871,8 +2871,9 @@ public static class SCPWorldBuilder
         cam.nearClipPlane = 0.1f;
         cam.farClipPlane = 12f;
         cam.targetTexture = rt;
-        cam.enabled = false;
         tr.snapCam = cam;
+        tr.snapFov = cam.fieldOfView;
+        cg.gameObject.SetActive(false);
     }
 
     /// <summary>One spare of every kind of object in the facility, on a hidden shelf under SCP-038's cell: the tree

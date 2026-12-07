@@ -305,13 +305,13 @@ public class SCPItem : UdonSharpBehaviour
     /// <summary>A part's name and description (label is "Name|description").</summary>
     public string PartName()
     {
-        int k = label.IndexOf('|');
+        int k = label.IndexOf("|");
         return k < 0 ? label : label.Substring(0, k);
     }
 
     public string PartText()
     {
-        int k = label.IndexOf('|');
+        int k = label.IndexOf("|");
         return k < 0 ? "" : label.Substring(k + 1);
     }
 

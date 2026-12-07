@@ -31,7 +31,8 @@ public class SCP038 : UdonSharpBehaviour
     public Renderer snapQuad;               // the copy: the photograph of their avatar
     public GameObject fallbackFigure;       // a pale figure, for whoever joined too late to see the photograph taken
     public TextMeshPro cloneLabel;
-    public Camera snapCam;
+    public Camera snapCam;                  // switched on (its GameObject) for a couple of frames to take the photograph
+    public float snapFov = 40f;             // the camera's field of view
     public AudioSource sound;
 
     [UdonSynced] public int[] budItem = new int[6];
@@ -43,7 +44,8 @@ public class SCP038 : UdonSharpBehaviour
     private float _nextScan, _near, _nextSelf;
     private float[] _cool;
     private bool _inited, _snapped;
-    private int _shownEnd = int.MinValue, _snapFrames;
+    private int _shownEnd, _snapFrames;
+    private bool _shownAny;
     private float _quadH = 2f;
 
     void Start()
@@ -53,7 +55,7 @@ public class SCP038 : UdonSharpBehaviour
             for (int i = 0; i < budItem.Length; i++) budItem[i] = -1;
             RequestSerialization();
         }
-        if (snapCam != null) snapCam.enabled = false;
+        if (snapCam != null) snapCam.gameObject.SetActive(false);
         _inited = true;
     }
 
@@ -154,8 +156,9 @@ public class SCP038 : UdonSharpBehaviour
     private void ShowClone(int now)
     {
         // a new copy: photograph them now, in the pose they're in
-        if (cloneName != "" && cloneEnd != _shownEnd)
+        if (cloneName != "" && (!_shownAny || cloneEnd != _shownEnd))
         {
+            _shownAny = true;
             _shownEnd = cloneEnd;
             _snapped = false;
             // only while they're still at the tree (someone joining later sees the pale figure instead)
@@ -164,7 +167,7 @@ public class SCP038 : UdonSharpBehaviour
         if (_snapFrames > 0)
         {
             _snapFrames--;
-            if (_snapFrames == 0) { if (snapCam != null) snapCam.enabled = false; _snapped = true; }
+            if (_snapFrames == 0) { if (snapCam != null) snapCam.gameObject.SetActive(false); _snapped = true; }
         }
 
         bool growing = cloneName != "" && now - cloneEnd < 0;
@@ -187,7 +190,7 @@ public class SCP038 : UdonSharpBehaviour
             // it ages: fresh, then greying, then brown and sagging as it ferments
             Color c = age < 0.35f ? Color.white : age < 0.7f ? Color.Lerp(Color.white, new Color(0.7f, 0.7f, 0.68f), (age - 0.35f) / 0.35f)
                                                               : Color.Lerp(new Color(0.7f, 0.7f, 0.68f), new Color(0.45f, 0.33f, 0.18f), (age - 0.7f) / 0.3f);
-            snapQuad.material.color = c;
+            snapQuad.sharedMaterial.color = c;
             float sag = age < 0.7f ? 1f : Mathf.Lerp(1f, 0.82f, (age - 0.7f) / 0.3f);
             snapQuad.transform.localScale = new Vector3(_quadH * 0.5f, _quadH * sag, 1f);
             snapQuad.transform.localPosition = new Vector3(0f, _quadH * sag / 2f, 0f);
@@ -219,13 +222,13 @@ public class SCP038 : UdonSharpBehaviour
         dir.y = 0f;
         if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward;
         dir.Normalize();
-        float eye = who.GetAvatarEyeHeightAsMeters();
+        float eye = who.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position.y - pos.y;
         if (eye < 0.3f || eye > 6f) eye = 1.6f;
         _quadH = eye * 1.12f + 0.15f;
-        float half = Mathf.Tan(snapCam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+        float half = Mathf.Tan(snapFov * 0.5f * Mathf.Deg2Rad);
         float dist = (_quadH / 2f) / half + 0.2f;
         snapCam.transform.SetPositionAndRotation(pos + dir * dist + Vector3.up * (_quadH / 2f), Quaternion.LookRotation(-dir));
-        snapCam.enabled = true;
+        snapCam.gameObject.SetActive(true);
         _snapFrames = 3;
     }
 
