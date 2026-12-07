@@ -572,8 +572,14 @@ map texture. The downloaded SCP models are 2,700–12,000 triangles each.
   a floor's group on only while you're within 4 m of its height. Floors are 14 m apart, so nothing changes
   on screen; Unity just has far less to cull and draw, whether or not occlusion culling is baked.
 * The fog is solid by 62 m and the camera's far clip is 66 m.
-* Doors only run code while they open or close, and contained SCPs more than 40 m from you
+* Doors only run code while they open or close, and contained SCPs more than 20 m from you
   update four times a second instead of every frame.
+* **SCPs only send network updates when something changes** (they used to stream continuously, all ~90 of them):
+  a contained SCP standing still sends nothing; a moving one sends its position about 7 times a second (the other
+  players smooth it out), and a change of state goes out at once.
+* The Floor Culler also hides the things that couldn't be merged on the floors you're not on: sign and label text,
+  glass, the imported models of contained SCPs and props, doors. Anything a script switches on or off, and
+  anything that moves between floors (walking SCPs, items, guns, lifts), is left alone.
 * **SCPs are solid.** Walls, shut doors and glass stop them (SCP-106 is the exception: it phases through).
   They slide along a wall they brush against, wait at a shut door (the dangerous ones force it open, the
   harmless ones wait for someone to open it) and find another way when they're stuck. Tables and other low

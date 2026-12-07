@@ -13,7 +13,7 @@ using VRC.SDKBase;
 /// state is shared with everyone. Each player checks for themselves whether it has caught
 /// them. Pressing it, shooting it or using a console runs its recontainment procedure.
 /// </summary>
-[UdonBehaviourSyncMode(BehaviourSyncMode.Continuous)]
+[UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]   // sent only when something changed (see SendIfChanged)
 public class SCPEntity : UdonSharpBehaviour
 {
     // kinds
@@ -611,7 +611,7 @@ public class SCPEntity : UdonSharpBehaviour
         }
         // far away and still contained: nobody can see it, so tick it a few times a second and don't animate it
         VRCPlayerApi lpv = Networking.LocalPlayer;
-        if (state == CONTAINED && !roused && lpv != null && (lpv.GetPosition() - transform.position).sqrMagnitude > 1600f)
+        if (state == CONTAINED && !roused && lpv != null && (lpv.GetPosition() - transform.position).sqrMagnitude > 400f)
         {
             if (Networking.IsOwner(gameObject) && Time.time > _nextFarTick)
             {
@@ -619,6 +619,7 @@ public class SCPEntity : UdonSharpBehaviour
                 OwnerTick();
                 netPos = transform.position;
                 netYaw = transform.eulerAngles.y;
+                SendIfChanged();
             }
             _lastPos = transform.position;
             _heardSeq = mimicSeq;
@@ -635,6 +636,7 @@ public class SCPEntity : UdonSharpBehaviour
             OwnerTick();
             netPos = transform.position;
             netYaw = transform.eulerAngles.y;
+            SendIfChanged();
         }
         else
         {
@@ -657,6 +659,29 @@ public class SCPEntity : UdonSharpBehaviour
             _shownState = state;
             UpdateLabels();
         }
+    }
+
+    // ------------------------------------------------------------------ network: only what changed, at most ~7 times a second
+
+    private float _nextSend;
+    private Vector3 _sPos;
+    private float _sYaw;
+    private int _sState = -1, _sTarget, _sHp, _sRestraint, _sMimic;
+    private bool _sObserved, _sRoused, _sReleased, _sDormant;
+    private string _sVictim = "";
+
+    private void SendIfChanged()
+    {
+        if (Time.time < _nextSend) return;
+        bool moved = (netPos - _sPos).sqrMagnitude > 0.0025f || Mathf.Abs(Mathf.DeltaAngle(netYaw, _sYaw)) > 3f;
+        bool changed = state != _sState || targetId != _sTarget || hp != _sHp || restraint != _sRestraint || mimicSeq != _sMimic
+                    || observed != _sObserved || roused != _sRoused || released != _sReleased || dormant != _sDormant || lastVictim != _sVictim;
+        if (!moved && !changed) return;
+        // a change of state goes out at once; plain movement at 7 Hz (others smooth it), slower while still in the cell
+        _nextSend = Time.time + (changed ? 0.05f : state == CONTAINED ? 0.4f : 0.14f);
+        _sPos = netPos; _sYaw = netYaw; _sState = state; _sTarget = targetId; _sHp = hp; _sRestraint = restraint; _sMimic = mimicSeq;
+        _sObserved = observed; _sRoused = roused; _sReleased = released; _sDormant = dormant; _sVictim = lastVictim;
+        RequestSerialization();
     }
 
     private void UpdateLabels()
@@ -1618,6 +1643,8 @@ public class SCPEntity : UdonSharpBehaviour
     {
         _hasGoal = false;
         _nextThink = 0f;
+        _sState = -1;                       // a new owner sends its view of things straight away
+        _nextSend = 0f;
         if (state == STUNNED || state == TRIGGERED || state == LURED) _stateEnd = 0f;
         if (state == ENRAGED) _stateEnd = Time.time + 60f;
     }

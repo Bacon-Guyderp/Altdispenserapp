@@ -5237,11 +5237,50 @@ public static class SCPWorldBuilder
     }
 
     /// <summary>The floor-band culler (SCPCuller): one entry per band that ended up with something in it.</summary>
+    /// <summary>Renderers that stay their own objects but never leave their floor: the culler hides them with it.</summary>
+    static Dictionary<FloorBand, List<Renderer>> LooseByBand(HashSet<Object> refs)
+    {
+        var res = new Dictionary<FloorBand, List<Renderer>>();
+        foreach (Transform top in root.Cast<Transform>().ToList())
+        {
+            if (top == env || top == culledRoot || top.name == "Systems") continue;
+            foreach (var r in top.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is LineRenderer || r.GetType().Name == "TrailRenderer" || refs.Contains(r)) continue;     // a script switches it on and off
+                bool moves = false;
+                for (var x = r.transform; x != null && x != root && !moves; x = x.parent)
+                    foreach (var c in x.GetComponents<Component>())
+                        if (c != null && (c is Rigidbody || c is VRC_Pickup || c is VRCObjectSync || c is SCPEntity || c is SCPItem
+                                          || c is SCPKeycard || c is SCPGun || c is SCPGunNet || c is SCPPlayer || c is SCPMainLift || c is SCPLift)) { moves = true; break; }
+                if (moves) continue;
+                var band = BandAt(r.bounds.center);
+                if (band == null) continue;
+                if (!res.TryGetValue(band, out var list)) res[band] = list = new List<Renderer>();
+                list.Add(r);
+            }
+        }
+        return res;
+    }
+
     static void BuildCuller()
     {
-        var used = bands.Values.Where(b => b.t.childCount > 0).ToList();
-        foreach (var b in bands.Values.Where(b => b.t.childCount == 0).ToList()) Object.DestroyImmediate(b.t.gameObject);
+        var loose = LooseByBand(ScriptRefs());
+        var used = bands.Values.Where(b => b.t.childCount > 0 || loose.ContainsKey(b)).ToList();
+        foreach (var b in bands.Values.Where(b => !used.Contains(b)).ToList()) Object.DestroyImmediate(b.t.gameObject);
         var c = Add<SCPCuller>(Child(root.Find("Systems"), "Floor Culler").gameObject);
+        var rl = new List<Renderer>();
+        var rs = new List<int>();
+        var re = new List<int>();
+        foreach (var b in used)
+        {
+            rs.Add(rl.Count);
+            if (loose.TryGetValue(b, out var list)) rl.AddRange(list);
+            re.Add(rl.Count);
+        }
+        c.rends = rl.ToArray();
+        c.rStart = rs.ToArray();
+        c.rEnd = re.ToArray();
+        Debug.Log("SCP Foundation: the culler also hides " + rl.Count + " loose renderers with their floors.");
         c.groups = used.Select(b => b.t.gameObject).ToArray();
         c.y0 = used.Select(b => b.y0).ToArray();
         c.y1 = used.Select(b => b.y1).ToArray();
