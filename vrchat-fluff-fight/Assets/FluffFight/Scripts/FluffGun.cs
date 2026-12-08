@@ -11,7 +11,9 @@ using VRC.Udon.Common.Interfaces;
 /// Rocket launcher: a rocket from a small pool flies straight, explodes on whatever it touches
 /// and blasts Fluffy away if it's close. Every client flies its own copy of the rocket.
 /// </summary>
-[UdonBehaviourSyncMode(BehaviourSyncMode.None)]
+// NoVariableSync, not None: a None behaviour can't send or receive network events (the shots),
+// and NoVariableSync is allowed next to the gun's VRCObjectSync.
+[UdonBehaviourSyncMode(BehaviourSyncMode.NoVariableSync)]
 public class FluffGun : UdonSharpBehaviour
 {
     public FluffyTarget[] targets;

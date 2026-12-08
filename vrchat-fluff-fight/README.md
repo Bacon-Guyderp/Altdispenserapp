@@ -96,8 +96,11 @@ serializes. Every client plays the effects when the hit counter changes. The mac
 counter; whoever pressed FIRE drives the ball, and everyone plays the same animation. Guns
 send a network event so everyone sees and hears each shot, but only the shooter checks for a hit.
 
-**Gun grip:** guns use VRChat's *Gun* pickup orientation with a grip point under the handle. If
-they sit oddly in your hand, select the gun and move or rotate its `Grip` child.
+**Gun grip:** guns use VRChat's *Gun* pickup orientation. Each gun's `Grip` child is the hand's hold point:
+VRChat aims its +X along the barrel with +Z up. If one sits a little off in your hand, move the `Grip` child.
+
+**Movement:** VRChat worlds have no jumping unless a script turns it on. `World Settings` (FluffWorldSettings)
+sets jump 3, walk 2.5, run 5; change them on that object.
 
 To change the sounds, edit `tools/make_sounds.py` and run `python tools/make_sounds.py`
 (needs numpy). Run `python tools/make_unitypackage.py` to repack.

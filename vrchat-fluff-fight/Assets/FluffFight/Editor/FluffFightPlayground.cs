@@ -667,7 +667,10 @@ public static partial class FluffFightBuilder
 
     static void GunGrip(GameObject gun, Vector3 gripPos)
     {
+        // VRChat holds a Gun pickup so ExactGun's +X points where you aim and its +Z points up.
+        // Our guns are modelled with the barrel along +Z and up along +Y, so: X -> barrel, Z -> up (Y ends up along +X).
         var grip = Point("Grip", gun.transform, gripPos, 0);
+        grip.localRotation = Quaternion.LookRotation(Vector3.up, Vector3.right);
         var p = gun.GetComponent<VRCPickup>();
         p.orientation = VRC_Pickup.PickupOrientation.Gun;
         p.ExactGun = grip;

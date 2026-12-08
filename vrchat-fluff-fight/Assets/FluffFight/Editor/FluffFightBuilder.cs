@@ -30,7 +30,7 @@ public static partial class FluffFightBuilder
 
     static readonly string[] Scripts = { "FluffManager", "FluffyTarget", "FluffWeapon", "FluffButton", "FluffGun",
                                          "FluffLauncher", "FluffBlender", "FluffHazard", "FluffTeleport", "FluffSummon",
-                                         "FluffShredder", "FluffBoard" };
+                                         "FluffShredder", "FluffBoard", "FluffWorldSettings" };
 
     static readonly string[] Names = { "Fluffy", "Puffy", "Fuzzy", "Muffin", "Nugget", "Biscuit" };
 
@@ -315,6 +315,14 @@ public static partial class FluffFightBuilder
         RenderSettings.skybox = sky;
         RenderSettings.fog = false;
         SetupDescriptor(root.transform, spawn);
+        Try("World Settings (jumping, speeds)", () =>
+        {
+            var ws = new GameObject("World Settings");
+            ws.transform.SetParent(root.transform, false);
+            var settings = ws.AddComponent<FluffWorldSettings>();
+            Setup(settings);
+            Sync(settings);
+        });
 
         AssetDatabase.SaveAssets();
         if (fluffies.Length > 0) Selection.activeGameObject = fluffies[0].gameObject;
