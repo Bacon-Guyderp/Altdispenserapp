@@ -140,25 +140,109 @@ def scream(sec, pitch, vowels, vib=7.0, vib_depth=0.04, rough=0.0, breath=0.12, 
     return lowpass(np.tanh(out * loud * e * 2), 5500)
 
 
+def track(keys, n):
+    """Piecewise-linear parameter track: keys = [(seconds, value), ...] sampled at SR, n samples long."""
+    ks = np.array(keys, dtype=float)
+    return np.interp(np.arange(n) / SR, ks[:, 0], ks[:, 1])
+
+
+def formant_voice(sec, f0, amp, breath, sub, jit, formants, bubble=None):
+    """Source-filter voice. A Rosenberg glottal pulse train (with jitter, shimmer and period-doubling
+    'sub' for a strained, rough scream) plus aspiration noise that pulses with each cycle, through
+    a cascade of time-varying formant resonators. Every argument after sec is a per-sample track;
+    formants is a list of (freq track, bandwidth track). bubble: per-sample depth of a wet, random
+    bubbling chop (the death rattle)."""
+    n = int(sec * SR)
+    jitter = lowpass(rng.standard_normal(n), 40)
+    jitter /= np.std(jitter) + 1e-9
+    t = np.arange(n) / SR
+    drift = lowpass(rng.standard_normal(n), 3)
+    drift /= np.std(drift) + 1e-9
+    tremor = 0.025 * np.sin(2 * np.pi * 5.5 * t + 2.5 * np.sin(2 * np.pi * 0.8 * t)) + 0.02 * drift   # an unsteady, shaking voice
+    f = f0 * (1 + jit * jitter + tremor)
+    cyc = np.cumsum(f) / SR
+    p = cyc % 1.0
+    # Rosenberg pulse: opens over 40% of the cycle, closes over the next 20%, closed after
+    g = np.where(p < 0.4, 0.5 * (1 - np.cos(np.pi * p / 0.4)), np.where(p < 0.6, np.cos(np.pi * (p - 0.4) / 0.4), 0.0))
+    src = np.diff(g, prepend=0.0) * 40                          # radiated: the pulse's slope
+    idx = np.floor(cyc).astype(int)
+    shimmer = 1 + 0.12 * rng.standard_normal(idx.max() + 2)
+    src *= shimmer[idx]
+    flip = (lowpass(rng.standard_normal(n), 12) > 0).astype(float)         # the rasp comes and goes
+    src *= 1 - sub * (0.35 + 0.5 * flip) * (idx % 2)            # every other pulse weaker: the vocal crack/rasp
+    noise = bandpass(rng.standard_normal(n), 2500, 0.7) * (0.4 + 0.6 * g)
+    x = src * amp + noise * breath
+    if bubble is not None:
+        chop = (lowpass(rng.standard_normal(n), 22) > 0.0).astype(float)
+        chop = lowpass(chop, 60)
+        x *= 1 - bubble * (1 - chop)
+    out = x
+    for ft, bt in formants:                                     # cascade of 2-pole resonators
+        r = np.exp(-np.pi * bt / SR)
+        b1 = 2 * r * np.cos(2 * np.pi * ft / SR)
+        b2 = -r * r
+        g0 = 1 - r
+        y = np.zeros(n)
+        y1 = y2 = 0.0
+        for i in range(n):
+            o = g0[i] * out[i] + b1[i] * y1 + b2[i] * y2
+            y2, y1 = y1, o
+            y[i] = o
+        out = y
+    return out / (np.max(np.abs(out)) + 1e-9)
+
+
+def reverb(x, wet=0.16):
+    """A small Schroeder room (4 combs, 2 all-passes) so it sounds like it happened somewhere."""
+    def comb(x, d, g):
+        y = np.copy(x)
+        for i in range(d, len(y)):
+            y[i] += g * y[i - d]
+        return y
+
+    def allpass(x, d, g):
+        y = np.zeros_like(x)
+        for i in range(len(x)):
+            xd = x[i - d] if i >= d else 0.0
+            yd = y[i - d] if i >= d else 0.0
+            y[i] = -g * x[i] + xd + g * yd
+        return y
+    tail = np.concatenate([x, np.zeros(int(0.6 * SR))])
+    w = sum(comb(tail, int(SR * ms / 1000), 0.72) for ms in (29.7, 37.1, 41.1, 43.7)) / 4
+    w = allpass(allpass(w, int(SR * 0.005), 0.7), int(SR * 0.0017), 0.7)
+    return tail + wet * w / (np.max(np.abs(w)) + 1e-9) * np.max(np.abs(x))
+
+
 def death():
-    """The death cry: a scream that climbs, chokes off into a wet gurgle, then the body hits the floor."""
-    cry = scream(0.95, lambda u: 780 + 700 * u ** 0.8, ["ah", "eh", "ee"], vib=10, vib_depth=0.05, rough=0.3)
-    cry[-int(0.04 * SR):] *= np.linspace(1, 0, int(0.04 * SR))       # choked off
-    t = t_axis(0.9)
-    burble = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * (14 + 8 * np.sin(2 * np.pi * 1.7 * t)) * t))
-    gurgle = lowpass(rng.standard_normal(len(t)), 700) * burble * 2.2
-    gurgle += 0.6 * np.sin(sweep(t, 190, 90, 0.6)) * burble
-    gurgle *= np.clip(t / 0.03, 0, 1) * np.exp(-t * 2.2)
+    """A human death scream: a sharp gasp, a ragged full-throated "AAAAAGH" that cracks, strangles
+    into choking, a wet death rattle, a last breath out, and the body hitting the floor."""
+    sec = 3.9
+    n = int(sec * SR)
+    f0 = track([(0, 300), (0.26, 340), (0.42, 560), (0.7, 610), (1.05, 640), (1.18, 880), (1.28, 650),   # crack at 1.2 s
+                (1.6, 600), (1.9, 560), (2.05, 330), (2.2, 160), (2.3, 95), (2.9, 78), (3.2, 70), (3.9, 65)], n)
+    amp = track([(0, 0), (0.24, 0), (0.3, 0.8), (0.45, 1.0), (1.6, 0.95), (1.9, 0.8), (1.98, 0.2), (2.04, 0.55),
+                 (2.12, 0.08), (2.18, 0.25), (2.28, 0.1), (2.9, 0.07), (3.1, 0.01), (3.9, 0)], n)
+    breath = track([(0, 0), (0.03, 2.2), (0.2, 1.6), (0.26, 0.2), (0.5, 0.35), (1.9, 0.45), (2.2, 0.3), (2.9, 0.25),
+                    (3.05, 0.45), (3.6, 0.1), (3.9, 0)], n)
+    sub = track([(0, 0), (0.4, 0.15), (1.0, 0.35), (1.6, 0.55), (1.95, 0.9), (2.3, 0.6), (3.9, 0.6)], n)
+    jit = track([(0, 0.004), (1.0, 0.008), (1.8, 0.015), (2.0, 0.04), (2.3, 0.08), (3.9, 0.1)], n)
+    bubble = track([(0, 0), (2.2, 0), (2.3, 0.85), (2.9, 0.9), (3.05, 0.3), (3.9, 0)], n)
+    # vowels: gasp "hh", then "AA" opening toward a strained "AE", choking back to "UH", gurgling "O", breath out
+    F1 = track([(0, 500), (0.3, 800), (0.5, 980), (1.6, 1000), (1.95, 760), (2.2, 520), (2.9, 400), (3.9, 450)], n)
+    F2 = track([(0, 1500), (0.3, 1300), (0.5, 1450), (1.2, 1650), (1.6, 1550), (1.95, 1250), (2.2, 950), (2.9, 800), (3.9, 1200)], n)
+    F3 = track([(0, 2600), (0.5, 2700), (1.6, 2850), (2.2, 2500), (3.9, 2500)], n)
+    F4 = track([(0, 3500), (3.9, 3600)], n)
+    B = lambda a, b: track([(0, a), (2.0, a), (2.3, b), (3.9, b)], n)
+    v = formant_voice(sec, f0, amp, breath, sub, jit,
+                      [(F1, B(90, 160)), (F2, B(110, 200)), (F3, B(170, 300)), (F4, B(250, 400))], bubble)
+    v = np.tanh(v * 1.3)                                         # a throat pushed to its limit
+    # the body hits the floor during the gurgle
     th = t_axis(0.5)
-    thud = np.sin(sweep(th, 110, 40, 0.5)) * env(th, 0.002, 0.12) * 1.4
-    thud += lowpass(rng.standard_normal(len(th)), 500) * env(th, 0.001, 0.05)
-    out = np.zeros(len(cry) + int(0.1 * SR) + len(t) + int(0.15 * SR))
-    out[:len(cry)] += cry
-    g0 = len(cry) + int(0.1 * SR)
-    out[g0:g0 + len(t)] += gurgle * 0.9
-    s0 = g0 + int(0.55 * SR)
-    out[s0:s0 + len(th)] += thud[:len(out) - s0]
-    return out
+    thud = np.sin(sweep(th, 95, 38, 0.5)) * env(th, 0.002, 0.11) * 0.45
+    thud += lowpass(rng.standard_normal(len(th)), 450) * env(th, 0.001, 0.05) * 0.3
+    s0 = int(2.35 * SR)
+    v[s0:s0 + len(th)] += thud[:n - s0]
+    return reverb(v)
 
 
 def ko():

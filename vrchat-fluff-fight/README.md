@@ -16,7 +16,7 @@ goes off to play. Each has its own name tag, health bar and death count.
 * In the **boxing ring** it floats at punching height on a spring and stares at the nearest player.
   Out of the ring it's a normal ball: it falls, rolls and bounces.
 * **Hard impacts hurt**: tumbling down stairs, slamming into walls, landing from a height. Over 20 m/s it's a **SPLAT!**
-* 250 health (bar over its head). At 0 it **dies**: a death scream that chokes off into a gurgle, a burst of
+* 250 health (bar over its head). At 0 it **dies**: a sharp gasp, a ragged human death scream that cracks and strangles into a wet death rattle and a last breath, a burst of
   blood, X eyes, last words in its speech bubble ("Tell my mom I lov-"), and its little ghost with a halo
   floats up out of the body. The corpse stays where it fell for 20 seconds: you can still grab it, throw
   it and feed it to the machines (it bleeds but doesn't scream). Then a fresh one respawns on its bed.

@@ -626,7 +626,7 @@ public class FluffyTarget : UdonSharpBehaviour
                 voice.Stop();
                 voice.clip = deathClip;
                 voice.volume = 1f;
-                voice.pitch = voicePitch;
+                voice.pitch = 1f + (voicePitch - 1f) * 0.35f;   // only a hint of its own voice: keep the death cry human
                 voice.Play();
                 _voicePri = 9;
             }
