@@ -56,6 +56,12 @@ public class FluffyTarget : UdonSharpBehaviour
     public TextMeshPro popText;
     public string[] lines;
 
+    [Header("Blood (cartoon)")]
+    public bool blood = true;           // local preference: FluffBoard's Blood button switches it
+    public ParticleSystem bloodFx;      // red spray, world space
+    public Transform[] splats;          // pool of flat puddles, recycled; they fade after a while
+    public GameObject[] wounds;         // stains on the fur: more show as its health drops
+
     [Header("Tuning")]
     public float radius = 0.45f;
     public float ringRadius = 4.6f;     // it floats only within this distance of the ring centre
@@ -93,6 +99,12 @@ public class FluffyTarget : UdonSharpBehaviour
     private bool _ko, _ouchShown;
     private float _lidAngle = -25f;
     private Material _fillMat;
+    private float[] _splatLife;
+    private Vector3[] _splatSize;
+    private int _nextSplat, _woundsShown = -1;
+    private float _dripT;
+    // splats land on the world only: not players (9, 10), pickups (13) or mirrors (18)
+    private int _splatMask = ~((1 << 9) | (1 << 10) | (1 << 13) | (1 << 18));
 
     void Start()
     {
@@ -103,6 +115,10 @@ public class FluffyTarget : UdonSharpBehaviour
         _facePos = transform.position + Vector3.back * 3f;
         _handArmed[0] = true;
         _handArmed[1] = true;
+        int n = splats != null ? splats.Length : 0;
+        _splatLife = new float[n];
+        _splatSize = new Vector3[n];
+        for (int i = 0; i < n; i++) if (splats[i] != null) splats[i].gameObject.SetActive(false);
         SetKO(false, true);
     }
 
@@ -370,6 +386,7 @@ public class FluffyTarget : UdonSharpBehaviour
             if (kind == KindShred) n = 35;
             fluffFx.Emit(n);
         }
+        if (blood && damage > 0f) Bleed(point, dir, damage, kind);
 
         if (sfx != null)
         {
@@ -401,6 +418,97 @@ public class FluffyTarget : UdonSharpBehaviour
             Say(lines[(seq * 7) % lines.Length]);
         if (!_ko && kind == KindBlend && seq % 6 == 0) Say("GET ME OUT OF HEEEERE!");
         if (!_ko && kind == KindShred && seq % 5 == 0) Say(seq % 10 == 0 ? "AAAAAAAAGH!" : "MY FLUFF! MY BEAUTIFUL FLUFF!");
+    }
+
+    // ---------------------------------------------------------------- blood
+
+    private void Bleed(Vector3 point, Vector3 dir, float damage, int kind)
+    {
+        if (bloodFx != null)
+        {
+            bloodFx.transform.position = point;
+            bloodFx.transform.rotation = Quaternion.LookRotation(dir.sqrMagnitude > 0.001f ? -dir : Vector3.up);
+            int n = (int)Mathf.Clamp(4f + damage * 0.9f, 4f, 50f);
+            if (kind == KindSplat || kind == KindRocket || kind == KindShred || kind == KindBlend) n = 70;
+            bloodFx.Emit(n);
+        }
+        float size = Mathf.Clamp(0.35f + damage * 0.025f, 0.35f, 1.6f);
+        if (kind == KindSplat) size = 2.2f;
+        RaycastHit h;
+        // a puddle under it
+        if (Physics.Raycast(transform.position + Vector3.down * (radius + 0.1f), Vector3.down, out h, 4f, _splatMask, QueryTriggerInteraction.Ignore)
+            && h.rigidbody == null)
+            PlaceSplat(h.point, h.normal, size);
+        // and a splash on whatever's behind it, for big hits
+        if (damage >= 12f && dir.sqrMagnitude > 0.001f)
+        {
+            Vector3 d = dir.normalized;
+            if (Physics.Raycast(transform.position + d * (radius + 0.1f), d, out h, 3f, _splatMask, QueryTriggerInteraction.Ignore)
+                && h.rigidbody == null)
+                PlaceSplat(h.point, h.normal, size * 0.8f);
+        }
+    }
+
+    private void PlaceSplat(Vector3 at, Vector3 normal, float size)
+    {
+        if (splats == null || splats.Length == 0) return;
+        int i = _nextSplat;
+        _nextSplat = (_nextSplat + 1) % splats.Length;
+        Transform t = splats[i];
+        if (t == null) return;
+        t.SetPositionAndRotation(at + normal * (0.01f + 0.0015f * i),
+                                 Quaternion.LookRotation(normal) * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)));
+        _splatSize[i] = Vector3.one * size * Random.Range(0.8f, 1.2f);
+        t.localScale = _splatSize[i];
+        _splatLife[i] = 45f;
+        t.gameObject.SetActive(true);
+    }
+
+    /// <summary>Blood button: turn the blood on or off for this player only.</summary>
+    public void SetBlood(bool on)
+    {
+        blood = on;
+        _woundsShown = -1;   // refresh the stains
+        if (on || splats == null) return;
+        for (int i = 0; i < splats.Length; i++) if (splats[i] != null) splats[i].gameObject.SetActive(false);
+        if (bloodFx != null) bloodFx.Clear();
+    }
+
+    private void UpdateBlood(float dt)
+    {
+        // stains on the fur follow its health (so a reset or revive cleans it up)
+        if (wounds != null && wounds.Length > 0 && manager != null)
+        {
+            float f = Mathf.Clamp01(manager.health / Mathf.Max(1f, manager.maxHealth));
+            int show = blood ? Mathf.Clamp(Mathf.FloorToInt((1f - f) * wounds.Length * 1.25f), 0, wounds.Length) : 0;
+            if (show != _woundsShown)
+            {
+                _woundsShown = show;
+                for (int i = 0; i < wounds.Length; i++) if (wounds[i] != null) wounds[i].SetActive(i < show);
+            }
+        }
+        // a knocked-out Fluffy drips
+        if (blood && _ko && bloodFx != null)
+        {
+            _dripT -= dt;
+            if (_dripT <= 0f)
+            {
+                _dripT = 0.25f;
+                bloodFx.transform.position = transform.position + Vector3.down * radius * 0.9f;
+                bloodFx.transform.rotation = Quaternion.LookRotation(Vector3.down);
+                bloodFx.Emit(2);
+            }
+        }
+        // puddles fade (shrink) after a while
+        if (splats == null) return;
+        for (int i = 0; i < splats.Length; i++)
+        {
+            Transform t = splats[i];
+            if (t == null || !t.gameObject.activeSelf) continue;
+            _splatLife[i] -= dt;
+            if (_splatLife[i] <= 0f) t.gameObject.SetActive(false);
+            else if (_splatLife[i] < 3f) t.localScale = _splatSize[i] * (_splatLife[i] / 3f);
+        }
     }
 
     private string Word(int kind, float power, int seq)
@@ -478,6 +586,7 @@ public class FluffyTarget : UdonSharpBehaviour
         if (lidR != null) lidR.localRotation = Quaternion.Euler(_lidAngle, 0f, 0f);
 
         if (_ko && starSpin != null) starSpin.Rotate(0f, 200f * dt, 0f, Space.Self);
+        UpdateBlood(dt);
 
         Vector3 head = Utilities.IsValid(me) ? me.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position : transform.position + Vector3.back * 3f;
 

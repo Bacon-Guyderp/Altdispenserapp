@@ -102,6 +102,7 @@ public static partial class FluffFightBuilder
         var furMat = Mat("Fur", Shader.Find("FluffFight/Fur"), new Color(1f, 0.86f, 0.12f));
         furMat.SetColor("_Root", new Color(0.78f, 0.5f, 0.02f));
         var puffMat = Mat("Puff", Shader.Find("FluffFight/Particle"), Color.white);
+        var bloodMat = Mat("Blood", Shader.Find("FluffFight/Blood"), new Color(0.78f, 0.02f, 0.05f));
         var fontMat = FontMaterial("FontMobile", 0f);
         var popFontMat = FontMaterial("FontOutline", 0.28f);
         var bouncy = PhysMat("Bouncy", 0.65f, 0.3f);
@@ -159,8 +160,11 @@ public static partial class FluffFightBuilder
             furBase = furBaseMat, fur = furMat, white = whiteMat, iris = irisMat, irisDark = irisDarkMat, irisLight = irisLightMat,
             dark = darkMat, lid = lidMat, mouth = mouthMat, tongue = tongueMat, crown = crownMat, crownBand = crownDarkMat,
             star = starMat, barBack = barBackMat, barFill = barFillMat, puff = puffMat, font = fontMat, popFont = popFontMat, bouncy = bouncy,
-            furMesh = BuildFur(), starMesh = SaveMesh(StarMesh(), "Star"),
+            furMesh = BuildFur(), starMesh = SaveMesh(StarMesh(), "Star"), blood = bloodMat,
+            splatMeshes = new[] { SplatMesh(1), SplatMesh(2), SplatMesh(3) },
+            woundMeshes = new Mesh[WoundDirs.Length],
         };
+        for (int w = 0; w < WoundDirs.Length; w++) fm.woundMeshes[w] = WoundMesh(w);
         var beds = BuildHouse(root.transform, fm, out var houseSpawn);
         var fluffyRoot = new GameObject("Fluffys").transform;
         fluffyRoot.SetParent(root.transform, false);
@@ -227,6 +231,20 @@ public static partial class FluffFightBuilder
                          greenMat, fontMat, board, nameof(FluffBoard.ResetAll));
         Prim(PrimitiveType.Cylinder, "Stand", btn.transform, new Vector3(0, -0.55f, 0.03f), new Vector3(0.08f, 0.4f, 0.08f), darkMat, false);
 
+        // ---- Blood on/off (each player chooses for themselves): one in the ring, one by the house door
+        var bloodBtnMat = M("Blood Button", 0.6f, 0.05f, 0.08f);
+        var bloodRing = Button("Blood: ON", root.transform, new Vector3(1.6f, Deck + 1.05f, -3.3f), new Vector3(0.8f, 0.3f, 0.12f),
+                               bloodBtnMat, fontMat, board, nameof(FluffBoard.ToggleBlood));
+        Prim(PrimitiveType.Cylinder, "Stand", bloodRing.transform, new Vector3(0, -0.55f, 0.03f), new Vector3(0.08f, 0.4f, 0.08f), darkMat, false);
+        var bloodHouse = Button("Blood: ON", houseSpawn.parent, new Vector3(2.3f, 1.4f, -4.68f), new Vector3(0.8f, 0.3f, 0.12f),
+                                bloodBtnMat, fontMat, board, nameof(FluffBoard.ToggleBlood));
+        bloodHouse.transform.localRotation = Quaternion.Euler(0, 180, 0);   // on the inside of the front wall, facing in
+        foreach (var bb in new[] { bloodRing, bloodHouse })
+        {
+            var u = Backing(bb.GetComponent<FluffButton>());
+            if (u != null) u.interactText = "Blood on/off (just for you)";
+        }
+
         // ---- the playground around the ring
         items.AddRange(BuildPlayground(root.transform, fluffies, fontMat, popFontMat, puffMat, pickupLayer));
 
@@ -234,6 +252,7 @@ public static partial class FluffFightBuilder
         board.fluffies = fluffies;
         board.board = boardText;
         board.resettable = items.ToArray();
+        board.bloodLabels = new[] { bloodRing.GetComponentInChildren<TMPro.TextMeshPro>(), bloodHouse.GetComponentInChildren<TMPro.TextMeshPro>() };
         Sync(board);
 
         // ---- spawn, light, world descriptor

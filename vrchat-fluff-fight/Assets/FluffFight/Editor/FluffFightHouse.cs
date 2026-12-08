@@ -14,9 +14,10 @@ public static partial class FluffFightBuilder
     class FluffMats
     {
         public Material furBase, fur, white, iris, irisDark, irisLight, dark, lid, mouth, tongue, crown, crownBand, star,
-                        barBack, barFill, puff, font, popFont;
+                        barBack, barFill, puff, font, popFont, blood;
         public PhysicMaterial bouncy;
         public Mesh furMesh, starMesh;
+        public Mesh[] splatMeshes, woundMeshes;
     }
 
     static FluffyTarget BuildFluffy(int index, string name, Transform parent, Transform bed, Transform ringFloat, FluffMats m, out FluffManager mgr)
@@ -60,6 +61,12 @@ public static partial class FluffFightBuilder
         BuildFace(visual, m.white, m.iris, m.irisDark, m.irisLight, m.dark, m.lid, m.mouth, m.tongue,
                   out var lidL, out var lidR, out var eyesOpen, out var eyesKO, out var smile, out var ouch);
         BuildCrown(visual, m.crown, m.crownBand);
+        var wounds = new GameObject[m.woundMeshes.Length];
+        for (int w = 0; w < wounds.Length; w++)
+        {
+            wounds[w] = MeshObj("Wound " + (w + 1), visual, m.woundMeshes[w], m.blood);
+            wounds[w].SetActive(false);
+        }
 
         // HUD: name, health bar, speech bubble and K.O. stars, floating above it
         var hud = new GameObject(name + " HUD").transform;
@@ -99,6 +106,16 @@ public static partial class FluffFightBuilder
         pop.color = new Color(1f, 0.78f, 0.15f);
         pop.gameObject.SetActive(false);
         var fx = BuildFluffParticles(holder, m.puff);
+        var bloodFx = BuildBloodParticles(holder, m.puff);
+        var splatRoot = new GameObject("Blood Splats").transform;
+        splatRoot.SetParent(holder, false);
+        var splats = new Transform[10];
+        for (int k = 0; k < splats.Length; k++)
+        {
+            var sp = MeshObj("Splat " + (k + 1), splatRoot, m.splatMeshes[k % m.splatMeshes.Length], m.blood);
+            sp.SetActive(false);
+            splats[k] = sp.transform;
+        }
 
         var mgrGo = new GameObject(name + " Manager");
         mgrGo.transform.SetParent(holder, false);
@@ -143,11 +160,168 @@ public static partial class FluffFightBuilder
         target.popText = pop;
         target.lines = Lines;
         target.radius = R;
+        target.bloodFx = bloodFx;
+        target.splats = splats;
+        target.wounds = wounds;
         Sync(target);
 
         mgr.fluffy = target;
         Sync(mgr);
         return target;
+    }
+
+    // ------------------------------------------------------------------ blood
+
+    static ParticleSystem BuildBloodParticles(Transform parent, Material mat)
+    {
+        var go = new GameObject("Blood FX");
+        go.transform.SetParent(parent, false);
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = ps.main;
+        main.playOnAwake = false;
+        main.loop = false;
+        main.duration = 1f;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 1.1f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 4.5f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.025f, 0.075f);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.85f, 0.03f, 0.05f), new Color(0.55f, 0f, 0.02f));
+        main.gravityModifier = 1.4f;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 300;
+        var em = ps.emission;
+        em.rateOverTime = 0f;
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 40f;
+        shape.radius = 0.06f;
+        var size = ps.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.3f));
+        var pr = go.GetComponent<ParticleSystemRenderer>();
+        pr.sharedMaterial = mat;
+        pr.renderMode = ParticleSystemRenderMode.Stretch;   // droplets streak as they fly
+        pr.velocityScale = 0.04f;
+        pr.lengthScale = 1.2f;
+        pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        pr.receiveShadows = false;
+        return ps;
+    }
+
+    /// <summary>A flat puddle in the XY plane (normal +Z), about 1 m across: a lumpy blob and a few
+    /// droplets around it. Dark in the middle, brighter at the edge (vertex colour).</summary>
+    static Mesh SplatMesh(int seed)
+    {
+        var rnd = new System.Random(seed);
+        float Rand() => (float)rnd.NextDouble();
+        var v = new List<Vector3>(); var c = new List<Color>(); var t = new List<int>();
+        void Blob(Vector2 center, float radius, int segs, float lump)
+        {
+            int c0 = v.Count;
+            v.Add(new Vector3(center.x, center.y, 0)); c.Add(new Color(0.6f, 0.6f, 0.6f));
+            float p1 = Rand() * 6.3f, p2 = Rand() * 6.3f;
+            for (int i = 0; i < segs; i++)
+            {
+                float a = i * Mathf.PI * 2f / segs;
+                float rr = radius * (1f + lump * (0.5f * Mathf.Sin(a * 3f + p1) + 0.35f * Mathf.Sin(a * 5f + p2) + 0.3f * (Rand() - 0.5f)));
+                v.Add(new Vector3(center.x + Mathf.Cos(a) * rr, center.y + Mathf.Sin(a) * rr, 0)); c.Add(Color.white);
+                t.Add(c0); t.Add(c0 + 1 + i); t.Add(c0 + 1 + (i + 1) % segs);
+            }
+        }
+        Blob(Vector2.zero, 0.32f, 28, 0.35f);
+        int drops = 4 + rnd.Next(4);
+        for (int k = 0; k < drops; k++)
+        {
+            float a = Rand() * Mathf.PI * 2f, d = 0.38f + Rand() * 0.14f;
+            Blob(new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * d, 0.03f + Rand() * 0.05f, 10, 0.15f);
+        }
+        var m = new Mesh { name = "Splat " + seed };
+        m.SetVertices(v);
+        m.SetColors(c);
+        var n = new List<Vector3>();
+        for (int i = 0; i < v.Count; i++) n.Add(Vector3.forward);
+        m.SetNormals(n);
+        m.SetTriangles(t, 0);
+        m.RecalculateBounds();
+        return SaveMesh(m, "Splat " + seed);
+    }
+
+    // where the stains go on the ball: sides, back and underneath, never over the face or crown
+    static readonly Vector3[] WoundDirs =
+    {
+        new Vector3(0.85f, 0.35f, 0.25f), new Vector3(-0.8f, 0.2f, 0.35f), new Vector3(0.35f, 0.5f, -0.78f),
+        new Vector3(-0.45f, -0.35f, -0.8f), new Vector3(-0.95f, -0.3f, -0.05f), new Vector3(0.7f, -0.65f, 0.25f),
+    };
+
+    /// <summary>A blood-matted patch of fur with a drip running down from it, wrapped onto the ball
+    /// partway out through the fur so it shows between the strands.</summary>
+    static Mesh WoundMesh(int index)
+    {
+        var rnd = new System.Random(77 + index * 13);
+        float Rand() => (float)rnd.NextDouble();
+        Vector3 dir = WoundDirs[index % WoundDirs.Length].normalized;
+        Vector3 down = Vector3.ProjectOnPlane(Vector3.down, dir);
+        if (down.sqrMagnitude < 0.01f) down = Vector3.ProjectOnPlane(Vector3.forward, dir);
+        down.Normalize();
+        Vector3 side = Vector3.Cross(dir, down);
+        float shell = R * 1.12f;
+        Vector3 OnBall(float x, float y) => (dir * shell + side * x + down * y).normalized * shell;
+
+        var v = new List<Vector3>(); var n = new List<Vector3>(); var c = new List<Color>(); var t = new List<int>();
+        void Add(float x, float y, Color col) { var p = OnBall(x, y); v.Add(p); n.Add(p.normalized); c.Add(col); }
+        // the patch: rings around a centre so it hugs the curve
+        float size = 0.11f + Rand() * 0.05f, p1 = Rand() * 6.3f;
+        const int segs = 20, rings = 3;
+        Add(0, 0, new Color(0.6f, 0.6f, 0.6f));
+        for (int ring = 1; ring <= rings; ring++)
+            for (int i = 0; i < segs; i++)
+            {
+                float a = i * Mathf.PI * 2f / segs;
+                float rr = size * ring / rings * (1f + 0.3f * Mathf.Sin(a * 3f + p1) + 0.15f * (Rand() - 0.5f));
+                Add(Mathf.Cos(a) * rr, Mathf.Sin(a) * rr, Color.Lerp(new Color(0.6f, 0.6f, 0.6f), Color.white, ring / (float)rings));
+            }
+        for (int i = 0; i < segs; i++)
+        {
+            int j = (i + 1) % segs;
+            t.Add(0); t.Add(1 + i); t.Add(1 + j);
+            for (int ring = 1; ring < rings; ring++)
+            {
+                int a0 = 1 + (ring - 1) * segs, b0 = 1 + ring * segs;
+                t.Add(a0 + i); t.Add(b0 + i); t.Add(b0 + j);
+                t.Add(a0 + i); t.Add(b0 + j); t.Add(a0 + j);
+            }
+        }
+        // the drip: a tapering strip running down from the patch, ending in a drop
+        float dx = (Rand() - 0.5f) * size, len = 0.12f + Rand() * 0.1f, w = 0.022f;
+        const int steps = 6;
+        int s0 = v.Count;
+        for (int k = 0; k <= steps; k++)
+        {
+            float f = k / (float)steps, y = size * 0.6f + f * len, hw = w * Mathf.Lerp(1f, 0.55f, f);
+            Add(dx - hw, y, Color.white); Add(dx + hw, y, Color.white);
+            if (k > 0)
+            {
+                int q = s0 + (k - 1) * 2;
+                t.Add(q); t.Add(q + 2); t.Add(q + 3);
+                t.Add(q); t.Add(q + 3); t.Add(q + 1);
+            }
+        }
+        int d0 = v.Count;
+        float dy = size * 0.6f + len + 0.015f;
+        Add(dx, dy, Color.white);
+        for (int i = 0; i < 8; i++)
+        {
+            float a = i * Mathf.PI / 4f;
+            Add(dx + Mathf.Cos(a) * 0.022f, dy + Mathf.Sin(a) * 0.026f, Color.white);
+            t.Add(d0); t.Add(d0 + 1 + i); t.Add(d0 + 1 + (i + 1) % 8);
+        }
+        var m = new Mesh { name = "Wound " + index };
+        m.SetVertices(v);
+        m.SetNormals(n);
+        m.SetColors(c);
+        m.SetTriangles(t, 0);
+        m.RecalculateBounds();
+        return SaveMesh(m, "Wound " + index);
     }
 
     // ------------------------------------------------------------------ the Fluffy House

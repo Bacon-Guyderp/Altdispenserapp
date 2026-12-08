@@ -15,6 +15,9 @@ public class FluffBoard : UdonSharpBehaviour
     public FluffyTarget[] fluffies;
     public TextMeshPro board;
     public GameObject[] resettable;     // weapons, guns and balls (each with VRCObjectSync)
+    public TextMeshPro[] bloodLabels;   // on the Blood buttons
+
+    private bool _blood = true;
 
     private float _timer;
 
@@ -52,6 +55,16 @@ public class FluffBoard : UdonSharpBehaviour
             "Hits " + hits + "    Knock-outs " + kos + "\n" +
             "Biggest hit  " + bestLine + "\n" +
             "<color=#ffd84a>You: " + myHits + " hits, " + Mathf.RoundToInt(myDamage) + " damage, best " + Mathf.RoundToInt(myBest) + "</color>";
+    }
+
+    /// <summary>Blood on/off, for you only (everyone picks their own).</summary>
+    public void ToggleBlood()
+    {
+        _blood = !_blood;
+        if (fluffies != null)
+            foreach (FluffyTarget f in fluffies) if (f != null) f.SetBlood(_blood);
+        if (bloodLabels != null)
+            foreach (TextMeshPro t in bloodLabels) if (t != null) t.text = _blood ? "Blood: ON" : "Blood: OFF";
     }
 
     public void ResetAll()

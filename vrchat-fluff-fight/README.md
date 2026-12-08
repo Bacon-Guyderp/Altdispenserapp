@@ -19,6 +19,11 @@ goes off to play. Each has its own name tag, health bar and knock-outs.
 * 250 health (bar over its head). At 0 it's **K.O.** (X eyes, spinning stars) and revives after 6 seconds.
 * Every hit squashes it, sprays fluff, pops up a word (POW! BANG! KABOOM! SPLAT! BZZZRT! SHRED! YEET!)
   with the damage, plays a sound and a little "ow", and now and then it complains in a speech bubble.
+* **Cartoon blood:** every damaging hit sprays red droplets and leaves a puddle underneath it, and big hits
+  splash the wall or floor behind it too. Bloody patches with drips show up on its fur as its health
+  drops (up to six), and a knocked-out Fluffy drips. Healing (a revive or Reset) cleans the fur.
+  Puddles fade after 45 seconds. Each player can switch it off for themselves with a **Blood: ON/OFF**
+  button (one in the ring, one inside the house door).
 
 ## The playground
 
@@ -48,7 +53,8 @@ edge of the world it respawns on its bed.
 3. Unity asks **"Set up Fluff Fight now?"**. Click **Set it up**, or run **Fluff Fight > One-Click Setup**
    later. It creates and saves the scene `Assets/FluffFight/Fluff Fight.unity` with everything built in.
 4. If the VRChat SDK panel asks to **Setup Layers for VRChat** / **Set Collision Matrix**, click both.
-5. **VRChat SDK > Show Control Panel > Builder > Build & Test**. To publish for Quest, switch the
+5. When you upload, tick the **Blood/Gore** content warning (the cartoon blood counts).
+6. **VRChat SDK > Show Control Panel > Builder > Build & Test**. To publish for Quest, switch the
    platform to Android and upload again.
 
 **Fluff Fight > Build World** rebuilds everything into the open scene, replacing the old `FluffFight` object.
@@ -70,7 +76,7 @@ edge of the world it respawns on its bed.
 | Builder: ring, gear, board (all meshes generated in code: 7,000 fur strands, eyelids, crown) | `Assets/FluffFight/Editor/FluffFightBuilder.cs` |
 | Builder: each Fluffy and the Fluffy House | `Assets/FluffFight/Editor/FluffFightHouse.cs` |
 | Builder: every playground station | `Assets/FluffFight/Editor/FluffFightPlayground.cs` |
-| Shaders: toon, fur, particles, glass, unlit. No realtime shadows | `Assets/FluffFight/Shaders/` |
+| Shaders: toon, fur, particles, glass, unlit, blood. No realtime shadows | `Assets/FluffFight/Shaders/` |
 | Sound effects, synthesized from scratch (no samples) | `tools/make_sounds.py` |
 | Package builder | `tools/make_unitypackage.py` |
 
