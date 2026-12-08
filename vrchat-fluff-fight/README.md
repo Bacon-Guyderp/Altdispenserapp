@@ -19,6 +19,10 @@ goes off to play. Each has its own name tag, health bar and knock-outs.
 * 250 health (bar over its head). At 0 it's **K.O.** (X eyes, spinning stars) and revives after 6 seconds.
 * Every hit squashes it, sprays fluff, pops up a word (POW! BANG! KABOOM! SPLAT! BZZZRT! SHRED! YEET!)
   with the damage, plays a sound and a little "ow", and now and then it complains in a speech bubble.
+* **It screams:** big hits, spikes, rockets and splats get a full scream; gunshots get a yelp; the blender
+  and shredder get non-stop panicked shrieking; and anything flying or falling fast (thrown, launched,
+  dropped off the skyscraper) gets a long wail that stops when it lands. Each Fluffy has its own voice
+  pitch (Muffin is the squeakiest, Fuzzy the deepest). A knocked-out Fluffy goes quiet.
 * **Cartoon blood:** every damaging hit sprays red droplets and leaves a puddle underneath it, and big hits
   splash the wall or floor behind it too. Bloody patches with drips show up on its fur as its health
   drops (up to six), and a knocked-out Fluffy drips. Healing (a revive or Reset) cleans the fur.

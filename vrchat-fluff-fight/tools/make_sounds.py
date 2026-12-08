@@ -105,6 +105,41 @@ def voice(f0, f1, vowel, sec, wobble=0.0):
     return v * e * 3
 
 
+VOWELS = {"ow": (700, 1100), "oo": (380, 900), "ah": (850, 1350), "eh": (600, 1800), "ee": (330, 2300)}
+
+
+def scream(sec, pitch, vowels, vib=7.0, vib_depth=0.04, rough=0.0, breath=0.12, stutter=0.0, shape=None):
+    """A cartoon scream: a buzzy voice with trembling vibrato and jitter, the vowel morphing from one
+    to the next (crossfaded formant filters), a breathy edge, and soft-clipped so it sounds strained.
+
+    pitch: (t_normalised -> Hz) function. vowels: list of vowel names spread over the length.
+    stutter: depth of a 6-9 Hz amplitude chop (panicked "AH-AH-AH"). shape: (t_norm -> 0..1) loudness."""
+    t = t_axis(sec)
+    u = t / t[-1]
+    jitter = lowpass(rng.standard_normal(len(t)), 30) * 0.6
+    f = pitch(u) * (1 + vib_depth * np.sin(2 * np.pi * vib * t + 2 * np.sin(2 * np.pi * 1.3 * t)) + 0.02 * jitter)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    buzz = ((ph / (2 * np.pi)) % 1.0) * 2 - 1
+    buzz += rough * np.sign(np.sin(ph * 0.5))             # a subharmonic rasp
+    noise = rng.standard_normal(len(t)) * breath
+    src = buzz + noise
+    n = len(vowels)
+    out = np.zeros(len(t))
+    for i, vw in enumerate(vowels):
+        fa, fb = VOWELS[vw]
+        filt = bandpass(src, fa * 1.5, 3.5) + 0.7 * bandpass(src, fb * 1.4, 4.5) + 0.12 * bandpass(src, 3000, 3)
+        centre = i / max(n - 1, 1)
+        w = np.clip(1 - np.abs(u - centre) * (n - 1), 0, 1) if n > 1 else np.ones(len(t))
+        out += filt * w
+    loud = shape(u) if shape is not None else np.ones(len(t))
+    if stutter > 0:
+        rate = 6.5 + 2.5 * u
+        chop = 0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(rate) / SR)
+        loud = loud * (1 - stutter + stutter * chop ** 0.6)
+    e = np.clip(t / 0.03, 0, 1) * np.clip((t[-1] - t) / 0.15, 0, 1)
+    return lowpass(np.tanh(out * loud * e * 2), 5500)
+
+
 def ko():
     t = t_axis(1.6)
     whistle = np.sin(sweep(t, 1500, 180, 1.4)) * np.clip((1.6 - t) / 0.3, 0, 1) * 0.5
@@ -276,6 +311,17 @@ def main():
     save("Splat", splat(), 0.9)
     save("Whoosh", whoosh(), 0.7)
     save("Shred", shred(), 0.85)
+    # screams (each Fluffy plays them at its own pitch)
+    save("Scream1", scream(1.3, lambda u: 720 + 330 * np.sin(np.minimum(u * 2.2, 1) * np.pi / 2) - 120 * u ** 3,
+                           ["ah", "ah", "ow"], vib=7, vib_depth=0.05, rough=0.15), 0.8)
+    save("Scream2", scream(1.15, lambda u: 820 + 750 * u ** 0.6, ["ah", "eh", "ee", "ee"],
+                           vib=9, vib_depth=0.035, breath=0.18), 0.8)
+    save("ScreamFall", scream(2.6, lambda u: 1150 - 620 * u ** 1.3, ["ah", "ah", "ow", "oo"],
+                              vib=6, vib_depth=0.05, rough=0.1, shape=lambda u: 1 - 0.55 * u), 0.85)
+    save("ScreamPanic", scream(1.7, lambda u: 950 + 180 * np.sin(2 * np.pi * 1.8 * u) + 120 * u,
+                               ["ee", "ah", "ee", "ah", "ee"], vib=11, vib_depth=0.06, rough=0.25, stutter=0.7), 0.8)
+    save("Yelp", scream(0.55, lambda u: 700 + 650 * np.sin(np.minimum(u * 3, 1) * np.pi / 2) - 300 * u,
+                        ["ah", "ee"], vib=8, vib_depth=0.03, shape=lambda u: np.exp(-u * 1.5)), 0.75)
 
 
 if __name__ == "__main__":

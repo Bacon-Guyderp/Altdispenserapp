@@ -49,6 +49,15 @@ public class FluffyTarget : UdonSharpBehaviour
     public AudioClip[] punchClips;
     public AudioClip bonkClip, squeakClip, thwackClip, koClip, reviveClip, boingClip, splatClip, stabClip, shredClip;
     public AudioClip[] owClips;
+
+    [Header("Screams")]
+    public AudioSource voice;           // its own source, so screams aren't cut off by hit sounds
+    public float voicePitch = 1f;       // every Fluffy sounds a bit different
+    public AudioClip[] screamClips;     // big hits
+    public AudioClip fallScream;        // long wail while flying or falling fast
+    public AudioClip panicScream;       // in the blender or the shredder
+    public AudioClip yelpClip;          // gunshots, spikes
+    public float screamSpeed = 12f;     // m/s of flight that sets off the wail
     public Transform hud;               // health bar + speech bubble, follows the ball and faces you
     public Transform healthFill;
     public Renderer healthFillRenderer;
@@ -99,6 +108,9 @@ public class FluffyTarget : UdonSharpBehaviour
     private bool _ko, _ouchShown;
     private float _lidAngle = -25f;
     private Material _fillMat;
+    private int _voicePri;              // priority of the scream playing now (higher wins)
+    private Vector3 _lastPos, _estVel;  // velocity seen on every client, from how it moves
+    private float _fallCool;
     private float[] _splatLife;
     private Vector3[] _splatSize;
     private int _nextSplat, _woundsShown = -1;
@@ -115,6 +127,7 @@ public class FluffyTarget : UdonSharpBehaviour
         _facePos = transform.position + Vector3.back * 3f;
         _handArmed[0] = true;
         _handArmed[1] = true;
+        _lastPos = transform.position;
         int n = splats != null ? splats.Length : 0;
         _splatLife = new float[n];
         _splatSize = new Vector3[n];
@@ -388,6 +401,8 @@ public class FluffyTarget : UdonSharpBehaviour
         }
         if (blood && damage > 0f) Bleed(point, dir, damage, kind);
 
+        HitScream(kind, power, damage, seq);   // first, so a scream replaces the little "ow"
+
         if (sfx != null)
         {
             AudioClip c = null;
@@ -400,7 +415,7 @@ public class FluffyTarget : UdonSharpBehaviour
             else if (kind == KindRocket || kind == KindLaunch) c = null;   // the gun or cannon makes the noise
             else if (punchClips != null && punchClips.Length > 0) c = punchClips[seq % punchClips.Length];
             if (c != null) sfx.PlayOneShot(c, Mathf.Clamp(0.45f + power / 14f, 0.45f, 1f));
-            if (!_ko && owClips != null && owClips.Length > 0 && (seq % 2 == 0 || power > 9f))
+            if (!_ko && (voice == null || !voice.isPlaying) && owClips != null && owClips.Length > 0 && (seq % 2 == 0 || power > 9f))
                 sfx.PlayOneShot(owClips[seq % owClips.Length], 0.7f);
             if (kind == KindBall && boingClip != null && seq % 3 == 0) sfx.PlayOneShot(boingClip, 0.5f);
         }
@@ -418,6 +433,61 @@ public class FluffyTarget : UdonSharpBehaviour
             Say(lines[(seq * 7) % lines.Length]);
         if (!_ko && kind == KindBlend && seq % 6 == 0) Say("GET ME OUT OF HEEEERE!");
         if (!_ko && kind == KindShred && seq % 5 == 0) Say(seq % 10 == 0 ? "AAAAAAAAGH!" : "MY FLUFF! MY BEAUTIFUL FLUFF!");
+    }
+
+    // ---------------------------------------------------------------- screams
+
+    private const int PriFall = 1, PriHit = 2, PriPanic = 3;
+
+    private void HitScream(int kind, float power, float damage, int seq)
+    {
+        if (_ko) return;                                       // out cold: no screaming
+        if (kind == KindBlend || kind == KindShred)
+        {
+            if (voice == null || !voice.isPlaying || _voicePri < PriPanic) Scream(panicScream, PriPanic, 1f);
+            return;
+        }
+        bool big = damage >= 15f || kind == KindSpike || kind == KindSplat || kind == KindRocket || kind == KindLaunch;
+        if (big && screamClips != null && screamClips.Length > 0)
+            Scream(screamClips[seq % screamClips.Length], PriHit, Mathf.Clamp(0.7f + damage / 60f, 0.7f, 1f));
+        else if ((kind == KindGun || damage >= 9f) && (seq % 2 == 0 || kind == KindGun))
+            Scream(yelpClip, PriHit, 0.8f);
+    }
+
+    /// <summary>Play a scream on its voice unless a more important one is already going.</summary>
+    private void Scream(AudioClip clip, int priority, float volume)
+    {
+        if (voice == null || clip == null) return;
+        if (voice.isPlaying && priority < _voicePri) return;
+        _voicePri = priority;
+        voice.Stop();
+        voice.clip = clip;
+        voice.volume = volume;
+        voice.pitch = voicePitch * Random.Range(0.95f, 1.06f);
+        voice.Play();
+    }
+
+    private void UpdateScreams(float dt)
+    {
+        // how fast it's really moving (works on every client, whoever owns it)
+        Vector3 p = transform.position;
+        if (dt > 0f)
+        {
+            Vector3 v = (p - _lastPos) / dt;
+            _estVel = v.sqrMagnitude > 45f * 45f ? Vector3.zero : Vector3.Lerp(_estVel, v, 0.3f);   // ignore teleports
+        }
+        _lastPos = p;
+        if (voice != null && !voice.isPlaying) _voicePri = 0;
+        _fallCool -= dt;
+        if (_ko || voice == null) return;
+        bool flying = _estVel.magnitude > screamSpeed && !IsHeld();
+        if (flying && _fallCool <= 0f && !voice.isPlaying)
+        {
+            Scream(fallScream, PriFall, 1f);
+            _fallCool = 0.5f;
+            if (bubble != null && _bubbleT <= 0f) Say(_estVel.y < -screamSpeed ? "AAAAAAAAAAAAAAA!" : "WAAAAAAAAH!");
+        }
+        else if (!flying && _voicePri == PriFall && _estVel.magnitude < 3f) voice.Stop();   // landed (and lived)
     }
 
     // ---------------------------------------------------------------- blood
@@ -542,7 +612,11 @@ public class FluffyTarget : UdonSharpBehaviour
             if (on && koClip != null) sfx.PlayOneShot(koClip, 1f);
             if (!on && reviveClip != null) sfx.PlayOneShot(reviveClip, 0.8f);
         }
-        if (on) Say("x_x  K.O.!");
+        if (on)
+        {
+            Say("x_x  K.O.!");
+            if (voice != null && _voicePri == PriFall) voice.Stop();
+        }
         else
         {
             Say("I'M BACK!");
@@ -587,6 +661,7 @@ public class FluffyTarget : UdonSharpBehaviour
 
         if (_ko && starSpin != null) starSpin.Rotate(0f, 200f * dt, 0f, Space.Self);
         UpdateBlood(dt);
+        UpdateScreams(dt);
 
         Vector3 head = Utilities.IsValid(me) ? me.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position : transform.position + Vector3.back * 3f;
 

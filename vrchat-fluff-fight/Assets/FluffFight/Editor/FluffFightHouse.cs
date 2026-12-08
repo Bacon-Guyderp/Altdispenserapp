@@ -20,6 +20,9 @@ public static partial class FluffFightBuilder
         public Mesh[] splatMeshes, woundMeshes;
     }
 
+    // each one's voice: Fluffy, Puffy (squeakier), Fuzzy (deeper), Muffin (squeakiest), Nugget, Biscuit
+    static readonly float[] VoicePitch = { 1f, 1.15f, 0.86f, 1.27f, 0.95f, 1.07f };
+
     static FluffyTarget BuildFluffy(int index, string name, Transform parent, Transform bed, Transform ringFloat, FluffMats m, out FluffManager mgr)
     {
         var holder = new GameObject(name).transform;
@@ -51,6 +54,12 @@ public static partial class FluffFightBuilder
         pickup.UseText = "";
         pickup.proximity = 1.5f;
         pickup.ThrowVelocityBoostScale = 1.6f;
+        var voice = fluffy.AddComponent<AudioSource>();          // screams, separate from the hit sounds
+        voice.playOnAwake = false;
+        voice.spatialBlend = 1f;
+        voice.rolloffMode = AudioRolloffMode.Logarithmic;
+        voice.minDistance = 3f;
+        voice.maxDistance = 120f;                                  // you can hear it fall off the skyscraper
         var objSync = fluffy.AddComponent<VRCObjectSync>();
         objSync.AllowCollisionOwnershipTransfer = false;
 
@@ -160,6 +169,12 @@ public static partial class FluffFightBuilder
         target.popText = pop;
         target.lines = Lines;
         target.radius = R;
+        target.voice = voice;
+        target.voicePitch = VoicePitch[index % VoicePitch.Length];
+        target.screamClips = new[] { Clip("Scream1"), Clip("Scream2") };
+        target.fallScream = Clip("ScreamFall");
+        target.panicScream = Clip("ScreamPanic");
+        target.yelpClip = Clip("Yelp");
         target.bloodFx = bloodFx;
         target.splats = splats;
         target.wounds = wounds;
