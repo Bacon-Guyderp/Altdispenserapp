@@ -1,0 +1,383 @@
+using TMPro;
+using UdonSharp;
+using UnityEngine;
+using VRC.SDKBase;
+
+/// <summary>
+/// The fluffy punching ball. It floats at punching height on a spring, turns to face the
+/// nearest player and wobbles when hit.
+///
+/// Hits are found on the hitter's own client: VR hands (by tracking data), held weapons
+/// (FluffWeapon) and thrown dodgeballs (collisions). The hitter takes ownership of the ball,
+/// pushes it, and tells FluffManager, which syncs the damage and plays the effects for everyone.
+/// Position and rotation are shared with VRCObjectSync on this object.
+/// </summary>
+[UdonBehaviourSyncMode(BehaviourSyncMode.None)]
+public class FluffyTarget : UdonSharpBehaviour
+{
+    public const int KindPunch = 0, KindBat = 1, KindBonk = 2, KindSqueak = 3, KindBall = 4, KindGlove = 5, KindClick = 6;
+
+    [Header("Links")]
+    public FluffManager manager;
+    public Transform home;
+    public Transform visual;            // squashed and stretched on hits
+    public Rigidbody body;
+
+    [Header("Face")]
+    public Transform lidL, lidR;        // pivot at the eye centre; x rotation opens and closes
+    public GameObject eyesOpen, eyesKO, mouthSmile, mouthOuch, stars;
+    public Transform starSpin;
+
+    [Header("Effects")]
+    public ParticleSystem fluffFx;
+    public AudioSource sfx;
+    public AudioClip[] punchClips;
+    public AudioClip bonkClip, squeakClip, thwackClip, koClip, reviveClip, boingClip;
+    public AudioClip[] owClips;
+    public Transform hud;               // health bar + speech bubble, follows the ball and faces you
+    public Transform healthFill;
+    public Renderer healthFillRenderer;
+    public TextMeshPro bubble;
+    public TextMeshPro popText;
+    public string[] lines;
+
+    [Header("Tuning")]
+    public float radius = 0.45f;
+    public float spring = 7f;
+    public float damping = 2.2f;
+    public float pushScale = 0.8f;      // knockback per m/s of hit speed
+    public float handSpeed = 1.6f;      // m/s a VR fist must move to count as a punch
+
+    // VR hand tracking (index 0 = left, 1 = right)
+    private Vector3[] _handPrev = new Vector3[2];
+    private Vector3[] _handVel = new Vector3[2];
+    private bool[] _handArmed = new bool[2];
+    private float[] _handCool = new float[2];
+    private bool _handsReady;
+
+    // physics owned locally
+    private bool _pending;
+    private Vector3 _pendingImpulse, _pendingPoint;
+    private VRCPlayerApi[] _players = new VRCPlayerApi[100];
+    private Vector3 _facePos;
+    private float _faceTimer;
+    private float _ballCool;
+
+    // visuals
+    private float _squashAmp, _squashT = 10f;
+    private float _ouchT, _popT, _bubbleT, _blinkT = 3f;
+    private bool _ko, _ouchShown;
+    private float _lidAngle = -25f;
+    private Material _fillMat;
+
+    void Start()
+    {
+        if (body == null) body = GetComponent<Rigidbody>();
+        if (healthFillRenderer != null) _fillMat = healthFillRenderer.material;
+        if (popText != null) popText.gameObject.SetActive(false);
+        if (bubble != null) bubble.transform.parent.gameObject.SetActive(false);
+        _facePos = transform.position + Vector3.back * 3f;
+        _handArmed[0] = true;
+        _handArmed[1] = true;
+        SetKO(false, true);
+    }
+
+    // ---------------------------------------------------------------- finding hits (local player only)
+
+    void Update()
+    {
+        VRCPlayerApi me = Networking.LocalPlayer;
+        float dt = Time.deltaTime;
+        if (Utilities.IsValid(me) && me.IsUserInVR() && dt > 0f)
+        {
+            CheckHand(me, 0, dt);
+            CheckHand(me, 1, dt);
+            _handsReady = true;
+        }
+        _ballCool -= dt;
+        UpdateVisuals(me, dt);
+    }
+
+    private void CheckHand(VRCPlayerApi me, int h, float dt)
+    {
+        Vector3 p = me.GetTrackingData(h == 0 ? VRCPlayerApi.TrackingDataType.LeftHand : VRCPlayerApi.TrackingDataType.RightHand).position;
+        Vector3 raw = (p - _handPrev[h]) / dt;
+        _handPrev[h] = p;
+        if (!_handsReady || raw.sqrMagnitude > 25f * 25f) { _handVel[h] = Vector3.zero; return; }  // first frame or a teleport
+        _handVel[h] = Vector3.Lerp(_handVel[h], raw, 0.6f);
+        _handCool[h] -= dt;
+
+        // A hand holding a weapon hits with the weapon instead.
+        if (me.GetPickupInHand(h == 0 ? VRC_Pickup.PickupHand.Left : VRC_Pickup.PickupHand.Right) != null) return;
+
+        Vector3 toC = transform.position - p;
+        float d = toC.magnitude;
+        float reach = radius + 0.1f;
+        if (d > reach + 0.12f) _handArmed[h] = true;
+        if (d > reach || !_handArmed[h] || _handCool[h] > 0f) return;
+        Vector3 v = _handVel[h];
+        float speed = v.magnitude;
+        if (speed < handSpeed || Vector3.Dot(v, toC) <= 0f) return;
+
+        _handArmed[h] = false;
+        _handCool[h] = 0.25f;
+        LocalHit(p, v, 1f, KindPunch);
+        me.PlayHapticEventInHand(h == 0 ? VRC_Pickup.PickupHand.Left : VRC_Pickup.PickupHand.Right,
+            0.12f, Mathf.Clamp01(speed / 7f), 220f);
+    }
+
+    /// <summary>Desktop (and lazy VR) punch: click the ball.</summary>
+    public override void Interact()
+    {
+        VRCPlayerApi me = Networking.LocalPlayer;
+        if (!Utilities.IsValid(me)) return;
+        Vector3 head = me.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position;
+        Vector3 dir = (transform.position - head).normalized;
+        LocalHit(transform.position - dir * radius, dir * Random.Range(5.5f, 8.5f) + Vector3.up * 0.6f, 1f, KindClick);
+    }
+
+    void OnCollisionEnter(Collision col)
+    {
+        if (col == null || _ballCool > 0f) return;
+        GameObject o = col.gameObject;
+        if (!Utilities.IsValid(o) || !o.name.StartsWith("Dodgeball")) return;
+        if (!Networking.IsOwner(o)) return;      // the thrower's client reports it
+        float speed = col.relativeVelocity.magnitude;
+        if (speed < 2.5f) return;
+        _ballCool = 0.12f;
+        Vector3 p = o.transform.position;
+        LocalHit(p, (transform.position - p).normalized * speed, 0.85f, KindBall);
+    }
+
+    /// <summary>Called by the local player's hands, weapons and balls.</summary>
+    public void LocalHit(Vector3 point, Vector3 velocity, float mult, int kind)
+    {
+        VRCPlayerApi me = Networking.LocalPlayer;
+        if (!Utilities.IsValid(me) || manager == null) return;
+        float speed = Mathf.Min(velocity.magnitude, 14f);
+        Vector3 dir = speed > 0.01f ? velocity / velocity.magnitude : (transform.position - point).normalized;
+        float power = speed * mult;
+        float damage = Mathf.Round(Mathf.Clamp(power * 2.2f, 1f, 60f));
+
+        if (!Networking.IsOwner(gameObject)) Networking.SetOwner(me, gameObject);
+        _pending = true;
+        _pendingImpulse += dir * power * pushScale;
+        _pendingPoint = point;
+        manager.RegisterHit(point, dir, power, damage, kind);
+    }
+
+    // ---------------------------------------------------------------- physics (owner only)
+
+    void FixedUpdate()
+    {
+        if (body == null || !Networking.IsOwner(gameObject)) return;
+        if (_pending && !body.isKinematic)
+        {
+            _pending = false;
+            body.AddForceAtPosition(_pendingImpulse * body.mass, _pendingPoint, ForceMode.Impulse);
+            _pendingImpulse = Vector3.zero;
+        }
+
+        bool ko = manager != null && manager.ko;
+        if (ko)
+        {
+            body.AddForce(Physics.gravity, ForceMode.Acceleration);   // flop onto the mat
+            return;
+        }
+
+        // Float back home with a lazy bob.
+        Vector3 target = home.position + Vector3.up * (Mathf.Sin(Time.time * 1.3f) * 0.05f);
+        body.AddForce((target - body.position) * spring - body.velocity * damping, ForceMode.Acceleration);
+
+        // Turn upright and towards the nearest player.
+        _faceTimer -= Time.fixedDeltaTime;
+        if (_faceTimer <= 0f) { _faceTimer = 0.5f; FindFacePos(); }
+        Vector3 look = _facePos - body.position;
+        look.y = 0f;
+        if (look.sqrMagnitude < 0.01f) look = Vector3.back;
+        Quaternion want = Quaternion.LookRotation(look.normalized, Vector3.up);
+        Quaternion delta = want * Quaternion.Inverse(body.rotation);
+        float angle = 0f;
+        Vector3 axis = Vector3.zero;
+        delta.ToAngleAxis(out angle, out axis);
+        if (angle > 180f) angle -= 360f;
+        float axisLen = axis.sqrMagnitude;   // NaN or infinite when there's nothing to turn
+        if (axisLen > 0.5f && axisLen < 2f && Mathf.Abs(angle) > 0.1f)
+            body.AddTorque(axis * (angle * Mathf.Deg2Rad * 9f), ForceMode.Acceleration);
+        body.AddTorque(-body.angularVelocity * 2.5f, ForceMode.Acceleration);
+    }
+
+    private void FindFacePos()
+    {
+        _players = VRCPlayerApi.GetPlayers(_players);
+        int n = VRCPlayerApi.GetPlayerCount();
+        float best = 1e9f;
+        for (int i = 0; i < n && i < _players.Length; i++)
+        {
+            VRCPlayerApi p = _players[i];
+            if (!Utilities.IsValid(p)) continue;
+            Vector3 hp = p.GetPosition();
+            float d = (hp - home.position).sqrMagnitude;
+            if (d < best) { best = d; _facePos = hp; }
+        }
+    }
+
+    /// <summary>Reset button: put the ball home (call as its owner).</summary>
+    public void SnapHome()
+    {
+        VRCPlayerApi me = Networking.LocalPlayer;
+        if (Utilities.IsValid(me) && !Networking.IsOwner(gameObject)) Networking.SetOwner(me, gameObject);
+        _pending = false;
+        _pendingImpulse = Vector3.zero;
+        if (body != null)
+        {
+            body.velocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+        }
+        transform.SetPositionAndRotation(home.position, home.rotation);
+    }
+
+    // ---------------------------------------------------------------- effects (everyone, from FluffManager)
+
+    public void PlayHit(Vector3 point, Vector3 dir, float power, float damage, int kind, int seq)
+    {
+        _squashAmp = Mathf.Clamp(power / 30f, 0.06f, 0.3f);
+        _squashT = 0f;
+        _ouchT = 0.55f;
+
+        if (fluffFx != null)
+        {
+            fluffFx.transform.position = point;
+            fluffFx.transform.rotation = Quaternion.LookRotation(-dir);
+            fluffFx.Emit((int)Mathf.Clamp(6 + power * 2f, 6, 40));
+        }
+
+        if (sfx != null)
+        {
+            AudioClip c = null;
+            if (kind == KindBonk) c = bonkClip;
+            else if (kind == KindSqueak) c = squeakClip;
+            else if (kind == KindBall) c = thwackClip;
+            else if (punchClips != null && punchClips.Length > 0) c = punchClips[seq % punchClips.Length];
+            if (c != null) sfx.PlayOneShot(c, Mathf.Clamp(0.45f + power / 14f, 0.45f, 1f));
+            if (!_ko && owClips != null && owClips.Length > 0 && (seq % 2 == 0 || power > 9f))
+                sfx.PlayOneShot(owClips[seq % owClips.Length], 0.7f);
+            if (kind == KindBall && boingClip != null && seq % 3 == 0) sfx.PlayOneShot(boingClip, 0.5f);
+        }
+
+        if (popText != null)
+        {
+            string word;
+            if (kind == KindBonk) word = "BONK!";
+            else if (kind == KindSqueak) word = "SQUEAK!";
+            else if (kind == KindBall) word = "THWACK!";
+            else if (power > 11f) word = "CRITICAL!";
+            else
+            {
+                int w = seq % 5;
+                word = w == 0 ? "POW!" : w == 1 ? "BAM!" : w == 2 ? "WHAM!" : w == 3 ? "SMACK!" : "OOF!";
+            }
+            popText.text = damage > 0f ? word + "\n<size=60%>-" + Mathf.RoundToInt(damage).ToString() + "</size>" : word;
+            popText.transform.position = point + Vector3.up * 0.25f;
+            popText.gameObject.SetActive(true);
+            _popT = 0.9f;
+        }
+
+        if (bubble != null && lines != null && lines.Length > 0 && !_ko && (seq % 3 == 1 || power > 10f))
+            Say(lines[(seq * 7) % lines.Length]);
+    }
+
+    public void SetKO(bool on, bool silent)
+    {
+        _ko = on;
+        if (eyesOpen != null) eyesOpen.SetActive(!on);
+        if (eyesKO != null) eyesKO.SetActive(on);
+        if (stars != null) stars.SetActive(on);
+        _ouchShown = !on;   // force the mouth to refresh
+        if (silent) return;
+        if (sfx != null)
+        {
+            if (on && koClip != null) sfx.PlayOneShot(koClip, 1f);
+            if (!on && reviveClip != null) sfx.PlayOneShot(reviveClip, 0.8f);
+        }
+        if (on) Say("x_x  K.O.!");
+        else
+        {
+            Say("I'M BACK!");
+            if (fluffFx != null) { fluffFx.transform.position = transform.position; fluffFx.Emit(40); }
+        }
+    }
+
+    private void Say(string text)
+    {
+        if (bubble == null) return;
+        bubble.text = text;
+        bubble.transform.parent.gameObject.SetActive(true);
+        _bubbleT = 1.8f;
+    }
+
+    private void UpdateVisuals(VRCPlayerApi me, float dt)
+    {
+        // squash and stretch
+        _squashT += dt;
+        float s = _squashAmp * Mathf.Sin(_squashT * 26f) * Mathf.Exp(-_squashT * 5f);
+        if (visual != null) visual.localScale = new Vector3(1f + s, 1f - s, 1f + s);
+
+        // mouth
+        _ouchT -= dt;
+        bool ouch = _ouchT > 0f || _ko;
+        if (ouch != _ouchShown)
+        {
+            _ouchShown = ouch;
+            if (mouthSmile != null) mouthSmile.SetActive(!ouch);
+            if (mouthOuch != null) mouthOuch.SetActive(ouch);
+        }
+
+        // eyelids: half-lidded smug look, squeeze shut when hit, blink now and then
+        _blinkT -= dt;
+        float want = -22f;
+        if (_ouchT > 0f) want = 55f;
+        else if (_blinkT < 0.12f) want = 80f;
+        if (_blinkT < 0f) _blinkT = Random.Range(2.5f, 5.5f);
+        _lidAngle = Mathf.Lerp(_lidAngle, want, Mathf.Clamp01(dt * 25f));
+        if (lidL != null) lidL.localRotation = Quaternion.Euler(_lidAngle, 0f, 0f);
+        if (lidR != null) lidR.localRotation = Quaternion.Euler(_lidAngle, 0f, 0f);
+
+        if (_ko && starSpin != null) starSpin.Rotate(0f, 200f * dt, 0f, Space.Self);
+
+        Vector3 head = Utilities.IsValid(me) ? me.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position : transform.position + Vector3.back * 3f;
+
+        // HUD above the ball, always facing you
+        if (hud != null)
+        {
+            hud.position = transform.position + Vector3.up * (radius + 0.55f);
+            Vector3 away = hud.position - head;
+            if (away.sqrMagnitude > 0.0001f) hud.rotation = Quaternion.LookRotation(away, Vector3.up);
+            if (healthFill != null && manager != null)
+            {
+                float f = Mathf.Clamp01(manager.health / Mathf.Max(1f, manager.maxHealth));
+                healthFill.localScale = new Vector3(Mathf.Max(0.0001f, f), 1f, 1f);
+                healthFill.localPosition = new Vector3(-0.5f + f * 0.5f, 0f, 0f);
+                if (_fillMat != null) _fillMat.color = Color.Lerp(new Color(0.9f, 0.15f, 0.1f), new Color(0.2f, 0.85f, 0.25f), f);
+            }
+        }
+
+        if (_bubbleT > 0f)
+        {
+            _bubbleT -= dt;
+            if (_bubbleT <= 0f && bubble != null) bubble.transform.parent.gameObject.SetActive(false);
+        }
+
+        if (_popT > 0f && popText != null)
+        {
+            _popT -= dt;
+            Transform pt = popText.transform;
+            pt.position += Vector3.up * dt * 0.6f;
+            Vector3 away = pt.position - head;
+            if (away.sqrMagnitude > 0.0001f) pt.rotation = Quaternion.LookRotation(away, Vector3.up);
+            float k = 1f + Mathf.Max(0f, _popT - 0.7f) * 2.5f;   // a little pop when it appears
+            pt.localScale = new Vector3(k, k, k);
+            if (_popT <= 0f) popText.gameObject.SetActive(false);
+        }
+    }
+}
