@@ -988,12 +988,17 @@ public static partial class FluffFightBuilder
     /// some of them, like the proxy serialization policy, as dictionary keys).</summary>
     static object CallUdonSharp(string name, UdonSharpBehaviour b)
     {
-        var m = EditorUtil?.GetMethods(BindingFlags.Public | BindingFlags.Static)
+        // RunBehaviourSetup is internal in UdonSharp 1.x, so look at non-public methods too
+        var m = EditorUtil?.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
             .Where(x => x.Name == name)
             .Where(x => { var ps = x.GetParameters(); return ps.Length >= 1 && ps[0].ParameterType.IsAssignableFrom(b.GetType()); })
             .OrderBy(x => x.GetParameters().Length)
             .FirstOrDefault();
-        if (m == null) throw new Exception("UdonSharp has no " + name + " (is UdonSharp installed and up to date?)");
+        if (m == null)
+        {
+            if (EditorUtil == null) throw new Exception("UdonSharp's editor tools weren't found. Is this a VRChat world project (Creator Companion) with the Worlds SDK?");
+            throw new Exception("UdonSharp has no " + name + ". Please tell the Fluff Fight author which VRChat Worlds SDK version you have.");
+        }
         var ps2 = m.GetParameters();
         var args = new object[ps2.Length];
         args[0] = b;
