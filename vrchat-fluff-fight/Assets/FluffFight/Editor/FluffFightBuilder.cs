@@ -62,6 +62,7 @@ public static partial class FluffFightBuilder
     }
 
     static readonly List<string> _failed = new List<string>();
+    internal static IReadOnlyList<string> Failed => _failed;
 
     /// <summary>Build one part; if it throws, log it, remember it and carry on with the rest.</summary>
     static void Try(string part, Action build)
@@ -201,7 +202,18 @@ public static partial class FluffFightBuilder
         var fluffies = new FluffyTarget[Names.Length];
         var managers = new FluffManager[Names.Length];
         for (int i = 0; i < Names.Length; i++)
-            fluffies[i] = BuildFluffy(i, Names[i], fluffyRoot, beds[i], ringFloat, fm, out managers[i]);
+        {
+            int k = i;
+            Try(Names[k], () => fluffies[k] = BuildFluffy(k, Names[k], fluffyRoot, beds[k], ringFloat, fm, out managers[k]));
+        }
+        if (fluffies.Any(f => f == null))
+        {
+            var ok = Enumerable.Range(0, fluffies.Length).Where(k => fluffies[k] != null && managers[k] != null).ToArray();
+            fluffies = ok.Select(k => fluffies[k]).ToArray();
+            managers = ok.Select(k => managers[k]).ToArray();
+            if (fluffies.Length == 0)
+                throw new Exception("No Fluffy could be built: " + string.Join(" / ", _failed));
+        }
 
         // ---- score board (above the back of the ring)
         var boardHolder = new GameObject("Score Board").transform;
@@ -305,7 +317,7 @@ public static partial class FluffFightBuilder
         SetupDescriptor(root.transform, spawn);
 
         AssetDatabase.SaveAssets();
-        Selection.activeGameObject = fluffies[0].gameObject;
+        if (fluffies.Length > 0) Selection.activeGameObject = fluffies[0].gameObject;
         return true;
     }
 
@@ -959,7 +971,7 @@ public static partial class FluffFightBuilder
         {
             AssetDatabase.SaveAssets();
             var m = typeof(UdonSharpProgramAsset).GetMethod("CompileAllCsPrograms", BindingFlags.Public | BindingFlags.Static);
-            if (m != null) m.Invoke(null, m.GetParameters().Select(p => p.ParameterType == typeof(bool) ? (object)true : p.DefaultValue).ToArray());
+            if (m != null) m.Invoke(null, m.GetParameters().Select(p => p.ParameterType == typeof(bool) ? (object)true : DefaultArg(p)).ToArray());
         }
         return true;
     }
@@ -969,17 +981,42 @@ public static partial class FluffFightBuilder
     static Type FindAnyType(string full) => AppDomain.CurrentDomain.GetAssemblies()
         .Select(a => a.GetType(full)).FirstOrDefault(t => t != null);
 
-    static void Setup(UdonSharpBehaviour b)
+    static void Setup(UdonSharpBehaviour b) => CallUdonSharp("RunBehaviourSetup", b);
+
+    /// <summary>Call a static UdonSharpEditorUtility method that takes the behaviour first. Picks the overload
+    /// with the fewest parameters and fills any extra ones with real defaults (never null: UdonSharp uses
+    /// some of them, like the proxy serialization policy, as dictionary keys).</summary>
+    static object CallUdonSharp(string name, UdonSharpBehaviour b)
     {
-        var m = EditorUtil?.GetMethods(BindingFlags.Public | BindingFlags.Static).FirstOrDefault(x => x.Name == "RunBehaviourSetup");
-        if (m == null) return;
-        var ps = m.GetParameters();
-        var args = new object[ps.Length];
+        var m = EditorUtil?.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .Where(x => x.Name == name)
+            .Where(x => { var ps = x.GetParameters(); return ps.Length >= 1 && ps[0].ParameterType.IsAssignableFrom(b.GetType()); })
+            .OrderBy(x => x.GetParameters().Length)
+            .FirstOrDefault();
+        if (m == null) throw new Exception("UdonSharp has no " + name + " (is UdonSharp installed and up to date?)");
+        var ps2 = m.GetParameters();
+        var args = new object[ps2.Length];
         args[0] = b;
-        for (int i = 1; i < ps.Length; i++) args[i] = ps[i].HasDefaultValue ? ps[i].DefaultValue : null;
-        m.Invoke(null, args);
+        for (int i = 1; i < ps2.Length; i++) args[i] = DefaultArg(ps2[i]);
+        return m.Invoke(null, args);
     }
 
+    static object DefaultArg(ParameterInfo p)
+    {
+        if (p.HasDefaultValue && p.DefaultValue != null) return p.DefaultValue;
+        var t = p.ParameterType;
+        if (t == typeof(bool)) return false;
+        if (t.IsEnum) return Enum.GetValues(t).GetValue(0);
+        if (t.IsValueType) return Activator.CreateInstance(t);
+        foreach (var n in new[] { "Default", "All" })   // e.g. ProxySerializationPolicy.Default
+        {
+            var f = t.GetField(n, BindingFlags.Public | BindingFlags.Static);
+            if (f != null && t.IsAssignableFrom(f.FieldType)) return f.GetValue(null);
+            var pr = t.GetProperty(n, BindingFlags.Public | BindingFlags.Static);
+            if (pr != null && t.IsAssignableFrom(pr.PropertyType)) return pr.GetValue(null);
+        }
+        return p.HasDefaultValue ? p.DefaultValue : null;
+    }
     static VRC.Udon.UdonBehaviour Backing(UdonSharpBehaviour b)
     {
         var m = EditorUtil?.GetMethod("GetBackingUdonBehaviour", BindingFlags.Public | BindingFlags.Static);
@@ -988,16 +1025,7 @@ public static partial class FluffFightBuilder
 
     static void Sync(UdonSharpBehaviour b)
     {
-        var m = EditorUtil?.GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .FirstOrDefault(x => x.Name == "CopyProxyToUdon" && x.GetParameters().Length >= 1);
-        if (m != null)
-        {
-            var ps = m.GetParameters();
-            var args = new object[ps.Length];
-            args[0] = b;
-            for (int i = 1; i < ps.Length; i++) args[i] = ps[i].HasDefaultValue ? ps[i].DefaultValue : null;
-            m.Invoke(null, args);
-        }
+        CallUdonSharp("CopyProxyToUdon", b);
         EditorUtility.SetDirty(b);
         var u = Backing(b);
         if (u != null) EditorUtility.SetDirty(u);

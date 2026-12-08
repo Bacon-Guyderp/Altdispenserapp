@@ -114,6 +114,14 @@ public static class FluffFightSetup
                 Stop("UdonSharp is still compiling. Wait for it to finish, then run Fluff Fight > One-Click Setup again.");
             return;
         }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+            EditorUtility.ClearProgressBar();
+            Stop("The build stopped with an error:\n\n" + e.Message +
+                 "\n\nThe full details are in the Console. If it shows red [UdonSharp] errors, those come first.");
+            return;
+        }
         finally { EditorUtility.ClearProgressBar(); }
         if (!ok) return;  // the builder already explained what's missing
 
@@ -129,9 +137,10 @@ public static class FluffFightSetup
         EditorUtility.DisplayDialog("Fluff Fight is ready",
             $"Built the scene '{Path.GetFileNameWithoutExtension(ScenePath)}'.\n\n" +
             "If the SDK panel asks you to 'Setup Layers for VRChat' and 'Set Collision Matrix', click both: " +
-            "the ring's invisible walls rely on VRChat's Walkthrough layer.\n\n" +
+            "pickups and players rely on VRChat's layers.\n\n" +
             "Next: open VRChat SDK > Show Control Panel > Builder, then Build & Test (PC). " +
-            "To publish for Quest, switch the platform to Android and upload again.",
+            "To publish for Quest, switch the platform to Android and upload again." +
+            (FluffFightBuilder.Failed.Count > 0 ? "\n\nThese parts failed (details in the Console):\n" + string.Join("\n", FluffFightBuilder.Failed) : ""),
             "OK");
     }
 
