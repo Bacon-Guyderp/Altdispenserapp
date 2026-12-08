@@ -45,7 +45,33 @@ public static partial class FluffFightBuilder
     [MenuItem("Fluff Fight/Build World", priority = 10)]
     static void Menu()
     {
-        if (Build()) EditorUtility.DisplayDialog("Fluff Fight", "Built. Save the scene, then Build & Test from the VRChat SDK panel.", "OK");
+        bool ok;
+        try { ok = Build(); }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+            EditorUtility.DisplayDialog("Fluff Fight", "The build stopped with an error:\n\n" + e.Message +
+                "\n\nIf the Console shows red [UdonSharp] errors, those come first: the scripts must compile before the world can be built.", "OK");
+            return;
+        }
+        if (!ok) return;
+        if (_failed.Count > 0)
+            EditorUtility.DisplayDialog("Fluff Fight", "Built, but these parts failed (details in the Console):\n\n" + string.Join("\n", _failed), "OK");
+        else
+            EditorUtility.DisplayDialog("Fluff Fight", "Built. Save the scene, then Build & Test from the VRChat SDK panel.", "OK");
+    }
+
+    static readonly List<string> _failed = new List<string>();
+
+    /// <summary>Build one part; if it throws, log it, remember it and carry on with the rest.</summary>
+    static void Try(string part, Action build)
+    {
+        try { build(); }
+        catch (Exception e)
+        {
+            Debug.LogError("Fluff Fight: building the " + part + " failed: " + e);
+            _failed.Add(part + ": " + e.Message);
+        }
     }
 
     public static bool Build()
@@ -56,6 +82,7 @@ public static partial class FluffFightBuilder
             return false;
         }
         if (!EnsureProgramAssets(out _)) return false;
+        _failed.Clear();
         Directory.CreateDirectory(Gen);
 
         var old = GameObject.Find("FluffFight");
@@ -167,7 +194,8 @@ public static partial class FluffFightBuilder
         };
         for (int w = 0; w < WoundDirs.Length; w++) fm.woundMeshes[w] = WoundMesh(w);
         var beds = BuildHouse(root.transform, fm, out var houseSpawn);
-        var graves = BuildGraveyard(root.transform, fm);
+        TextMeshPro[] graves = null;
+        Try("Graveyard", () => graves = BuildGraveyard(root.transform, fm));
         var fluffyRoot = new GameObject("Fluffys").transform;
         fluffyRoot.SetParent(root.transform, false);
         var fluffies = new FluffyTarget[Names.Length];

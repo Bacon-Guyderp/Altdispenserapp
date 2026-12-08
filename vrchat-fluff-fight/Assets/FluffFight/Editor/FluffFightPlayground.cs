@@ -55,14 +55,14 @@ public static partial class FluffFightBuilder
         pg.SetParent(root, false);
         var pickups = new List<GameObject>();
 
-        BuildStairs(pg);
-        BuildSkyscraper(pg);
-        BuildBlender(pg);
-        BuildShredder(pg);
-        pickups.AddRange(BuildArmory(pg, pickupLayer));
-        BuildCatapult(pg);
-        BuildCannon(pg);
-        BuildSpinner(pg);
+        Try("Stairs of Doom", () => BuildStairs(pg));
+        Try("Skyscraper", () => BuildSkyscraper(pg));
+        Try("Giant Blender", () => BuildBlender(pg));
+        Try("Industrial Shredder", () => BuildShredder(pg));
+        Try("Armory", () => pickups.AddRange(BuildArmory(pg, pickupLayer)));
+        Try("Catapult", () => BuildCatapult(pg));
+        Try("Cannon", () => BuildCannon(pg));
+        Try("Rope Spinner", () => BuildSpinner(pg));
         return pickups;
     }
 

@@ -68,6 +68,9 @@ public class FluffyTarget : UdonSharpBehaviour
     public Renderer healthFillRenderer;
     public TextMeshPro bubble;
     public TextMeshPro popText;
+    // Udon can't reach .transform / .gameObject through a TextMeshPro, so these point at the same objects
+    public GameObject bubbleRoot;       // the speech bubble (bubble's parent)
+    public Transform popRoot;           // popText's own transform
     public string[] lines;
 
     [Header("Blood (cartoon)")]
@@ -129,8 +132,8 @@ public class FluffyTarget : UdonSharpBehaviour
     {
         if (body == null) body = GetComponent<Rigidbody>();
         if (healthFillRenderer != null) _fillMat = healthFillRenderer.material;
-        if (popText != null) popText.gameObject.SetActive(false);
-        if (bubble != null) bubble.transform.parent.gameObject.SetActive(false);
+        if (popRoot != null) popRoot.gameObject.SetActive(false);
+        if (bubbleRoot != null) bubbleRoot.SetActive(false);
         _facePos = transform.position + Vector3.back * 3f;
         _handArmed[0] = true;
         _handArmed[1] = true;
@@ -427,12 +430,12 @@ public class FluffyTarget : UdonSharpBehaviour
             if (kind == KindBall && boingClip != null && seq % 3 == 0) sfx.PlayOneShot(boingClip, 0.5f);
         }
 
-        if (popText != null)
+        if (popText != null && popRoot != null)
         {
             string word = Word(kind, power, seq);
             popText.text = damage > 0f ? word + "\n<size=60%>-" + Mathf.RoundToInt(damage).ToString() + "</size>" : word;
-            popText.transform.position = point + Vector3.up * 0.25f;
-            popText.gameObject.SetActive(true);
+            popRoot.position = point + Vector3.up * 0.25f;
+            popRoot.gameObject.SetActive(true);
             _popT = 0.9f;
         }
 
@@ -633,11 +636,11 @@ public class FluffyTarget : UdonSharpBehaviour
             else if (sfx != null && deathClip != null) sfx.PlayOneShot(deathClip, 1f);
             if (sfx != null && splatClip != null) sfx.PlayOneShot(splatClip, 0.8f);
             if (lastWords != null && lastWords.Length > 0) SayNow(lastWords[Random.Range(0, lastWords.Length)]);
-            if (popText != null)
+            if (popText != null && popRoot != null)
             {
                 popText.text = "<color=#ff2222>DEAD</color>";
-                popText.transform.position = transform.position + Vector3.up * 0.6f;
-                popText.gameObject.SetActive(true);
+                popRoot.position = transform.position + Vector3.up * 0.6f;
+                popRoot.gameObject.SetActive(true);
                 _popT = 1.6f;
             }
             if (blood)
@@ -695,7 +698,7 @@ public class FluffyTarget : UdonSharpBehaviour
     {
         if (bubble == null) return;
         bubble.text = text;
-        bubble.transform.parent.gameObject.SetActive(true);
+        if (bubbleRoot != null) bubbleRoot.SetActive(true);
         _bubbleT = 1.8f;
     }
 
@@ -752,19 +755,19 @@ public class FluffyTarget : UdonSharpBehaviour
         if (_bubbleT > 0f)
         {
             _bubbleT -= dt;
-            if (_bubbleT <= 0f && bubble != null) bubble.transform.parent.gameObject.SetActive(false);
+            if (_bubbleT <= 0f && bubbleRoot != null) bubbleRoot.SetActive(false);
         }
 
-        if (_popT > 0f && popText != null)
+        if (_popT > 0f && popRoot != null)
         {
             _popT -= dt;
-            Transform pt = popText.transform;
+            Transform pt = popRoot;
             pt.position += Vector3.up * dt * 0.6f;
             Vector3 away = pt.position - head;
             if (away.sqrMagnitude > 0.0001f) pt.rotation = Quaternion.LookRotation(away, Vector3.up);
             float k = (1f + Mathf.Max(0f, _popT - 0.7f) * 2.5f) * Mathf.Clamp(away.magnitude / 6f, 1f, 5f);
             pt.localScale = new Vector3(k, k, k);
-            if (_popT <= 0f) popText.gameObject.SetActive(false);
+            if (_popT <= 0f) popRoot.gameObject.SetActive(false);
         }
     }
 }

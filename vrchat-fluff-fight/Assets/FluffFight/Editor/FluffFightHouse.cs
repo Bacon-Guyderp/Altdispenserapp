@@ -177,6 +177,8 @@ public static partial class FluffFightBuilder
         target.healthFillRenderer = fill.GetComponent<Renderer>();
         target.bubble = bubble;
         target.popText = pop;
+        target.popRoot = pop.transform;
+        target.bubbleRoot = bubbleHolder.gameObject;
         target.lines = Lines;
         target.radius = R;
         target.voice = voice;
