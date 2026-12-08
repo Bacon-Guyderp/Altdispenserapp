@@ -29,7 +29,8 @@ public static partial class FluffFightBuilder
     const float Deck = 0.32f;                    // ring floor height
 
     static readonly string[] Scripts = { "FluffManager", "FluffyTarget", "FluffWeapon", "FluffButton", "FluffGun",
-                                         "FluffLauncher", "FluffBlender", "FluffHazard", "FluffTeleport", "FluffSummon" };
+                                         "FluffLauncher", "FluffBlender", "FluffHazard", "FluffTeleport", "FluffSummon",
+                                         "FluffShredder" };
 
     static readonly string[] Lines =
     {
@@ -254,8 +255,8 @@ public static partial class FluffFightBuilder
             "<b><size=130%>HOW TO FIGHT</size></b>\n" +
             "<b>VR:</b> punch it. Swing fast! <b>Desktop:</b> grab a weapon and click.\n" +
             "Grab Fluffy and throw it. Carry it anywhere.\n" +
-            "Out there: stairs, a skyscraper, a blender, spikes,\n" +
-            "guns, a catapult, a cannon and a rope spinner.\n" +
+            "Out there: stairs, a skyscraper, a blender, a shredder,\n" +
+            "spikes, guns, a catapult, a cannon and a rope spinner.\n" +
             "Every station has a <b>Summon Fluffy</b> button.\n" +
             "Knock it out and it comes back in 6 seconds.");
         howT.alignment = TextAlignmentOptions.Left;
@@ -317,6 +318,7 @@ public static partial class FluffFightBuilder
         target.boingClip = Clip("Boing");
         target.splatClip = Clip("Splat");
         target.stabClip = Clip("Stab");
+        target.shredClip = Clip("Shred");
         target.pickup = fluffyPickup;
         target.objectSync = objSync;
         target.owClips = new[] { Clip("Ow1"), Clip("Ow2"), Clip("Ow3"), Clip("Ow4") };

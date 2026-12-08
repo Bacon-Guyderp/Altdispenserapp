@@ -13,7 +13,7 @@ blow it up and launch it. It works with friends, on PC and Quest.
   Out of the ring it's a normal ball: it falls, rolls and bounces.
 * **Hard impacts hurt**: tumbling down stairs, slamming into walls, landing from a height. Over 20 m/s it's a **SPLAT!**
 * 250 health (bar over its head). At 0 it's **K.O.** (X eyes, spinning stars) and revives after 6 seconds.
-* Every hit squashes it, sprays fluff, pops up a word (POW! BANG! KABOOM! SPLAT! BZZZRT! YEET!)
+* Every hit squashes it, sprays fluff, pops up a word (POW! BANG! KABOOM! SPLAT! BZZZRT! SHRED! YEET!)
   with the damage, plays a sound and a little "ow", and now and then it complains in a speech bubble.
 
 ## The playground
@@ -25,6 +25,7 @@ blow it up and launch it. It works with friends, on PC and Quest.
 | **Stairs of Doom** | west | 15 m tower, 49 steps down, **spike pit** at the bottom. Elevator to the top |
 | **Skyscraper** | north-east | 60 m tall with a **diving plank** on the roof, a **spike bed** and a target below. Elevator to the roof |
 | **Giant Blender** | south-west | 5 m glass jar. Drop Fluffy in from the deck, flip it **ON**, and it gets whirled and shredded |
+| **Industrial Shredder** | east of the ring | toss Fluffy into the hopper with it **ON**: it's wedged in the rollers, chewed for 3.5 s of heavy damage, then spat out of the chute |
 | **Catapult** | south-east | put Fluffy by the bucket, press **FIRE**: the arm swings and yeets it ~80 m |
 | **Cannon** | south | aim left/right/up/down, press **FIRE**: fuse, BOOM, Fluffy flies |
 | **Rope Spinner** | far south-east | ties Fluffy to a rope, whirls it round the pole, and lets go at full speed |
@@ -55,6 +56,7 @@ impale it for a moment, then it pops off. If it flies off the edge of the world 
 | Pistols and rocket launchers | `Assets/FluffFight/Scripts/FluffGun.cs` |
 | Catapult, cannon and rope spinner | `Assets/FluffFight/Scripts/FluffLauncher.cs` |
 | Blender | `Assets/FluffFight/Scripts/FluffBlender.cs` |
+| Industrial shredder | `Assets/FluffFight/Scripts/FluffShredder.cs` |
 | Spikes | `Assets/FluffFight/Scripts/FluffHazard.cs` |
 | Elevators and Summon buttons | `FluffTeleport.cs`, `FluffSummon.cs` |
 | Builder: ring and Fluffy (all meshes generated in code: 7,000 fur strands, eyelids, crown) | `Assets/FluffFight/Editor/FluffFightBuilder.cs` |
@@ -64,7 +66,7 @@ impale it for a moment, then it pops off. If it flies off the edge of the world 
 | Package builder | `tools/make_unitypackage.py` |
 
 Networking: a hit is detected on the client that caused it: the puncher, the shooter, the
-thrower, or the ball's owner for impacts, spikes and the blender. That client takes ownership of
+thrower, or the ball's owner for impacts, spikes, the blender and the shredder. That client takes ownership of
 the ball (VRCObjectSync) and pushes it, then takes ownership of the manager, writes the hit and
 serializes. Every client plays the effects when the hit counter changes. The machines sync a fire
 counter; whoever pressed FIRE drives the ball, and everyone plays the same animation. Guns

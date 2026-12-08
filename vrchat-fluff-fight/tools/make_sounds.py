@@ -220,6 +220,21 @@ def whoosh():
     return out * np.sin(np.pi * t / t[-1]) ** 2 * 3
 
 
+def shred():
+    """A grinding crunch: rapid clicks of teeth biting through fluff."""
+    t = t_axis(0.4)
+    out = np.zeros(len(t))
+    for k in range(14):
+        s = int((k * 0.026 + rng.uniform(0, 0.008)) * SR)
+        n = int(0.02 * SR)
+        if s + n > len(out):
+            break
+        bite = bandpass(rng.standard_normal(n), rng.uniform(900, 2200), 2) * np.exp(-np.arange(n) / (0.004 * SR))
+        out[s:s + n] += bite * 2.5
+    out += lowpass(rng.standard_normal(len(t)), 300) * env(t, 0.01, 0.15) * 1.5
+    return out
+
+
 def save(name, x, gain=0.8, fade_out=True):
     x = np.asarray(x, dtype=np.float64)
     peak = np.max(np.abs(x)) or 1.0
@@ -260,6 +275,7 @@ def main():
     save("Stab", stab(), 0.85)
     save("Splat", splat(), 0.9)
     save("Whoosh", whoosh(), 0.7)
+    save("Shred", shred(), 0.85)
 
 
 if __name__ == "__main__":

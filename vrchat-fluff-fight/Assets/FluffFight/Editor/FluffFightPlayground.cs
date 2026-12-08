@@ -13,6 +13,7 @@ using Object = UnityEngine.Object;
 ///   Stairs of Doom      west     a 15 m tower with 49 steps down into a spike pit
 ///   Skyscraper          east     60 m tall, a diving plank on the roof, spikes at the bottom
 ///   Giant Blender       south-west
+///   Industrial Shredder east of the ring
 ///   Armory              by the ring: two pistols and two rocket launchers
 ///   Catapult            south-east
 ///   Cannon              south, aimable
@@ -57,6 +58,7 @@ public static partial class FluffFightBuilder
         BuildStairs(pg);
         BuildSkyscraper(pg);
         BuildBlender(pg);
+        BuildShredder(pg);
         pickups.AddRange(BuildArmory(pg, pickupLayer));
         BuildCatapult(pg);
         BuildCannon(pg);
@@ -206,6 +208,108 @@ public static partial class FluffFightBuilder
         Button2("Blender ON / OFF", bl, new Vector3(-1.2f, deckY + 1.1f, 5.7f), Vector3.back, _red, blender, nameof(FluffBlender.Toggle));
         Teleport("Down", bl, new Vector3(0.2f, deckY + 1.1f, 5.7f), Vector3.back, groundSpot);
         Summon(bl, new Vector3(1.6f, deckY + 1.1f, 5.7f), Vector3.back, new Vector3(0, deckY + 1f, 3.8f));
+    }
+
+    static void BuildShredder(Transform pg)
+    {
+        var sh = Group("Industrial Shredder", pg, new Vector3(24, 0, 2), 0);
+        Shader toon = Shader.Find("FluffFight/Toon");
+        var body = Mat("Machine", toon, new Color(0.85f, 0.62f, 0.1f));
+        var steel = Mat("Steel", toon, new Color(0.42f, 0.44f, 0.48f));
+        const float bodyH = 4f, hopperH = 2.5f;
+        float top = bodyH + hopperH;
+
+        // machine body and the open-topped hopper
+        Prim(PrimitiveType.Cube, "Body", sh, new Vector3(0, bodyH / 2, 0), new Vector3(3.4f, bodyH, 3.4f), body, true);
+        for (int i = 0; i < 4; i++)   // hazard bands round the base
+            Prim(PrimitiveType.Cube, "Stripe", sh, new Vector3(0, 0.15f + i * 0.3f, 0), new Vector3(3.44f, 0.3f, 3.44f), i % 2 == 0 ? _dark : _yellow, false);
+        Prim(PrimitiveType.Cube, "Hopper W", sh, new Vector3(-1.6f, bodyH + hopperH / 2, 0), new Vector3(0.2f, hopperH, 3.4f), steel, true);
+        Prim(PrimitiveType.Cube, "Hopper E", sh, new Vector3(1.6f, bodyH + hopperH / 2, 0), new Vector3(0.2f, hopperH, 3.4f), steel, true);
+        Prim(PrimitiveType.Cube, "Hopper N", sh, new Vector3(0, bodyH + hopperH / 2, 1.6f), new Vector3(3.4f, hopperH, 0.2f), steel, true);
+        Prim(PrimitiveType.Cube, "Hopper S", sh, new Vector3(0, bodyH + hopperH / 2, -1.6f), new Vector3(3.4f, hopperH, 0.2f), steel, true);
+        Prim(PrimitiveType.Cube, "Hopper Lip", sh, new Vector3(0, top + 0.05f, -1.6f), new Vector3(3.5f, 0.1f, 0.3f), _yellow, false);
+        Prim(PrimitiveType.Cube, "Hopper Lip", sh, new Vector3(0, top + 0.05f, 1.6f), new Vector3(3.5f, 0.1f, 0.3f), _yellow, false);
+        var floorGo = new GameObject("Roller Bed");                        // invisible: Fluffy rests on the roller tops
+        floorGo.transform.SetParent(sh, false);
+        floorGo.transform.localPosition = new Vector3(0, bodyH + 0.45f, 0);
+        floorGo.AddComponent<BoxCollider>().size = new Vector3(3.0f, 0.1f, 3.0f);
+
+        // two toothed rollers turning against each other
+        var rollers = new Transform[2];
+        for (int r = 0; r < 2; r++)
+        {
+            var pivot = new GameObject(r == 0 ? "Roller A" : "Roller B").transform;
+            pivot.SetParent(sh, false);
+            pivot.localPosition = new Vector3(0, bodyH + 0.12f, r == 0 ? -0.4f : 0.4f);
+            pivot.localRotation = Quaternion.Euler(0, 0, 90);                 // cylinder axis along X
+            Prim(PrimitiveType.Cylinder, "Drum", pivot, Vector3.zero, new Vector3(0.6f, 1.5f, 0.6f), steel, false);
+            for (int ring = 0; ring < 5; ring++)
+                for (int k = 0; k < 6; k++)
+                {
+                    float a = (k * 60f + ring * 30f + r * 15f) * Mathf.Deg2Rad;
+                    var tooth = Prim(PrimitiveType.Cube, "Tooth", pivot,
+                        new Vector3(Mathf.Cos(a) * 0.32f, -1.2f + ring * 0.6f, Mathf.Sin(a) * 0.32f), new Vector3(0.14f, 0.1f, 0.12f), _metal, false);
+                    tooth.transform.localRotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0);
+                }
+            rollers[r] = pivot;
+        }
+
+        // the chute it comes out of
+        var chute = Prim(PrimitiveType.Cube, "Chute", sh, new Vector3(2.35f, 0.75f, 0), new Vector3(1.5f, 0.1f, 1.4f), steel, true);
+        chute.transform.localRotation = Quaternion.Euler(0, 0, -22);
+        Prim(PrimitiveType.Cube, "Chute Mouth", sh, new Vector3(1.75f, 1.3f, 0), new Vector3(0.12f, 1.1f, 1.3f), _dark, false);
+        var exit = Point("Exit", sh, new Vector3(2.4f, 1.5f, 0), 90);
+        exit.localRotation = Quaternion.Euler(10, 90, 0);                    // out and a bit down
+
+        Prim(PrimitiveType.Sphere, "Light Off", sh, new Vector3(-1.72f, 3.4f, 1.2f), Vector3.one * 0.35f, _concrete, false);
+        var onLight = Prim(PrimitiveType.Sphere, "Light On", sh, new Vector3(-1.74f, 3.4f, 1.2f), Vector3.one * 0.38f,
+                           Mat("Glow Red", Shader.Find("FluffFight/Unlit"), new Color(1f, 0.2f, 0.15f)), false);
+        onLight.SetActive(false);
+
+        var motor = sh.gameObject.AddComponent<AudioSource>();
+        motor.clip = Clip("BlenderLoop");
+        motor.loop = true;
+        motor.playOnAwake = false;
+        motor.spatialBlend = 1f;
+        motor.minDistance = 4f;
+        motor.maxDistance = 60f;
+
+        var zone = Point("Catch Zone", sh, new Vector3(0, bodyH + 1.2f, 0), 0);
+        var grind = Point("Grind Point", sh, new Vector3(0, bodyH + 0.98f, 0), 0);   // sitting on the roller teeth
+        var shredder = sh.gameObject.AddComponent<FluffShredder>();
+        Setup(shredder);
+        shredder.fluffy = _fluffy;
+        shredder.zone = zone;
+        shredder.zoneHalf = new Vector3(1.45f, 1.3f, 1.45f);
+        shredder.grindPoint = grind;
+        shredder.exitPoint = exit;
+        shredder.rollerA = rollers[0];
+        shredder.rollerB = rollers[1];
+        shredder.motor = motor;
+        shredder.onLight = onLight;
+        Sync(shredder);
+
+        // a deck on the west side, level with the hopper's rim
+        const float deckX = -3.0f;
+        Prim(PrimitiveType.Cube, "Deck", sh, new Vector3(deckX, top - 0.45f, 0), new Vector3(2.4f, 0.3f, 3.4f), _wood, true);
+        foreach (var x in new[] { deckX - 1.0f, deckX + 1.0f })
+            foreach (var z in new[] { -1.5f, 1.5f })
+                Prim(PrimitiveType.Cube, "Leg", sh, new Vector3(x, (top - 0.6f) / 2, z), new Vector3(0.25f, top - 0.6f, 0.25f), _wood, true);
+        float deckY = top - 0.3f;
+        Prim(PrimitiveType.Cube, "Rail Back", sh, new Vector3(deckX - 1.15f, deckY + 0.5f, 0), new Vector3(0.1f, 1f, 3.4f), _wood, true);
+        Prim(PrimitiveType.Cube, "Rail Front", sh, new Vector3(deckX + 1.15f, deckY + 0.45f, 0), new Vector3(0.1f, 0.9f, 3.4f), _wood, true);   // throw Fluffy over it
+        Prim(PrimitiveType.Cube, "Rail Side", sh, new Vector3(deckX, deckY + 0.5f, 1.65f), new Vector3(2.4f, 1f, 0.1f), _wood, true);
+        Prim(PrimitiveType.Cube, "Rail Side", sh, new Vector3(deckX, deckY + 0.5f, -1.65f), new Vector3(2.4f, 1f, 0.1f), _wood, true);
+
+        Sign(sh, "INDUSTRIAL SHREDDER", new Vector3(-2.2f, 0, -3.4f), Vector3.left);
+        var deckSpot = Point("Deck Spot", sh, new Vector3(deckX - 0.3f, deckY + 0.05f, 0), 90);
+        var groundSpot = Point("Ground Spot", sh, new Vector3(-5f, 0.05f, -3.5f), 90);
+        Teleport("Up to the hopper", sh, new Vector3(-1.85f, 1.2f, -1.0f), Vector3.left, deckSpot);
+        Button2("Shredder ON / OFF", sh, new Vector3(-1.85f, 1.2f, 0f), Vector3.left, _red, shredder, nameof(FluffShredder.Toggle));
+        Summon(sh, new Vector3(-1.85f, 1.2f, 1.0f), Vector3.left, new Vector3(-5f, 1.5f, 0));
+        Button2("Shredder ON / OFF", sh, new Vector3(deckX - 1.1f, deckY + 1.1f, -0.9f), Vector3.right, _red, shredder, nameof(FluffShredder.Toggle));
+        Teleport("Down", sh, new Vector3(deckX - 1.1f, deckY + 1.1f, 0f), Vector3.right, groundSpot);
+        Summon(sh, new Vector3(deckX - 1.1f, deckY + 1.1f, 0.9f), Vector3.right, new Vector3(deckX + 0.3f, deckY + 1f, 0));
     }
 
     static List<GameObject> BuildArmory(Transform pg, int pickupLayer)
