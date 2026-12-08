@@ -14,11 +14,22 @@ public static partial class FluffFightBuilder
     class FluffMats
     {
         public Material furBase, fur, white, iris, irisDark, irisLight, dark, lid, mouth, tongue, crown, crownBand, star,
-                        barBack, barFill, puff, font, popFont, blood;
+                        barBack, barFill, puff, font, popFont, blood, ghost;
         public PhysicMaterial bouncy;
-        public Mesh furMesh, starMesh;
+        public Mesh furMesh, starMesh, haloMesh;
         public Mesh[] splatMeshes, woundMeshes;
     }
+
+    static readonly string[] LastWords =
+    {
+        "Tell my mom I lov-", "I see... the light...", "x_x", "Avenge meeee...", "Worth it.", "Rosebud...",
+        "I regret nothing!", "It's so cold...", "Bury me with my crown", "Why...", "*gurgle*", "I'll haunt you for this",
+    };
+    static readonly string[] RespawnLines =
+    {
+        "...where am I?", "I'm baaack!", "New Fluffy, who dis?", "Did I miss anything?", "I had the weirdest dream",
+        "Respawned and ready to suffer!", "Wait, didn't I die?",
+    };
 
     // each one's voice: Fluffy, Puffy (squeakier), Fuzzy (deeper), Muffin (squeakiest), Nugget, Biscuit
     static readonly float[] VoicePitch = { 1f, 1.15f, 0.86f, 1.27f, 0.95f, 1.07f };
@@ -77,7 +88,7 @@ public static partial class FluffFightBuilder
             wounds[w].SetActive(false);
         }
 
-        // HUD: name, health bar, speech bubble and K.O. stars, floating above it
+        // HUD: name, health bar and speech bubble, floating above it
         var hud = new GameObject(name + " HUD").transform;
         hud.SetParent(holder, false);
         hud.position = bed.position + Vector3.up * (R + 0.55f);
@@ -96,20 +107,18 @@ public static partial class FluffFightBuilder
             .transform.localRotation = Quaternion.Euler(0, 0, 45);
         var bubble = Text("Text", bubbleHolder, Vector3.zero, new Vector2(1.2f, 0.25f), 0.9f, m.font, "Hi!");
         bubble.color = new Color(0.1f, 0.08f, 0.1f);
-        var stars = new GameObject("KO Stars").transform;
-        stars.SetParent(hud, false);
-        stars.localPosition = new Vector3(0, -0.32f, 0);
-        var spin = new GameObject("Spin").transform;
-        spin.SetParent(stars, false);
-        for (int i = 0; i < 4; i++)
-        {
-            float a = i * Mathf.PI / 2f;
-            var st = MeshObj("Star", spin, m.starMesh, m.star);
-            st.transform.localPosition = new Vector3(Mathf.Cos(a) * 0.36f, Mathf.Sin(a * 2f) * 0.03f, Mathf.Sin(a) * 0.36f);
-            st.transform.localScale = Vector3.one * 0.075f;
-            st.transform.localRotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0);
-        }
-        stars.gameObject.SetActive(false);
+        // its ghost: rises out of the corpse when it dies
+        var ghost = new GameObject(name + " Ghost").transform;
+        ghost.SetParent(holder, false);
+        ghost.position = bed.position;
+        Prim(PrimitiveType.Sphere, "Spirit", ghost, Vector3.zero, new Vector3(0.62f, 0.7f, 0.62f), m.ghost, false);
+        Prim(PrimitiveType.Sphere, "Eye", ghost, new Vector3(-0.1f, 0.08f, 0.27f), Vector3.one * 0.07f, m.dark, false);
+        Prim(PrimitiveType.Sphere, "Eye", ghost, new Vector3(0.1f, 0.08f, 0.27f), Vector3.one * 0.07f, m.dark, false);
+        Prim(PrimitiveType.Sphere, "Mouth", ghost, new Vector3(0f, -0.08f, 0.29f), new Vector3(0.09f, 0.12f, 0.04f), m.dark, false);
+        var halo = MeshObj("Halo", ghost, m.haloMesh, m.star);
+        halo.transform.localPosition = new Vector3(0, 0.5f, 0);
+        halo.transform.localScale = Vector3.one * 0.22f;
+        ghost.gameObject.SetActive(false);
 
         var pop = Text("Pop Text", holder, bed.position, new Vector2(1.4f, 0.6f), 2.2f, m.popFont, "POW!");
         pop.color = new Color(1f, 0.78f, 0.15f);
@@ -147,15 +156,16 @@ public static partial class FluffFightBuilder
         target.eyesKO = eyesKO;
         target.mouthSmile = smile;
         target.mouthOuch = ouch;
-        target.stars = stars.gameObject;
-        target.starSpin = spin;
+        target.ghost = ghost;
+        target.lastWords = LastWords;
+        target.respawnLines = RespawnLines;
         target.fluffFx = fx;
         target.sfx = sfx;
         target.punchClips = new[] { Clip("Punch1"), Clip("Punch2"), Clip("Punch3") };
         target.bonkClip = Clip("Bonk");
         target.squeakClip = Clip("Squeak");
         target.thwackClip = Clip("Thwack");
-        target.koClip = Clip("KO");
+        target.deathClip = Clip("Death");
         target.reviveClip = Clip("Revive");
         target.boingClip = Clip("Boing");
         target.splatClip = Clip("Splat");
@@ -337,6 +347,80 @@ public static partial class FluffFightBuilder
         m.SetTriangles(t, 0);
         m.RecalculateBounds();
         return SaveMesh(m, "Wound " + index);
+    }
+
+    // ------------------------------------------------------------------ the graveyard
+
+    /// <summary>A row of gravestones behind the house, one per Fluffy, each counting its deaths
+    /// (FluffBoard writes the text). Returns the texts.</summary>
+    static TextMeshPro[] BuildGraveyard(Transform root, FluffMats m)
+    {
+        Shader toon = Shader.Find("FluffFight/Toon");
+        var stone = Mat("Grave Stone", toon, new Color(0.55f, 0.56f, 0.6f));
+        var dirt = Mat("Grave Dirt", toon, new Color(0.32f, 0.22f, 0.14f));
+        var fence = Mat("Fence", toon, new Color(0.25f, 0.2f, 0.18f));
+        var g = new GameObject("Graveyard").transform;
+        g.SetParent(root, false);
+        g.localPosition = HouseCenter + new Vector3(0, 0, 9.5f);      // north of the house, behind it
+        var texts = new TextMeshPro[Names.Length];
+        float spacing = 1.7f;
+        for (int i = 0; i < Names.Length; i++)
+        {
+            float x = (i - (Names.Length - 1) / 2f) * spacing;
+            var grave = new GameObject("Grave " + Names[i]).transform;
+            grave.SetParent(g, false);
+            grave.localPosition = new Vector3(x, 0, 0);
+            grave.localRotation = Quaternion.Euler(0, 0, (i % 3 - 1) * 3f);   // a bit wonky
+            Prim(PrimitiveType.Cube, "Stone", grave, new Vector3(0, 0.45f, 0.5f), new Vector3(0.8f, 0.9f, 0.16f), stone, true);
+            var top = Prim(PrimitiveType.Cylinder, "Stone Top", grave, new Vector3(0, 0.9f, 0.5f), new Vector3(0.8f, 0.08f, 0.8f), stone, false);
+            top.transform.localRotation = Quaternion.Euler(90, 0, 0);
+            Prim(PrimitiveType.Cube, "Mound", grave, new Vector3(0, 0.06f, -0.25f), new Vector3(0.7f, 0.12f, 1.2f), dirt, false);
+            var t = Text("Epitaph", grave, new Vector3(0, 0.55f, 0.41f), new Vector2(0.7f, 0.6f), 0.18f, m.font, "<b>" + Names[i].ToUpper() + "</b>\nR.I.P.");
+            t.color = new Color(0.15f, 0.15f, 0.17f);
+            texts[i] = t;
+        }
+        // a little fence and a sign
+        float half = Names.Length * spacing / 2f + 0.6f;
+        foreach (float sx in new[] { -1f, 1f })
+            Prim(PrimitiveType.Cube, "Fence", g, new Vector3(sx * half, 0.4f, 0.2f), new Vector3(0.08f, 0.8f, 2.6f), fence, true);
+        Prim(PrimitiveType.Cube, "Fence", g, new Vector3(0, 0.4f, 1.5f), new Vector3(half * 2, 0.8f, 0.08f), fence, true);
+        Prim(PrimitiveType.Cube, "Fence Rail", g, new Vector3(0, 0.65f, -1.1f), new Vector3(half * 2, 0.08f, 0.06f), fence, false);
+        var sign = Text("Sign", g, new Vector3(0, 1.6f, 1.45f), new Vector2(4f, 0.5f), 0.45f, m.popFont, "<b>FLUFFY GRAVEYARD</b>");
+        sign.color = new Color(0.85f, 0.85f, 0.9f);
+        return texts;
+    }
+
+    /// <summary>A torus in the XZ plane, radius 1, tube 0.18 (the ghost's halo).</summary>
+    static Mesh TorusMesh()
+    {
+        const int seg = 32, side = 8;
+        const float tube = 0.18f;
+        var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>();
+        for (int i = 0; i <= seg; i++)
+        {
+            float a = i * Mathf.PI * 2f / seg;
+            var c = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+            for (int j = 0; j <= side; j++)
+            {
+                float b = j * Mathf.PI * 2f / side;
+                var dir = c * Mathf.Cos(b) + Vector3.up * Mathf.Sin(b);
+                v.Add(c + dir * tube);
+                n.Add(dir);
+            }
+        }
+        for (int i = 0; i < seg; i++)
+            for (int j = 0; j < side; j++)
+            {
+                int a0 = i * (side + 1) + j, b0 = (i + 1) * (side + 1) + j;
+                t.Add(a0); t.Add(a0 + 1); t.Add(b0);
+                t.Add(b0); t.Add(a0 + 1); t.Add(b0 + 1);
+            }
+        var m = new Mesh { name = "Halo" };
+        m.SetVertices(v);
+        m.SetNormals(n);
+        m.SetTriangles(t, 0);
+        m.RecalculateBounds();
+        return SaveMesh(m, "Halo");
     }
 
     // ------------------------------------------------------------------ the Fluffy House

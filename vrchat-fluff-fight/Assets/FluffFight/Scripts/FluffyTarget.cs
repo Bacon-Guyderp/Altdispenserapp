@@ -6,7 +6,7 @@ using VRC.SDKBase;
 
 /// <summary>
 /// One Fluffy: a big fuzzy physics ball you can grab, throw, punch, shoot and launch. There are
-/// several of them; each has its own FluffManager (health, knock-outs) and lives on a bed in the
+/// several of them; each has its own FluffManager (health, deaths) and lives on a bed in the
 /// Fluffy House, which is its home for Reset and respawn.
 ///
 /// Inside the boxing ring it floats on a spring at punching height and stares at the nearest
@@ -47,8 +47,13 @@ public class FluffyTarget : UdonSharpBehaviour
     public ParticleSystem fluffFx;
     public AudioSource sfx;
     public AudioClip[] punchClips;
-    public AudioClip bonkClip, squeakClip, thwackClip, koClip, reviveClip, boingClip, splatClip, stabClip, shredClip;
+    public AudioClip bonkClip, squeakClip, thwackClip, deathClip, reviveClip, boingClip, splatClip, stabClip, shredClip;
     public AudioClip[] owClips;
+
+    [Header("Death")]
+    public Transform ghost;             // its little ghost, floats up out of the body when it dies
+    public string[] lastWords;
+    public string[] respawnLines;
 
     [Header("Screams")]
     public AudioSource voice;           // its own source, so screams aren't cut off by hit sounds
@@ -105,9 +110,11 @@ public class FluffyTarget : UdonSharpBehaviour
     // visuals
     private float _squashAmp, _squashT = 10f;
     private float _ouchT, _popT, _bubbleT, _blinkT = 3f;
-    private bool _ko, _ouchShown;
+    private bool _dead, _ouchShown;
     private float _lidAngle = -25f;
     private Material _fillMat;
+    private float _ghostT;
+    private Vector3 _ghostFrom;
     private int _voicePri;              // priority of the scream playing now (higher wins)
     private Vector3 _lastPos, _estVel;  // velocity seen on every client, from how it moves
     private float _fallCool;
@@ -132,7 +139,7 @@ public class FluffyTarget : UdonSharpBehaviour
         _splatLife = new float[n];
         _splatSize = new Vector3[n];
         for (int i = 0; i < n; i++) if (splats[i] != null) splats[i].gameObject.SetActive(false);
-        SetKO(false, true);
+        SetDead(false, true);
     }
 
     public bool IsHeld() { return pickup != null && pickup.IsHeld; }
@@ -301,14 +308,14 @@ public class FluffyTarget : UdonSharpBehaviour
         }
         _lastVel = body.velocity;
 
-        bool ko = manager != null && manager.ko;
+        bool dead = manager != null && manager.dead;
         bool floating = false;
         Vector3 fromRing = Vector3.zero;
         if (ringCenter != null)
         {
             fromRing = body.position - ringCenter.position;
             float flat = new Vector2(fromRing.x, fromRing.z).magnitude;
-            floating = !ko && Time.time >= _freeUntil && flat < ringRadius && fromRing.y < 4f && fromRing.y > -1.4f;
+            floating = !dead && Time.time >= _freeUntil && flat < ringRadius && fromRing.y < 4f && fromRing.y > -1.4f;
         }
         if (!floating)
         {
@@ -399,7 +406,7 @@ public class FluffyTarget : UdonSharpBehaviour
             if (kind == KindShred) n = 35;
             fluffFx.Emit(n);
         }
-        if (blood && damage > 0f) Bleed(point, dir, damage, kind);
+        if (blood && (damage > 0f || _dead)) Bleed(point, dir, damage > 0f ? damage : Mathf.Max(6f, power * 1.5f), kind);   // corpses still bleed
 
         HitScream(kind, power, damage, seq);   // first, so a scream replaces the little "ow"
 
@@ -415,7 +422,7 @@ public class FluffyTarget : UdonSharpBehaviour
             else if (kind == KindRocket || kind == KindLaunch) c = null;   // the gun or cannon makes the noise
             else if (punchClips != null && punchClips.Length > 0) c = punchClips[seq % punchClips.Length];
             if (c != null) sfx.PlayOneShot(c, Mathf.Clamp(0.45f + power / 14f, 0.45f, 1f));
-            if (!_ko && (voice == null || !voice.isPlaying) && owClips != null && owClips.Length > 0 && (seq % 2 == 0 || power > 9f))
+            if (!_dead && (voice == null || !voice.isPlaying) && owClips != null && owClips.Length > 0 && (seq % 2 == 0 || power > 9f))
                 sfx.PlayOneShot(owClips[seq % owClips.Length], 0.7f);
             if (kind == KindBall && boingClip != null && seq % 3 == 0) sfx.PlayOneShot(boingClip, 0.5f);
         }
@@ -429,10 +436,10 @@ public class FluffyTarget : UdonSharpBehaviour
             _popT = 0.9f;
         }
 
-        if (bubble != null && lines != null && lines.Length > 0 && !_ko && kind != KindBlend && kind != KindShred && (seq % 3 == 1 || power > 10f))
+        if (bubble != null && lines != null && lines.Length > 0 && !_dead && kind != KindBlend && kind != KindShred && (seq % 3 == 1 || power > 10f))
             Say(lines[(seq * 7) % lines.Length]);
-        if (!_ko && kind == KindBlend && seq % 6 == 0) Say("GET ME OUT OF HEEEERE!");
-        if (!_ko && kind == KindShred && seq % 5 == 0) Say(seq % 10 == 0 ? "AAAAAAAAGH!" : "MY FLUFF! MY BEAUTIFUL FLUFF!");
+        if (!_dead && kind == KindBlend && seq % 6 == 0) Say("GET ME OUT OF HEEEERE!");
+        if (!_dead && kind == KindShred && seq % 5 == 0) Say(seq % 10 == 0 ? "AAAAAAAAGH!" : "MY FLUFF! MY BEAUTIFUL FLUFF!");
     }
 
     // ---------------------------------------------------------------- screams
@@ -441,7 +448,7 @@ public class FluffyTarget : UdonSharpBehaviour
 
     private void HitScream(int kind, float power, float damage, int seq)
     {
-        if (_ko) return;                                       // out cold: no screaming
+        if (_dead) return;                                       // out cold: no screaming
         if (kind == KindBlend || kind == KindShred)
         {
             if (voice == null || !voice.isPlaying || _voicePri < PriPanic) Scream(panicScream, PriPanic, 1f);
@@ -479,7 +486,7 @@ public class FluffyTarget : UdonSharpBehaviour
         _lastPos = p;
         if (voice != null && !voice.isPlaying) _voicePri = 0;
         _fallCool -= dt;
-        if (_ko || voice == null) return;
+        if (_dead || voice == null) return;
         bool flying = _estVel.magnitude > screamSpeed && !IsHeld();
         if (flying && _fallCool <= 0f && !voice.isPlaying)
         {
@@ -557,8 +564,8 @@ public class FluffyTarget : UdonSharpBehaviour
                 for (int i = 0; i < wounds.Length; i++) if (wounds[i] != null) wounds[i].SetActive(i < show);
             }
         }
-        // a knocked-out Fluffy drips
-        if (blood && _ko && bloodFx != null)
+        // a corpse drips
+        if (blood && _dead && bloodFx != null)
         {
             _dripT -= dt;
             if (_dripT <= 0f)
@@ -599,32 +606,92 @@ public class FluffyTarget : UdonSharpBehaviour
         return w == 0 ? "POW!" : w == 1 ? "BAM!" : w == 2 ? "WHAM!" : w == 3 ? "SMACK!" : "OOF!";
     }
 
-    public void SetKO(bool on, bool silent)
+    public void SetDead(bool on, bool silent)
     {
-        _ko = on;
+        _dead = on;
         if (eyesOpen != null) eyesOpen.SetActive(!on);
-        if (eyesKO != null) eyesKO.SetActive(on);
-        if (stars != null) stars.SetActive(on);
-        _ouchShown = !on;   // force the mouth to refresh
-        if (silent) return;
-        if (sfx != null)
+        if (eyesKO != null) eyesKO.SetActive(on);          // X eyes
+        if (stars != null) stars.SetActive(false);
+        _ouchShown = !on;   // force the mouth to refresh (a corpse keeps its mouth open)
+        if (silent)
         {
-            if (on && koClip != null) sfx.PlayOneShot(koClip, 1f);
-            if (!on && reviveClip != null) sfx.PlayOneShot(reviveClip, 0.8f);
+            if (!on && ghost != null) ghost.gameObject.SetActive(false);
+            return;
         }
         if (on)
         {
-            Say("x_x  K.O.!");
-            if (voice != null && _voicePri == PriFall) voice.Stop();
+            // the death scene
+            if (voice != null && deathClip != null)
+            {
+                voice.Stop();
+                voice.clip = deathClip;
+                voice.volume = 1f;
+                voice.pitch = voicePitch;
+                voice.Play();
+                _voicePri = 9;
+            }
+            else if (sfx != null && deathClip != null) sfx.PlayOneShot(deathClip, 1f);
+            if (sfx != null && splatClip != null) sfx.PlayOneShot(splatClip, 0.8f);
+            if (lastWords != null && lastWords.Length > 0) SayNow(lastWords[Random.Range(0, lastWords.Length)]);
+            if (popText != null)
+            {
+                popText.text = "<color=#ff2222>DEAD</color>";
+                popText.transform.position = transform.position + Vector3.up * 0.6f;
+                popText.gameObject.SetActive(true);
+                _popT = 1.6f;
+            }
+            if (blood)
+            {
+                if (bloodFx != null)
+                {
+                    bloodFx.transform.position = transform.position;
+                    bloodFx.transform.rotation = Quaternion.LookRotation(Vector3.up);
+                    bloodFx.Emit(150);
+                }
+                RaycastHit h;
+                if (Physics.Raycast(transform.position + Vector3.down * (radius + 0.1f), Vector3.down, out h, 6f, _splatMask, QueryTriggerInteraction.Ignore)
+                    && h.rigidbody == null)
+                    PlaceSplat(h.point, h.normal, 2.6f);
+            }
+            if (ghost != null)
+            {
+                _ghostFrom = transform.position;
+                ghost.position = _ghostFrom;
+                ghost.localScale = Vector3.one;
+                ghost.gameObject.SetActive(true);
+                _ghostT = 0f;
+            }
         }
         else
         {
-            Say("I'M BACK!");
+            // a fresh one
+            if (sfx != null && reviveClip != null) sfx.PlayOneShot(reviveClip, 0.8f);
+            if (respawnLines != null && respawnLines.Length > 0) Say(respawnLines[Random.Range(0, respawnLines.Length)]);
             if (fluffFx != null) { fluffFx.transform.position = transform.position; fluffFx.Emit(40); }
+            if (voice != null && _voicePri == 9) voice.Stop();
+            if (ghost != null) ghost.gameObject.SetActive(false);
         }
     }
 
+    private void UpdateGhost(float dt)
+    {
+        if (ghost == null || !ghost.gameObject.activeSelf) return;
+        _ghostT += dt;
+        const float rise = 4f;
+        ghost.position = _ghostFrom + new Vector3(Mathf.Sin(_ghostT * 2.2f) * 0.25f, _ghostT * 0.9f, 0f);
+        float k = _ghostT < 0.4f ? _ghostT / 0.4f : Mathf.Clamp01((rise - _ghostT) / 1f);
+        ghost.localScale = new Vector3(k, k, k);
+        if (_ghostT >= rise) ghost.gameObject.SetActive(false);
+    }
+
+    /// <summary>Speech bubble. The dead don't talk (the machines still try).</summary>
     public void Say(string text)
+    {
+        if (_dead) return;
+        SayNow(text);
+    }
+
+    private void SayNow(string text)
     {
         if (bubble == null) return;
         bubble.text = text;
@@ -641,7 +708,7 @@ public class FluffyTarget : UdonSharpBehaviour
 
         // mouth
         _ouchT -= dt;
-        bool ouch = _ouchT > 0f || _ko;
+        bool ouch = _ouchT > 0f || _dead;
         if (ouch != _ouchShown)
         {
             _ouchShown = ouch;
@@ -659,9 +726,9 @@ public class FluffyTarget : UdonSharpBehaviour
         if (lidL != null) lidL.localRotation = Quaternion.Euler(_lidAngle, 0f, 0f);
         if (lidR != null) lidR.localRotation = Quaternion.Euler(_lidAngle, 0f, 0f);
 
-        if (_ko && starSpin != null) starSpin.Rotate(0f, 200f * dt, 0f, Space.Self);
         UpdateBlood(dt);
         UpdateScreams(dt);
+        UpdateGhost(dt);
 
         Vector3 head = Utilities.IsValid(me) ? me.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position : transform.position + Vector3.back * 3f;
 

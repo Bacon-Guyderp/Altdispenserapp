@@ -8,7 +8,7 @@ blow it up and launch it. It works with friends, on PC and Quest.
 
 There are **six of them**: Fluffy, Puffy, Fuzzy, Muffin, Nugget and Biscuit. They live in the
 **Fluffy House**, each on its own named bed, and that's where you spawn: everyone grabs one and
-goes off to play. Each has its own name tag, health bar and knock-outs.
+goes off to play. Each has its own name tag, health bar and death count.
 
 ## Every Fluffy
 * **Grab it** and throw it (throws get a 1.6× boost). Carry it anywhere, even up the elevators.
@@ -16,16 +16,21 @@ goes off to play. Each has its own name tag, health bar and knock-outs.
 * In the **boxing ring** it floats at punching height on a spring and stares at the nearest player.
   Out of the ring it's a normal ball: it falls, rolls and bounces.
 * **Hard impacts hurt**: tumbling down stairs, slamming into walls, landing from a height. Over 20 m/s it's a **SPLAT!**
-* 250 health (bar over its head). At 0 it's **K.O.** (X eyes, spinning stars) and revives after 6 seconds.
+* 250 health (bar over its head). At 0 it **dies**: a death scream that chokes off into a gurgle, a burst of
+  blood, X eyes, last words in its speech bubble ("Tell my mom I lov-"), and its little ghost with a halo
+  floats up out of the body. The corpse stays where it fell for 20 seconds: you can still grab it, throw
+  it and feed it to the machines (it bleeds but doesn't scream). Then a fresh one respawns on its bed.
+  The killing blow goes on the score board ("Last kill: Puffy, by you").
+* **Fluffy Graveyard** behind the house: a gravestone for each one, counting how many times it's died.
 * Every hit squashes it, sprays fluff, pops up a word (POW! BANG! KABOOM! SPLAT! BZZZRT! SHRED! YEET!)
   with the damage, plays a sound and a little "ow", and now and then it complains in a speech bubble.
 * **It screams:** big hits, spikes, rockets and splats get a full scream; gunshots get a yelp; the blender
   and shredder get non-stop panicked shrieking; and anything flying or falling fast (thrown, launched,
   dropped off the skyscraper) gets a long wail that stops when it lands. Each Fluffy has its own voice
-  pitch (Muffin is the squeakiest, Fuzzy the deepest). A knocked-out Fluffy goes quiet.
+  pitch (Muffin is the squeakiest, Fuzzy the deepest). The dead don't scream.
 * **Cartoon blood:** every damaging hit sprays red droplets and leaves a puddle underneath it, and big hits
   splash the wall or floor behind it too. Bloody patches with drips show up on its fur as its health
-  drops (up to six), and a knocked-out Fluffy drips. Healing (a revive or Reset) cleans the fur.
+  drops (up to six), and a corpse drips. A respawn (or Reset) comes back clean.
   Puddles fade after 45 seconds. Each player can switch it off for themselves with a **Blood: ON/OFF**
   button (one in the ring, one inside the house door).
 
@@ -68,8 +73,8 @@ edge of the world it respawns on its bed.
 | Piece | File |
 |---|---|
 | Fluffy: grabbing, floating in the ring, gravity outside it, impact damage, hit detection, face, HUD, effects | `Assets/FluffFight/Scripts/FluffyTarget.cs` |
-| Each Fluffy's synced health, K.O. timer, hit counter and biggest hit | `Assets/FluffFight/Scripts/FluffManager.cs` |
-| Score board for all Fluffys, Reset all | `Assets/FluffFight/Scripts/FluffBoard.cs` |
+| Each Fluffy's synced health, death and respawn timer, killer, hit counter and biggest hit | `Assets/FluffFight/Scripts/FluffManager.cs` |
+| Score board for all Fluffys, the gravestones, Reset all | `Assets/FluffFight/Scripts/FluffBoard.cs` |
 | Melee weapons | `Assets/FluffFight/Scripts/FluffWeapon.cs` |
 | Pistols and rocket launchers | `Assets/FluffFight/Scripts/FluffGun.cs` |
 | Catapult, cannon and rope spinner | `Assets/FluffFight/Scripts/FluffLauncher.cs` |
@@ -78,7 +83,7 @@ edge of the world it respawns on its bed.
 | Spikes | `Assets/FluffFight/Scripts/FluffHazard.cs` |
 | Elevators and Summon buttons | `FluffTeleport.cs`, `FluffSummon.cs` |
 | Builder: ring, gear, board (all meshes generated in code: 7,000 fur strands, eyelids, crown) | `Assets/FluffFight/Editor/FluffFightBuilder.cs` |
-| Builder: each Fluffy and the Fluffy House | `Assets/FluffFight/Editor/FluffFightHouse.cs` |
+| Builder: each Fluffy (and its ghost), the Fluffy House and the graveyard | `Assets/FluffFight/Editor/FluffFightHouse.cs` |
 | Builder: every playground station | `Assets/FluffFight/Editor/FluffFightPlayground.cs` |
 | Shaders: toon, fur, particles, glass, unlit, blood. No realtime shadows | `Assets/FluffFight/Shaders/` |
 | Sound effects, synthesized from scratch (no samples) | `tools/make_sounds.py` |

@@ -160,12 +160,14 @@ public static partial class FluffFightBuilder
             furBase = furBaseMat, fur = furMat, white = whiteMat, iris = irisMat, irisDark = irisDarkMat, irisLight = irisLightMat,
             dark = darkMat, lid = lidMat, mouth = mouthMat, tongue = tongueMat, crown = crownMat, crownBand = crownDarkMat,
             star = starMat, barBack = barBackMat, barFill = barFillMat, puff = puffMat, font = fontMat, popFont = popFontMat, bouncy = bouncy,
-            furMesh = BuildFur(), starMesh = SaveMesh(StarMesh(), "Star"), blood = bloodMat,
+            furMesh = BuildFur(), starMesh = SaveMesh(StarMesh(), "Star"), blood = bloodMat, haloMesh = TorusMesh(),
+            ghost = Mat("Ghost", Shader.Find("FluffFight/Glass"), new Color(0.95f, 0.97f, 1f, 0.55f)),
             splatMeshes = new[] { SplatMesh(1), SplatMesh(2), SplatMesh(3) },
             woundMeshes = new Mesh[WoundDirs.Length],
         };
         for (int w = 0; w < WoundDirs.Length; w++) fm.woundMeshes[w] = WoundMesh(w);
         var beds = BuildHouse(root.transform, fm, out var houseSpawn);
+        var graves = BuildGraveyard(root.transform, fm);
         var fluffyRoot = new GameObject("Fluffys").transform;
         fluffyRoot.SetParent(root.transform, false);
         var fluffies = new FluffyTarget[Names.Length];
@@ -197,7 +199,7 @@ public static partial class FluffFightBuilder
             "Out there: stairs, a skyscraper, a blender, a shredder,\n" +
             "spikes, guns, a catapult, a cannon and a rope spinner.\n" +
             "<b>Summon Fluffy</b> brings back the one you last played with.\n" +
-            "A knocked-out Fluffy comes back in 6 seconds.");
+            "At 0 health it <b>dies</b>. A fresh one respawns in 20 seconds.");
         howT.alignment = TextAlignmentOptions.Left;
 
         // ---- weapons and balls
@@ -252,6 +254,7 @@ public static partial class FluffFightBuilder
         board.fluffies = fluffies;
         board.board = boardText;
         board.resettable = items.ToArray();
+        board.graveTexts = graves;
         board.bloodLabels = new[] { bloodRing.GetComponentInChildren<TMPro.TextMeshPro>(), bloodHouse.GetComponentInChildren<TMPro.TextMeshPro>() };
         Sync(board);
 

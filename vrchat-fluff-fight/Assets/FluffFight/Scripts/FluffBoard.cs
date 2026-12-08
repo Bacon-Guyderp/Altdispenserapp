@@ -16,6 +16,7 @@ public class FluffBoard : UdonSharpBehaviour
     public TextMeshPro board;
     public GameObject[] resettable;     // weapons, guns and balls (each with VRCObjectSync)
     public TextMeshPro[] bloodLabels;   // on the Blood buttons
+    public TextMeshPro[] graveTexts;    // the gravestones behind the house, same order as managers
 
     private bool _blood = true;
 
@@ -27,7 +28,8 @@ public class FluffBoard : UdonSharpBehaviour
         if (_timer > 0f || board == null || managers == null) return;
         _timer = 0.5f;
 
-        int hits = 0, kos = 0, myHits = 0;
+        int hits = 0, deaths = 0, myHits = 0, lastDied = 0;
+        string lastKill = "";
         float best = 0f, myBest = 0f, myDamage = 0f;
         string bestBy = "", bestOn = "";
         string rows = "";
@@ -36,14 +38,22 @@ public class FluffBoard : UdonSharpBehaviour
             FluffManager m = managers[i];
             if (m == null) continue;
             hits += m.totalHits;
-            kos += m.kos;
+            deaths += m.deaths;
             myHits += m.myHits;
             myDamage += m.myDamage;
             if (m.myBest > myBest) myBest = m.myBest;
             string name = m.fluffy != null ? m.fluffy.fluffName : "Fluffy";
             if (m.bestHit > best) { best = m.bestHit; bestBy = m.bestName; bestOn = name; }
-            string state = m.ko
-                ? "<color=#ff5544>K.O. " + m.SecondsUntilAwake() + "s</color>"
+            if (m.deaths > 0 && (lastKill == "" || m.diedMs - lastDied > 0))
+            {
+                lastDied = m.diedMs;
+                lastKill = name + ", by " + m.killer;
+            }
+            if (graveTexts != null && i < graveTexts.Length && graveTexts[i] != null)
+                graveTexts[i].text = "<b>" + name.ToUpper() + "</b>\n<size=80%>R.I.P.</size>\n<size=60%>" +
+                    (m.deaths == 0 ? "not yet..." : "died " + m.deaths + (m.deaths == 1 ? " time" : " times")) + "</size>";
+            string state = m.dead
+                ? "<color=#ff5544>DEAD " + m.SecondsUntilRespawn() + "s</color>"
                 : "<color=#7CFC7C>" + Mathf.CeilToInt(m.health) + "</color>";
             rows += (i % 2 == 0 ? "" : "     ") + name + " " + state + (i % 2 == 1 ? "\n" : "");
         }
@@ -52,7 +62,8 @@ public class FluffBoard : UdonSharpBehaviour
         board.text =
             "<size=130%><b>FLUFF FIGHT</b></size>\n" +
             rows +
-            "Hits " + hits + "    Knock-outs " + kos + "\n" +
+            "Hits " + hits + "    Deaths " + deaths + "\n" +
+            "Last kill  " + (lastKill == "" ? "-" : lastKill) + "\n" +
             "Biggest hit  " + bestLine + "\n" +
             "<color=#ffd84a>You: " + myHits + " hits, " + Mathf.RoundToInt(myDamage) + " damage, best " + Mathf.RoundToInt(myBest) + "</color>";
     }

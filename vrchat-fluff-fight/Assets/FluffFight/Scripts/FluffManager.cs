@@ -3,9 +3,10 @@ using UnityEngine;
 using VRC.SDKBase;
 
 /// <summary>
-/// One Fluffy's shared fight state: health, total hits, knock-outs and its biggest hit. Whoever
+/// One Fluffy's shared fight state: health, total hits, deaths and its biggest hit. Whoever
 /// lands a hit takes ownership, writes the hit and serializes; everyone plays the effects when the
-/// hit number changes. At 0 health that Fluffy is knocked out for a few seconds, then revives.
+/// hit number changes. At 0 health that Fluffy DIES: its corpse lies there (still throwable) until a
+/// fresh one respawns on its bed. Whoever landed the killing blow gets the credit.
 /// FluffBoard reads every manager for the score board.
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
@@ -13,11 +14,12 @@ public class FluffManager : UdonSharpBehaviour
 {
     public FluffyTarget fluffy;
     public float maxHealth = 250f;
-    public float koSeconds = 6f;
+    public float respawnSeconds = 20f;
 
     [UdonSynced] public float health = 250f;
-    [UdonSynced] public bool ko;
-    [UdonSynced] public int totalHits, kos, hitSeq, koEndMs;
+    [UdonSynced] public bool dead;
+    [UdonSynced] public int totalHits, deaths, hitSeq, respawnMs, diedMs;
+    [UdonSynced] public string killer = "";
     [UdonSynced] public Vector3 lastPoint, lastDir;
     [UdonSynced] public float lastPower, lastDamage;
     [UdonSynced] public int lastKind;
@@ -29,13 +31,13 @@ public class FluffManager : UdonSharpBehaviour
     public float myBest, myDamage;
 
     private int _seenSeq;
-    private bool _seenKo;
+    private bool _seenDead;
 
     void Start()
     {
         if (Networking.IsOwner(gameObject)) health = maxHealth;
         _seenSeq = hitSeq;
-        _seenKo = ko;
+        _seenDead = dead;
     }
 
     public void RegisterHit(Vector3 point, Vector3 dir, float power, float damage, int kind)
@@ -50,7 +52,7 @@ public class FluffManager : UdonSharpBehaviour
         lastDir = dir;
         lastPower = power;
         lastKind = kind;
-        if (ko) lastDamage = 0f;                   // already down: it still flies, but no damage
+        if (dead) lastDamage = 0f;                 // a corpse: it still flies and bleeds, but no damage
         else
         {
             lastDamage = damage;
@@ -58,9 +60,11 @@ public class FluffManager : UdonSharpBehaviour
             if (health <= 0f)
             {
                 health = 0f;
-                ko = true;
-                kos++;
-                koEndMs = Networking.GetServerTimeInMilliseconds() + (int)(koSeconds * 1000f);
+                dead = true;
+                deaths++;
+                killer = me.displayName;
+                diedMs = Networking.GetServerTimeInMilliseconds();
+                respawnMs = diedMs + (int)(respawnSeconds * 1000f);
             }
         }
         if (lastDamage > bestHit)
@@ -86,32 +90,35 @@ public class FluffManager : UdonSharpBehaviour
             _seenSeq = hitSeq;
             fluffy.PlayHit(lastPoint, lastDir, lastPower, lastDamage, lastKind, hitSeq);
         }
-        if (ko != _seenKo)
+        if (dead != _seenDead)
         {
-            _seenKo = ko;
-            fluffy.SetKO(ko, false);
+            _seenDead = dead;
+            fluffy.SetDead(dead, false);
         }
     }
 
     void Update()
     {
-        if (ko && Networking.IsOwner(gameObject) && Networking.GetServerTimeInMilliseconds() - koEndMs >= 0) ResetHealth();
+        if (!dead || !Networking.IsOwner(gameObject) || Networking.GetServerTimeInMilliseconds() - respawnMs < 0) return;
+        if (fluffy != null && fluffy.IsHeldByOther()) return;   // someone's still playing with the body
+        ResetHealth();                                           // a fresh one, back on its bed
+        if (fluffy != null) fluffy.SnapHome();
     }
 
-    /// <summary>Full health and awake again.</summary>
+    /// <summary>Full health and alive again.</summary>
     public void ResetHealth()
     {
         VRCPlayerApi me = Networking.LocalPlayer;
         if (!Utilities.IsValid(me)) return;
         if (!Networking.IsOwner(gameObject)) Networking.SetOwner(me, gameObject);
         health = maxHealth;
-        ko = false;
+        dead = false;
         RequestSerialization();
         Apply();
     }
 
-    public int SecondsUntilAwake()
+    public int SecondsUntilRespawn()
     {
-        return Mathf.Max(0, Mathf.CeilToInt((koEndMs - Networking.GetServerTimeInMilliseconds()) / 1000f));
+        return Mathf.Max(0, Mathf.CeilToInt((respawnMs - Networking.GetServerTimeInMilliseconds()) / 1000f));
     }
 }

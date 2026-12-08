@@ -140,6 +140,27 @@ def scream(sec, pitch, vowels, vib=7.0, vib_depth=0.04, rough=0.0, breath=0.12, 
     return lowpass(np.tanh(out * loud * e * 2), 5500)
 
 
+def death():
+    """The death cry: a scream that climbs, chokes off into a wet gurgle, then the body hits the floor."""
+    cry = scream(0.95, lambda u: 780 + 700 * u ** 0.8, ["ah", "eh", "ee"], vib=10, vib_depth=0.05, rough=0.3)
+    cry[-int(0.04 * SR):] *= np.linspace(1, 0, int(0.04 * SR))       # choked off
+    t = t_axis(0.9)
+    burble = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * (14 + 8 * np.sin(2 * np.pi * 1.7 * t)) * t))
+    gurgle = lowpass(rng.standard_normal(len(t)), 700) * burble * 2.2
+    gurgle += 0.6 * np.sin(sweep(t, 190, 90, 0.6)) * burble
+    gurgle *= np.clip(t / 0.03, 0, 1) * np.exp(-t * 2.2)
+    th = t_axis(0.5)
+    thud = np.sin(sweep(th, 110, 40, 0.5)) * env(th, 0.002, 0.12) * 1.4
+    thud += lowpass(rng.standard_normal(len(th)), 500) * env(th, 0.001, 0.05)
+    out = np.zeros(len(cry) + int(0.1 * SR) + len(t) + int(0.15 * SR))
+    out[:len(cry)] += cry
+    g0 = len(cry) + int(0.1 * SR)
+    out[g0:g0 + len(t)] += gurgle * 0.9
+    s0 = g0 + int(0.55 * SR)
+    out[s0:s0 + len(th)] += thud[:len(out) - s0]
+    return out
+
+
 def ko():
     t = t_axis(1.6)
     whistle = np.sin(sweep(t, 1500, 180, 1.4)) * np.clip((1.6 - t) / 0.3, 0, 1) * 0.5
@@ -322,6 +343,7 @@ def main():
                                ["ee", "ah", "ee", "ah", "ee"], vib=11, vib_depth=0.06, rough=0.25, stutter=0.7), 0.8)
     save("Yelp", scream(0.55, lambda u: 700 + 650 * np.sin(np.minimum(u * 3, 1) * np.pi / 2) - 300 * u,
                         ["ah", "ee"], vib=8, vib_depth=0.03, shape=lambda u: np.exp(-u * 1.5)), 0.75)
+    save("Death", death(), 0.9)
 
 
 if __name__ == "__main__":
