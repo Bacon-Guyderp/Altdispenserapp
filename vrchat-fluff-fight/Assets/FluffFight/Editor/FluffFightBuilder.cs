@@ -30,7 +30,7 @@ public static partial class FluffFightBuilder
 
     static readonly string[] Scripts = { "FluffManager", "FluffyTarget", "FluffWeapon", "FluffButton", "FluffGun",
                                          "FluffLauncher", "FluffBlender", "FluffHazard", "FluffTeleport", "FluffSummon",
-                                         "FluffShredder", "FluffBoard", "FluffWorldSettings" };
+                                         "FluffShredder", "FluffBoard", "FluffWorldSettings", "FluffPit" };
 
     static readonly string[] Names = { "Fluffy", "Puffy", "Fuzzy", "Muffin", "Nugget", "Biscuit" };
 
@@ -139,7 +139,7 @@ public static partial class FluffFightBuilder
         // ---- outdoors: a big field under a procedural sky
         var room = new GameObject("Outdoors").transform;
         room.SetParent(root.transform, false);
-        Prim(PrimitiveType.Cube, "Ground", room, new Vector3(0, -0.5f, 0), new Vector3(500, 1f, 500), M("Grass", 0.36f, 0.62f, 0.3f), true);
+        GroundWithHole(room, M("Grass", 0.36f, 0.62f, 0.3f));   // with a hole for the bottomless pit
         Prim(PrimitiveType.Cube, "Plaza", room, new Vector3(0, 0.005f, 0), new Vector3(24, 0.01f, 24), floorMat, false);
         var signPost = Prim(PrimitiveType.Cube, "Sign", room, new Vector3(0, 6.5f, 10f), new Vector3(14, 3.4f, 0.3f), skirtMat, true);
         Prim(PrimitiveType.Cube, "Sign Leg", room, new Vector3(-5.5f, 2.5f, 10.1f), new Vector3(0.3f, 5f, 0.3f), darkMat, true);
@@ -237,7 +237,7 @@ public static partial class FluffFightBuilder
             "Six Fluffys live in the <b>Fluffy House</b>. Grab one each!\n" +
             "<b>VR:</b> punch them. <b>Desktop:</b> grab a weapon and click.\n" +
             "Out there: stairs, a skyscraper, a blender, a shredder,\n" +
-            "spikes, guns, a catapult, a cannon and a rope spinner.\n" +
+            "spikes, guns, a catapult, a cannon, a rope spinner and a bottomless pit.\n" +
             "<b>Summon Fluffy</b> brings back the one you last played with.\n" +
             "At 0 health it <b>dies</b>. A fresh one respawns in 20 seconds.");
         howT.alignment = TextAlignmentOptions.Left;
@@ -945,7 +945,7 @@ public static partial class FluffFightBuilder
             desc = go.AddComponent<VRCSceneDescriptor>();
         }
         desc.spawns = new[] { spawn };
-        desc.RespawnHeightY = -20f;
+        desc.RespawnHeightY = -(PitDepth + 30f);   // below the bottomless pit, so you fall the whole way
         var camGo = new GameObject("ReferenceCamera");
         camGo.transform.SetParent(parent, false);
         var cam = camGo.AddComponent<Camera>();

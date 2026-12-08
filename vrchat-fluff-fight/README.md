@@ -48,6 +48,7 @@ goes off to play. Each has its own name tag, health bar and death count.
 | **Catapult** | south-east | put Fluffy by the bucket, press **FIRE**: the arm swings and yeets it ~80 m |
 | **Cannon** | south | aim left/right/up/down, press **FIRE**: fuse, BOOM, Fluffy flies |
 | **Rope Spinner** | far south-east | ties Fluffy to a rope, whirls it round the pole, and lets go at full speed |
+| **Bottomless Pit** | north, between the house and the skyscraper | an 8 m hole in the ground with a shaft fading into black. Toss a Fluffy over the fence: it wails all the way down, dies 35 m down and lands back on its bed. Walk the plank to jump in yourself. Counts how many have been lost |
 
 Every station works on any Fluffy, and several at once (the shredder takes them one at a time).
 Every station has a yellow **Summon Fluffy** button: it brings back the Fluffy you last played with,
@@ -81,6 +82,8 @@ edge of the world it respawns on its bed.
 | Blender | `Assets/FluffFight/Scripts/FluffBlender.cs` |
 | Industrial shredder | `Assets/FluffFight/Scripts/FluffShredder.cs` |
 | Spikes | `Assets/FluffFight/Scripts/FluffHazard.cs` |
+| Bottomless pit | `Assets/FluffFight/Scripts/FluffPit.cs`, built by `Editor/FluffFightPit.cs` |
+| Jump and movement speeds | `Assets/FluffFight/Scripts/FluffWorldSettings.cs` |
 | Elevators and Summon buttons | `FluffTeleport.cs`, `FluffSummon.cs` |
 | Builder: ring, gear, board (all meshes generated in code: 7,000 fur strands, eyelids, crown) | `Assets/FluffFight/Editor/FluffFightBuilder.cs` |
 | Builder: each Fluffy (and its ghost), the Fluffy House and the graveyard | `Assets/FluffFight/Editor/FluffFightHouse.cs` |
