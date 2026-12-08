@@ -1,24 +1,36 @@
-# Fluff Fight: a VRChat world for beating up a fluffy yellow ball
+# Fluff Fight: a VRChat playground for abusing a fluffy yellow ball
 
 ![Fluffy](fluffy_preview.png)
 
 **Fluffy** is a big fuzzy yellow ball with heavy-lidded blue eyes, a toothy grin and a teal
-crown. It floats in the middle of a boxing ring and you beat it up. It works with friends, on PC and Quest.
+crown. Punch it, grab it, throw it down the stairs, drop it off a skyscraper, blend it, shoot it,
+blow it up and launch it. It works with friends, on PC and Quest.
 
-* **VR:** just punch it. Your fists count when they hit at 1.6 m/s or faster. Controllers buzz on impact.
-* **Desktop:** click it to punch. Grab a weapon and click to swing.
-* **Weapons table:** foam bat (×1.5), **frying pan** (×2.2, *BONK*), rubber chicken (×0.7, *squeak*)
-  and a pair of boxing gloves (×1.3).
-* **Ball bin:** 8 dodgeballs to throw at it.
-* Every hit squashes and wobbles it, sprays yellow fluff, pops up **POW! / BAM! / WHAM!** with the
-  damage, and plays a punch sound plus a little "ow". Its eyes squeeze shut and its mouth goes "O".
-  Now and then it complains in a speech bubble ("Hey! Watch the crown!", "I'm calling my lawyer!").
-* It has **250 health** (bar over its head). At 0 it's **K.O.**: X eyes, spinning stars, it drops onto
-  the mat, then pops back up at full health 6 seconds later.
-* The **score board** shows its health, total hits, knock-outs, the biggest hit (and who landed it),
-  plus your own hits, damage and best hit. **Reset Fluffy** brings it home and puts the gear back.
-* It floats on a spring, so a hard hit sends it flying around the ring (invisible walls keep it in)
-  and it drifts back. It keeps turning to stare at whoever's closest.
+## Fluffy
+* **Grab it** and throw it (throws get a 1.6× boost). Carry it anywhere, even up the elevators.
+* **Punch it in VR** (fists at 1.6 m/s or faster count, with controller buzz).
+* In the **boxing ring** it floats at punching height on a spring and stares at the nearest player.
+  Out of the ring it's a normal ball: it falls, rolls and bounces.
+* **Hard impacts hurt**: tumbling down stairs, slamming into walls, landing from a height. Over 20 m/s it's a **SPLAT!**
+* 250 health (bar over its head). At 0 it's **K.O.** (X eyes, spinning stars) and revives after 6 seconds.
+* Every hit squashes it, sprays fluff, pops up a word (POW! BANG! KABOOM! SPLAT! BZZZRT! YEET!)
+  with the damage, plays a sound and a little "ow", and now and then it complains in a speech bubble.
+
+## The playground
+
+| Station | Where | What it does |
+|---|---|---|
+| **Boxing ring** | centre (spawn) | foam bat, frying pan, rubber chicken, boxing gloves, 8 dodgeballs, score board, **Reset Fluffy** |
+| **Armory** | next to the ring | 2 **pistols** (tracer shots) and 2 **rocket launchers** (rockets explode on contact and blast Fluffy away) |
+| **Stairs of Doom** | west | 15 m tower, 49 steps down, **spike pit** at the bottom. Elevator to the top |
+| **Skyscraper** | north-east | 60 m tall with a **diving plank** on the roof, a **spike bed** and a target below. Elevator to the roof |
+| **Giant Blender** | south-west | 5 m glass jar. Drop Fluffy in from the deck, flip it **ON**, and it gets whirled and shredded |
+| **Catapult** | south-east | put Fluffy by the bucket, press **FIRE**: the arm swings and yeets it ~80 m |
+| **Cannon** | south | aim left/right/up/down, press **FIRE**: fuse, BOOM, Fluffy flies |
+| **Rope Spinner** | far south-east | ties Fluffy to a rope, whirls it round the pole, and lets go at full speed |
+
+Every station has a yellow **Summon Fluffy** button that drops Fluffy right there. The spikes
+impale it for a moment, then it pops off. If it flies off the edge of the world it respawns in the ring.
 
 ## Setup
 
@@ -37,17 +49,29 @@ crown. It floats in the middle of a boxing ring and you beat it up. It works wit
 
 | Piece | File |
 |---|---|
-| The fluff: hit detection (VR hands, desktop click, dodgeballs), spring float, facing, squash, face, HUD, effects | `Assets/FluffFight/Scripts/FluffyTarget.cs` |
+| Fluffy: grabbing, floating in the ring, gravity outside it, impact damage, hit detection, face, HUD, effects | `Assets/FluffFight/Scripts/FluffyTarget.cs` |
 | Synced health, K.O. timer, hit counter, biggest hit, score board, reset | `Assets/FluffFight/Scripts/FluffManager.cs` |
-| Weapons (tip tracking in VR, click to swing on desktop) | `Assets/FluffFight/Scripts/FluffWeapon.cs` |
-| Builder: ring, room, Fluffy, gear, HUD. All meshes generated in code (7,000 fur strands, eyelids, crown, stars) | `Assets/FluffFight/Editor/FluffFightBuilder.cs` |
-| Shaders: toon-lit, fur strands, fluff particles. No realtime lights or shadows needed | `Assets/FluffFight/Shaders/` |
+| Melee weapons | `Assets/FluffFight/Scripts/FluffWeapon.cs` |
+| Pistols and rocket launchers | `Assets/FluffFight/Scripts/FluffGun.cs` |
+| Catapult, cannon and rope spinner | `Assets/FluffFight/Scripts/FluffLauncher.cs` |
+| Blender | `Assets/FluffFight/Scripts/FluffBlender.cs` |
+| Spikes | `Assets/FluffFight/Scripts/FluffHazard.cs` |
+| Elevators and Summon buttons | `FluffTeleport.cs`, `FluffSummon.cs` |
+| Builder: ring and Fluffy (all meshes generated in code: 7,000 fur strands, eyelids, crown) | `Assets/FluffFight/Editor/FluffFightBuilder.cs` |
+| Builder: every playground station | `Assets/FluffFight/Editor/FluffFightPlayground.cs` |
+| Shaders: toon, fur, particles, glass, unlit. No realtime shadows | `Assets/FluffFight/Shaders/` |
 | Sound effects, synthesized from scratch (no samples) | `tools/make_sounds.py` |
 | Package builder | `tools/make_unitypackage.py` |
 
-Networking: a hit is detected on the hitter's own client. The hitter takes ownership of the
-ball (VRCObjectSync) and pushes it, then takes ownership of the manager, writes the hit and
-serializes. Every client plays the hit effects when the hit counter changes.
+Networking: a hit is detected on the client that caused it: the puncher, the shooter, the
+thrower, or the ball's owner for impacts, spikes and the blender. That client takes ownership of
+the ball (VRCObjectSync) and pushes it, then takes ownership of the manager, writes the hit and
+serializes. Every client plays the effects when the hit counter changes. The machines sync a fire
+counter; whoever pressed FIRE drives the ball, and everyone plays the same animation. Guns
+send a network event so everyone sees and hears each shot, but only the shooter checks for a hit.
+
+**Gun grip:** guns use VRChat's *Gun* pickup orientation with a grip point under the handle. If
+they sit oddly in your hand, select the gun and move or rotate its `Grip` child.
 
 To change the sounds, edit `tools/make_sounds.py` and run `python tools/make_sounds.py`
 (needs numpy). Run `python tools/make_unitypackage.py` to repack.

@@ -136,12 +136,97 @@ def boing():
     return np.sin(ph) * env(t, 0.004, 0.25)
 
 
-def save(name, x, gain=0.8):
+def gunshot():
+    t = t_axis(0.6)
+    crack = rng.standard_normal(len(t)) * env(t, 0.0005, 0.012) * 3
+    boom = lowpass(rng.standard_normal(len(t)), 900) * env(t, 0.001, 0.09) * 2.5
+    thump = np.sin(sweep(t, 160, 50, 0.4)) * env(t, 0.001, 0.05)
+    return crack + boom + thump
+
+
+def rocket_launch():
+    t = t_axis(1.0)
+    hiss = bandpass(rng.standard_normal(len(t)), 2500, 0.7) * np.clip(t / 0.05, 0, 1) * np.exp(-t * 2.5) * 2
+    thump = np.sin(sweep(t, 120, 40, 0.4)) * env(t, 0.002, 0.08) * 1.2
+    roar = lowpass(rng.standard_normal(len(t)), 500) * env(t, 0.02, 0.4)
+    return hiss + thump + roar
+
+
+def explosion():
+    t = t_axis(2.2)
+    crack = rng.standard_normal(len(t)) * env(t, 0.001, 0.02) * 2
+    body = lowpass(rng.standard_normal(len(t)), 400) * env(t, 0.004, 0.5) * 4
+    sub = np.sin(sweep(t, 70, 25, 0.5)) * env(t, 0.004, 0.35) * 1.5
+    debris = lowpass(rng.standard_normal(len(t)), 3000) * env(t, 0.01, 0.25) * 0.4
+    return crack + body + sub + debris
+
+
+def cannon():
+    t = t_axis(2.0)
+    boom = lowpass(rng.standard_normal(len(t)), 250) * env(t, 0.002, 0.45) * 4
+    sub = np.sin(sweep(t, 55, 28, 0.6)) * env(t, 0.002, 0.5) * 2
+    crack = rng.standard_normal(len(t)) * env(t, 0.0005, 0.015) * 1.5
+    return boom + sub + crack
+
+
+def catapult():
+    t = t_axis(1.0)
+    creak = bandpass(np.sign(np.sin(sweep(t, 60, 90, 1.0))) * 0.5, 600, 3) * np.clip(t / 0.25, 0, 1) * np.clip((0.35 - t) / 0.05, 0, 1)
+    thunk_t = t_axis(0.65)
+    thunk = np.sin(sweep(thunk_t, 110, 45, 0.5)) * env(thunk_t, 0.001, 0.08) * 1.5
+    thunk += lowpass(rng.standard_normal(len(thunk_t)), 1500) * env(thunk_t, 0.001, 0.03)
+    out = np.zeros(len(t))
+    out += creak * 2
+    s = int(0.33 * SR)
+    out[s:s + len(thunk_t)] += thunk[:len(out) - s]
+    return out
+
+
+def blender_loop():
+    """Two seconds of motor whine that loops without a click: every partial fits a whole number of cycles."""
+    sec = 2.0
+    t = t_axis(sec)
+    out = np.zeros(len(t))
+    for f, a in [(120, 1.0), (240, 0.6), (360, 0.5), (480, 0.25), (960, 0.15)]:
+        out += a * np.sign(np.sin(2 * np.pi * f * t)) * 0.3 + a * np.sin(2 * np.pi * f * t)
+    out *= 1 + 0.15 * np.sin(2 * np.pi * 3 * t)            # wobble, 6 whole cycles in 2 s
+    grind = rng.standard_normal(len(t))
+    grind = np.real(np.fft.ifft(np.fft.fft(grind) * (np.abs(np.fft.fftfreq(len(t), 1 / SR)) < 1800)))  # periodic low-pass
+    return out * 0.6 + grind * 0.9
+
+
+def stab():
+    t = t_axis(0.5)
+    shing = bandpass(rng.standard_normal(len(t)), 4200, 6) * env(t, 0.001, 0.12) * 3
+    squish = lowpass(rng.standard_normal(len(t)), 700) * env(t, 0.003, 0.07) * 2
+    return shing + squish
+
+
+def splat():
+    t = t_axis(0.8)
+    smack = lowpass(rng.standard_normal(len(t)), 1600) * env(t, 0.001, 0.06) * 3
+    squelch = bandpass(rng.standard_normal(len(t)), 500, 2) * env(t, 0.01, 0.2) * 2
+    thud = np.sin(sweep(t, 90, 35, 0.5)) * env(t, 0.002, 0.12) * 1.5
+    return smack + squelch + thud
+
+
+def whoosh():
+    t = t_axis(0.7)
+    n = rng.standard_normal(len(t))
+    out = np.zeros(len(t))
+    centers = 400 + 2600 * np.sin(np.pi * t / t[-1])
+    for i in range(0, len(t), 2205):                       # sweep a band-pass in 50 ms chunks
+        out[i:i + 2205] = bandpass(n[i:i + 2205], centers[i], 1.5)
+    return out * np.sin(np.pi * t / t[-1]) ** 2 * 3
+
+
+def save(name, x, gain=0.8, fade_out=True):
     x = np.asarray(x, dtype=np.float64)
     peak = np.max(np.abs(x)) or 1.0
     x = x / peak * gain
-    fade = min(len(x), int(0.01 * SR))
-    x[-fade:] *= np.linspace(1, 0, fade)
+    if fade_out:
+        fade = min(len(x), int(0.01 * SR))
+        x[-fade:] *= np.linspace(1, 0, fade)
     data = (np.clip(x, -1, 1) * 32767).astype("<i2").tobytes()
     path = os.path.join(OUT, name + ".wav")
     with wave.open(path, "wb") as w:
@@ -166,6 +251,15 @@ def main():
     save("KO", ko(), 0.85)
     save("Revive", revive(), 0.7)
     save("Boing", boing(), 0.7)
+    save("Gunshot", gunshot(), 0.9)
+    save("RocketLaunch", rocket_launch(), 0.85)
+    save("Explosion", explosion(), 0.95)
+    save("Cannon", cannon(), 0.95)
+    save("Catapult", catapult(), 0.85)
+    save("BlenderLoop", blender_loop(), 0.6, fade_out=False)
+    save("Stab", stab(), 0.85)
+    save("Splat", splat(), 0.9)
+    save("Whoosh", whoosh(), 0.7)
 
 
 if __name__ == "__main__":

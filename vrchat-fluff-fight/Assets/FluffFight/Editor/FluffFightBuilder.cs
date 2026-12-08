@@ -14,11 +14,13 @@ using Object = UnityEngine.Object;
 
 /// <summary>
 /// Fluff Fight > Build World. Builds the whole world into the open scene: a boxing ring,
-/// the fluffy crowned punching ball, weapons, dodgeballs, the score board and the HUD.
+/// the fluffy crowned punching ball, weapons, dodgeballs, the score board and the HUD, plus the
+/// playground around it (FluffFightPlayground.cs): stairs, skyscraper, blender, spikes, guns,
+/// catapult, cannon and rope spinner.
 /// Every mesh is generated here (fur strands, eyelids, crown), so the package has no models.
 /// Re-run it any time: it replaces the previous "FluffFight" root object.
 /// </summary>
-public static class FluffFightBuilder
+public static partial class FluffFightBuilder
 {
     const string Root = "Assets/FluffFight";
     const string Gen = Root + "/Generated";
@@ -26,7 +28,8 @@ public static class FluffFightBuilder
     static readonly Vector3 HomePos = new Vector3(0f, 1.5f, 0.6f);
     const float Deck = 0.32f;                    // ring floor height
 
-    static readonly string[] Scripts = { "FluffManager", "FluffyTarget", "FluffWeapon", "FluffButton" };
+    static readonly string[] Scripts = { "FluffManager", "FluffyTarget", "FluffWeapon", "FluffButton", "FluffGun",
+                                         "FluffLauncher", "FluffBlender", "FluffHazard", "FluffTeleport", "FluffSummon" };
 
     static readonly string[] Lines =
     {
@@ -101,26 +104,19 @@ public static class FluffFightBuilder
         var bouncy = PhysMat("Bouncy", 0.65f, 0.3f);
         var ballPhys = PhysMat("Rubber", 0.75f, 0.5f);
 
-        // ---- room
-        var room = new GameObject("Room").transform;
+        // ---- outdoors: a big field under a procedural sky
+        var room = new GameObject("Outdoors").transform;
         room.SetParent(root.transform, false);
-        Prim(PrimitiveType.Cube, "Floor", room, new Vector3(0, -0.1f, 0), new Vector3(30, 0.2f, 30), floorMat, true);
-        Prim(PrimitiveType.Cube, "Ceiling", room, new Vector3(0, 8.1f, 0), new Vector3(30, 0.2f, 30), ceilMat, true);
-        Prim(PrimitiveType.Cube, "Wall N", room, new Vector3(0, 4, 15.1f), new Vector3(30, 8, 0.2f), wallMat, true);
-        Prim(PrimitiveType.Cube, "Wall S", room, new Vector3(0, 4, -15.1f), new Vector3(30, 8, 0.2f), wallMat, true);
-        Prim(PrimitiveType.Cube, "Wall E", room, new Vector3(15.1f, 4, 0), new Vector3(0.2f, 8, 30), wallMat, true);
-        Prim(PrimitiveType.Cube, "Wall W", room, new Vector3(-15.1f, 4, 0), new Vector3(0.2f, 8, 30), wallMat, true);
-        var banner = Text("Banner", room, new Vector3(0, 5.6f, 14.95f), new Vector2(18, 3), 30, popFontMat, "<b>FLUFF FIGHT</b>");
+        Prim(PrimitiveType.Cube, "Ground", room, new Vector3(0, -0.5f, 0), new Vector3(500, 1f, 500), M("Grass", 0.36f, 0.62f, 0.3f), true);
+        Prim(PrimitiveType.Cube, "Plaza", room, new Vector3(0, 0.005f, 0), new Vector3(24, 0.01f, 24), floorMat, false);
+        var signPost = Prim(PrimitiveType.Cube, "Sign", room, new Vector3(0, 6.5f, 10f), new Vector3(14, 3.4f, 0.3f), skirtMat, true);
+        Prim(PrimitiveType.Cube, "Sign Leg", room, new Vector3(-5.5f, 2.5f, 10.1f), new Vector3(0.3f, 5f, 0.3f), darkMat, true);
+        Prim(PrimitiveType.Cube, "Sign Leg", room, new Vector3(5.5f, 2.5f, 10.1f), new Vector3(0.3f, 5f, 0.3f), darkMat, true);
+        var banner = Text("Banner", room, new Vector3(0, 6.5f, 9.8f), new Vector2(13, 3), 30, popFontMat, "<b>FLUFF FIGHT</b>");
         banner.color = new Color(1f, 0.85f, 0.2f);
-        var bannerS = Text("Banner S", room, new Vector3(0, 5.6f, -14.95f), new Vector2(18, 3), 30, popFontMat, "<b>FLUFF FIGHT</b>");
+        var bannerS = Text("Banner S", room, new Vector3(0, 6.5f, 10.2f), new Vector2(13, 3), 30, popFontMat, "<b>FLUFF FIGHT</b>");
         bannerS.color = new Color(1f, 0.85f, 0.2f);
         bannerS.transform.localRotation = Quaternion.Euler(0, 180, 0);
-        for (int i = 0; i < 4; i++)   // ring lights
-        {
-            float x = i % 2 == 0 ? -2.5f : 2.5f, z = i < 2 ? -2.5f : 2.5f;
-            Prim(PrimitiveType.Cylinder, "Lamp", room, new Vector3(x, 7.4f, z), new Vector3(1.2f, 0.15f, 1.2f), whiteMat, false);
-            Prim(PrimitiveType.Cylinder, "Lamp Rod", room, new Vector3(x, 7.75f, z), new Vector3(0.05f, 0.3f, 0.05f), darkMat, false);
-        }
 
         // ---- ring
         var ring = new GameObject("Ring").transform;
@@ -149,24 +145,7 @@ public static class FluffFightBuilder
                     new Vector3(0.05f, P, 0.05f), ropeMat[k], false);
                 rope.transform.localRotation = alongX ? Quaternion.Euler(0, 0, 90) : Quaternion.Euler(90, 0, 0);
             }
-        // Invisible walls on the Walkthrough layer: they keep the fluff and the balls in the ring, players walk through.
-        var cage = new GameObject("Cage (walkthrough)").transform;
-        cage.SetParent(ring, false);
-        void CageWall(string n, Vector3 pos, Vector3 size)
-        {
-            var w = new GameObject(n);
-            w.layer = walkthrough;
-            w.transform.SetParent(cage, false);
-            w.transform.localPosition = pos;
-            var bc = w.AddComponent<BoxCollider>();
-            bc.size = size;
-            bc.sharedMaterial = bouncy;
-        }
-        CageWall("N", new Vector3(0, 2.6f, P + 0.15f), new Vector3(8.4f, 5f, 0.3f));
-        CageWall("S", new Vector3(0, 2.6f, -P - 0.15f), new Vector3(8.4f, 5f, 0.3f));
-        CageWall("E", new Vector3(P + 0.15f, 2.6f, 0), new Vector3(0.3f, 5f, 8.4f));
-        CageWall("W", new Vector3(-P - 0.15f, 2.6f, 0), new Vector3(0.3f, 5f, 8.4f));
-        CageWall("Top", new Vector3(0, 5.2f, 0), new Vector3(8.4f, 0.3f, 8.4f));
+        // No walls: a big enough hit knocks Fluffy out of the ring. Out there it's a normal tumbling ball.
 
         // ---- the fluff
         var home = new GameObject("Fluffy Home").transform;
@@ -193,7 +172,14 @@ public static class FluffFightBuilder
         sfx.spatialBlend = 1f;
         sfx.rolloffMode = AudioRolloffMode.Logarithmic;
         sfx.minDistance = 2f;
-        sfx.maxDistance = 30f;
+        sfx.maxDistance = 70f;
+        var fluffyPickup = fluffy.AddComponent<VRCPickup>();
+        fluffyPickup.AutoHold = VRC_Pickup.AutoHoldMode.Yes;
+        fluffyPickup.orientation = VRC_Pickup.PickupOrientation.Any;
+        fluffyPickup.InteractionText = "Grab Fluffy";
+        fluffyPickup.UseText = "";
+        fluffyPickup.proximity = 1.5f;
+        fluffyPickup.ThrowVelocityBoostScale = 1.6f;
         var objSync = fluffy.AddComponent<VRCObjectSync>();
         objSync.AllowCollisionOwnershipTransfer = false;
 
@@ -266,10 +252,11 @@ public static class FluffFightBuilder
         Prim(PrimitiveType.Quad, "Back", howTo, new Vector3(0, 0, 0.02f), new Vector3(2.6f, 1.7f, 1), skirtMat, false);
         var howT = Text("Text", howTo, Vector3.zero, new Vector2(2.4f, 1.55f), 0.2f, fontMat,
             "<b><size=130%>HOW TO FIGHT</size></b>\n" +
-            "<b>VR:</b> just punch it. Swing fast!\n" +
-            "<b>Desktop:</b> click it to punch.\n" +
-            "Weapons on the table, dodgeballs in the bin.\n" +
-            "Frying pan hits hardest. The chicken... doesn't.\n" +
+            "<b>VR:</b> punch it. Swing fast! <b>Desktop:</b> grab a weapon and click.\n" +
+            "Grab Fluffy and throw it. Carry it anywhere.\n" +
+            "Out there: stairs, a skyscraper, a blender, spikes,\n" +
+            "guns, a catapult, a cannon and a rope spinner.\n" +
+            "Every station has a <b>Summon Fluffy</b> button.\n" +
             "Knock it out and it comes back in 6 seconds.");
         howT.alignment = TextAlignmentOptions.Left;
 
@@ -328,6 +315,10 @@ public static class FluffFightBuilder
         target.koClip = Clip("KO");
         target.reviveClip = Clip("Revive");
         target.boingClip = Clip("Boing");
+        target.splatClip = Clip("Splat");
+        target.stabClip = Clip("Stab");
+        target.pickup = fluffyPickup;
+        target.objectSync = objSync;
         target.owClips = new[] { Clip("Ow1"), Clip("Ow2"), Clip("Ow3"), Clip("Ow4") };
         target.hud = hud;
         target.healthFill = fill.transform;
@@ -337,8 +328,9 @@ public static class FluffFightBuilder
         target.lines = Lines;
         target.radius = R;
         Sync(target);
-        var tu = Backing(target);
-        if (tu != null) { tu.interactText = "Punch!"; tu.proximity = 2.5f; }
+
+        // ---- the playground around the ring
+        items.AddRange(BuildPlayground(root.transform, target, fontMat, popFontMat, puffMat, pickupLayer));
 
         mgr.fluffy = target;
         mgr.board = board;
@@ -358,7 +350,10 @@ public static class FluffFightBuilder
         light.shadows = LightShadows.None;
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.ambientLight = new Color(0.55f, 0.52f, 0.6f);
-        RenderSettings.skybox = null;
+        var sky = Mat("Sky", Shader.Find("Skybox/Procedural"), Color.white);
+        if (sky.HasProperty("_SkyTint")) sky.SetColor("_SkyTint", new Color(0.45f, 0.6f, 0.95f));
+        if (sky.HasProperty("_AtmosphereThickness")) sky.SetFloat("_AtmosphereThickness", 0.8f);
+        RenderSettings.skybox = sky;
         RenderSettings.fog = false;
         SetupDescriptor(root.transform, spawn);
 
@@ -989,9 +984,8 @@ public static class FluffFightBuilder
         camGo.transform.SetParent(parent, false);
         var cam = camGo.AddComponent<Camera>();
         cam.nearClipPlane = 0.02f;
-        cam.farClipPlane = 200f;
-        cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = Color.black;
+        cam.farClipPlane = 1000f;
+        cam.clearFlags = CameraClearFlags.Skybox;
         cam.enabled = false;
         desc.ReferenceCamera = camGo;
         EditorUtility.SetDirty(desc);

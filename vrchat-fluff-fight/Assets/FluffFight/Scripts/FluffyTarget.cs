@@ -1,27 +1,37 @@
 using TMPro;
 using UdonSharp;
 using UnityEngine;
+using VRC.SDK3.Components;
 using VRC.SDKBase;
 
 /// <summary>
-/// The fluffy punching ball. It floats at punching height on a spring, turns to face the
-/// nearest player and wobbles when hit.
+/// Fluffy: a big fuzzy physics ball you can grab, throw, punch, shoot and launch.
 ///
-/// Hits are found on the hitter's own client: VR hands (by tracking data), held weapons
-/// (FluffWeapon) and thrown dodgeballs (collisions). The hitter takes ownership of the ball,
-/// pushes it, and tells FluffManager, which syncs the damage and plays the effects for everyone.
-/// Position and rotation are shared with VRCObjectSync on this object.
+/// Inside the boxing ring it floats on a spring at punching height and stares at the nearest
+/// player. Anywhere else it falls, tumbles and bounces, and hard impacts hurt (stairs, falls,
+/// walls: a big enough one is a SPLAT).
+///
+/// Hits are found on the client that caused them: VR fists and weapons on the hitter's client,
+/// thrown dodgeballs on the thrower's, impacts and hazards on the ball owner's. That client
+/// takes ownership, pushes the ball and tells FluffManager, which syncs the damage and plays
+/// the effects for everyone. Position is shared with VRCObjectSync on this object.
+///
+/// Machines (catapult, cannon, spinner, spikes) grab the ball with HoldAt: the owner then
+/// drives it to follow a transform until Release flings it.
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public class FluffyTarget : UdonSharpBehaviour
 {
-    public const int KindPunch = 0, KindBat = 1, KindBonk = 2, KindSqueak = 3, KindBall = 4, KindGlove = 5, KindClick = 6;
+    public const int KindPunch = 0, KindBat = 1, KindBonk = 2, KindSqueak = 3, KindBall = 4, KindGlove = 5, KindClick = 6,
+                     KindGun = 7, KindRocket = 8, KindImpact = 9, KindSplat = 10, KindBlend = 11, KindSpike = 12, KindLaunch = 13;
 
     [Header("Links")]
     public FluffManager manager;
     public Transform home;
     public Transform visual;            // squashed and stretched on hits
     public Rigidbody body;
+    public VRC_Pickup pickup;
+    public VRCObjectSync objectSync;
 
     [Header("Face")]
     public Transform lidL, lidR;        // pivot at the eye centre; x rotation opens and closes
@@ -32,7 +42,7 @@ public class FluffyTarget : UdonSharpBehaviour
     public ParticleSystem fluffFx;
     public AudioSource sfx;
     public AudioClip[] punchClips;
-    public AudioClip bonkClip, squeakClip, thwackClip, koClip, reviveClip, boingClip;
+    public AudioClip bonkClip, squeakClip, thwackClip, koClip, reviveClip, boingClip, splatClip, stabClip;
     public AudioClip[] owClips;
     public Transform hud;               // health bar + speech bubble, follows the ball and faces you
     public Transform healthFill;
@@ -43,10 +53,13 @@ public class FluffyTarget : UdonSharpBehaviour
 
     [Header("Tuning")]
     public float radius = 0.45f;
+    public float ringRadius = 5f;       // it floats only within this distance of home
     public float spring = 7f;
     public float damping = 2.2f;
     public float pushScale = 0.8f;      // knockback per m/s of hit speed
     public float handSpeed = 1.6f;      // m/s a VR fist must move to count as a punch
+    public float impactSpeed = 7f;      // m/s an impact needs to hurt
+    public float splatSpeed = 20f;
 
     // VR hand tracking (index 0 = left, 1 = right)
     private Vector3[] _handPrev = new Vector3[2];
@@ -55,13 +68,18 @@ public class FluffyTarget : UdonSharpBehaviour
     private float[] _handCool = new float[2];
     private bool _handsReady;
 
-    // physics owned locally
+    // physics (owner only)
     private bool _pending;
     private Vector3 _pendingImpulse, _pendingPoint;
     private VRCPlayerApi[] _players = new VRCPlayerApi[100];
     private Vector3 _facePos;
     private float _faceTimer;
-    private float _ballCool;
+    private float _ballCool, _impactCool;
+    private float _freeUntil;           // no floating before this time (after throws and launches)
+    private Vector3 _lastVel;
+    private Transform _holdTarget;
+    private float _holdRelease;         // Time.time to let go by itself, 0 = wait for Release
+    private Vector3 _holdReleaseVel;
 
     // visuals
     private float _squashAmp, _squashT = 10f;
@@ -82,6 +100,11 @@ public class FluffyTarget : UdonSharpBehaviour
         SetKO(false, true);
     }
 
+    public bool IsHeld() { return pickup != null && pickup.IsHeld; }
+
+    /// <summary>Held by someone other than the local player.</summary>
+    public bool IsHeldByOther() { return IsHeld() && !Networking.IsOwner(gameObject); }
+
     // ---------------------------------------------------------------- finding hits (local player only)
 
     void Update()
@@ -95,6 +118,7 @@ public class FluffyTarget : UdonSharpBehaviour
             _handsReady = true;
         }
         _ballCool -= dt;
+        _impactCool -= dt;
         UpdateVisuals(me, dt);
     }
 
@@ -107,8 +131,9 @@ public class FluffyTarget : UdonSharpBehaviour
         _handVel[h] = Vector3.Lerp(_handVel[h], raw, 0.6f);
         _handCool[h] -= dt;
 
-        // A hand holding a weapon hits with the weapon instead.
+        // A hand holding something (a weapon, or Fluffy itself) doesn't punch.
         if (me.GetPickupInHand(h == 0 ? VRC_Pickup.PickupHand.Left : VRC_Pickup.PickupHand.Right) != null) return;
+        if (IsHeld()) return;
 
         Vector3 toC = transform.position - p;
         float d = toC.magnitude;
@@ -126,30 +151,33 @@ public class FluffyTarget : UdonSharpBehaviour
             0.12f, Mathf.Clamp01(speed / 7f), 220f);
     }
 
-    /// <summary>Desktop (and lazy VR) punch: click the ball.</summary>
-    public override void Interact()
-    {
-        VRCPlayerApi me = Networking.LocalPlayer;
-        if (!Utilities.IsValid(me)) return;
-        Vector3 head = me.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position;
-        Vector3 dir = (transform.position - head).normalized;
-        LocalHit(transform.position - dir * radius, dir * Random.Range(5.5f, 8.5f) + Vector3.up * 0.6f, 1f, KindClick);
-    }
-
     void OnCollisionEnter(Collision col)
     {
-        if (col == null || _ballCool > 0f) return;
+        if (col == null) return;
         GameObject o = col.gameObject;
-        if (!Utilities.IsValid(o) || !o.name.StartsWith("Dodgeball")) return;
-        if (!Networking.IsOwner(o)) return;      // the thrower's client reports it
+        if (!Utilities.IsValid(o)) return;
         float speed = col.relativeVelocity.magnitude;
-        if (speed < 2.5f) return;
-        _ballCool = 0.12f;
-        Vector3 p = o.transform.position;
-        LocalHit(p, (transform.position - p).normalized * speed, 0.85f, KindBall);
+
+        if (o.name.StartsWith("Dodgeball"))
+        {
+            if (_ballCool > 0f || !Networking.IsOwner(o) || speed < 2.5f) return;   // the thrower's client reports it
+            _ballCool = 0.12f;
+            Vector3 p = o.transform.position;
+            LocalHit(p, (transform.position - p).normalized * speed, 0.85f, KindBall);
+            return;
+        }
+
+        // Crashing into the world: the ball's owner reports it.
+        if (!Networking.IsOwner(gameObject) || IsHeld() || _holdTarget != null || _impactCool > 0f) return;
+        if (o.layer == 13) return;                            // weapons and balls (Pickup layer) don't count
+        if (speed < impactSpeed) return;
+        _impactCool = 0.2f;
+        Vector3 dir = _lastVel.sqrMagnitude > 0.01f ? _lastVel.normalized : Vector3.down;
+        float dmg = Mathf.Round(Mathf.Min((speed - impactSpeed + 1f) * 3f, 120f));
+        Damage(transform.position + dir * radius, dir, speed * 0.5f, dmg, speed >= splatSpeed ? KindSplat : KindImpact);
     }
 
-    /// <summary>Called by the local player's hands, weapons and balls.</summary>
+    /// <summary>Called by the local player's hands, weapons, guns and balls: push the ball and hurt it.</summary>
     public void LocalHit(Vector3 point, Vector3 velocity, float mult, int kind)
     {
         VRCPlayerApi me = Networking.LocalPlayer;
@@ -159,29 +187,86 @@ public class FluffyTarget : UdonSharpBehaviour
         float power = speed * mult;
         float damage = Mathf.Round(Mathf.Clamp(power * 2.2f, 1f, 60f));
 
-        if (!Networking.IsOwner(gameObject)) Networking.SetOwner(me, gameObject);
-        _pending = true;
-        _pendingImpulse += dir * power * pushScale;
-        _pendingPoint = point;
+        if (!IsHeldByOther())
+        {
+            if (!Networking.IsOwner(gameObject)) Networking.SetOwner(me, gameObject);
+            _pending = true;
+            _pendingImpulse += dir * power * pushScale;
+            _pendingPoint = point;
+            _freeUntil = Time.time + 0.6f;
+        }
         manager.RegisterHit(point, dir, power, damage, kind);
+    }
+
+    /// <summary>Hurt it without pushing (impacts, the blender, spikes). Call on the ball owner's client.</summary>
+    public void Damage(Vector3 point, Vector3 dir, float power, float damage, int kind)
+    {
+        if (manager != null) manager.RegisterHit(point, dir, power, damage, kind);
+    }
+
+    // ---------------------------------------------------------------- machines grabbing the ball
+
+    /// <summary>Take the ball and make it follow <paramref name="target"/>. With releaseAfter &gt; 0 it
+    /// lets go by itself after that many seconds, flying off at releaseVel.</summary>
+    public void HoldAt(Transform target, float releaseAfter, Vector3 releaseVel)
+    {
+        VRCPlayerApi me = Networking.LocalPlayer;
+        if (!Utilities.IsValid(me)) return;
+        if (IsHeld() && Networking.IsOwner(gameObject)) pickup.Drop();
+        if (!Networking.IsOwner(gameObject)) Networking.SetOwner(me, gameObject);
+        _holdTarget = target;
+        _holdRelease = releaseAfter > 0f ? Time.time + releaseAfter : 0f;
+        _holdReleaseVel = releaseVel;
+        _pending = false;
+        _pendingImpulse = Vector3.zero;
+    }
+
+    public bool IsHeldByMachine() { return _holdTarget != null; }
+
+    /// <summary>Let go of a held ball and fling it.</summary>
+    public void Release(Vector3 velocity)
+    {
+        _holdTarget = null;
+        _freeUntil = Time.time + 5f;
+        if (body != null && Networking.IsOwner(gameObject))
+        {
+            body.velocity = velocity;
+            body.angularVelocity = Random.insideUnitSphere * 8f;
+        }
     }
 
     // ---------------------------------------------------------------- physics (owner only)
 
+    public override void OnPickup() { _holdTarget = null; _freeUntil = Time.time + 9999f; }
+    public override void OnDrop() { _freeUntil = Time.time + 2.5f; }
+
     void FixedUpdate()
     {
-        if (body == null || !Networking.IsOwner(gameObject)) return;
+        if (body == null || !Networking.IsOwner(gameObject) || IsHeld()) return;
+
+        if (_holdTarget != null)
+        {
+            body.velocity = (_holdTarget.position - body.position) / Time.fixedDeltaTime;
+            body.angularVelocity *= 0.9f;
+            if (_holdRelease > 0f && Time.time >= _holdRelease) Release(_holdReleaseVel);
+            return;
+        }
+
         if (_pending && !body.isKinematic)
         {
             _pending = false;
             body.AddForceAtPosition(_pendingImpulse * body.mass, _pendingPoint, ForceMode.Impulse);
             _pendingImpulse = Vector3.zero;
         }
+        _lastVel = body.velocity;
 
         bool ko = manager != null && manager.ko;
-        if (ko)
+        Vector3 fromHome = body.position - home.position;
+        float flat = new Vector2(fromHome.x, fromHome.z).magnitude;
+        bool floating = !ko && Time.time >= _freeUntil && flat < ringRadius && fromHome.y < 4f && fromHome.y > -1.4f;
+        if (!floating)
         {
-            body.AddForce(Physics.gravity, ForceMode.Acceleration);   // flop onto the mat
+            body.AddForce(Physics.gravity, ForceMode.Acceleration);   // a normal tumbling ball
             return;
         }
 
@@ -222,19 +307,29 @@ public class FluffyTarget : UdonSharpBehaviour
         }
     }
 
-    /// <summary>Reset button: put the ball home (call as its owner).</summary>
-    public void SnapHome()
+    /// <summary>Reset button: put the ball home.</summary>
+    public void SnapHome() { MoveTo(home.position, home.rotation, 0f); }
+
+    /// <summary>Summon buttons: put the ball here (it falls from there).</summary>
+    public void SummonTo(Vector3 position) { MoveTo(position, transform.rotation, 1f); }
+
+    private void MoveTo(Vector3 position, Quaternion rotation, float freeFor)
     {
         VRCPlayerApi me = Networking.LocalPlayer;
-        if (Utilities.IsValid(me) && !Networking.IsOwner(gameObject)) Networking.SetOwner(me, gameObject);
+        if (!Utilities.IsValid(me) || IsHeldByOther()) return;
+        if (IsHeld()) pickup.Drop();
+        if (!Networking.IsOwner(gameObject)) Networking.SetOwner(me, gameObject);
+        _holdTarget = null;
         _pending = false;
         _pendingImpulse = Vector3.zero;
+        _freeUntil = Time.time + freeFor;
         if (body != null)
         {
             body.velocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
         }
-        transform.SetPositionAndRotation(home.position, home.rotation);
+        transform.SetPositionAndRotation(position, rotation);
+        if (objectSync != null) objectSync.FlagDiscontinuity();
     }
 
     // ---------------------------------------------------------------- effects (everyone, from FluffManager)
@@ -248,8 +343,10 @@ public class FluffyTarget : UdonSharpBehaviour
         if (fluffFx != null)
         {
             fluffFx.transform.position = point;
-            fluffFx.transform.rotation = Quaternion.LookRotation(-dir);
-            fluffFx.Emit((int)Mathf.Clamp(6 + power * 2f, 6, 40));
+            fluffFx.transform.rotation = Quaternion.LookRotation(dir.sqrMagnitude > 0.001f ? -dir : Vector3.up);
+            int n = (int)Mathf.Clamp(6 + power * 2f, 6, 40);
+            if (kind == KindSplat || kind == KindRocket) n = 70;
+            fluffFx.Emit(n);
         }
 
         if (sfx != null)
@@ -258,6 +355,9 @@ public class FluffyTarget : UdonSharpBehaviour
             if (kind == KindBonk) c = bonkClip;
             else if (kind == KindSqueak) c = squeakClip;
             else if (kind == KindBall) c = thwackClip;
+            else if (kind == KindSplat) c = splatClip;
+            else if (kind == KindSpike) c = stabClip;
+            else if (kind == KindRocket || kind == KindLaunch) c = null;   // the gun or cannon makes the noise
             else if (punchClips != null && punchClips.Length > 0) c = punchClips[seq % punchClips.Length];
             if (c != null) sfx.PlayOneShot(c, Mathf.Clamp(0.45f + power / 14f, 0.45f, 1f));
             if (!_ko && owClips != null && owClips.Length > 0 && (seq % 2 == 0 || power > 9f))
@@ -267,24 +367,33 @@ public class FluffyTarget : UdonSharpBehaviour
 
         if (popText != null)
         {
-            string word;
-            if (kind == KindBonk) word = "BONK!";
-            else if (kind == KindSqueak) word = "SQUEAK!";
-            else if (kind == KindBall) word = "THWACK!";
-            else if (power > 11f) word = "CRITICAL!";
-            else
-            {
-                int w = seq % 5;
-                word = w == 0 ? "POW!" : w == 1 ? "BAM!" : w == 2 ? "WHAM!" : w == 3 ? "SMACK!" : "OOF!";
-            }
+            string word = Word(kind, power, seq);
             popText.text = damage > 0f ? word + "\n<size=60%>-" + Mathf.RoundToInt(damage).ToString() + "</size>" : word;
             popText.transform.position = point + Vector3.up * 0.25f;
             popText.gameObject.SetActive(true);
             _popT = 0.9f;
         }
 
-        if (bubble != null && lines != null && lines.Length > 0 && !_ko && (seq % 3 == 1 || power > 10f))
+        if (bubble != null && lines != null && lines.Length > 0 && !_ko && kind != KindBlend && (seq % 3 == 1 || power > 10f))
             Say(lines[(seq * 7) % lines.Length]);
+        if (!_ko && kind == KindBlend && seq % 6 == 0) Say("GET ME OUT OF HEEEERE!");
+    }
+
+    private string Word(int kind, float power, int seq)
+    {
+        if (kind == KindBonk) return "BONK!";
+        if (kind == KindSqueak) return "SQUEAK!";
+        if (kind == KindBall) return "THWACK!";
+        if (kind == KindGun) return "BANG!";
+        if (kind == KindRocket) return "KABOOM!";
+        if (kind == KindSplat) return "SPLAT!";
+        if (kind == KindImpact) return seq % 2 == 0 ? "THUD!" : "CRUNCH!";
+        if (kind == KindBlend) return "BZZZRT!";
+        if (kind == KindSpike) return "STAB!";
+        if (kind == KindLaunch) return "YEET!";
+        if (power > 11f) return "CRITICAL!";
+        int w = seq % 5;
+        return w == 0 ? "POW!" : w == 1 ? "BAM!" : w == 2 ? "WHAM!" : w == 3 ? "SMACK!" : "OOF!";
     }
 
     public void SetKO(bool on, bool silent)
@@ -308,7 +417,7 @@ public class FluffyTarget : UdonSharpBehaviour
         }
     }
 
-    private void Say(string text)
+    public void Say(string text)
     {
         if (bubble == null) return;
         bubble.text = text;
@@ -353,6 +462,8 @@ public class FluffyTarget : UdonSharpBehaviour
             hud.position = transform.position + Vector3.up * (radius + 0.55f);
             Vector3 away = hud.position - head;
             if (away.sqrMagnitude > 0.0001f) hud.rotation = Quaternion.LookRotation(away, Vector3.up);
+            float far = Mathf.Clamp(away.magnitude / 8f, 1f, 4f);   // stays readable from the ground under the skyscraper
+            hud.localScale = new Vector3(far, far, far);
             if (healthFill != null && manager != null)
             {
                 float f = Mathf.Clamp01(manager.health / Mathf.Max(1f, manager.maxHealth));
@@ -375,7 +486,7 @@ public class FluffyTarget : UdonSharpBehaviour
             pt.position += Vector3.up * dt * 0.6f;
             Vector3 away = pt.position - head;
             if (away.sqrMagnitude > 0.0001f) pt.rotation = Quaternion.LookRotation(away, Vector3.up);
-            float k = 1f + Mathf.Max(0f, _popT - 0.7f) * 2.5f;   // a little pop when it appears
+            float k = (1f + Mathf.Max(0f, _popT - 0.7f) * 2.5f) * Mathf.Clamp(away.magnitude / 6f, 1f, 5f);
             pt.localScale = new Vector3(k, k, k);
             if (_popT <= 0f) popText.gameObject.SetActive(false);
         }
