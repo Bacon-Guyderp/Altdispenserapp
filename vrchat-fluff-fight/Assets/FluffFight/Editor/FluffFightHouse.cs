@@ -479,7 +479,7 @@ public static partial class FluffFightBuilder
         {
             var slab = Prim(PrimitiveType.Cube, "Roof", h, new Vector3(0, H + rise / 2 + 0.05f, sz * (hz / 2 + over / 4)),
                             new Vector3(W + 2 * over, 0.2f, len), roof, true);
-            slab.transform.localRotation = Quaternion.Euler(sz * slope, 0, 0)   // +X tilts +Z down: each slab falls away from the ridge;
+            slab.transform.localRotation = Quaternion.Euler(sz * slope, 0, 0);   // +X tilts +Z down: each slab falls away from the ridge
         }
         var gable = SaveMesh(PrismMesh(), "Gable");
         foreach (float sx in new[] { -1f, 1f })

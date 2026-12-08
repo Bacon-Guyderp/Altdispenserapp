@@ -174,7 +174,7 @@ public class FluffLauncher : UdonSharpBehaviour
 
     private void AnimateCatapult()
     {
-        const float swing = 0.38f, back = 2.2f;
+        float swing = 0.38f, back = 2.2f;
         float a;
         if (_t < swing) { float u = _t / swing; a = -65f + 90f * u * u; }   // accelerate forward
         else a = Mathf.Lerp(25f, -65f, Mathf.SmoothStep(0f, 1f, (_t - swing) / back));
@@ -190,7 +190,7 @@ public class FluffLauncher : UdonSharpBehaviour
 
     private void AnimateCannon()
     {
-        const float fuse = 0.9f;
+        float fuse = 0.9f;
         float recoil = 0f;
         if (_t >= fuse)
         {
@@ -215,7 +215,7 @@ public class FluffLauncher : UdonSharpBehaviour
 
     private void AnimateSpinner(float dt)
     {
-        const float spinUp = 3f, spinDown = 3f;
+        float spinUp = 3f, spinDown = 3f;
         float maxSpin = launchSpeed / Mathf.Max(0.5f, Vector3.Distance(holdPoint.position, pivot.position)) * Mathf.Rad2Deg;
         if (_t < spinUp) _spin = Mathf.Lerp(0f, maxSpin, _t / spinUp);
         else _spin = Mathf.MoveTowards(_spin, 0f, maxSpin / spinDown * dt);

@@ -677,7 +677,7 @@ public class FluffyTarget : UdonSharpBehaviour
     {
         if (ghost == null || !ghost.gameObject.activeSelf) return;
         _ghostT += dt;
-        const float rise = 4f;
+        float rise = 4f;
         ghost.position = _ghostFrom + new Vector3(Mathf.Sin(_ghostT * 2.2f) * 0.25f, _ghostT * 0.9f, 0f);
         float k = _ghostT < 0.4f ? _ghostT / 0.4f : Mathf.Clamp01((rise - _ghostT) / 1f);
         ghost.localScale = new Vector3(k, k, k);
