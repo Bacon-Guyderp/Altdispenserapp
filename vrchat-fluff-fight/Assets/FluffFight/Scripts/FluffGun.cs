@@ -5,7 +5,7 @@ using VRC.Udon.Common.Interfaces;
 
 /// <summary>
 /// A pistol or a rocket launcher. Pull the trigger (Use) to fire. Everyone sees and hears the
-/// shot (a network event); only the shooter's client decides whether it hit Fluffy.
+/// shot (a network event); only the shooter's client decides whether it hit a Fluffy.
 ///
 /// Pistol: instant raycast with a tracer line.
 /// Rocket launcher: a rocket from a small pool flies straight, explodes on whatever it touches
@@ -14,7 +14,7 @@ using VRC.Udon.Common.Interfaces;
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public class FluffGun : UdonSharpBehaviour
 {
-    public FluffyTarget target;
+    public FluffyTarget[] targets;
     public Transform muzzle;            // forward = the way it shoots
     public bool rocket;
     public float cooldown = 0.25f;
@@ -81,8 +81,13 @@ public class FluffGun : UdonSharpBehaviour
         if (Physics.Raycast(from, dir, out hit, range, _mask, QueryTriggerInteraction.Ignore))
         {
             end = hit.point;
-            if (mine && target != null && hit.collider != null && hit.collider.gameObject == target.gameObject)
-                target.LocalHit(hit.point, dir * 10f, 1.2f, FluffyTarget.KindGun);
+            if (mine && targets != null && hit.collider != null)
+                for (int i = 0; i < targets.Length; i++)
+                    if (targets[i] != null && hit.collider.gameObject == targets[i].gameObject)
+                    {
+                        targets[i].LocalHit(hit.point, dir * 10f, 1.2f, FluffyTarget.KindGun);
+                        break;
+                    }
         }
         if (tracer != null)
         {
@@ -150,12 +155,17 @@ public class FluffGun : UdonSharpBehaviour
             explosionAudio.transform.position = at;
             explosionAudio.PlayOneShot(explosionClip, 1f);
         }
-        if (!_mine[i] || target == null) return;
-        Vector3 c = target.transform.position;
-        float d = Vector3.Distance(c, at);
-        if (d > blastRadius) return;
-        Vector3 dir = d > 0.01f ? (c - at) / d : Vector3.up;
-        float strength = Mathf.Lerp(14f, 5f, d / blastRadius);
-        target.LocalHit(c - dir * target.radius, (dir + Vector3.up * 0.6f).normalized * strength, 2.2f, FluffyTarget.KindRocket);
+        if (!_mine[i] || targets == null) return;
+        for (int k = 0; k < targets.Length; k++)    // blast every Fluffy in range
+        {
+            FluffyTarget t = targets[k];
+            if (t == null) continue;
+            Vector3 c = t.transform.position;
+            float d = Vector3.Distance(c, at);
+            if (d > blastRadius) continue;
+            Vector3 dir = d > 0.01f ? (c - at) / d : Vector3.up;
+            float strength = Mathf.Lerp(14f, 5f, d / blastRadius);
+            t.LocalHit(c - dir * t.radius, (dir + Vector3.up * 0.6f).normalized * strength, 2.2f, FluffyTarget.KindRocket);
+        }
     }
 }

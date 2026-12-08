@@ -30,7 +30,9 @@ public static partial class FluffFightBuilder
 
     static readonly string[] Scripts = { "FluffManager", "FluffyTarget", "FluffWeapon", "FluffButton", "FluffGun",
                                          "FluffLauncher", "FluffBlender", "FluffHazard", "FluffTeleport", "FluffSummon",
-                                         "FluffShredder" };
+                                         "FluffShredder", "FluffBoard" };
+
+    static readonly string[] Names = { "Fluffy", "Puffy", "Fuzzy", "Muffin", "Nugget", "Biscuit" };
 
     static readonly string[] Lines =
     {
@@ -148,103 +150,36 @@ public static partial class FluffFightBuilder
             }
         // No walls: a big enough hit knocks Fluffy out of the ring. Out there it's a normal tumbling ball.
 
-        // ---- the fluff
-        var home = new GameObject("Fluffy Home").transform;
-        home.SetParent(root.transform, false);
-        home.localPosition = HomePos;
-        home.localRotation = Quaternion.Euler(0, 180, 0);   // facing the spawn
-
-        var fluffy = new GameObject("Fluffy");
-        fluffy.transform.SetParent(root.transform, false);
-        fluffy.transform.localPosition = HomePos;
-        fluffy.transform.localRotation = home.localRotation;
-        var rb = fluffy.AddComponent<Rigidbody>();
-        rb.mass = 4f;
-        rb.drag = 0.4f;
-        rb.angularDrag = 0.8f;
-        rb.useGravity = false;
-        rb.interpolation = RigidbodyInterpolation.Interpolate;
-        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-        var sc = fluffy.AddComponent<SphereCollider>();
-        sc.radius = R + 0.05f;
-        sc.sharedMaterial = bouncy;
-        var sfx = fluffy.AddComponent<AudioSource>();
-        sfx.playOnAwake = false;
-        sfx.spatialBlend = 1f;
-        sfx.rolloffMode = AudioRolloffMode.Logarithmic;
-        sfx.minDistance = 2f;
-        sfx.maxDistance = 70f;
-        var fluffyPickup = fluffy.AddComponent<VRCPickup>();
-        fluffyPickup.AutoHold = VRC_Pickup.AutoHoldMode.Yes;
-        fluffyPickup.orientation = VRC_Pickup.PickupOrientation.Any;
-        fluffyPickup.InteractionText = "Grab Fluffy";
-        fluffyPickup.UseText = "";
-        fluffyPickup.proximity = 1.5f;
-        fluffyPickup.ThrowVelocityBoostScale = 1.6f;
-        var objSync = fluffy.AddComponent<VRCObjectSync>();
-        objSync.AllowCollisionOwnershipTransfer = false;
-
-        var visual = new GameObject("Visual").transform;
-        visual.SetParent(fluffy.transform, false);
-        Prim(PrimitiveType.Sphere, "Body", visual, Vector3.zero, Vector3.one * (R * 2f), furBaseMat, false);
-        MeshObj("Fur", visual, BuildFur(), furMat);
-        BuildFace(visual, whiteMat, irisMat, irisDarkMat, irisLightMat, darkMat, lidMat, mouthMat, tongueMat,
-                             out var lidL, out var lidR, out var eyesOpen, out var eyesKO, out var smile, out var ouch);
-        BuildCrown(visual, crownMat, crownDarkMat);
-
-        // ---- HUD: health bar, name and speech bubble, floating above the fluff
-        var hud = new GameObject("Fluffy HUD").transform;
-        hud.SetParent(root.transform, false);
-        hud.localPosition = HomePos + Vector3.up * (R + 0.55f);
-        var nameT = Text("Name", hud, new Vector3(0, 0.1f, 0), new Vector2(1.2f, 0.14f), 1.2f, popFontMat, "<b>FLUFFY</b>");
-        nameT.color = new Color(1f, 0.86f, 0.25f);
-        var bar = new GameObject("Bar").transform;
-        bar.SetParent(hud, false);
-        bar.localScale = new Vector3(0.8f, 0.07f, 1f);
-        Prim(PrimitiveType.Quad, "Back", bar, new Vector3(0, 0, 0.003f), new Vector3(1.04f, 1.4f, 1f), barBackMat, false);
-        var fill = Prim(PrimitiveType.Quad, "Fill", bar, Vector3.zero, Vector3.one, barFillMat, false);
-        var bubbleHolder = new GameObject("Bubble").transform;
-        bubbleHolder.SetParent(hud, false);
-        bubbleHolder.localPosition = new Vector3(0, 0.36f, 0);
-        Prim(PrimitiveType.Quad, "Back", bubbleHolder, new Vector3(0, 0, 0.003f), new Vector3(1.3f, 0.3f, 1f), whiteMat, false);
-        Prim(PrimitiveType.Quad, "Tail", bubbleHolder, new Vector3(0, -0.15f, 0.004f), new Vector3(0.1f, 0.1f, 1f), whiteMat, false)
-            .transform.localRotation = Quaternion.Euler(0, 0, 45);
-        var bubble = Text("Text", bubbleHolder, Vector3.zero, new Vector2(1.2f, 0.25f), 0.9f, fontMat, "Hi!");
-        bubble.color = new Color(0.1f, 0.08f, 0.1f);
-        var stars = new GameObject("KO Stars").transform;
-        stars.SetParent(hud, false);
-        stars.localPosition = new Vector3(0, -0.32f, 0);
-        var spin = new GameObject("Spin").transform;
-        spin.SetParent(stars, false);
-        var starMesh = SaveMesh(StarMesh(), "Star");
-        for (int i = 0; i < 4; i++)
+        // ---- the Fluffys and their house
+        var ringFloat = new GameObject("Ring Float Point").transform;   // they hover at this height in the ring
+        ringFloat.SetParent(root.transform, false);
+        ringFloat.localPosition = HomePos;
+        var fm = new FluffMats
         {
-            float a = i * Mathf.PI / 2f;
-            var st = MeshObj("Star", spin, starMesh, starMat);
-            st.transform.localPosition = new Vector3(Mathf.Cos(a) * 0.36f, Mathf.Sin(a * 2f) * 0.03f, Mathf.Sin(a) * 0.36f);
-            st.transform.localScale = Vector3.one * 0.075f;
-            st.transform.localRotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0);
-        }
-        stars.gameObject.SetActive(false);
+            furBase = furBaseMat, fur = furMat, white = whiteMat, iris = irisMat, irisDark = irisDarkMat, irisLight = irisLightMat,
+            dark = darkMat, lid = lidMat, mouth = mouthMat, tongue = tongueMat, crown = crownMat, crownBand = crownDarkMat,
+            star = starMat, barBack = barBackMat, barFill = barFillMat, puff = puffMat, font = fontMat, popFont = popFontMat, bouncy = bouncy,
+            furMesh = BuildFur(), starMesh = SaveMesh(StarMesh(), "Star"),
+        };
+        var beds = BuildHouse(root.transform, fm, out var houseSpawn);
+        var fluffyRoot = new GameObject("Fluffys").transform;
+        fluffyRoot.SetParent(root.transform, false);
+        var fluffies = new FluffyTarget[Names.Length];
+        var managers = new FluffManager[Names.Length];
+        for (int i = 0; i < Names.Length; i++)
+            fluffies[i] = BuildFluffy(i, Names[i], fluffyRoot, beds[i], ringFloat, fm, out managers[i]);
 
-        var pop = Text("Pop Text", root.transform, HomePos, new Vector2(1.4f, 0.6f), 2.2f, popFontMat, "POW!");
-        pop.color = new Color(1f, 0.78f, 0.15f);
-        pop.gameObject.SetActive(false);
-
-        var fx = BuildFluffParticles(root.transform, puffMat);
-
-        // ---- manager + board
-        var mgrGo = new GameObject("Fight Manager");
-        mgrGo.transform.SetParent(root.transform, false);
-        var mgr = mgrGo.AddComponent<FluffManager>();
-        Setup(mgr);
-
+        // ---- score board (above the back of the ring)
         var boardHolder = new GameObject("Score Board").transform;
         boardHolder.SetParent(root.transform, false);
-        boardHolder.localPosition = new Vector3(0, 3.35f, P + 0.6f);
-        Prim(PrimitiveType.Quad, "Back", boardHolder, new Vector3(0, 0, 0.02f), new Vector3(4.6f, 2.1f, 1), skirtMat, false);
-        Prim(PrimitiveType.Quad, "Frame", boardHolder, new Vector3(0, 0, 0.03f), new Vector3(4.75f, 2.25f, 1), crownMat, false);
-        var board = Text("Text", boardHolder, Vector3.zero, new Vector2(4.3f, 1.9f), 0.32f, fontMat, "FLUFF FIGHT");
+        boardHolder.localPosition = new Vector3(0, 3.55f, P + 0.6f);
+        Prim(PrimitiveType.Quad, "Back", boardHolder, new Vector3(0, 0, 0.02f), new Vector3(5f, 2.5f, 1), skirtMat, false);
+        Prim(PrimitiveType.Quad, "Frame", boardHolder, new Vector3(0, 0, 0.03f), new Vector3(5.15f, 2.65f, 1), crownMat, false);
+        var boardText = Text("Text", boardHolder, Vector3.zero, new Vector2(4.7f, 2.3f), 0.3f, fontMat, "FLUFF FIGHT");
+        var boardGo = new GameObject("Board");
+        boardGo.transform.SetParent(boardHolder, false);
+        var board = boardGo.AddComponent<FluffBoard>();
+        Setup(board);
 
         var howTo = new GameObject("How To Play").transform;
         howTo.SetParent(root.transform, false);
@@ -253,12 +188,12 @@ public static partial class FluffFightBuilder
         Prim(PrimitiveType.Quad, "Back", howTo, new Vector3(0, 0, 0.02f), new Vector3(2.6f, 1.7f, 1), skirtMat, false);
         var howT = Text("Text", howTo, Vector3.zero, new Vector2(2.4f, 1.55f), 0.2f, fontMat,
             "<b><size=130%>HOW TO FIGHT</size></b>\n" +
-            "<b>VR:</b> punch it. Swing fast! <b>Desktop:</b> grab a weapon and click.\n" +
-            "Grab Fluffy and throw it. Carry it anywhere.\n" +
+            "Six Fluffys live in the <b>Fluffy House</b>. Grab one each!\n" +
+            "<b>VR:</b> punch them. <b>Desktop:</b> grab a weapon and click.\n" +
             "Out there: stairs, a skyscraper, a blender, a shredder,\n" +
             "spikes, guns, a catapult, a cannon and a rope spinner.\n" +
-            "Every station has a <b>Summon Fluffy</b> button.\n" +
-            "Knock it out and it comes back in 6 seconds.");
+            "<b>Summon Fluffy</b> brings back the one you last played with.\n" +
+            "A knocked-out Fluffy comes back in 6 seconds.");
         howT.alignment = TextAlignmentOptions.Left;
 
         // ---- weapons and balls
@@ -266,14 +201,12 @@ public static partial class FluffFightBuilder
         gear.SetParent(root.transform, false);
         Prim(PrimitiveType.Cube, "Weapon Table", gear, new Vector3(-3.0f, Deck + 0.42f, 2.1f), new Vector3(1.0f, 0.84f, 2.1f), woodMat, true);
         float tableTop = Deck + 0.84f;
-        var target = fluffy.AddComponent<FluffyTarget>();   // added before the weapons so they can point at it
-        Setup(target);
         var items = new List<GameObject>();
-        items.Add(Bat(gear, new Vector3(-3.4f, tableTop + 0.07f, 1.3f), target, foamMat, darkMat, pickupLayer));
-        items.Add(Pan(gear, new Vector3(-3.3f, tableTop + 0.05f, 1.85f), target, panMat, darkMat, pickupLayer));
-        items.Add(Chicken(gear, new Vector3(-3.2f, tableTop + 0.07f, 2.4f), target, chickenMat, redMat, orangeMat, pickupLayer));
-        items.Add(Glove(gear, "Boxing Glove L", new Vector3(-3.0f, tableTop + 0.1f, 2.8f), target, redMat, whiteMat, pickupLayer));
-        items.Add(Glove(gear, "Boxing Glove R", new Vector3(-3.0f, tableTop + 0.1f, 3.15f), target, redMat, whiteMat, pickupLayer));
+        items.Add(Bat(gear, new Vector3(-3.4f, tableTop + 0.07f, 1.3f), fluffies, foamMat, darkMat, pickupLayer));
+        items.Add(Pan(gear, new Vector3(-3.3f, tableTop + 0.05f, 1.85f), fluffies, panMat, darkMat, pickupLayer));
+        items.Add(Chicken(gear, new Vector3(-3.2f, tableTop + 0.07f, 2.4f), fluffies, chickenMat, redMat, orangeMat, pickupLayer));
+        items.Add(Glove(gear, "Boxing Glove L", new Vector3(-3.0f, tableTop + 0.1f, 2.8f), fluffies, redMat, whiteMat, pickupLayer));
+        items.Add(Glove(gear, "Boxing Glove R", new Vector3(-3.0f, tableTop + 0.1f, 3.15f), fluffies, redMat, whiteMat, pickupLayer));
 
         var bin = new GameObject("Ball Bin").transform;
         bin.SetParent(gear, false);
@@ -285,64 +218,26 @@ public static partial class FluffFightBuilder
         Prim(PrimitiveType.Cube, "Side", bin, new Vector3(-0.5f, 0.2f, 0), new Vector3(0.04f, 0.4f, 1.04f), woodMat, true);
         for (int i = 0; i < 8; i++)
         {
-            var pos = bin.localPosition + new Vector3((i % 3 - 1) * 0.29f, 0.16f + (i / 9) * 0.22f, (i / 3 - 1) * 0.29f);
+            var pos = bin.localPosition + new Vector3((i % 3 - 1) * 0.29f, 0.16f, (i / 3 - 1) * 0.29f);
             items.Add(Dodgeball(gear, i, pos, ballMat, ballPhys, pickupLayer));
         }
 
-        // ---- reset button (inside the ring by the spawn)
-        var btn = Button("Reset Fluffy", root.transform, new Vector3(2.6f, Deck + 1.05f, -3.3f), new Vector3(0.7f, 0.3f, 0.12f),
-                         greenMat, fontMat, mgr, nameof(FluffManager.ResetAll));
+        // ---- reset button (inside the ring by the spawn side)
+        var btn = Button("Reset all Fluffys", root.transform, new Vector3(2.6f, Deck + 1.05f, -3.3f), new Vector3(0.8f, 0.3f, 0.12f),
+                         greenMat, fontMat, board, nameof(FluffBoard.ResetAll));
         Prim(PrimitiveType.Cylinder, "Stand", btn.transform, new Vector3(0, -0.55f, 0.03f), new Vector3(0.08f, 0.4f, 0.08f), darkMat, false);
 
-        // ---- wire up the fluff
-        target.manager = mgr;
-        target.home = home;
-        target.visual = visual;
-        target.body = rb;
-        target.lidL = lidL;
-        target.lidR = lidR;
-        target.eyesOpen = eyesOpen;
-        target.eyesKO = eyesKO;
-        target.mouthSmile = smile;
-        target.mouthOuch = ouch;
-        target.stars = stars.gameObject;
-        target.starSpin = spin;
-        target.fluffFx = fx;
-        target.sfx = sfx;
-        target.punchClips = new[] { Clip("Punch1"), Clip("Punch2"), Clip("Punch3") };
-        target.bonkClip = Clip("Bonk");
-        target.squeakClip = Clip("Squeak");
-        target.thwackClip = Clip("Thwack");
-        target.koClip = Clip("KO");
-        target.reviveClip = Clip("Revive");
-        target.boingClip = Clip("Boing");
-        target.splatClip = Clip("Splat");
-        target.stabClip = Clip("Stab");
-        target.shredClip = Clip("Shred");
-        target.pickup = fluffyPickup;
-        target.objectSync = objSync;
-        target.owClips = new[] { Clip("Ow1"), Clip("Ow2"), Clip("Ow3"), Clip("Ow4") };
-        target.hud = hud;
-        target.healthFill = fill.transform;
-        target.healthFillRenderer = fill.GetComponent<Renderer>();
-        target.bubble = bubble;
-        target.popText = pop;
-        target.lines = Lines;
-        target.radius = R;
-        Sync(target);
-
         // ---- the playground around the ring
-        items.AddRange(BuildPlayground(root.transform, target, fontMat, popFontMat, puffMat, pickupLayer));
+        items.AddRange(BuildPlayground(root.transform, fluffies, fontMat, popFontMat, puffMat, pickupLayer));
 
-        mgr.fluffy = target;
-        mgr.board = board;
-        mgr.resettable = items.ToArray();
-        Sync(mgr);
+        board.managers = managers;
+        board.fluffies = fluffies;
+        board.board = boardText;
+        board.resettable = items.ToArray();
+        Sync(board);
 
         // ---- spawn, light, world descriptor
-        var spawn = new GameObject("Spawn").transform;
-        spawn.SetParent(root.transform, false);
-        spawn.localPosition = new Vector3(0, Deck + 0.02f, -2.4f);
+        var spawn = houseSpawn;   // everyone starts in the Fluffy House
         var lightGo = new GameObject("Light");
         lightGo.transform.SetParent(root.transform, false);
         lightGo.transform.localRotation = Quaternion.Euler(55, -30, 0);
@@ -360,7 +255,7 @@ public static partial class FluffFightBuilder
         SetupDescriptor(root.transform, spawn);
 
         AssetDatabase.SaveAssets();
-        Selection.activeGameObject = fluffy;
+        Selection.activeGameObject = fluffies[0].gameObject;
         return true;
     }
 
@@ -708,11 +603,11 @@ public static partial class FluffFightBuilder
         return go;
     }
 
-    static void Arm(GameObject go, FluffyTarget target, Transform tip, float hitRadius, float mult, int kind)
+    static void Arm(GameObject go, FluffyTarget[] targets, Transform tip, float hitRadius, float mult, int kind)
     {
         var w = go.AddComponent<FluffWeapon>();
         Setup(w);
-        w.target = target;
+        w.targets = targets;
         w.tip = tip;
         w.hitRadius = hitRadius;
         w.mult = mult;
@@ -728,7 +623,7 @@ public static partial class FluffFightBuilder
         return t;
     }
 
-    static GameObject Bat(Transform parent, Vector3 pos, FluffyTarget target, Material foam, Material grip, int layer)
+    static GameObject Bat(Transform parent, Vector3 pos, FluffyTarget[] target, Material foam, Material grip, int layer)
     {
         // long axis is local +Y; lying on the table along X
         var go = PickupBase("Foam Bat", parent, pos, Quaternion.Euler(0, 0, -90), 0.6f, layer, "Swing");
@@ -741,7 +636,7 @@ public static partial class FluffFightBuilder
         return go;
     }
 
-    static GameObject Pan(Transform parent, Vector3 pos, FluffyTarget target, Material metal, Material handle, int layer)
+    static GameObject Pan(Transform parent, Vector3 pos, FluffyTarget[] target, Material metal, Material handle, int layer)
     {
         var go = PickupBase("Frying Pan", parent, pos, Quaternion.Euler(90, 0, 90), 1.0f, layer, "Bonk");
         Prim(PrimitiveType.Cube, "Handle", go.transform, new Vector3(0, 0.14f, 0), new Vector3(0.035f, 0.28f, 0.02f), handle, false);
@@ -755,7 +650,7 @@ public static partial class FluffFightBuilder
         return go;
     }
 
-    static GameObject Chicken(Transform parent, Vector3 pos, FluffyTarget target, Material body, Material comb, Material beak, int layer)
+    static GameObject Chicken(Transform parent, Vector3 pos, FluffyTarget[] target, Material body, Material comb, Material beak, int layer)
     {
         var go = PickupBase("Rubber Chicken", parent, pos, Quaternion.Euler(0, 0, -90), 0.3f, layer, "Squeak");
         Prim(PrimitiveType.Capsule, "Body", go.transform, new Vector3(0, 0.22f, 0), new Vector3(0.09f, 0.18f, 0.08f), body, false);
@@ -771,7 +666,7 @@ public static partial class FluffFightBuilder
         return go;
     }
 
-    static GameObject Glove(Transform parent, string name, Vector3 pos, FluffyTarget target, Material glove, Material cuff, int layer)
+    static GameObject Glove(Transform parent, string name, Vector3 pos, FluffyTarget[] target, Material glove, Material cuff, int layer)
     {
         var go = PickupBase(name, parent, pos, Quaternion.Euler(0, 90, 0), 0.4f, layer, "Punch");
         Prim(PrimitiveType.Sphere, "Fist", go.transform, new Vector3(0, 0, 0.05f), new Vector3(0.14f, 0.12f, 0.17f), glove, false);
@@ -802,8 +697,7 @@ public static partial class FluffFightBuilder
     static ParticleSystem BuildFluffParticles(Transform parent, Material mat)
     {
         var go = new GameObject("Fluff FX");
-        go.transform.SetParent(parent, false);
-        go.transform.localPosition = HomePos;
+        go.transform.SetParent(parent, false);   // FluffyTarget moves it to each hit
         var ps = go.AddComponent<ParticleSystem>();
         ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         var main = ps.main;

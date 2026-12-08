@@ -1,0 +1,78 @@
+using TMPro;
+using UdonSharp;
+using UnityEngine;
+using VRC.SDK3.Components;
+using VRC.SDKBase;
+
+/// <summary>
+/// The score board: every Fluffy's health, the totals, the biggest hit and your own stats.
+/// Its Reset button heals every Fluffy, sends them all home to their beds and puts the gear back.
+/// </summary>
+[UdonBehaviourSyncMode(BehaviourSyncMode.None)]
+public class FluffBoard : UdonSharpBehaviour
+{
+    public FluffManager[] managers;
+    public FluffyTarget[] fluffies;
+    public TextMeshPro board;
+    public GameObject[] resettable;     // weapons, guns and balls (each with VRCObjectSync)
+
+    private float _timer;
+
+    void Update()
+    {
+        _timer -= Time.deltaTime;
+        if (_timer > 0f || board == null || managers == null) return;
+        _timer = 0.5f;
+
+        int hits = 0, kos = 0, myHits = 0;
+        float best = 0f, myBest = 0f, myDamage = 0f;
+        string bestBy = "", bestOn = "";
+        string rows = "";
+        for (int i = 0; i < managers.Length; i++)
+        {
+            FluffManager m = managers[i];
+            if (m == null) continue;
+            hits += m.totalHits;
+            kos += m.kos;
+            myHits += m.myHits;
+            myDamage += m.myDamage;
+            if (m.myBest > myBest) myBest = m.myBest;
+            string name = m.fluffy != null ? m.fluffy.fluffName : "Fluffy";
+            if (m.bestHit > best) { best = m.bestHit; bestBy = m.bestName; bestOn = name; }
+            string state = m.ko
+                ? "<color=#ff5544>K.O. " + m.SecondsUntilAwake() + "s</color>"
+                : "<color=#7CFC7C>" + Mathf.CeilToInt(m.health) + "</color>";
+            rows += (i % 2 == 0 ? "" : "     ") + name + " " + state + (i % 2 == 1 ? "\n" : "");
+        }
+        if (!rows.EndsWith("\n")) rows += "\n";
+        string bestLine = best > 0f ? Mathf.RoundToInt(best) + " on " + bestOn + " by " + bestBy : "-";
+        board.text =
+            "<size=130%><b>FLUFF FIGHT</b></size>\n" +
+            rows +
+            "Hits " + hits + "    Knock-outs " + kos + "\n" +
+            "Biggest hit  " + bestLine + "\n" +
+            "<color=#ffd84a>You: " + myHits + " hits, " + Mathf.RoundToInt(myDamage) + " damage, best " + Mathf.RoundToInt(myBest) + "</color>";
+    }
+
+    public void ResetAll()
+    {
+        VRCPlayerApi me = Networking.LocalPlayer;
+        if (!Utilities.IsValid(me)) return;
+        if (managers != null)
+            foreach (FluffManager m in managers) if (m != null) m.ResetHealth();
+        if (fluffies != null)
+            foreach (FluffyTarget f in fluffies) if (f != null) f.SnapHome();
+        if (resettable == null) return;
+        foreach (GameObject go in resettable)
+        {
+            if (!Utilities.IsValid(go)) continue;
+            VRC_Pickup p = (VRC_Pickup)go.GetComponent(typeof(VRC_Pickup));
+            if (p != null && p.IsHeld) continue;    // don't yank things out of people's hands
+            VRCObjectSync s = (VRCObjectSync)go.GetComponent(typeof(VRCObjectSync));
+            if (s == null) continue;
+            Networking.SetOwner(me, go);
+            s.Respawn();
+        }
+        _timer = 0f;
+    }
+}

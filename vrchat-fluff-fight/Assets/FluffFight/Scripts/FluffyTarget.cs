@@ -5,7 +5,9 @@ using VRC.SDK3.Components;
 using VRC.SDKBase;
 
 /// <summary>
-/// Fluffy: a big fuzzy physics ball you can grab, throw, punch, shoot and launch.
+/// One Fluffy: a big fuzzy physics ball you can grab, throw, punch, shoot and launch. There are
+/// several of them; each has its own FluffManager (health, knock-outs) and lives on a bed in the
+/// Fluffy House, which is its home for Reset and respawn.
 ///
 /// Inside the boxing ring it floats on a spring at punching height and stares at the nearest
 /// player. Anywhere else it falls, tumbles and bounces, and hard impacts hurt (stairs, falls,
@@ -28,7 +30,9 @@ public class FluffyTarget : UdonSharpBehaviour
 
     [Header("Links")]
     public FluffManager manager;
-    public Transform home;
+    public string fluffName = "Fluffy";
+    public Transform home;              // its bed in the house
+    public Transform ringCenter;        // the boxing ring: it floats at this height within ringRadius
     public Transform visual;            // squashed and stretched on hits
     public Rigidbody body;
     public VRC_Pickup pickup;
@@ -54,7 +58,8 @@ public class FluffyTarget : UdonSharpBehaviour
 
     [Header("Tuning")]
     public float radius = 0.45f;
-    public float ringRadius = 5f;       // it floats only within this distance of home
+    public float ringRadius = 4.6f;     // it floats only within this distance of the ring centre
+    public float ringRoam = 2.6f;       // and drifts back in when further out than this
     public float spring = 7f;
     public float damping = 2.2f;
     public float pushScale = 0.8f;      // knockback per m/s of hit speed
@@ -268,17 +273,26 @@ public class FluffyTarget : UdonSharpBehaviour
         _lastVel = body.velocity;
 
         bool ko = manager != null && manager.ko;
-        Vector3 fromHome = body.position - home.position;
-        float flat = new Vector2(fromHome.x, fromHome.z).magnitude;
-        bool floating = !ko && Time.time >= _freeUntil && flat < ringRadius && fromHome.y < 4f && fromHome.y > -1.4f;
+        bool floating = false;
+        Vector3 fromRing = Vector3.zero;
+        if (ringCenter != null)
+        {
+            fromRing = body.position - ringCenter.position;
+            float flat = new Vector2(fromRing.x, fromRing.z).magnitude;
+            floating = !ko && Time.time >= _freeUntil && flat < ringRadius && fromRing.y < 4f && fromRing.y > -1.4f;
+        }
         if (!floating)
         {
             body.AddForce(Physics.gravity, ForceMode.Acceleration);   // a normal tumbling ball
             return;
         }
 
-        // Float back home with a lazy bob.
-        Vector3 target = home.position + Vector3.up * (Mathf.Sin(Time.time * 1.3f) * 0.05f);
+        // Hover at punching height with a lazy bob, drifting back towards the middle if it strays.
+        // Several Fluffys can float in the ring at once: each hovers where it is and they jostle.
+        Vector3 flatOff = new Vector3(fromRing.x, 0f, fromRing.z);
+        if (flatOff.magnitude > ringRoam) flatOff = flatOff.normalized * ringRoam;
+        float phase = fluffName.Length * 1.7f;
+        Vector3 target = ringCenter.position + flatOff + Vector3.up * (Mathf.Sin(Time.time * 1.3f + phase) * 0.05f);
         body.AddForce((target - body.position) * spring - body.velocity * damping, ForceMode.Acceleration);
 
         // Turn upright and towards the nearest player.
@@ -309,7 +323,7 @@ public class FluffyTarget : UdonSharpBehaviour
             VRCPlayerApi p = _players[i];
             if (!Utilities.IsValid(p)) continue;
             Vector3 hp = p.GetPosition();
-            float d = (hp - home.position).sqrMagnitude;
+            float d = (hp - body.position).sqrMagnitude;
             if (d < best) { best = d; _facePos = hp; }
         }
     }

@@ -4,13 +4,13 @@ using VRC.SDKBase;
 
 /// <summary>
 /// The giant blender. Anyone can switch it on or off (synced). While it runs, the blades spin,
-/// the motor roars, and if Fluffy is in the jar its owner whirls it around and takes damage
+/// the motor roars, and every Fluffy in the jar is whirled around by its owner and takes damage
 /// several times a second.
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public class FluffBlender : UdonSharpBehaviour
 {
-    public FluffyTarget fluffy;
+    public FluffyTarget[] fluffies;
     public Transform jarBottom;         // centre of the jar floor
     public float jarRadius = 2.2f;
     public float jarHeight = 5f;
@@ -23,9 +23,13 @@ public class FluffBlender : UdonSharpBehaviour
     [UdonSynced] public bool on;
 
     private float _speed;               // blade speed 0..1, spins up and down
-    private float _tick;
+    private float[] _tick;
 
-    void Start() { Apply(); }
+    void Start()
+    {
+        _tick = new float[fluffies != null ? fluffies.Length : 0];
+        Apply();
+    }
 
     public void Toggle()
     {
@@ -58,7 +62,13 @@ public class FluffBlender : UdonSharpBehaviour
 
     void FixedUpdate()
     {
-        if (_speed < 0.2f || fluffy == null || !Networking.IsOwner(fluffy.gameObject) || fluffy.IsHeld() || fluffy.IsHeldByMachine()) return;
+        if (_speed < 0.2f || fluffies == null) return;
+        for (int i = 0; i < fluffies.Length; i++) Blend(i, fluffies[i]);
+    }
+
+    private void Blend(int i, FluffyTarget fluffy)
+    {
+        if (fluffy == null || !Networking.IsOwner(fluffy.gameObject) || fluffy.IsHeld() || fluffy.IsHeldByMachine()) return;
         Vector3 p = fluffy.transform.position - jarBottom.position;
         float flat = new Vector2(p.x, p.z).magnitude;
         if (p.y < -0.5f || p.y > jarHeight || flat > jarRadius + 0.2f) return;
@@ -74,10 +84,10 @@ public class FluffBlender : UdonSharpBehaviour
         rb.AddForce(force, ForceMode.Acceleration);
         rb.AddTorque(Random.insideUnitSphere * 40f * _speed, ForceMode.Acceleration);
 
-        _tick -= Time.fixedDeltaTime;
-        if (_tick <= 0f && p.y < 2.5f)
+        _tick[i] -= Time.fixedDeltaTime;
+        if (_tick[i] <= 0f && p.y < 2.5f)
         {
-            _tick = 0.3f;
+            _tick[i] = 0.3f;
             fluffy.Damage(fluffy.transform.position - radial * fluffy.radius, tangent, 6f * _speed, Mathf.Round(damagePerTick * _speed), FluffyTarget.KindBlend);
         }
     }

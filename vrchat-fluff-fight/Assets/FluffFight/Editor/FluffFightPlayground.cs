@@ -26,10 +26,10 @@ public static partial class FluffFightBuilder
 {
     static Material _concrete, _glassBand, _metal, _wood, _dark, _red, _white, _yellow, _green, _blue, _olive, _orange, _btnMat;
     static Material _font, _popFont, _puff;
-    static FluffyTarget _fluffy;
+    static FluffyTarget[] _fluffies;
     static Mesh _spike;
 
-    static List<GameObject> BuildPlayground(Transform root, FluffyTarget fluffy, Material font, Material popFont, Material puff, int pickupLayer)
+    static List<GameObject> BuildPlayground(Transform root, FluffyTarget[] fluffies, Material font, Material popFont, Material puff, int pickupLayer)
     {
         Shader toon = Shader.Find("FluffFight/Toon");
         _concrete = Mat("Concrete", toon, new Color(0.62f, 0.62f, 0.66f));
@@ -48,7 +48,7 @@ public static partial class FluffFightBuilder
         _font = font;
         _popFont = popFont;
         _puff = puff;
-        _fluffy = fluffy;
+        _fluffies = fluffies;
         _spike = SaveMesh(ConeMesh(), "Spike");
 
         var pg = new GameObject("Playground").transform;
@@ -177,7 +177,7 @@ public static partial class FluffFightBuilder
         var jarBottom = Point("Jar Bottom", bl, new Vector3(0, baseH, 0), 0);
         var blender = bl.gameObject.AddComponent<FluffBlender>();
         Setup(blender);
-        blender.fluffy = _fluffy;
+        blender.fluffies = _fluffies;
         blender.jarBottom = jarBottom;
         blender.jarRadius = jarR;
         blender.jarHeight = jarH;
@@ -278,7 +278,7 @@ public static partial class FluffFightBuilder
         var grind = Point("Grind Point", sh, new Vector3(0, bodyH + 0.98f, 0), 0);   // sitting on the roller teeth
         var shredder = sh.gameObject.AddComponent<FluffShredder>();
         Setup(shredder);
-        shredder.fluffy = _fluffy;
+        shredder.fluffies = _fluffies;
         shredder.zone = zone;
         shredder.zoneHalf = new Vector3(1.45f, 1.3f, 1.45f);
         shredder.grindPoint = grind;
@@ -346,7 +346,7 @@ public static partial class FluffFightBuilder
             GunGrip(go, new Vector3(0, -0.04f, 0));
             var gun = go.AddComponent<FluffGun>();
             Setup(gun);
-            gun.target = _fluffy;
+            gun.targets = _fluffies;
             gun.muzzle = muzzle;
             gun.rocket = false;
             gun.cooldown = 0.2f;
@@ -369,7 +369,7 @@ public static partial class FluffFightBuilder
             GunGrip(rl, new Vector3(0, -0.08f, 0.05f));
             var launcher = rl.AddComponent<FluffGun>();
             Setup(launcher);
-            launcher.target = _fluffy;
+            launcher.targets = _fluffies;
             launcher.muzzle = rlMuzzle;
             launcher.rocket = true;
             launcher.cooldown = 0.8f;
@@ -556,11 +556,12 @@ public static partial class FluffFightBuilder
         var box = trig.AddComponent<BoxCollider>();
         box.isTrigger = true;
         box.size = new Vector3(nx * spacing, 1.1f, nz * spacing);
-        var stick = Point("Stick Point", f, Vector3.zero, 0);
+        var sticks = new Transform[_fluffies.Length];   // one each, so several Fluffys can be stuck at once
+        for (int i = 0; i < sticks.Length; i++) sticks[i] = Point("Stick Point " + i, f, Vector3.zero, 0);
         var hz = trig.AddComponent<FluffHazard>();
         Setup(hz);
-        hz.fluffy = _fluffy;
-        hz.stickPoint = stick;
+        hz.fluffies = _fluffies;
+        hz.stickPoints = sticks;
         Sync(hz);
     }
 
@@ -576,7 +577,7 @@ public static partial class FluffFightBuilder
         a.maxDistance = 120f;
         var l = holder.AddComponent<FluffLauncher>();
         Setup(l);
-        l.fluffy = _fluffy;
+        l.fluffies = _fluffies;
         l.mode = mode;
         l.loadPoint = load;
         l.loadRadius = loadRadius;
@@ -643,7 +644,7 @@ public static partial class FluffFightBuilder
         var spot = Point("Summon Spot", parent, spotPos, 0);
         var s = go.AddComponent<FluffSummon>();
         Setup(s);
-        s.fluffy = _fluffy;
+        s.fluffies = _fluffies;
         s.spot = spot;
         Sync(s);
         var u = Backing(s);

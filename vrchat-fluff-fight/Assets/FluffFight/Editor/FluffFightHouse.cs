@@ -1,0 +1,287 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using VRC.SDK3.Components;
+using VRC.SDKBase;
+
+/// <summary>
+/// Part of Fluff Fight > Build World: one Fluffy (ball, face, crown, HUD, effects and its own
+/// FluffManager), and the Fluffy House where they all live, each on its own bed.
+/// </summary>
+public static partial class FluffFightBuilder
+{
+    class FluffMats
+    {
+        public Material furBase, fur, white, iris, irisDark, irisLight, dark, lid, mouth, tongue, crown, crownBand, star,
+                        barBack, barFill, puff, font, popFont;
+        public PhysicMaterial bouncy;
+        public Mesh furMesh, starMesh;
+    }
+
+    static FluffyTarget BuildFluffy(int index, string name, Transform parent, Transform bed, Transform ringFloat, FluffMats m, out FluffManager mgr)
+    {
+        var holder = new GameObject(name).transform;
+        holder.SetParent(parent, false);
+
+        var fluffy = new GameObject(name + " Ball");
+        fluffy.transform.SetParent(holder, false);
+        fluffy.transform.SetPositionAndRotation(bed.position, bed.rotation);
+        var rb = fluffy.AddComponent<Rigidbody>();
+        rb.mass = 4f;
+        rb.drag = 0.4f;
+        rb.angularDrag = 0.8f;
+        rb.useGravity = false;                       // FluffyTarget applies gravity itself (none while floating in the ring)
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
+        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        var sc = fluffy.AddComponent<SphereCollider>();
+        sc.radius = R + 0.05f;
+        sc.sharedMaterial = m.bouncy;
+        var sfx = fluffy.AddComponent<AudioSource>();
+        sfx.playOnAwake = false;
+        sfx.spatialBlend = 1f;
+        sfx.rolloffMode = AudioRolloffMode.Logarithmic;
+        sfx.minDistance = 2f;
+        sfx.maxDistance = 70f;
+        var pickup = fluffy.AddComponent<VRCPickup>();
+        pickup.AutoHold = VRC_Pickup.AutoHoldMode.Yes;
+        pickup.orientation = VRC_Pickup.PickupOrientation.Any;
+        pickup.InteractionText = "Grab " + name;
+        pickup.UseText = "";
+        pickup.proximity = 1.5f;
+        pickup.ThrowVelocityBoostScale = 1.6f;
+        var objSync = fluffy.AddComponent<VRCObjectSync>();
+        objSync.AllowCollisionOwnershipTransfer = false;
+
+        var visual = new GameObject("Visual").transform;
+        visual.SetParent(fluffy.transform, false);
+        Prim(PrimitiveType.Sphere, "Body", visual, Vector3.zero, Vector3.one * (R * 2f), m.furBase, false);
+        MeshObj("Fur", visual, m.furMesh, m.fur);
+        BuildFace(visual, m.white, m.iris, m.irisDark, m.irisLight, m.dark, m.lid, m.mouth, m.tongue,
+                  out var lidL, out var lidR, out var eyesOpen, out var eyesKO, out var smile, out var ouch);
+        BuildCrown(visual, m.crown, m.crownBand);
+
+        // HUD: name, health bar, speech bubble and K.O. stars, floating above it
+        var hud = new GameObject(name + " HUD").transform;
+        hud.SetParent(holder, false);
+        hud.position = bed.position + Vector3.up * (R + 0.55f);
+        var nameT = Text("Name", hud, new Vector3(0, 0.1f, 0), new Vector2(1.2f, 0.14f), 1.2f, m.popFont, "<b>" + name.ToUpper() + "</b>");
+        nameT.color = new Color(1f, 0.86f, 0.25f);
+        var bar = new GameObject("Bar").transform;
+        bar.SetParent(hud, false);
+        bar.localScale = new Vector3(0.8f, 0.07f, 1f);
+        Prim(PrimitiveType.Quad, "Back", bar, new Vector3(0, 0, 0.003f), new Vector3(1.04f, 1.4f, 1f), m.barBack, false);
+        var fill = Prim(PrimitiveType.Quad, "Fill", bar, Vector3.zero, Vector3.one, m.barFill, false);
+        var bubbleHolder = new GameObject("Bubble").transform;
+        bubbleHolder.SetParent(hud, false);
+        bubbleHolder.localPosition = new Vector3(0, 0.36f, 0);
+        Prim(PrimitiveType.Quad, "Back", bubbleHolder, new Vector3(0, 0, 0.003f), new Vector3(1.3f, 0.3f, 1f), m.white, false);
+        Prim(PrimitiveType.Quad, "Tail", bubbleHolder, new Vector3(0, -0.15f, 0.004f), new Vector3(0.1f, 0.1f, 1f), m.white, false)
+            .transform.localRotation = Quaternion.Euler(0, 0, 45);
+        var bubble = Text("Text", bubbleHolder, Vector3.zero, new Vector2(1.2f, 0.25f), 0.9f, m.font, "Hi!");
+        bubble.color = new Color(0.1f, 0.08f, 0.1f);
+        var stars = new GameObject("KO Stars").transform;
+        stars.SetParent(hud, false);
+        stars.localPosition = new Vector3(0, -0.32f, 0);
+        var spin = new GameObject("Spin").transform;
+        spin.SetParent(stars, false);
+        for (int i = 0; i < 4; i++)
+        {
+            float a = i * Mathf.PI / 2f;
+            var st = MeshObj("Star", spin, m.starMesh, m.star);
+            st.transform.localPosition = new Vector3(Mathf.Cos(a) * 0.36f, Mathf.Sin(a * 2f) * 0.03f, Mathf.Sin(a) * 0.36f);
+            st.transform.localScale = Vector3.one * 0.075f;
+            st.transform.localRotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0);
+        }
+        stars.gameObject.SetActive(false);
+
+        var pop = Text("Pop Text", holder, bed.position, new Vector2(1.4f, 0.6f), 2.2f, m.popFont, "POW!");
+        pop.color = new Color(1f, 0.78f, 0.15f);
+        pop.gameObject.SetActive(false);
+        var fx = BuildFluffParticles(holder, m.puff);
+
+        var mgrGo = new GameObject(name + " Manager");
+        mgrGo.transform.SetParent(holder, false);
+        mgr = mgrGo.AddComponent<FluffManager>();
+        Setup(mgr);
+
+        var target = fluffy.AddComponent<FluffyTarget>();
+        Setup(target);
+        target.manager = mgr;
+        target.fluffName = name;
+        target.home = bed;
+        target.ringCenter = ringFloat;
+        target.visual = visual;
+        target.body = rb;
+        target.pickup = pickup;
+        target.objectSync = objSync;
+        target.lidL = lidL;
+        target.lidR = lidR;
+        target.eyesOpen = eyesOpen;
+        target.eyesKO = eyesKO;
+        target.mouthSmile = smile;
+        target.mouthOuch = ouch;
+        target.stars = stars.gameObject;
+        target.starSpin = spin;
+        target.fluffFx = fx;
+        target.sfx = sfx;
+        target.punchClips = new[] { Clip("Punch1"), Clip("Punch2"), Clip("Punch3") };
+        target.bonkClip = Clip("Bonk");
+        target.squeakClip = Clip("Squeak");
+        target.thwackClip = Clip("Thwack");
+        target.koClip = Clip("KO");
+        target.reviveClip = Clip("Revive");
+        target.boingClip = Clip("Boing");
+        target.splatClip = Clip("Splat");
+        target.stabClip = Clip("Stab");
+        target.shredClip = Clip("Shred");
+        target.owClips = new[] { Clip("Ow1"), Clip("Ow2"), Clip("Ow3"), Clip("Ow4") };
+        target.hud = hud;
+        target.healthFill = fill.transform;
+        target.healthFillRenderer = fill.GetComponent<Renderer>();
+        target.bubble = bubble;
+        target.popText = pop;
+        target.lines = Lines;
+        target.radius = R;
+        Sync(target);
+
+        mgr.fluffy = target;
+        Sync(mgr);
+        return target;
+    }
+
+    // ------------------------------------------------------------------ the Fluffy House
+
+    static readonly Vector3 HouseCenter = new Vector3(-14f, 0f, 24f);
+
+    /// <summary>A cosy gable-roofed house north-west of the ring, door facing the plaza, with a bed for
+    /// each Fluffy. Returns the bed spots (where each Fluffy sits) and the player spawn by the door.</summary>
+    static Transform[] BuildHouse(Transform root, FluffMats m, out Transform spawn)
+    {
+        Shader toon = Shader.Find("FluffFight/Toon");
+        var wall = Mat("House Wall", toon, new Color(0.96f, 0.88f, 0.74f));
+        var trim = Mat("House Trim", toon, new Color(0.55f, 0.3f, 0.2f));
+        var roof = Mat("House Roof", toon, new Color(0.75f, 0.22f, 0.2f));
+        var floor = Mat("House Floor", toon, new Color(0.62f, 0.44f, 0.28f));
+        var rug = Mat("Rug", toon, new Color(0.45f, 0.62f, 0.9f));
+        var cushion = Mat("Cushion", toon, new Color(0.95f, 0.55f, 0.7f));
+        var cushionEdge = Mat("Cushion Edge", toon, new Color(0.8f, 0.4f, 0.55f));
+
+        var h = new GameObject("Fluffy House").transform;
+        h.SetParent(root, false);
+        h.localPosition = HouseCenter;
+        const float W = 12f, D = 10f, H = 3.6f, T = 0.25f;
+        float hx = W / 2, hz = D / 2;
+
+        Prim(PrimitiveType.Cube, "Floor", h, new Vector3(0, 0.05f, 0), new Vector3(W, 0.1f, D), floor, true);
+        Prim(PrimitiveType.Cylinder, "Rug", h, new Vector3(0, 0.105f, -0.5f), new Vector3(5f, 0.005f, 3.6f), rug, false);
+
+        // walls: north solid, east and west with a window, south with the door
+        void Box(string n, float x0, float x1, float y0, float y1, float z0, float z1, Material mat) =>
+            Prim(PrimitiveType.Cube, n, h, new Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2),
+                 new Vector3(Mathf.Abs(x1 - x0), y1 - y0, Mathf.Abs(z1 - z0)), mat, true);
+        Box("Wall N", -hx, hx, 0, H, hz - T, hz, wall);
+        foreach (float sx in new[] { -1f, 1f })
+        {
+            float x0 = sx < 0 ? -hx : hx - T, x1 = x0 + T;
+            Box("Wall Side", x0, x1, 0, H, -hz, -1.5f, wall);
+            Box("Wall Side", x0, x1, 0, H, 1.5f, hz, wall);
+            Box("Under Window", x0, x1, 0, 1.0f, -1.5f, 1.5f, wall);
+            Box("Over Window", x0, x1, 2.4f, H, -1.5f, 1.5f, wall);
+            Box("Sill", x0 - 0.05f, x1 + 0.05f, 0.95f, 1.05f, -1.6f, 1.6f, trim);
+        }
+        const float door = 1.3f;
+        Box("Wall S", -hx, -door, 0, H, -hz, -hz + T, wall);
+        Box("Wall S", door, hx, 0, H, -hz, -hz + T, wall);
+        Box("Over Door", -door, door, 2.7f, H, -hz, -hz + T, wall);
+        Box("Door Frame", -door - 0.1f, -door, 0, 2.75f, -hz - 0.05f, -hz + T + 0.05f, trim);
+        Box("Door Frame", door, door + 0.1f, 0, 2.75f, -hz - 0.05f, -hz + T + 0.05f, trim);
+        Box("Door Frame", -door - 0.1f, door + 0.1f, 2.7f, 2.8f, -hz - 0.05f, -hz + T + 0.05f, trim);
+
+        // gable roof: two slabs meeting at a ridge along X, and triangle ends
+        const float rise = 2.4f, over = 0.5f;
+        float slope = Mathf.Atan2(rise, hz) * Mathf.Rad2Deg;
+        float len = Mathf.Sqrt(rise * rise + hz * hz) + over;
+        foreach (float sz in new[] { -1f, 1f })
+        {
+            var slab = Prim(PrimitiveType.Cube, "Roof", h, new Vector3(0, H + rise / 2 + 0.05f, sz * (hz / 2 + over / 4)),
+                            new Vector3(W + 2 * over, 0.2f, len), roof, true);
+            slab.transform.localRotation = Quaternion.Euler(sz * slope, 0, 0)   // +X tilts +Z down: each slab falls away from the ridge;
+        }
+        var gable = SaveMesh(PrismMesh(), "Gable");
+        foreach (float sx in new[] { -1f, 1f })
+        {
+            var g = MeshObj("Gable", h, gable, wall);
+            g.transform.localPosition = new Vector3(sx * (hx - T / 2), H, 0);
+            g.transform.localScale = new Vector3(T, rise, hz);
+        }
+        Prim(PrimitiveType.Cube, "Ridge", h, new Vector3(0, H + rise + 0.05f, 0), new Vector3(W + 2 * over, 0.18f, 0.3f), trim, false);
+        Prim(PrimitiveType.Cube, "Chimney", h, new Vector3(3.5f, H + rise, 2.2f), new Vector3(0.8f, 2.4f, 0.8f), trim, true);
+
+        // sign over the door, outside
+        var sign = Text("Sign", h, new Vector3(0, H - 0.35f, -hz - 0.03f), new Vector2(4.5f, 0.6f), 0.8f, m.popFont, "<b>FLUFFY HOUSE</b>");
+        sign.color = new Color(1f, 0.85f, 0.2f);
+        var inside = Text("Home Sweet Home", h, new Vector3(0, 2.6f, hz - T - 0.02f), new Vector2(4f, 0.6f), 0.5f, m.font,
+                          "<b>Home Sweet Home</b>\n<size=70%>grab a Fluffy and go play</size>");
+        inside.transform.localRotation = Quaternion.Euler(0, 180, 0);
+        inside.color = new Color(0.45f, 0.25f, 0.2f);
+
+        // a bed for each Fluffy: four along the back wall, one on each side
+        var spots = new List<(Vector3 pos, float rotY)>
+        {
+            (new Vector3(-4.4f, 0, 3.6f), 180), (new Vector3(-1.5f, 0, 3.6f), 180), (new Vector3(1.5f, 0, 3.6f), 180), (new Vector3(4.4f, 0, 3.6f), 180),
+            (new Vector3(-4.6f, 0, -2.4f), 90), (new Vector3(4.6f, 0, -2.4f), -90),
+        };
+        var beds = new Transform[Names.Length];
+        for (int i = 0; i < beds.Length; i++)
+        {
+            var (pos, rotY) = spots[i % spots.Count];
+            var b = new GameObject("Bed " + Names[i]).transform;
+            b.SetParent(h, false);
+            b.localPosition = pos;
+            b.localRotation = Quaternion.Euler(0, rotY, 0);       // faces into the room
+            var c = Prim(PrimitiveType.Cylinder, "Cushion", b, new Vector3(0, 0.22f, 0), new Vector3(1.4f, 0.12f, 1.4f), cushion, false);
+            c.AddComponent<BoxCollider>().size = new Vector3(0.8f, 2f, 0.8f);
+            Prim(PrimitiveType.Cylinder, "Cushion Edge", b, new Vector3(0, 0.16f, 0), new Vector3(1.6f, 0.08f, 1.6f), cushionEdge, false);
+            // name plate on the front edge of the bed, tilted back so you can read it from above
+            var plate = Text("Name Plate", b, new Vector3(0, 0.3f, 0.9f), new Vector2(1.2f, 0.2f), 0.25f, m.font, "<b>" + Names[i] + "</b>");
+            plate.color = new Color(0.4f, 0.2f, 0.25f);
+            plate.transform.localRotation = Quaternion.Euler(30, 180, 0);
+            var spot = new GameObject("Spot").transform;          // where the Fluffy sits: on the cushion, facing the room
+            spot.SetParent(b, false);
+            spot.localPosition = new Vector3(0, 0.34f + R + 0.06f, 0);
+            beds[i] = spot;
+        }
+
+        spawn = new GameObject("Spawn").transform;
+        spawn.SetParent(h, false);
+        spawn.localPosition = new Vector3(0, 0.12f, -hz + 1.4f);   // just inside the door, looking at the Fluffys
+        return beds;
+    }
+
+    /// <summary>A triangular prism: base from z=-1 to 1 at y=0, apex at y=1, x from -0.5 to 0.5. Both faces.</summary>
+    static Mesh PrismMesh()
+    {
+        var a = new Vector3(0, 0, -1); var b = new Vector3(0, 0, 1); var c = new Vector3(0, 1, 0);
+        var v = new List<Vector3>();
+        var t = new List<int>();
+        void Tri(Vector3 p, Vector3 q, Vector3 r)
+        {
+            int i = v.Count;
+            v.Add(p); v.Add(q); v.Add(r);
+            t.AddRange(new[] { i, i + 1, i + 2, i + 2, i + 1, i });   // both windings, so it shows from either side
+        }
+        var L = new Vector3(-0.5f, 0, 0); var Rr = new Vector3(0.5f, 0, 0);
+        Tri(a + L, c + L, b + L);
+        Tri(a + Rr, b + Rr, c + Rr);
+        Tri(a + L, a + Rr, c + Rr); Tri(a + L, c + Rr, c + L);
+        Tri(b + L, c + L, c + Rr); Tri(b + L, c + Rr, b + Rr);
+        var m = new Mesh { name = "Gable" };
+        m.SetVertices(v);
+        m.SetTriangles(t, 0);
+        m.RecalculateNormals();
+        m.RecalculateBounds();
+        return m;
+    }
+}
+#endif

@@ -1,13 +1,12 @@
-using TMPro;
 using UdonSharp;
 using UnityEngine;
-using VRC.SDK3.Components;
 using VRC.SDKBase;
 
 /// <summary>
-/// Shared fight state: health, total hits, knock-outs and the biggest hit. Whoever lands a hit
-/// takes ownership, writes the hit and serializes; everyone plays the effects when the hit
-/// number changes. At 0 health the fluff is knocked out for a few seconds, then revives.
+/// One Fluffy's shared fight state: health, total hits, knock-outs and its biggest hit. Whoever
+/// lands a hit takes ownership, writes the hit and serializes; everyone plays the effects when the
+/// hit number changes. At 0 health that Fluffy is knocked out for a few seconds, then revives.
+/// FluffBoard reads every manager for the score board.
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public class FluffManager : UdonSharpBehaviour
@@ -15,8 +14,6 @@ public class FluffManager : UdonSharpBehaviour
     public FluffyTarget fluffy;
     public float maxHealth = 250f;
     public float koSeconds = 6f;
-    public TextMeshPro board;
-    public GameObject[] resettable;     // weapons and balls (each with VRCObjectSync)
 
     [UdonSynced] public float health = 250f;
     [UdonSynced] public bool ko;
@@ -27,18 +24,18 @@ public class FluffManager : UdonSharpBehaviour
     [UdonSynced] public float bestHit;
     [UdonSynced] public string bestName = "";
 
+    // the local player's own stats against this Fluffy (not synced)
+    public int myHits;
+    public float myBest, myDamage;
+
     private int _seenSeq;
     private bool _seenKo;
-    private int _myHits;
-    private float _myBest, _myDamage;
-    private float _boardTimer;
 
     void Start()
     {
         if (Networking.IsOwner(gameObject)) health = maxHealth;
         _seenSeq = hitSeq;
         _seenKo = ko;
-        UpdateBoard();
     }
 
     public void RegisterHit(Vector3 point, Vector3 dir, float power, float damage, int kind)
@@ -71,9 +68,9 @@ public class FluffManager : UdonSharpBehaviour
             bestHit = lastDamage;
             bestName = me.displayName;
         }
-        _myHits++;
-        _myDamage += lastDamage;
-        if (lastDamage > _myBest) _myBest = lastDamage;
+        myHits++;
+        myDamage += lastDamage;
+        if (lastDamage > myBest) myBest = lastDamage;
 
         RequestSerialization();
         Apply();
@@ -83,37 +80,26 @@ public class FluffManager : UdonSharpBehaviour
 
     private void Apply()
     {
-        if (fluffy != null)
+        if (fluffy == null) return;
+        if (hitSeq != _seenSeq)
         {
-            if (hitSeq != _seenSeq)
-            {
-                _seenSeq = hitSeq;
-                fluffy.PlayHit(lastPoint, lastDir, lastPower, lastDamage, lastKind, hitSeq);
-            }
-            if (ko != _seenKo)
-            {
-                _seenKo = ko;
-                fluffy.SetKO(ko, false);
-            }
+            _seenSeq = hitSeq;
+            fluffy.PlayHit(lastPoint, lastDir, lastPower, lastDamage, lastKind, hitSeq);
         }
-        UpdateBoard();
+        if (ko != _seenKo)
+        {
+            _seenKo = ko;
+            fluffy.SetKO(ko, false);
+        }
     }
 
     void Update()
     {
-        if (ko && Networking.IsOwner(gameObject) && Networking.GetServerTimeInMilliseconds() - koEndMs >= 0)
-        {
-            ko = false;
-            health = maxHealth;
-            RequestSerialization();
-            Apply();
-        }
-        _boardTimer -= Time.deltaTime;
-        if (_boardTimer <= 0f) UpdateBoard();
+        if (ko && Networking.IsOwner(gameObject) && Networking.GetServerTimeInMilliseconds() - koEndMs >= 0) ResetHealth();
     }
 
-    /// <summary>Reset button: full health, ball home, weapons and balls back on their racks.</summary>
-    public void ResetAll()
+    /// <summary>Full health and awake again.</summary>
+    public void ResetHealth()
     {
         VRCPlayerApi me = Networking.LocalPlayer;
         if (!Utilities.IsValid(me)) return;
@@ -122,37 +108,10 @@ public class FluffManager : UdonSharpBehaviour
         ko = false;
         RequestSerialization();
         Apply();
-        if (fluffy != null) fluffy.SnapHome();
-        if (resettable == null) return;
-        foreach (GameObject go in resettable)
-        {
-            if (!Utilities.IsValid(go)) continue;
-            VRC_Pickup p = (VRC_Pickup)go.GetComponent(typeof(VRC_Pickup));
-            if (p != null && p.IsHeld) continue;    // don't yank things out of people's hands
-            VRCObjectSync s = (VRCObjectSync)go.GetComponent(typeof(VRCObjectSync));
-            if (s == null) continue;
-            Networking.SetOwner(me, go);
-            s.Respawn();
-        }
     }
 
-    private void UpdateBoard()
+    public int SecondsUntilAwake()
     {
-        _boardTimer = 0.5f;
-        if (board == null) return;
-        string state;
-        if (ko)
-        {
-            int left = Mathf.Max(0, Mathf.CeilToInt((koEndMs - Networking.GetServerTimeInMilliseconds()) / 1000f));
-            state = "<color=#ff5544>K.O.!</color>  back in " + left + "s";
-        }
-        else state = "Health  <color=#7CFC7C>" + Mathf.CeilToInt(health) + "</color> / " + Mathf.CeilToInt(maxHealth);
-        string best = bestHit > 0f ? Mathf.RoundToInt(bestHit) + "  by " + bestName : "-";
-        board.text =
-            "<size=140%><b>FLUFF FIGHT</b></size>\n" +
-            state + "\n" +
-            "Hits " + totalHits + "    Knock-outs " + kos + "\n" +
-            "Biggest hit  " + best + "\n" +
-            "<color=#ffd84a>You: " + _myHits + " hits, " + Mathf.RoundToInt(_myDamage) + " damage, best " + Mathf.RoundToInt(_myBest) + "</color>";
+        return Mathf.Max(0, Mathf.CeilToInt((koEndMs - Networking.GetServerTimeInMilliseconds()) / 1000f));
     }
 }

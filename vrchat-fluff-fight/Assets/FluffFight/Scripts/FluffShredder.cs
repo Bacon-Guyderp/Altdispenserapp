@@ -3,14 +3,15 @@ using UnityEngine;
 using VRC.SDKBase;
 
 /// <summary>
-/// The industrial shredder. Anyone can switch it on or off (synced). While it runs, Fluffy
+/// The industrial shredder. Anyone can switch it on or off (synced). While it runs, a Fluffy
 /// landing in the hopper gets caught: wedged in the rollers, shaken and chewed for a few
-/// seconds of heavy damage, then spat out of the chute at the bottom. Driven by Fluffy's owner.
+/// seconds of heavy damage, then spat out of the chute at the bottom. One at a time: others
+/// wait on the rollers for their turn. Driven by the caught Fluffy's owner.
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public class FluffShredder : UdonSharpBehaviour
 {
-    public FluffyTarget fluffy;
+    public FluffyTarget[] fluffies;
     public Transform zone;              // hopper inside; Fluffy is caught within zoneHalf of it (local axes)
     public Vector3 zoneHalf = new Vector3(1.4f, 1.2f, 1.4f);
     public Transform grindPoint;        // where Fluffy is held while being shredded
@@ -26,6 +27,7 @@ public class FluffShredder : UdonSharpBehaviour
 
     private float _speed;
     private bool _grinding;
+    private FluffyTarget fluffy;        // the one being shredded
     private float _t, _tick;
     private Vector3 _grindHome;
 
@@ -71,11 +73,9 @@ public class FluffShredder : UdonSharpBehaviour
 
     void FixedUpdate()
     {
-        if (fluffy == null) return;
-        if (!Networking.IsOwner(fluffy.gameObject)) { StopGrinding(); return; }   // someone else took the ball
-
         if (_grinding)
         {
+            if (fluffy == null || !Networking.IsOwner(fluffy.gameObject)) { StopGrinding(); return; }   // someone else took the ball
             _t += Time.fixedDeltaTime;
             _tick -= Time.fixedDeltaTime;
             if (_tick <= 0f)
@@ -85,22 +85,30 @@ public class FluffShredder : UdonSharpBehaviour
             }
             if (_t >= grindSeconds)
             {
+                FluffyTarget done = fluffy;
                 StopGrinding();
-                fluffy.SummonTo(exitPoint.position);
-                fluffy.Release(exitPoint.forward * exitSpeed);
-                fluffy.Say(Random.value < 0.5f ? "...I'm okay!" : "I can't feel my fluff");
+                done.SummonTo(exitPoint.position);
+                done.Release(exitPoint.forward * exitSpeed);
+                done.Say(Random.value < 0.5f ? "...I'm okay!" : "I can't feel my fluff");
             }
             return;
         }
 
-        if (_speed < 0.5f || fluffy.IsHeld() || fluffy.IsHeldByMachine()) return;
-        Vector3 p = zone.InverseTransformPoint(fluffy.transform.position);
-        if (Mathf.Abs(p.x) > zoneHalf.x || Mathf.Abs(p.y) > zoneHalf.y || Mathf.Abs(p.z) > zoneHalf.z) return;
-        _grinding = true;
-        _t = 0f;
-        _tick = 0f;
-        fluffy.HoldAt(grindPoint, 0f, Vector3.zero);
-        fluffy.Say("NO NO NO NO NO!");
+        if (_speed < 0.5f || fluffies == null) return;
+        for (int i = 0; i < fluffies.Length; i++)
+        {
+            FluffyTarget f = fluffies[i];
+            if (f == null || !Networking.IsOwner(f.gameObject) || f.IsHeld() || f.IsHeldByMachine()) continue;
+            Vector3 p = zone.InverseTransformPoint(f.transform.position);
+            if (Mathf.Abs(p.x) > zoneHalf.x || Mathf.Abs(p.y) > zoneHalf.y || Mathf.Abs(p.z) > zoneHalf.z) continue;
+            fluffy = f;
+            _grinding = true;
+            _t = 0f;
+            _tick = 0f;
+            f.HoldAt(grindPoint, 0f, Vector3.zero);
+            f.Say("NO NO NO NO NO!");
+            return;
+        }
     }
 
     private void StopGrinding()

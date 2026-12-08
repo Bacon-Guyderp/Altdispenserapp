@@ -4,13 +4,13 @@ using VRC.SDKBase;
 
 /// <summary>
 /// A grabbable weapon (bat, frying pan, rubber chicken, boxing glove). While you hold it, its
-/// tip is tracked and swinging it into the fluff counts as a hit. On desktop, click (Use)
-/// to swing at the fluff when you're close. Position is shared with VRCObjectSync.
+/// tip is tracked and swinging it into any Fluffy counts as a hit. On desktop, click (Use)
+/// to swing at the nearest Fluffy when you're close. Position is shared with VRCObjectSync.
 /// </summary>
 [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public class FluffWeapon : UdonSharpBehaviour
 {
-    public FluffyTarget target;
+    public FluffyTarget[] targets;
     public Transform tip;               // the business end
     public float hitRadius = 0.1f;      // size of the business end
     public float mult = 1.5f;           // damage and push multiplier
@@ -40,7 +40,7 @@ public class FluffWeapon : UdonSharpBehaviour
 
     void Update()
     {
-        if (!_held || target == null) return;
+        if (!_held || targets == null) return;
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
         Vector3 tp = tip.position;
@@ -50,7 +50,9 @@ public class FluffWeapon : UdonSharpBehaviour
         _vel = Vector3.Lerp(_vel, raw, 0.6f);
         _cool -= dt;
 
-        // Test the tip and the middle of the weapon, whichever is closer.
+        // Test the tip and the middle of the weapon against the nearest Fluffy.
+        FluffyTarget target = Nearest(tp);
+        if (target == null) return;
         Vector3 c = target.transform.position;
         Vector3 mid = Vector3.Lerp(transform.position, tp, 0.5f);
         float dTip = Vector3.Distance(tp, c), dMid = Vector3.Distance(mid, c);
@@ -73,12 +75,28 @@ public class FluffWeapon : UdonSharpBehaviour
     public override void OnPickupUseDown()
     {
         VRCPlayerApi me = Networking.LocalPlayer;
-        if (!Utilities.IsValid(me) || me.IsUserInVR() || target == null || _cool > 0f) return;
+        if (!Utilities.IsValid(me) || me.IsUserInVR() || _cool > 0f) return;
         Vector3 head = me.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position;
+        FluffyTarget target = Nearest(head);
+        if (target == null) return;
         Vector3 c = target.transform.position;
         if (Vector3.Distance(head, c) > 2.6f) return;
         Vector3 dir = (c - head).normalized;
         _cool = 0.35f;
         target.LocalHit(c - dir * target.radius, dir * Random.Range(6f, 9f) + Vector3.up * 0.8f, mult, kind);
+    }
+
+    private FluffyTarget Nearest(Vector3 p)
+    {
+        FluffyTarget best = null;
+        float bd = 1e9f;
+        for (int i = 0; i < targets.Length; i++)
+        {
+            FluffyTarget t = targets[i];
+            if (t == null) continue;
+            float d = (t.transform.position - p).sqrMagnitude;
+            if (d < bd) { bd = d; best = t; }
+        }
+        return best;
     }
 }

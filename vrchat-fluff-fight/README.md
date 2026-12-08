@@ -6,7 +6,11 @@
 crown. Punch it, grab it, throw it down the stairs, drop it off a skyscraper, blend it, shoot it,
 blow it up and launch it. It works with friends, on PC and Quest.
 
-## Fluffy
+There are **six of them**: Fluffy, Puffy, Fuzzy, Muffin, Nugget and Biscuit. They live in the
+**Fluffy House**, each on its own named bed, and that's where you spawn: everyone grabs one and
+goes off to play. Each has its own name tag, health bar and knock-outs.
+
+## Every Fluffy
 * **Grab it** and throw it (throws get a 1.6× boost). Carry it anywhere, even up the elevators.
 * **Punch it in VR** (fists at 1.6 m/s or faster count, with controller buzz).
 * In the **boxing ring** it floats at punching height on a spring and stares at the nearest player.
@@ -20,7 +24,8 @@ blow it up and launch it. It works with friends, on PC and Quest.
 
 | Station | Where | What it does |
 |---|---|---|
-| **Boxing ring** | centre (spawn) | foam bat, frying pan, rubber chicken, boxing gloves, 8 dodgeballs, score board, **Reset Fluffy** |
+| **Fluffy House** | north-west of the ring (spawn) | six beds, one per Fluffy, with name plates |
+| **Boxing ring** | centre | foam bat, frying pan, rubber chicken, boxing gloves, 8 dodgeballs, score board for all six, **Reset all Fluffys** (sends everyone home to bed) |
 | **Armory** | next to the ring | 2 **pistols** (tracer shots) and 2 **rocket launchers** (rockets explode on contact and blast Fluffy away) |
 | **Stairs of Doom** | west | 15 m tower, 49 steps down, **spike pit** at the bottom. Elevator to the top |
 | **Skyscraper** | north-east | 60 m tall with a **diving plank** on the roof, a **spike bed** and a target below. Elevator to the roof |
@@ -30,8 +35,10 @@ blow it up and launch it. It works with friends, on PC and Quest.
 | **Cannon** | south | aim left/right/up/down, press **FIRE**: fuse, BOOM, Fluffy flies |
 | **Rope Spinner** | far south-east | ties Fluffy to a rope, whirls it round the pole, and lets go at full speed |
 
-Every station has a yellow **Summon Fluffy** button that drops Fluffy right there. The spikes
-impale it for a moment, then it pops off. If it flies off the edge of the world it respawns in the ring.
+Every station works on any Fluffy, and several at once (the shredder takes them one at a time).
+Every station has a yellow **Summon Fluffy** button: it brings back the Fluffy you last played with,
+or the nearest free one. The spikes impale it for a moment, then it pops off. If one flies off the
+edge of the world it respawns on its bed.
 
 ## Setup
 
@@ -51,7 +58,8 @@ impale it for a moment, then it pops off. If it flies off the edge of the world 
 | Piece | File |
 |---|---|
 | Fluffy: grabbing, floating in the ring, gravity outside it, impact damage, hit detection, face, HUD, effects | `Assets/FluffFight/Scripts/FluffyTarget.cs` |
-| Synced health, K.O. timer, hit counter, biggest hit, score board, reset | `Assets/FluffFight/Scripts/FluffManager.cs` |
+| Each Fluffy's synced health, K.O. timer, hit counter and biggest hit | `Assets/FluffFight/Scripts/FluffManager.cs` |
+| Score board for all Fluffys, Reset all | `Assets/FluffFight/Scripts/FluffBoard.cs` |
 | Melee weapons | `Assets/FluffFight/Scripts/FluffWeapon.cs` |
 | Pistols and rocket launchers | `Assets/FluffFight/Scripts/FluffGun.cs` |
 | Catapult, cannon and rope spinner | `Assets/FluffFight/Scripts/FluffLauncher.cs` |
@@ -59,7 +67,8 @@ impale it for a moment, then it pops off. If it flies off the edge of the world 
 | Industrial shredder | `Assets/FluffFight/Scripts/FluffShredder.cs` |
 | Spikes | `Assets/FluffFight/Scripts/FluffHazard.cs` |
 | Elevators and Summon buttons | `FluffTeleport.cs`, `FluffSummon.cs` |
-| Builder: ring and Fluffy (all meshes generated in code: 7,000 fur strands, eyelids, crown) | `Assets/FluffFight/Editor/FluffFightBuilder.cs` |
+| Builder: ring, gear, board (all meshes generated in code: 7,000 fur strands, eyelids, crown) | `Assets/FluffFight/Editor/FluffFightBuilder.cs` |
+| Builder: each Fluffy and the Fluffy House | `Assets/FluffFight/Editor/FluffFightHouse.cs` |
 | Builder: every playground station | `Assets/FluffFight/Editor/FluffFightPlayground.cs` |
 | Shaders: toon, fur, particles, glass, unlit. No realtime shadows | `Assets/FluffFight/Shaders/` |
 | Sound effects, synthesized from scratch (no samples) | `tools/make_sounds.py` |
@@ -67,7 +76,7 @@ impale it for a moment, then it pops off. If it flies off the edge of the world 
 
 Networking: a hit is detected on the client that caused it: the puncher, the shooter, the
 thrower, or the ball's owner for impacts, spikes, the blender and the shredder. That client takes ownership of
-the ball (VRCObjectSync) and pushes it, then takes ownership of the manager, writes the hit and
+the ball (VRCObjectSync) and pushes it, then takes ownership of that Fluffy's manager, writes the hit and
 serializes. Every client plays the effects when the hit counter changes. The machines sync a fire
 counter; whoever pressed FIRE drives the ball, and everyone plays the same animation. Guns
 send a network event so everyone sees and hears each shot, but only the shooter checks for a hit.

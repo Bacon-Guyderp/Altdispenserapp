@@ -5,7 +5,7 @@ using VRC.SDKBase;
 
 /// <summary>
 /// A machine that grabs Fluffy and flings it: the catapult, the cannon and the rope spinner.
-/// Bring Fluffy near and press FIRE. The presser takes ownership of the ball, the machine
+/// Bring a Fluffy near and press FIRE: the nearest one in range goes. The presser takes ownership of the ball, the machine
 /// holds it while it animates, then lets go at full speed. Everyone else plays the same
 /// animation from the synced fire counter. The cannon can also be aimed.
 /// </summary>
@@ -14,7 +14,7 @@ public class FluffLauncher : UdonSharpBehaviour
 {
     public const int Catapult = 0, Cannon = 1, Spinner = 2;
 
-    public FluffyTarget fluffy;
+    public FluffyTarget[] fluffies;
     public int mode;
     public Transform loadPoint;         // Fluffy must be within loadRadius of this
     public float loadRadius = 3.5f;
@@ -32,6 +32,9 @@ public class FluffLauncher : UdonSharpBehaviour
 
     [UdonSynced] public int fireSeq;
     [UdonSynced] public float yaw, pitch = 35f;
+    [UdonSynced] public int fluffyIndex;
+
+    private FluffyTarget fluffy;        // the one being launched
 
     private int _seenSeq;
     private bool _synced;
@@ -60,11 +63,23 @@ public class FluffLauncher : UdonSharpBehaviour
     public void Fire()
     {
         VRCPlayerApi me = Networking.LocalPlayer;
-        if (!Utilities.IsValid(me) || fluffy == null) return;
+        if (!Utilities.IsValid(me) || fluffies == null) return;
         if (_t >= 0f) { Status("Wait for it...", 2f); return; }
-        if (Vector3.Distance(fluffy.transform.position, loadPoint.position) > loadRadius) { Status("Bring Fluffy closer first!", 3f); return; }
-        if (fluffy.IsHeldByOther()) { Status("Someone else is holding Fluffy!", 3f); return; }
+        int pick = -1;
+        float best = loadRadius;
+        bool heldNear = false;
+        for (int i = 0; i < fluffies.Length; i++)
+        {
+            FluffyTarget f = fluffies[i];
+            if (f == null) continue;
+            float d = Vector3.Distance(f.transform.position, loadPoint.position);
+            if (d > loadRadius) continue;
+            if (f.IsHeldByOther() || f.IsHeldByMachine()) { heldNear = true; continue; }
+            if (d <= best) { best = d; pick = i; }
+        }
+        if (pick < 0) { Status(heldNear ? "Someone else has that Fluffy!" : "Bring a Fluffy closer first!", 3f); return; }
         if (!Networking.IsOwner(gameObject)) Networking.SetOwner(me, gameObject);
+        fluffyIndex = pick;
         fireSeq++;
         _seenSeq = fireSeq;
         _synced = true;
@@ -103,6 +118,9 @@ public class FluffLauncher : UdonSharpBehaviour
 
     private void Begin(bool presser)
     {
+        if (fluffies == null || fluffyIndex < 0 || fluffyIndex >= fluffies.Length) return;
+        fluffy = fluffies[fluffyIndex];
+        if (fluffy == null) return;
         _t = 0f;
         _presser = presser;
         _released = false;
@@ -223,6 +241,7 @@ public class FluffLauncher : UdonSharpBehaviour
     private void UpdateRope(bool on)
     {
         if (rope == null) return;
+        if (fluffy == null) on = false;
         rope.enabled = on;
         if (!on || ropeAnchor == null) return;
         rope.SetPosition(0, ropeAnchor.position);
