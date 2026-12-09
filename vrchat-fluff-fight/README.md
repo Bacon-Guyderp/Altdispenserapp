@@ -48,7 +48,7 @@ goes off to play. Each has its own name tag, health bar and death count.
 | **Catapult** | south-east | put Fluffy by the bucket, press **FIRE**: the arm swings and yeets it ~80 m |
 | **Cannon** | south | aim left/right/up/down, press **FIRE**: fuse, BOOM, Fluffy flies |
 | **Rope Spinner** | far south-east | ties Fluffy to a rope, whirls it round the pole, and lets go at full speed |
-| **Bottomless Pit** | north, between the house and the skyscraper | an 8 m hole in the ground with a shaft fading into black. Toss a Fluffy over the fence: it wails all the way down, dies 35 m down and lands back on its bed. Walk the plank to jump in yourself. Counts how many have been lost |
+| **Bottomless Pit** | north of the ring, in a little pine clearing | a ragged hole in the dirt that fades to black. It loops: most things thrown in (Fluffys, weapons, dodgeballs, you) come flying back out of it a few seconds later. Some never return: a lost Fluffy dies and turns up dead on its bed, a lost player wakes up at the spawn. Counts what went in, what came back and what didn't |
 
 Every station works on any Fluffy, and several at once (the shredder takes them one at a time).
 Every station has a yellow **Summon Fluffy** button: it brings back the Fluffy you last played with,

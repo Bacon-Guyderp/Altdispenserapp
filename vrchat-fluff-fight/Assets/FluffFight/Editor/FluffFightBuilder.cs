@@ -294,6 +294,7 @@ public static partial class FluffFightBuilder
         board.fluffies = fluffies;
         board.board = boardText;
         board.resettable = items.ToArray();
+        Try("Bottomless Pit items", () => GivePitItems(items));
         board.graveTexts = graves;
         board.bloodLabels = new[] { bloodRing.GetComponentInChildren<TMPro.TextMeshPro>(), bloodHouse.GetComponentInChildren<TMPro.TextMeshPro>() };
         Sync(board);
