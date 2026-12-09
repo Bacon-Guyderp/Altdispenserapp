@@ -425,6 +425,31 @@ def drone():
     return hum * 0.6 + moan + low
 
 
+def black_hole_hum():
+    """A black hole's roar: a deep, slowly beating sub-bass with a hiss of infalling gas. Loops."""
+    sec = 6.0
+    t = t_axis(sec)
+    n = len(t)
+    hum = sum(a * np.sin(2 * np.pi * f * t + ph) for f, a, ph in ((30.0, 0.7, 0), (30.5, 0.6, 1.0), (45.0, 0.3, 2.0), (60.5, 0.15, 0.5)))
+    noise = rng.standard_normal(n)
+    loop = lambda f: f(np.tile(noise, 3))[n:2 * n]
+    rumble = loop(lambda x: lowpass(x, 90)) * 1.4
+    hiss = loop(lambda x: bandpass(x, 1800, 1.5)) * 0.12 * (0.7 + 0.3 * np.sin(2 * np.pi * t / sec * 3))
+    return hum + rumble + hiss
+
+
+def swallow():
+    """Something crossing the event horizon: a falling whoosh, a stretched groan, a deep boom."""
+    sec = 2.2
+    t = t_axis(sec)
+    sw = np.sin(sweep(t, 900, 40, 0.6)) * np.exp(-t * 1.2) * 0.6
+    air = lowpass(rng.standard_normal(len(t)), 2500) * np.exp(-((t - 0.3) / 0.25) ** 2) * 0.5
+    boom_t = np.clip(t - 0.75, 0, None)
+    boom = np.sin(sweep(boom_t, 70, 22, 0.5)) * np.exp(-boom_t * 2.2) * (t > 0.75) * 1.0
+    boom += lowpass(rng.standard_normal(len(t)), 200) * np.exp(-boom_t * 3) * (t > 0.75) * 0.5
+    return reverb(sw + air + boom, 0.3)
+
+
 def save(name, x, gain=0.8, fade_out=True):
     x = np.asarray(x, dtype=np.float64)
     peak = np.max(np.abs(x)) or 1.0
@@ -490,6 +515,8 @@ def main():
                                       [(0, 400), (0.2, 500), (1.6, 450)], [(0, 900), (0.2, 1000), (1.6, 900)], sub=0.45), 0.8)   # "NO, NO, NO-"
     save("Giggle", giggle(), 0.75)
     save("OtherSideDrone", drone(), 0.55, fade_out=False)
+    save("BlackHoleHum", black_hole_hum(), 0.7, fade_out=False)
+    save("Swallow", swallow(), 0.9)
 
 
 if __name__ == "__main__":

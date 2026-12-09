@@ -131,6 +131,7 @@ public static partial class FluffFightBuilder
 
     static void BuildPit(Transform pg)
     {
+        _pitRim = null;
         _pit = null;
         var g = Group("Bottomless Pit", pg, PitCenter, 0);
         Shader toon = Shader.Find("FluffFight/Toon");
@@ -205,6 +206,7 @@ public static partial class FluffFightBuilder
         Summon(g, new Vector3(2.4f, 1.2f, -6.2f), Vector3.back, new Vector3(2.4f, 1.5f, -7.5f));
 
         var rim = Point("Rim", g, Vector3.zero, 0);
+        _pitRim = rim;
         var limbo = Point("Limbo", g, new Vector3(0, -70f, 0), 0);
         var pit = g.gameObject.AddComponent<FluffPit>();
         Setup(pit);
@@ -225,6 +227,7 @@ public static partial class FluffFightBuilder
     /// <summary>Called once every pickup exists, so things thrown in the pit come back out too.</summary>
     static void GivePitItems(List<GameObject> items)
     {
+        if (_blackHole != null) { _blackHole.items = items.ToArray(); Sync(_blackHole); }
         if (_pit == null) return;
         _pit.items = items.ToArray();
         Sync(_pit);

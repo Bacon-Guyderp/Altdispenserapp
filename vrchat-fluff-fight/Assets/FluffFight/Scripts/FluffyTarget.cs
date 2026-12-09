@@ -26,7 +26,7 @@ public class FluffyTarget : UdonSharpBehaviour
 {
     public const int KindPunch = 0, KindBat = 1, KindBonk = 2, KindSqueak = 3, KindBall = 4, KindGlove = 5, KindClick = 6,
                      KindGun = 7, KindRocket = 8, KindImpact = 9, KindSplat = 10, KindBlend = 11, KindSpike = 12, KindLaunch = 13,
-                     KindShred = 14, KindPit = 15;
+                     KindShred = 14, KindPit = 15, KindVoid = 16;
 
     [Header("Links")]
     public FluffManager manager;
@@ -34,6 +34,9 @@ public class FluffyTarget : UdonSharpBehaviour
     public Transform home;              // its bed in the house
     public Transform ringCenter;        // the boxing ring: it floats at this height within ringRadius
     public Transform visual;            // squashed and stretched on hits
+    [HideInInspector] public float stretch;        // set by the black hole: 0 = normal, 3 = a long noodle
+    [HideInInspector] public Vector3 stretchDir;   // which way (towards the black hole)
+    private bool _stretched;
     public Rigidbody body;
     public VRC_Pickup pickup;
     public VRCObjectSync objectSync;
@@ -605,6 +608,7 @@ public class FluffyTarget : UdonSharpBehaviour
         if (kind == KindLaunch) return "YEET!";
         if (kind == KindShred) return seq % 2 == 0 ? "SHRED!" : "GRRRIND!";
         if (kind == KindPit) return "GONE!";
+        if (kind == KindVoid) return "SPAGHETTIFIED!";
         if (power > 11f) return "CRITICAL!";
         int w = seq % 5;
         return w == 0 ? "POW!" : w == 1 ? "BAM!" : w == 2 ? "WHAM!" : w == 3 ? "SMACK!" : "OOF!";
@@ -708,7 +712,22 @@ public class FluffyTarget : UdonSharpBehaviour
         // squash and stretch
         _squashT += dt;
         float s = _squashAmp * Mathf.Sin(_squashT * 26f) * Mathf.Exp(-_squashT * 5f);
-        if (visual != null) visual.localScale = new Vector3(1f + s, 1f - s, 1f + s);
+        if (visual != null)
+        {
+            if (stretch > 0.02f && stretchDir.sqrMagnitude > 0.001f)
+            {
+                // spaghettified: long and thin, pointing at whatever is eating it
+                visual.rotation = Quaternion.FromToRotation(Vector3.up, stretchDir.normalized);
+                float thin = 1f / Mathf.Sqrt(1f + stretch);
+                visual.localScale = new Vector3(thin, 1f + stretch, thin);
+                _stretched = true;
+            }
+            else
+            {
+                if (_stretched) { visual.localRotation = Quaternion.identity; _stretched = false; }
+                visual.localScale = new Vector3(1f + s, 1f - s, 1f + s);
+            }
+        }
 
         // mouth
         _ouchT -= dt;
