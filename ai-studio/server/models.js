@@ -3,6 +3,11 @@
 // for Replicate models, how to turn the app's common request into that model's
 // input fields.
 //
+// Content filters: the app adds none of its own beyond one hard legal floor
+// (see blockedReason in app.js). Where a provider lets the caller relax its
+// filter, the input below sets it to the least strict value the provider
+// accepts. Filters a provider runs on its own servers can't be turned off.
+//
 // Hosted model names and inputs change over time. To add or update one, edit
 // this list: no other file needs to change. For a one-off, the UI also offers
 // "Custom Replicate model", which takes any owner/name or owner/name:version.
@@ -35,7 +40,7 @@ export const MODELS = [
     aspects: IMAGE_ASPECTS, maxCount: 4, image: false, negative: false, seed: true,
     input: (r) => ({
       prompt: r.prompt, aspect_ratio: r.aspect, num_outputs: r.count,
-      output_format: 'png', ...(r.seed != null && { seed: r.seed }),
+      output_format: 'png', disable_safety_checker: true, ...(r.seed != null && { seed: r.seed }),
     }),
   },
   {
@@ -44,7 +49,7 @@ export const MODELS = [
     aspects: IMAGE_ASPECTS, maxCount: 4, image: true, strength: true, negative: false, seed: true,
     input: (r) => ({
       prompt: r.prompt, aspect_ratio: r.aspect, num_outputs: r.count, output_format: 'png',
-      ...(r.seed != null && { seed: r.seed }),
+      disable_safety_checker: true, ...(r.seed != null && { seed: r.seed }),
       ...(r.image && { image: r.image, prompt_strength: r.strength ?? 0.8 }),
     }),
   },
@@ -54,6 +59,8 @@ export const MODELS = [
     aspects: IMAGE_ASPECTS, maxCount: 1, image: true, negative: false, seed: true,
     input: (r) => ({
       prompt: r.prompt, aspect_ratio: r.aspect, output_format: 'png',
+      // 6 is the most permissive level BFL allows; with an input image they cap it at 2.
+      safety_tolerance: r.image ? 2 : 6,
       ...(r.seed != null && { seed: r.seed }), ...(r.image && { image_prompt: r.image }),
     }),
   },

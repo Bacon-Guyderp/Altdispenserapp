@@ -72,6 +72,8 @@ export function createApp(opts) {
     const prompt = String(body.prompt || '').trim();
     if (!prompt) throw httpError(400, 'Write a prompt first.');
     if (prompt.length > 4000) throw httpError(400, 'Prompt is too long (4000 characters max).');
+    const blocked = blockedReason(`${prompt} ${body.extraInput || ''}`);
+    if (blocked) throw httpError(400, blocked);
     if (!keyFor(model.provider)) {
       throw httpError(400, `No ${model.provider === 'openai' ? 'OpenAI' : 'Replicate'} API key yet. Add one in Settings.`);
     }
@@ -275,6 +277,18 @@ function readBody(req) {
     });
     req.on('error', reject);
   });
+}
+
+// The app's only content rule: no sexual content involving minors. It is
+// illegal everywhere, so it is refused here before anything reaches a provider.
+// It needs both a sexual term and a minor term, so ordinary prompts about
+// children, schools or families are unaffected.
+const MINOR = /\b(child|children|kid|kids|minor|minors|underage|under-age|preteen|pre-teen|teen|teens|teenage|teenager|toddler|infant|baby|loli|lolita|shota|schoolgirl|schoolboy|young girl|young boy|little girl|little boy|(?:[1-9]|1[0-7])[- ]?(?:yo|y\/o|years?[- ]old))\b/i;
+const SEXUAL = /\b(nude|nudes|naked|topless|nsfw|sex|sexual|sexy|erotic|porn|porno|pornographic|explicit|lingerie|undress|undressed|undressing|genital|genitals|breasts?|nipples?|fetish|seductive|aroused|orgasm|hentai)\b/i;
+export function blockedReason(text) {
+  return MINOR.test(text) && SEXUAL.test(text)
+    ? 'Sexual content involving minors is not allowed.'
+    : null;
 }
 
 function httpError(status, message) { return Object.assign(new Error(message), { status }); }

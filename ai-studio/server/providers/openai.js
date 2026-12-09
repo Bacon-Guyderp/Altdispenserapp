@@ -16,7 +16,9 @@ async function image(model, req, ctx) {
     headers: { ...auth(ctx), 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: model.apiModel, prompt: req.prompt, n: req.count,
-      size: IMAGE_SIZES[req.aspect] || 'auto', ...(req.extraInput || {}),
+      size: IMAGE_SIZES[req.aspect] || 'auto',
+      moderation: 'low', // the least strict level OpenAI offers
+      ...(req.extraInput || {}),
     }),
   });
   const out = (data.data || []).map((d) => d.b64_json

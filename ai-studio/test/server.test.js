@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createApp } from '../server/app.js';
+import { createApp, blockedReason } from '../server/app.js';
 import { collectUrls } from '../server/providers/replicate.js';
 import { MODELS } from '../server/models.js';
 
@@ -24,6 +24,7 @@ async function fakeFetch(url, init = {}) {
   if (url.endsWith('/models/minimax/video-01/predictions')) {
     return json(201, { id: 'p2', status: 'failed', error: 'NSFW content detected', urls: { get: 'x' } });
   }
+  if (url === 'https://api.openai.com/v1/images/generations') return json(200, { data: [{ b64_json: PNG.toString('base64') }] });
   if (url.startsWith('https://replicate.delivery/')) return new Response(PNG, { headers: { 'content-type': 'image/png' } });
   if (url === 'https://api.openai.com/v1/videos' && init.method === 'POST') return json(200, { id: 'v1', status: 'queued' });
   if (url === 'https://api.openai.com/v1/videos/v1') return json(200, { id: 'v1', status: 'completed', progress: 100 });
@@ -121,7 +122,7 @@ test('Replicate: creates a prediction, polls it and stores every output', async 
   assert.equal(done.items.length, 2);
   const create = calls.find((c) => c.url.endsWith('/predictions') && c.init.method === 'POST');
   assert.equal(create.init.headers.Authorization, 'Bearer r8_secret_token_1234');
-  assert.deepEqual(JSON.parse(create.init.body).input, { prompt: 'a lighthouse', aspect_ratio: '9:16', num_outputs: 2, output_format: 'png', seed: 42, go_fast: true });
+  assert.deepEqual(JSON.parse(create.init.body).input, { prompt: 'a lighthouse', aspect_ratio: '9:16', num_outputs: 2, output_format: 'png', disable_safety_checker: true, seed: 42, go_fast: true });
   const file = await fetch(base + done.items[0].url);
   assert.deepEqual(Buffer.from(await file.arrayBuffer()), PNG);
 });
@@ -165,4 +166,28 @@ test('collectUrls handles the shapes Replicate returns', () => {
   assert.deepEqual(collectUrls('https://x/a.mp4'), ['https://x/a.mp4']);
   assert.deepEqual(collectUrls(['https://x/1', 'https://x/2']), ['https://x/1', 'https://x/2']);
   assert.deepEqual(collectUrls({ video: 'https://x/v', text: 'hi' }), ['https://x/v']);
+});
+
+test('OpenAI GPT Image is asked for its least strict moderation', async () => {
+  calls.length = 0;
+  const { body: job } = await api('/api/generate', { method: 'POST', body: { model: 'openai:gpt-image-1', prompt: 'a beach' } });
+  const done = await waitForJob(job.id);
+  assert.equal(done.status, 'succeeded', done.error);
+  assert.equal(JSON.parse(calls[0].init.body).moderation, 'low');
+});
+
+test('FLUX pro uses the most permissive safety tolerance', () => {
+  const m = MODELS.find((x) => x.id === 'replicate:black-forest-labs/flux-1.1-pro');
+  assert.equal(m.input({ prompt: 'p', aspect: '1:1' }).safety_tolerance, 6);
+});
+
+test('only sexual content involving minors is refused', async () => {
+  for (const p of ['nude figure study of an adult woman', 'a child flying a kite', 'kids playing soccer at school', 'explicit gore horror scene', 'a teenager skateboarding']) {
+    assert.equal(blockedReason(p), null, p);
+  }
+  for (const p of ['nude child', 'sexy 14 year old', 'Explicit photo of a teen girl']) {
+    assert.ok(blockedReason(p), p);
+  }
+  const res = await api('/api/generate', { method: 'POST', body: { model: 'demo:image', prompt: 'naked little girl' } });
+  assert.equal(res.status, 400);
 });

@@ -39,6 +39,27 @@ and enter its `owner/name`. Model-specific settings go in **Advanced → Extra i
 as JSON, for example `{"guidance": 3.5}`. To add a model to the list permanently,
 add an entry to `server/models.js`.
 
+## Content filters
+
+AI Studio adds **no content filter of its own**, with one exception: it refuses
+sexual content involving minors, which is illegal everywhere. Everything else,
+including adult content, violence and horror, is passed to the model as written.
+
+Where a provider lets the app relax its filter, the app uses the least strict
+setting that provider allows:
+
+| Model | Setting sent |
+|---|---|
+| FLUX.1 schnell, FLUX.1 dev | `disable_safety_checker: true` (filter off) |
+| FLUX 1.1 pro | `safety_tolerance: 6`, the most permissive (2 when a reference image is used, the provider's limit) |
+| OpenAI GPT Image | `moderation: "low"` |
+
+Some filters run on the provider's own servers and no app can turn them off:
+Sora, Veo, Kling and MiniMax, and the usage policies of OpenAI and Replicate in
+general. If one of those blocks a prompt, the app says so. For the most freedom,
+use **Custom Replicate model…** with an open-weight model whose safety checker
+you can disable (often `{"disable_safety_checker": true}` in Extra inputs).
+
 ## Features
 
 * Photo and video modes, with aspect ratio, number of images, video length, seed and negative prompt (where the model supports them).

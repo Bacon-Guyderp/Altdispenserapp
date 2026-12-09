@@ -32,7 +32,11 @@ export async function generate(model, req, ctx) {
     pred = await call(ctx, pred.urls?.get || `${API}/predictions/${pred.id}`, { headers });
   }
   if (pred.status !== 'succeeded') {
-    throw new Error(pred.error ? `Replicate: ${pred.error}` : `Replicate prediction ${pred.status}`);
+    const err = String(pred.error || '');
+    if (/nsfw|safety|sensitive|flagged|moderat/i.test(err)) {
+      throw new Error(`The model's own content filter, which runs on the provider's servers, refused this. Try another model. (${err})`);
+    }
+    throw new Error(err ? `Replicate: ${err}` : `Replicate prediction ${pred.status}`);
   }
   const urls = collectUrls(pred.output);
   if (!urls.length) throw new Error('Replicate returned no output files.');
