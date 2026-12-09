@@ -12,7 +12,8 @@ using VRC.SDKBase;
 ///            spat back up out of the hole. Sometimes it's gone for good: it dies and lands back on its
 ///            bed (a fresh one respawns there). Run by the Fluffy's owner.
 ///   Players: each player handles themselves. Usually you're flung back out; sometimes you keep
-///            falling and wake up at the spawn.
+///            falling and wake up at the spawn. And very rarely you come out somewhere else entirely
+///            (FluffOtherSide).
 ///   Pickups: thrown weapons and balls come back out too, or now and then fall away and reappear
 ///            where they started (VRCObjectSync's respawn).
 ///
@@ -33,6 +34,8 @@ public class FluffPit : UdonSharpBehaviour
     [Range(0, 1)] public float itemReturnChance = 0.85f;
     public float minWait = 2f, maxWait = 14f;
     public TextMeshPro counter;
+    public FluffOtherSide otherSide;    // very rarely, a falling player ends up here instead
+    [Range(0, 1)] public float otherSideChance = 0.04f;
     public string[] backLines;          // what a Fluffy says when it comes back out
 
     [UdonSynced] public int thrownIn, cameBack, neverReturned;
@@ -166,6 +169,12 @@ public class FluffPit : UdonSharpBehaviour
         if (!InShaft(pos, 1.5f) || Depth(pos) < 5f) { _meDecided = false; return; }   // also re-arms after being spat back up
         if (_meDecided || Depth(pos) < decideDepth) return;
         _meDecided = true;
+        if (otherSide != null && Random.value < otherSideChance)
+        {
+            otherSide.Arrive();
+            Count(1, 0, 1);
+            return;
+        }
         if (Random.value < playerReturnChance)
         {
             me.TeleportTo(rim.position + Vector3.down * 2f, me.GetRotation());

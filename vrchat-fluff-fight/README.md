@@ -49,6 +49,7 @@ goes off to play. Each has its own name tag, health bar and death count.
 | **Cannon** | south | aim left/right/up/down, press **FIRE**: fuse, BOOM, Fluffy flies |
 | **Rope Spinner** | far south-east | ties Fluffy to a rope, whirls it round the pole, and lets go at full speed |
 | **Bottomless Pit** | north of the ring, in a little pine clearing | a ragged hole in the dirt that fades to black. It loops: most things thrown in (Fluffys, weapons, dodgeballs, you) come flying back out of it a few seconds later. Some never return: a lost Fluffy dies and turns up dead on its bed, a lost player wakes up at the spawn. Counts what went in, what came back and what didn't |
+| **The Other Side** | hidden, 1.5 km away | about 1 fall in 25 into the pit, you don't come back out: you land in a dim red world where the Fluffys torture humans instead. Whack-a-Human with giant mallets, a human blender, a roasting spit, a rack, a cage of people waiting their turn, a cheering crowd of Fluffys and an enormous Fluffy watching from the sky. Screams, giggles and a low drone. You wake up back in the Fluffy House after 75 seconds, or press WAKE UP. To test it, set *Other Side Chance* to 1 on the Bottomless Pit object |
 
 Every station works on any Fluffy, and several at once (the shredder takes them one at a time).
 Every station has a yellow **Summon Fluffy** button: it brings back the Fluffy you last played with,
@@ -83,6 +84,7 @@ edge of the world it respawns on its bed.
 | Industrial shredder | `Assets/FluffFight/Scripts/FluffShredder.cs` |
 | Spikes | `Assets/FluffFight/Scripts/FluffHazard.cs` |
 | Bottomless pit | `Assets/FluffFight/Scripts/FluffPit.cs`, built by `Editor/FluffFightPit.cs` |
+| The Other Side | `Assets/FluffFight/Scripts/FluffOtherSide.cs`, built by `Editor/FluffFightOtherSide.cs` |
 | Jump and movement speeds | `Assets/FluffFight/Scripts/FluffWorldSettings.cs` |
 | Elevators and Summon buttons | `FluffTeleport.cs`, `FluffSummon.cs` |
 | Builder: ring, gear, board (all meshes generated in code: 7,000 fur strands, eyelids, crown) | `Assets/FluffFight/Editor/FluffFightBuilder.cs` |

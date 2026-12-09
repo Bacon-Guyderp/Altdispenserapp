@@ -216,6 +216,8 @@ public static partial class FluffFightBuilder
         pit.returnDepth = PitDepth - 15f;
         pit.counter = counter;
         pit.backLines = PitBackLines;
+        pit.otherSide = _otherSide;          // null if it failed to build: then the pit just never sends you there
+        pit.otherSideChance = 0.04f;
         Sync(pit);
         _pit = pit;
     }

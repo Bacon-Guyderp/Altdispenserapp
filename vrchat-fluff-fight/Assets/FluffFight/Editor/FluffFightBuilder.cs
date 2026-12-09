@@ -30,7 +30,8 @@ public static partial class FluffFightBuilder
 
     static readonly string[] Scripts = { "FluffManager", "FluffyTarget", "FluffWeapon", "FluffButton", "FluffGun",
                                          "FluffLauncher", "FluffBlender", "FluffHazard", "FluffTeleport", "FluffSummon",
-                                         "FluffShredder", "FluffBoard", "FluffWorldSettings", "FluffPit" };
+                                         "FluffShredder", "FluffBoard", "FluffWorldSettings", "FluffPit",
+                                         "FluffOtherSide" };
 
     static readonly string[] Names = { "Fluffy", "Puffy", "Fuzzy", "Muffin", "Nugget", "Biscuit" };
 
@@ -195,6 +196,8 @@ public static partial class FluffFightBuilder
         };
         for (int w = 0; w < WoundDirs.Length; w++) fm.woundMeshes[w] = WoundMesh(w);
         var beds = BuildHouse(root.transform, fm, out var houseSpawn);
+        _fm = fm;                    // for the fake Fluffys on the Other Side
+        _houseSpawn = houseSpawn;
         TextMeshPro[] graves = null;
         Try("Graveyard", () => graves = BuildGraveyard(root.transform, fm));
         var fluffyRoot = new GameObject("Fluffys").transform;

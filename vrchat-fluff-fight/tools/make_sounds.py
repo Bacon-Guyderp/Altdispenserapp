@@ -375,6 +375,56 @@ def shred():
     return out
 
 
+def human_scream(sec, f0_keys, amp_keys, F1k, F2k, sub=0.3, seed_breath=0.35):
+    """An adult human screaming (for the Other Side): a real-sized voice through formant_voice."""
+    n = int(sec * SR)
+    f0 = track(f0_keys, n)
+    amp = track(amp_keys, n)
+    breath = track([(0, 1.6), (0.12, seed_breath), (sec, seed_breath)], n)
+    sb = track([(0, 0.1), (sec * 0.5, sub), (sec, sub * 1.4)], n)
+    jit = track([(0, 0.006), (sec, 0.02)], n)
+    F1 = track(F1k, n)
+    F2 = track(F2k, n)
+    F3 = track([(0, 2700), (sec, 2800)], n)
+    F4 = track([(0, 3600), (sec, 3700)], n)
+    v = formant_voice(sec, f0, amp, breath, sb, jit, [(F1, 110 + F1 * 0), (F2, 130 + F2 * 0), (F3, 200 + F3 * 0), (F4, 300 + F4 * 0)])
+    return reverb(np.tanh(v * 1.4), 0.25)
+
+
+def giggle():
+    """An evil little Fluffy giggle: "hee-hee-hee-hehehe", each syllable a bit lower."""
+    sec = 1.5
+    n = int(sec * SR)
+    starts = [0.0, 0.17, 0.34, 0.5, 0.62, 0.74, 0.86, 0.98]
+    f0k, ampk, brk = [], [], []
+    for i, s0 in enumerate(starts):
+        f = 900 - i * 38
+        f0k += [(s0, f * 1.08), (s0 + 0.09, f)]
+        ampk += [(s0, 0), (s0 + 0.025, 0), (s0 + 0.04, 1.0 - i * 0.06), (s0 + 0.09, 0.6), (s0 + 0.11, 0)]
+        brk += [(s0, 0), (s0 + 0.012, 1.4), (s0 + 0.035, 0.15), (s0 + 0.11, 0)]
+    f0k.append((sec, 600)); ampk.append((sec, 0)); brk.append((sec, 0))
+    v = formant_voice(sec, track(f0k, n), track(ampk, n), track(brk, n), track([(0, 0.05), (sec, 0.05)], n),
+                      track([(0, 0.006), (sec, 0.006)], n),
+                      [(track([(0, 450), (sec, 450)], n), track([(0, 90), (sec, 90)], n)),
+                       (track([(0, 2300), (sec, 2300)], n), track([(0, 140), (sec, 140)], n)),
+                       (track([(0, 3200), (sec, 3200)], n), track([(0, 220), (sec, 220)], n))])
+    return reverb(v, 0.12)
+
+
+def drone():
+    """The Other Side's air: a low, uneasy hum with a slow beat and a moaning wind. Loops seamlessly."""
+    sec = 8.0
+    t = t_axis(sec)
+    hum = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((41.0, 0.5), (41.5, 0.4), (61.5, 0.25), (82.25, 0.15), (123.0, 0.06)))
+    n = len(t)
+    wind = rng.standard_normal(n)
+    # filter three copies end to end and keep the middle one, so the filtered noise loops seamlessly
+    loop = lambda f: f(np.tile(wind, 3))[n:2 * n]
+    moan = loop(lambda x: bandpass(x, 420, 6)) * (0.6 + 0.4 * np.sin(2 * np.pi * t / sec * 2)) * 0.9
+    low = loop(lambda x: lowpass(x, 180)) * 0.8
+    return hum * 0.6 + moan + low
+
+
 def save(name, x, gain=0.8, fade_out=True):
     x = np.asarray(x, dtype=np.float64)
     peak = np.max(np.abs(x)) or 1.0
@@ -428,6 +478,18 @@ def main():
     save("Yelp", scream(0.55, lambda u: 700 + 650 * np.sin(np.minimum(u * 3, 1) * np.pi / 2) - 300 * u,
                         ["ah", "ee"], vib=8, vib_depth=0.03, shape=lambda u: np.exp(-u * 1.5)), 0.75)
     save("Death", death(), 0.9)
+    # the Other Side (new sounds go last so the random draws above, and the older files, stay the same)
+    save("HumanScream1", human_scream(2.4, [(0, 190), (0.15, 240), (0.4, 420), (1.4, 460), (1.6, 520), (2.0, 380), (2.4, 300)],
+                                      [(0, 0), (0.12, 0), (0.2, 0.9), (1.8, 1.0), (2.2, 0.5), (2.4, 0)],
+                                      [(0, 600), (0.3, 850), (2.4, 800)], [(0, 1300), (0.3, 1250), (1.5, 1500), (2.4, 1200)]), 0.85)
+    save("HumanScream2", human_scream(2.0, [(0, 380), (0.15, 520), (0.5, 760), (1.2, 820), (1.6, 700), (2.0, 520)],
+                                      [(0, 0), (0.1, 0), (0.16, 1.0), (0.6, 0.7), (0.7, 1.0), (1.2, 0.75), (1.3, 1.0), (1.8, 0.6), (2.0, 0)],
+                                      [(0, 500), (0.3, 900), (2.0, 850)], [(0, 1800), (0.3, 1500), (1.2, 2000), (2.0, 1700)], sub=0.2), 0.85)
+    save("HumanScream3", human_scream(1.6, [(0, 260), (0.1, 330), (0.3, 300), (0.5, 340), (0.8, 290), (1.1, 330), (1.6, 240)],
+                                      [(0, 0), (0.08, 0.9), (0.3, 0.2), (0.38, 1.0), (0.6, 0.15), (0.7, 0.9), (1.0, 0.2), (1.1, 0.8), (1.6, 0)],
+                                      [(0, 400), (0.2, 500), (1.6, 450)], [(0, 900), (0.2, 1000), (1.6, 900)], sub=0.45), 0.8)   # "NO, NO, NO-"
+    save("Giggle", giggle(), 0.75)
+    save("OtherSideDrone", drone(), 0.55, fade_out=False)
 
 
 if __name__ == "__main__":
