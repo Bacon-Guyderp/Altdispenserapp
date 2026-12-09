@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Studio · Photo &amp; Video Generator</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%237c5cff'/><path d='M9 22l5-7 4 5 3-3 4 5z' fill='white'/><circle cx='21' cy='11' r='2.5' fill='white'/></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo"></span>AI Studio</div>
+  <nav class="filters" aria-label="Gallery filter">
+    <button class="chip active" data-filter="all">All</button>
+    <button class="chip" data-filter="image">Photos</button>
+    <button class="chip" data-filter="video">Videos</button>
+    <input id="search" type="search" placeholder="Search prompts…" aria-label="Search prompts">
+  </nav>
+  <button id="settingsBtn" class="ghost">⚙ Settings</button>
+</header>
+
+<main class="layout">
+  <form id="createForm" class="panel" autocomplete="off">
+    <div class="segmented" role="tablist">
+      <button type="button" role="tab" class="seg active" data-mode="image">📷 Photo</button>
+      <button type="button" role="tab" class="seg" data-mode="video">🎬 Video</button>
+    </div>
+
+    <label class="field">
+      <span>Prompt</span>
+      <textarea id="prompt" rows="5" placeholder="A lighthouse on a cliff at golden hour, waves crashing, cinematic, 35mm photo" required></textarea>
+    </label>
+    <div class="presets" id="presets"></div>
+
+    <label class="field">
+      <span>Model</span>
+      <select id="model"></select>
+      <small id="modelDesc" class="muted"></small>
+    </label>
+    <label class="field hidden" id="customField">
+      <span>Replicate model (owner/name)</span>
+      <input id="customModel" placeholder="e.g. bytedance/seedream-4">
+    </label>
+    <p id="keyWarning" class="warn hidden"></p>
+
+    <div class="field">
+      <span>Aspect ratio</span>
+      <div class="aspects" id="aspects"></div>
+    </div>
+
+    <div class="row">
+      <label class="field" id="countField">
+        <span>Number</span>
+        <select id="count"></select>
+      </label>
+      <label class="field" id="durationField">
+        <span>Length</span>
+        <select id="duration"></select>
+      </label>
+    </div>
+
+    <div class="field" id="imageField">
+      <span id="imageLabel">Reference image <em class="muted">(optional)</em></span>
+      <label class="drop" id="drop">
+        <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+        <img id="imagePreview" alt="" class="hidden">
+        <span id="dropText">Drop an image or click to upload</span>
+        <button type="button" id="clearImage" class="clear hidden" aria-label="Remove image">✕</button>
+      </label>
+      <label class="field hidden" id="strengthField">
+        <span>Change strength <output id="strengthOut">0.80</output></span>
+        <input type="range" id="strength" min="0.1" max="1" step="0.05" value="0.8">
+      </label>
+    </div>
+
+    <details class="advanced">
+      <summary>Advanced</summary>
+      <label class="field" id="negativeField">
+        <span>Negative prompt</span>
+        <input id="negativePrompt" placeholder="blurry, low quality, watermark">
+      </label>
+      <label class="field" id="seedField">
+        <span>Seed <em class="muted">(blank = random)</em></span>
+        <input id="seed" type="number" min="0" step="1" inputmode="numeric">
+      </label>
+      <label class="field" id="extraField">
+        <span>Extra inputs (JSON)</span>
+        <textarea id="extraInput" rows="3" placeholder='{"guidance": 3.5}'></textarea>
+        <small class="muted">Sent to the model as-is, for settings this form doesn't cover.</small>
+      </label>
+    </details>
+
+    <button type="submit" id="generateBtn" class="primary">Generate</button>
+    <p id="formError" class="error hidden" role="alert"></p>
+  </form>
+
+  <section class="content">
+    <div id="queue" class="queue"></div>
+    <div id="gallery" class="gallery"></div>
+    <div id="empty" class="empty hidden">
+      <div class="empty-art"></div>
+      <h2>Nothing here yet</h2>
+      <p>Write a prompt and press <b>Generate</b>. With no API key, pick a <b>Demo</b> model to try the app.</p>
+    </div>
+  </section>
+</main>
+
+<dialog id="viewer" class="viewer">
+  <div class="viewer-media" id="viewerMedia"></div>
+  <aside class="viewer-info">
+    <button class="ghost close" data-close aria-label="Close">✕</button>
+    <p id="viewerPrompt" class="viewer-prompt"></p>
+    <dl id="viewerMeta"></dl>
+    <div class="viewer-actions">
+      <a id="viewerDownload" class="btn primary" download>⬇ Download</a>
+      <button id="viewerReuse" class="btn">↺ Reuse prompt</button>
+      <button id="viewerAnimate" class="btn">🎬 Animate this</button>
+      <button id="viewerVary" class="btn">🎨 Use as reference</button>
+      <button id="viewerCopy" class="btn">⧉ Copy prompt</button>
+      <button id="viewerDelete" class="btn danger">🗑 Delete</button>
+    </div>
+  </aside>
+</dialog>
+
+<dialog id="settings" class="settings">
+  <form method="dialog" id="settingsForm">
+    <h2>Settings</h2>
+    <p class="muted">Keys are saved on this computer in <code>data/config.json</code> and sent only to the provider. You can also set them as environment variables.</p>
+    <label class="field">
+      <span>Replicate API token <small id="replicateStatus" class="muted"></small></span>
+      <input id="replicateKey" type="password" placeholder="r8_…" autocomplete="off">
+      <small class="muted">Runs FLUX, Stable Diffusion, Kling, MiniMax, Veo and more. Get one at replicate.com/account/api-tokens.</small>
+    </label>
+    <label class="field">
+      <span>OpenAI API key <small id="openaiStatus" class="muted"></small></span>
+      <input id="openaiKey" type="password" placeholder="sk-…" autocomplete="off">
+      <small class="muted">Runs GPT Image and Sora. Get one at platform.openai.com/api-keys.</small>
+    </label>
+    <p class="muted small">Leave a box empty to keep the current key. Tick to remove it:
+      <label><input type="checkbox" id="clearReplicate"> Replicate</label>
+      <label><input type="checkbox" id="clearOpenai"> OpenAI</label></p>
+    <div class="dialog-actions">
+      <button value="cancel" class="ghost" formnovalidate>Cancel</button>
+      <button id="saveSettings" value="save" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

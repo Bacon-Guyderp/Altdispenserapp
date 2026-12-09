@@ -1,0 +1,12 @@
+{
+  "name": "ai-studio",
+  "version": "1.0.0",
+  "description": "AI photo and video generator with a web app. Replicate and OpenAI backends, plus an offline demo mode.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.js"
+  }
+}
