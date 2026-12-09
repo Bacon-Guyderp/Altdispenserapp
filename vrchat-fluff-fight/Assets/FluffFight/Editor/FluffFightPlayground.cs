@@ -607,8 +607,8 @@ public static partial class FluffFightBuilder
         holder.SetParent(parent, false);
         holder.localPosition = pos;
         holder.localRotation = Quaternion.LookRotation(-facing);
-        Prim(PrimitiveType.Quad, "Back", holder, new Vector3(0, 0, 0.01f), new Vector3(2.4f, 0.45f, 1), _dark, false);
-        var t = Text("Text", holder, Vector3.zero, new Vector2(2.3f, 0.4f), 0.3f, _font, "");
+        Prim(PrimitiveType.Quad, "Back", holder, new Vector3(0, 0, 0.01f), new Vector3(3f, 0.7f, 1), _dark, false);
+        var t = Text("Text", holder, Vector3.zero, new Vector2(2.85f, 0.64f), 0.3f, _font, "");
         return t;
     }
 

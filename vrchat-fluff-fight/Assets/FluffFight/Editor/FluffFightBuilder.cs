@@ -916,8 +916,10 @@ public static partial class FluffFightBuilder
         t.alignment = TextAlignmentOptions.Center;
         t.enableWordWrapping = true;
         t.enableAutoSizing = true;
+        // TextMeshPro sizes are about 10 per metre: a font size of 0.3 is 3 cm tall. So let the text grow to
+        // fill its box (one line about as tall as the box) and only shrink when there's a lot of it.
         t.fontSizeMin = 0.1f;
-        t.fontSizeMax = fontMax;
+        t.fontSizeMax = Mathf.Max(fontMax, size.y * 8f);
         t.richText = true;
         return t;
     }
