@@ -450,6 +450,46 @@ def swallow():
     return reverb(sw + air + boom, 0.3)
 
 
+def washer_loop():
+    """An industrial washer mid-cycle: motor hum, water sloshing back and forth as the drum turns. Loops."""
+    sec = 4.0
+    t = t_axis(sec)
+    n = len(t)
+    noise = rng.standard_normal(n)
+    loop = lambda f: f(np.tile(noise, 3))[n:2 * n]
+    motor = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((50.0, 0.4), (100.0, 0.25), (150.0, 0.08)))
+    slosh_env = np.clip(np.sin(2 * np.pi * t / 1.0), 0, None) ** 2      # one slosh a second (the drum turns)
+    slosh = loop(lambda x: bandpass(x, 600, 1.2)) * (0.15 + 0.85 * slosh_env)
+    gurgle = loop(lambda x: bandpass(x, 1400, 4)) * 0.3 * (0.5 + 0.5 * np.sin(2 * np.pi * 7 * t))
+    return motor * 0.5 + slosh + gurgle * slosh_env
+
+
+def dryer_loop():
+    """A big tumble dryer: a low rumble, rushing hot air, and something heavy thumping round. Loops."""
+    sec = 3.0
+    t = t_axis(sec)
+    n = len(t)
+    noise = rng.standard_normal(n)
+    loop = lambda f: f(np.tile(noise, 3))[n:2 * n]
+    rumble = loop(lambda x: lowpass(x, 120)) * 1.2 + 0.3 * np.sin(2 * np.pi * 45 * t)
+    air = loop(lambda x: bandpass(x, 2200, 0.8)) * 0.25
+    thumps = np.zeros(n)
+    th = t_axis(0.25)
+    one = np.sin(sweep(th, 120, 50, 0.5)) * env(th, 0.003, 0.06)
+    for k in range(4):                                   # four thumps per loop: once a turn
+        s0 = int((k * 0.75 + 0.1) * SR)
+        thumps[s0:s0 + len(one)] += one * (0.9 if k % 2 == 0 else 0.7)
+    return rumble + air + thumps * 1.4
+
+
+def ding():
+    """The cycle's done: a bright two-note chime."""
+    t = t_axis(1.4)
+    a = np.sin(2 * np.pi * 1318.5 * t) * env(t, 0.003, 0.5)
+    b = np.sin(2 * np.pi * 1046.5 * t) * env(np.clip(t - 0.22, 0, None), 0.003, 0.6) * (t > 0.22)
+    return (a + b + 0.2 * np.sin(2 * np.pi * 2637 * t) * env(t, 0.003, 0.2)) * 0.6
+
+
 def save(name, x, gain=0.8, fade_out=True):
     x = np.asarray(x, dtype=np.float64)
     peak = np.max(np.abs(x)) or 1.0
@@ -517,6 +557,9 @@ def main():
     save("OtherSideDrone", drone(), 0.55, fade_out=False)
     save("BlackHoleHum", black_hole_hum(), 0.7, fade_out=False)
     save("Swallow", swallow(), 0.9)
+    save("WasherLoop", washer_loop(), 0.6, fade_out=False)
+    save("DryerLoop", dryer_loop(), 0.6, fade_out=False)
+    save("Ding", ding(), 0.6)
 
 
 if __name__ == "__main__":
