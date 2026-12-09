@@ -70,6 +70,7 @@ public static partial class FluffFightBuilder
         Try("Casino", () => BuildCasino(pg));
         Try("Stop and Go", () => BuildStopGo(pg));
         Try("Trial Room", () => BuildTrapRoom(pg));
+        Try("Skee-Fluff", () => BuildSkee(pg));
         return pickups;
     }
 

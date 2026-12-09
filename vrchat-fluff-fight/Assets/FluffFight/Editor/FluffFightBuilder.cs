@@ -32,7 +32,7 @@ public static partial class FluffFightBuilder
                                          "FluffLauncher", "FluffBlender", "FluffHazard", "FluffTeleport", "FluffSummon",
                                          "FluffShredder", "FluffBoard", "FluffWorldSettings", "FluffPit",
                                          "FluffOtherSide", "FluffBlackHole", "FluffWasher",
-                                         "FluffSlots", "FluffWheel", "FluffStopGo", "FluffTrap" };
+                                         "FluffSlots", "FluffWheel", "FluffStopGo", "FluffTrap", "FluffSkee" };
 
     static readonly string[] Names = { "Fluffy", "Puffy", "Fuzzy", "Muffin", "Nugget", "Biscuit" };
 

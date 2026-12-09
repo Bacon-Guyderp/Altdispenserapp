@@ -55,6 +55,7 @@ goes off to play. Each has its own name tag, health bar and death count.
 | **Lucky Fluff Casino** | north, past the bottomless pit | red carpet, chandeliers and gold trim. **Slot machines**: click one to pull the lever (10 credits; your credits are just yours, and the house tops you up when you run out). Three of a kind pays; three skulls and a boxing glove punches you across the room. **Wheel of Misfortune** on the stage: push a Fluffy against the wheel to strap it on, press SPIN. It rides round the wheel, and whatever lands under the pointer happens to it: FREE PASS, SPIKES, LAUNCH, ZAP, BURN, SPIN AGAIN, SHREDDER, or the JACKPOT (it dies) |
 | **Stop & Go** | far west | a deadly red light, green light. Press START: you have 60 seconds to get the Fluffys over the finish line (carry them, throw them). On GREEN the giant wind-up robot Watcher turns its back and plays a music-box tune; on RED it spins round, and any Fluffy still moving on the field is shot by the turrets (ELIMINATED!). Players moving on red get blasted back to the start. Fluffys still on the field when time runs out are shot |
 | **The Trial Room** | far east, past the laundromat | a grimy tiled room. Push a Fluffy into the chair: the straps close, the old TV switches on and a spinning saw blade on a pendulum starts swinging lower and lower (40 s). Press the four coloured buttons in the right order to save it. The TV gives the order as colour words printed in the wrong colours: trust the ink, not the word. A wrong button drops the blade 8 seconds' worth. Save it or watch |
+| **Skee-Fluff** | north-east, past the pit | a giant skee-ball machine with Fluffys for balls. Roll or throw one up the 12 m lane, over the hump and onto the tilted target: where it settles scores 50 / 40 / 30 / 10, or 100 in the tiny top-corner cups. Then it drops down the hole (BONK!) and rolls back out of the return chute. Press START for a nine-ball game; synced score and high score on the bulb-lit marquee |
 
 Every station works on any Fluffy, and several at once (the shredder takes them one at a time).
 Every station has a yellow **Summon Fluffy** button: it brings back the Fluffy you last played with,
@@ -94,6 +95,7 @@ edge of the world it respawns on its bed.
 | Laundromat | `Assets/FluffFight/Scripts/FluffWasher.cs`, built by `Editor/FluffFightLaundromat.cs` |
 | Casino | `Scripts/FluffSlots.cs`, `Scripts/FluffWheel.cs`, built by `Editor/FluffFightCasino.cs` |
 | Stop & Go, Trial Room | `Scripts/FluffStopGo.cs`, `Scripts/FluffTrap.cs`, built by `Editor/FluffFightGames.cs` |
+| Skee-Fluff | `Scripts/FluffSkee.cs`, built by `Editor/FluffFightSkee.cs` |
 | Jump and movement speeds | `Assets/FluffFight/Scripts/FluffWorldSettings.cs` |
 | Elevators and Summon buttons | `FluffTeleport.cs`, `FluffSummon.cs` |
 | Builder: ring, gear, board (all meshes generated in code: 7,000 fur strands, eyelids, crown) | `Assets/FluffFight/Editor/FluffFightBuilder.cs` |
