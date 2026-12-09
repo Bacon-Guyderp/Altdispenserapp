@@ -67,6 +67,9 @@ public static partial class FluffFightBuilder
         Try("Bottomless Pit", () => BuildPit(pg));
         Try("Black Hole", () => BuildBlackHole(pg));
         Try("Laundromat", () => BuildLaundromat(pg));
+        Try("Casino", () => BuildCasino(pg));
+        Try("Stop and Go", () => BuildStopGo(pg));
+        Try("Trial Room", () => BuildTrapRoom(pg));
         return pickups;
     }
 

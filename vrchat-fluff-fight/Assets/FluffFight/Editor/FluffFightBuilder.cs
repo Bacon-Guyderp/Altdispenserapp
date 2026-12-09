@@ -31,7 +31,8 @@ public static partial class FluffFightBuilder
     static readonly string[] Scripts = { "FluffManager", "FluffyTarget", "FluffWeapon", "FluffButton", "FluffGun",
                                          "FluffLauncher", "FluffBlender", "FluffHazard", "FluffTeleport", "FluffSummon",
                                          "FluffShredder", "FluffBoard", "FluffWorldSettings", "FluffPit",
-                                         "FluffOtherSide", "FluffBlackHole", "FluffWasher" };
+                                         "FluffOtherSide", "FluffBlackHole", "FluffWasher",
+                                         "FluffSlots", "FluffWheel", "FluffStopGo", "FluffTrap" };
 
     static readonly string[] Names = { "Fluffy", "Puffy", "Fuzzy", "Muffin", "Nugget", "Biscuit" };
 

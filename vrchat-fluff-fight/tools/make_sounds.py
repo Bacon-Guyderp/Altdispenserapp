@@ -490,6 +490,85 @@ def ding():
     return (a + b + 0.2 * np.sin(2 * np.pi * 2637 * t) * env(t, 0.003, 0.2)) * 0.6
 
 
+def saw_loop():
+    """A circular saw blade spinning free: a high whine with a buzzing edge. Loops."""
+    sec = 2.0
+    t = t_axis(sec)
+    n = len(t)
+    whine = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((440.0, 0.5), (880.0, 0.35), (1320.0, 0.2), (2200.0, 0.1)))
+    buzz = ((t * 110.0) % 1.0) * 2 - 1
+    noise = rng.standard_normal(n)
+    hiss = lowpass(np.tile(noise, 3), 6000)[n:2 * n] * 0.15
+    wob = 1 + 0.15 * np.sin(2 * np.pi * 4 * t)
+    return np.tanh((whine + 0.25 * buzz) * wob * 1.5) + hiss
+
+
+def buzzer():
+    """A harsh game-show 'wrong' buzzer."""
+    t = t_axis(0.8)
+    x = np.sign(np.sin(2 * np.pi * 110 * t)) * 0.6 + np.sign(np.sin(2 * np.pi * 116 * t)) * 0.4
+    return lowpass(x, 3000) * np.clip((0.8 - t) / 0.05, 0, 1) * np.clip(t / 0.01, 0, 1)
+
+
+def music_box():
+    """A sweet little music-box tune for 'GREEN: go'. Four bars, original."""
+    notes = [72, 76, 79, 76, 74, 77, 81, 77, 76, 79, 84, 79, 77, 74, 72, 72]
+    step = 0.22
+    sec = step * len(notes) + 1.0
+    t = t_axis(sec)
+    out = np.zeros(len(t))
+    for i, m in enumerate(notes):
+        f = 440 * 2 ** ((m - 69) / 12)
+        s0 = int(i * step * SR)
+        tt = t[:len(t) - s0]
+        tone = (np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(2 * np.pi * f * 2.01 * tt) + 0.1 * np.sin(2 * np.pi * f * 4.2 * tt))
+        out[s0:] += tone * env(tt, 0.002, 0.35)
+    return out
+
+
+def coins():
+    """A shower of coins: lots of little metallic pings."""
+    sec = 1.6
+    t = t_axis(sec)
+    out = np.zeros(len(t))
+    for k in range(26):
+        s0 = int(rng.uniform(0, 1.1) * SR)
+        f = rng.uniform(2500, 5200)
+        tt = t[:len(t) - s0]
+        out[s0:] += (np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(2 * np.pi * f * 1.48 * tt)) * env(tt, 0.001, 0.08) * rng.uniform(0.3, 1)
+    return out
+
+
+def fanfare():
+    """A cheesy jackpot fanfare: a rising arpeggio and a held chord."""
+    seq = [(60, 0.0, 0.15), (64, 0.15, 0.15), (67, 0.3, 0.15), (72, 0.45, 1.2), (76, 0.45, 1.2), (79, 0.45, 1.2)]
+    sec = 2.0
+    t = t_axis(sec)
+    out = np.zeros(len(t))
+    for m, st, ln in seq:
+        f = 440 * 2 ** ((m - 69) / 12)
+        s0 = int(st * SR)
+        tt = t[:len(t) - s0]
+        saw_ = ((tt * f) % 1.0) * 2 - 1
+        e = np.clip(tt / 0.01, 0, 1) * np.clip((ln - tt) / 0.1, 0, 1)
+        out[s0:] += lowpass(saw_, 2500) * e
+    return out
+
+
+def tick():
+    """One click of a prize wheel's flapper."""
+    t = t_axis(0.06)
+    return (lowpass(rng.standard_normal(len(t)), 4000) * 0.6 + np.sin(2 * np.pi * 1800 * t)) * env(t, 0.0005, 0.012)
+
+
+def zap():
+    """An electric zap: crackling, buzzing, a falling hum."""
+    t = t_axis(0.9)
+    crackle = rng.standard_normal(len(t)) * (rng.random(len(t)) < 0.08) * 2.5
+    buzz = np.sign(np.sin(sweep(t, 160, 60, 1))) * 0.5
+    return lowpass(crackle + buzz, 7000) * env(t, 0.003, 0.35)
+
+
 def save(name, x, gain=0.8, fade_out=True):
     x = np.asarray(x, dtype=np.float64)
     peak = np.max(np.abs(x)) or 1.0
@@ -560,6 +639,13 @@ def main():
     save("WasherLoop", washer_loop(), 0.6, fade_out=False)
     save("DryerLoop", dryer_loop(), 0.6, fade_out=False)
     save("Ding", ding(), 0.6)
+    save("SawLoop", saw_loop(), 0.55, fade_out=False)
+    save("Buzzer", buzzer(), 0.7)
+    save("MusicBox", music_box(), 0.6)
+    save("Coins", coins(), 0.7)
+    save("Fanfare", fanfare(), 0.7)
+    save("Tick", tick(), 0.6)
+    save("Zap", zap(), 0.8)
 
 
 if __name__ == "__main__":

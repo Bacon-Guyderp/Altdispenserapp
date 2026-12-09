@@ -26,7 +26,8 @@ public class FluffyTarget : UdonSharpBehaviour
 {
     public const int KindPunch = 0, KindBat = 1, KindBonk = 2, KindSqueak = 3, KindBall = 4, KindGlove = 5, KindClick = 6,
                      KindGun = 7, KindRocket = 8, KindImpact = 9, KindSplat = 10, KindBlend = 11, KindSpike = 12, KindLaunch = 13,
-                     KindShred = 14, KindPit = 15, KindVoid = 16, KindWash = 17, KindDry = 18;
+                     KindShred = 14, KindPit = 15, KindVoid = 16, KindWash = 17, KindDry = 18,
+                     KindOut = 19, KindSaw = 20, KindZap = 21, KindBurn = 22;
 
     [Header("Links")]
     public FluffManager manager;
@@ -409,7 +410,7 @@ public class FluffyTarget : UdonSharpBehaviour
             fluffFx.transform.rotation = Quaternion.LookRotation(dir.sqrMagnitude > 0.001f ? -dir : Vector3.up);
             int n = (int)Mathf.Clamp(6 + power * 2f, 6, 40);
             if (kind == KindSplat || kind == KindRocket) n = 70;
-            if (kind == KindShred) n = 35;
+            if (kind == KindShred || kind == KindSaw) n = 35;
             fluffFx.Emit(n);
         }
         if (blood && (damage > 0f || _dead)) Bleed(point, dir, damage > 0f ? damage : Mathf.Max(6f, power * 1.5f), kind);   // corpses still bleed
@@ -424,8 +425,8 @@ public class FluffyTarget : UdonSharpBehaviour
             else if (kind == KindBall) c = thwackClip;
             else if (kind == KindSplat) c = splatClip;
             else if (kind == KindSpike) c = stabClip;
-            else if (kind == KindShred) c = shredClip;
-            else if (kind == KindRocket || kind == KindLaunch || kind == KindWash || kind == KindDry) c = null;   // the gun, cannon or machine makes the noise
+            else if (kind == KindShred || kind == KindSaw) c = shredClip;
+            else if (kind == KindRocket || kind == KindLaunch || kind == KindWash || kind == KindDry || kind == KindOut) c = null;   // the gun, cannon or machine makes the noise
             else if (punchClips != null && punchClips.Length > 0) c = punchClips[seq % punchClips.Length];
             if (c != null) sfx.PlayOneShot(c, Mathf.Clamp(0.45f + power / 14f, 0.45f, 1f));
             if (!_dead && (voice == null || !voice.isPlaying) && owClips != null && owClips.Length > 0 && (seq % 2 == 0 || power > 9f))
@@ -442,11 +443,12 @@ public class FluffyTarget : UdonSharpBehaviour
             _popT = 0.9f;
         }
 
-        if (bubble != null && lines != null && lines.Length > 0 && !_dead && kind != KindBlend && kind != KindShred && kind != KindWash && kind != KindDry && (seq % 3 == 1 || power > 10f))
+        if (bubble != null && lines != null && lines.Length > 0 && !_dead && kind != KindBlend && kind != KindShred && kind != KindWash && kind != KindDry && kind != KindSaw && (seq % 3 == 1 || power > 10f))
             Say(lines[(seq * 7) % lines.Length]);
         if (!_dead && kind == KindBlend && seq % 6 == 0) Say("GET ME OUT OF HEEEERE!");
         if (!_dead && kind == KindWash && seq % 5 == 0) Say(seq % 10 == 0 ? "I CAN'T SWIM!" : "*glub glub glub*");
         if (!_dead && kind == KindDry && seq % 5 == 0) Say(seq % 10 == 0 ? "IT BURNS! IT BURNS!" : "SO DIZZY!");
+        if (!_dead && kind == KindSaw && seq % 4 == 0) Say(seq % 8 == 0 ? "PLEASE! I'LL DO ANYTHING!" : "NOT THE SAW! NOT THE SAW!");
         if (!_dead && kind == KindShred && seq % 5 == 0) Say(seq % 10 == 0 ? "AAAAAAAAGH!" : "MY FLUFF! MY BEAUTIFUL FLUFF!");
     }
 
@@ -457,12 +459,12 @@ public class FluffyTarget : UdonSharpBehaviour
     private void HitScream(int kind, float power, float damage, int seq)
     {
         if (_dead) return;                                       // out cold: no screaming
-        if (kind == KindBlend || kind == KindShred || kind == KindWash || kind == KindDry)
+        if (kind == KindBlend || kind == KindShred || kind == KindWash || kind == KindDry || kind == KindSaw)
         {
             if (voice == null || !voice.isPlaying || _voicePri < PriPanic) Scream(panicScream, PriPanic, 1f);
             return;
         }
-        bool big = damage >= 15f || kind == KindSpike || kind == KindSplat || kind == KindRocket || kind == KindLaunch;
+        bool big = damage >= 15f || kind == KindZap || kind == KindBurn || kind == KindSpike || kind == KindSplat || kind == KindRocket || kind == KindLaunch;
         if (big && screamClips != null && screamClips.Length > 0)
             Scream(screamClips[seq % screamClips.Length], PriHit, Mathf.Clamp(0.7f + damage / 60f, 0.7f, 1f));
         else if ((kind == KindGun || damage >= 9f) && (seq % 2 == 0 || kind == KindGun))
@@ -514,7 +516,7 @@ public class FluffyTarget : UdonSharpBehaviour
             bloodFx.transform.position = point;
             bloodFx.transform.rotation = Quaternion.LookRotation(dir.sqrMagnitude > 0.001f ? -dir : Vector3.up);
             int n = (int)Mathf.Clamp(4f + damage * 0.9f, 4f, 50f);
-            if (kind == KindSplat || kind == KindRocket || kind == KindShred || kind == KindBlend) n = 70;
+            if (kind == KindSplat || kind == KindRocket || kind == KindShred || kind == KindBlend || kind == KindSaw) n = 70;
             bloodFx.Emit(n);
         }
         float size = Mathf.Clamp(0.35f + damage * 0.025f, 0.35f, 1.6f);
@@ -613,6 +615,10 @@ public class FluffyTarget : UdonSharpBehaviour
         if (kind == KindVoid) return "SPAGHETTIFIED!";
         if (kind == KindWash) return seq % 2 == 0 ? "SPLOSH!" : "SLOSH!";
         if (kind == KindDry) return seq % 2 == 0 ? "FWUMP!" : "TUMBLE!";
+        if (kind == KindOut) return "ELIMINATED!";
+        if (kind == KindSaw) return seq % 2 == 0 ? "SHHRRRK!" : "SLICE!";
+        if (kind == KindZap) return "ZZZAP!";
+        if (kind == KindBurn) return "SIZZLE!";
         if (power > 11f) return "CRITICAL!";
         int w = seq % 5;
         return w == 0 ? "POW!" : w == 1 ? "BAM!" : w == 2 ? "WHAM!" : w == 3 ? "SMACK!" : "OOF!";
