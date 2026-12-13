@@ -1,0 +1,44 @@
+name: Cabin world package
+
+# Builds TheCabin.unitypackage from vrchat-cabin/Assets and attaches it to the "cabin-world" release, so the
+# newest one is always at https://github.com/<owner>/<repo>/releases/download/cabin-world/TheCabin.unitypackage
+on:
+  push:
+    paths: ["vrchat-cabin/**", ".github/workflows/cabin-world.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the Unity package
+        working-directory: vrchat-cabin/tools
+        run: python make_unitypackage.py --out ../../TheCabin.unitypackage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TheCabin
+          path: |
+            TheCabin.unitypackage
+            TheCabin-folder.zip
+      - name: Publish to the cabin-world release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cabin-world
+          name: The Cabin (VRChat world)
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          make_latest: false
+          body: |
+            Unity package for **The Cabin**, a VRChat world made from a 3D Scanner App LiDAR scan.
+            Import **TheCabin.unitypackage** into a VRChat Creator Companion world project and click **Build it**.
+            See `vrchat-cabin/README.md` for the steps. Built from ${{ github.sha }}.
+          files: |
+            TheCabin.unitypackage
+            TheCabin-folder.zip
