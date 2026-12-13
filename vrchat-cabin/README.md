@@ -25,7 +25,7 @@ and you arrive in a ground-floor room. It works on PC and Quest.
 | Piece | What it is |
 |---|---|
 | `Cabin (PC)` | The scan cut down from 1.47M to **300k triangles**, with a 4096² texture |
-| `Cabin (Quest)` | Cut down to **90k triangles**, with the texture at 2048² ASTC. On PC this copy is hidden and tagged EditorOnly, so it isn't uploaded (and the PC copy isn't uploaded on Quest) |
+| `Cabin (Quest)` | Cut down to **90k triangles**, with the texture at 4096² ASTC 6×6 (about 10 MB). The scan's texture is thousands of tiny islands, and at 2048² they blur into each other. On PC this copy is hidden and tagged EditorOnly, so it isn't uploaded (and the PC copy isn't uploaded on Quest) |
 | `Cabin Collider` | An invisible copy of the 90k mesh as a MeshCollider, so you walk on the scanned floors and stairs and bump into the walls |
 | `Safety Floor` | An invisible box just under the ground floor, in case the scan has a hole you'd fall through |
 | `Spawn` | A spot in a ground-floor room, found automatically (see below) |

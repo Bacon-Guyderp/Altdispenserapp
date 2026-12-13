@@ -5,7 +5,8 @@ using UnityEngine;
 /// <summary>
 /// Import settings for the scan, applied whenever Unity imports these files, so nothing needs
 /// setting by hand: the meshes come in without materials, animation or normals (the shader is
-/// unlit), and the texture is 4096 on PC and 2048 ASTC on Quest.
+/// unlit), and the texture is 4096 on PC and 4096 ASTC 6x6 on Quest. The scan's texture is thousands
+/// of tiny islands, and at 2048 they blur into each other.
 /// </summary>
 public class CabinImportSettings : AssetPostprocessor
 {
@@ -48,7 +49,7 @@ public class CabinImportSettings : AssetPostprocessor
         t.textureCompression = TextureImporterCompression.CompressedHQ;
         t.SetPlatformTextureSettings(new TextureImporterPlatformSettings
         {
-            name = "Android", overridden = true, maxTextureSize = 2048,
+            name = "Android", overridden = true, maxTextureSize = 4096,
             format = TextureImporterFormat.ASTC_6x6, compressionQuality = 50,
         });
     }

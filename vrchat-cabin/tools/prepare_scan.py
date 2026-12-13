@@ -6,7 +6,7 @@ Writes into ../Assets/Cabin/:
   Models/Cabin_PC.obj        textured mesh for PC (default 300k triangles)
   Models/Cabin_Quest.obj     textured mesh for Quest (default 90k triangles); also the walkable collider
   Models/world.json          scan bounds and the spawn point (inside, on the ground floor)
-  Textures/CabinTexture.jpg  the baked colour texture (max 4096 px; Quest's import override caps it at 2048)
+  Textures/CabinTexture.jpg  the baked colour texture (max 4096 px, on Quest too: at 2048 its tiny islands blur together)
 
 The scan is one unlit mesh in metres, Y up, with lighting baked into a single texture.
 Decimation uses Blender's collapse decimator (run headless through the `bpy` module), which

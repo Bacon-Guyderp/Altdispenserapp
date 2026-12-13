@@ -60,7 +60,7 @@ def texture_importer(size=4096):
             "  alphaUsage: 0\n  textureFormat: 1\n  platformSettings:\n"
             + plat("DefaultTexturePlatform", False, -1, size)
             + plat("Standalone", False, -1, size)
-            + plat("Android", True, ASTC_6x6, 2048))
+            + plat("Android", True, ASTC_6x6, size))   # 2048 blurs the scan's tiny texture islands together
 
 
 def collect():
