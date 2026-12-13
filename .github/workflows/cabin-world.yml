@@ -1,6 +1,6 @@
 name: Cabin world package
 
-# Builds TheCabin.unitypackage from vrchat-cabin/Assets and attaches it to the "cabin-world" release, so the
+# Builds TheCabin.unitypackage and Cabin.glb from vrchat-cabin/Assets and attaches them to the "cabin-world" release, so the
 # newest one is always at https://github.com/<owner>/<repo>/releases/download/cabin-world/TheCabin.unitypackage
 on:
   push:
@@ -20,13 +20,17 @@ jobs:
           python-version: "3.12"
       - name: Build the Unity package
         working-directory: vrchat-cabin/tools
-        run: python make_unitypackage.py --out ../../TheCabin.unitypackage
+        run: |
+          python make_unitypackage.py --out ../../TheCabin.unitypackage
+          pip install numpy
+          python make_glb.py --out ../../Cabin.glb
       - uses: actions/upload-artifact@v4
         with:
           name: TheCabin
           path: |
             TheCabin.unitypackage
             TheCabin-folder.zip
+            Cabin.glb
       - name: Publish to the cabin-world release
         uses: softprops/action-gh-release@v2
         with:
@@ -36,9 +40,11 @@ jobs:
           prerelease: true
           make_latest: false
           body: |
-            Unity package for **The Cabin**, a VRChat world made from a 3D Scanner App LiDAR scan.
-            Import **TheCabin.unitypackage** into a VRChat Creator Companion world project and click **Build it**.
+            **The Cabin**, rebuilt from a 3D Scanner App LiDAR scan at real-world scale (1 unit = 1 m).
+            * **Cabin.glb**: the model on its own, textures embedded. Opens in Blender, Windows 3D Viewer and most 3D tools.
+            * **TheCabin.unitypackage**: the VRChat world. Import it into a VRChat Creator Companion world project and click **Build it**.
             See `vrchat-cabin/README.md` for the steps. Built from ${{ github.sha }}.
           files: |
             TheCabin.unitypackage
             TheCabin-folder.zip
+            Cabin.glb

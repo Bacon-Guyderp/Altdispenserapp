@@ -1,0 +1,3 @@
+newmtl Cabin_Ceilings
+Kd 1 1 1
+map_Kd ../Textures/Ceilings.jpg

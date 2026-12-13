@@ -38,14 +38,16 @@ def meta(path, g, is_dir):
         # Unity fills in the rest; CabinImportSettings sets materials off, 32-bit indices and so on.
         return head + "ModelImporter:\n  serializedVersion: 22200\n  externalObjects: {}\n  materials:\n    materialImportMode: 0\n" + TAIL
     if ext in (".png", ".jpg"):
-        return head + texture_importer() + TAIL
+        # the scan's own texture is thousands of tiny islands that blur together below 4096 on Quest;
+        # the baked architecture atlases are big flat pieces and hold up at 2048
+        return head + texture_importer(quest=4096 if path.endswith("ScanTexture.jpg") else 2048) + TAIL
     return head + "DefaultImporter:\n  externalObjects: {}\n" + TAIL
 
 
 ASTC_6x6 = 50
 
 
-def texture_importer(size=4096):
+def texture_importer(size=4096, quest=2048):
     plat = lambda target, over, fmt, mx: (
         f"  - serializedVersion: 3\n    buildTarget: {target}\n    maxTextureSize: {mx}\n    resizeAlgorithm: 0\n"
         f"    textureFormat: {fmt}\n    textureCompression: 2\n    compressionQuality: 50\n"
@@ -60,7 +62,7 @@ def texture_importer(size=4096):
             "  alphaUsage: 0\n  textureFormat: 1\n  platformSettings:\n"
             + plat("DefaultTexturePlatform", False, -1, size)
             + plat("Standalone", False, -1, size)
-            + plat("Android", True, ASTC_6x6, size))   # 2048 blurs the scan's tiny texture islands together
+            + plat("Android", True, ASTC_6x6, quest))
 
 
 def collect():

@@ -12,23 +12,27 @@ using VRC.SDK3.Components;
 using Object = UnityEngine.Object;
 
 /// <summary>
-/// Cabin > Build World. Creates "Assets/Cabin/The Cabin.unity" with the scanned cabin, an invisible
+/// Cabin > Build World. Creates "Assets/Cabin/The Cabin.unity" with the rebuilt cabin, an invisible
 /// walkable collider, a spawn point and the VRChat scene descriptor, then saves it and adds it to
 /// Build Settings. Offered automatically the first time the package is imported.
 ///
-/// The scene holds two copies of the scan: a 300k-triangle one for PC and a lighter one for Quest.
-/// Whichever doesn't match the current build target is hidden and tagged EditorOnly, so it is
-/// left out of the upload. Switching platform (File > Build Settings) swaps them automatically.
+/// The cabin is the clean architecture (floors, ceilings and walls, each with its own baked texture)
+/// plus the scanned objects (furniture, stairs and so on) on the scan's original texture. Objects come
+/// in two copies: 220k triangles for PC and 70k for Quest. Whichever doesn't match the build target is
+/// hidden and tagged EditorOnly, so it is left out of the upload. Switching platform swaps them.
 /// </summary>
 [InitializeOnLoad]
 public static class CabinWorldBuilder
 {
     public const string ScenePath = "Assets/Cabin/The Cabin.unity";
     const string Models = "Assets/Cabin/Models/";
-    const string MatPath = "Assets/Cabin/Materials/CabinScan.mat";
-    const string TexPath = "Assets/Cabin/Textures/CabinTexture.jpg";
+    const string Textures = "Assets/Cabin/Textures/";
+    const string Materials = "Assets/Cabin/Materials/";
     const string WorldJson = "Assets/Cabin/Models/world.json";
-    public const string PcName = "Cabin (PC)", QuestName = "Cabin (Quest)";
+    public const string PcName = "Objects (PC)", QuestName = "Objects (Quest)";
+    // model file -> texture
+    static readonly (string model, string tex)[] Architecture =
+        { ("Cabin_Floors", "Floors"), ("Cabin_Ceilings", "Ceilings"), ("Cabin_WallsX", "WallsX"), ("Cabin_WallsZ", "WallsZ") };
     static string AskedKey => "Cabin.askedOnce." + Application.dataPath.GetHashCode();
 
     [System.Serializable] class WorldInfo { public float[] min, max, spawn; public float spawnYaw; }
@@ -52,17 +56,18 @@ public static class CabinWorldBuilder
     {
         if (EditorSceneManager.GetActiveScene().isDirty && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         // If the package's import settings didn't apply on the first import (the settings script compiles
-        // in the same import), import the scan files again now that it exists.
-        foreach (var path in new[] { Models + "Cabin_PC.obj", Models + "Cabin_Quest.obj", TexPath })
+        // in the same import), import the files again now that it exists.
+        var modelNames = Architecture.Select(p => p.model).Concat(new[] { "Cabin_Objects_PC", "Cabin_Objects_Quest" }).ToArray();
+        foreach (var path in modelNames.Select(m => Models + m + ".obj")
+                     .Concat(Architecture.Select(p => Textures + p.tex + ".jpg")).Concat(new[] { Textures + "ScanTexture.jpg" }))
         {
             var imp = AssetImporter.GetAtPath(path);
             if ((imp is ModelImporter mi && mi.materialImportMode != ModelImporterMaterialImportMode.None) ||
                 (imp is TextureImporter ti && !ti.GetPlatformTextureSettings("Android").overridden))
                 AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
         }
-        var pcMesh = AssetDatabase.LoadAssetAtPath<GameObject>(Models + "Cabin_PC.obj");
-        var questMesh = AssetDatabase.LoadAssetAtPath<GameObject>(Models + "Cabin_Quest.obj");
-        if (pcMesh == null || questMesh == null || !File.Exists(WorldJson))
+        var model = modelNames.ToDictionary(m => m, m => AssetDatabase.LoadAssetAtPath<GameObject>(Models + m + ".obj"));
+        if (model.Values.Any(m => m == null) || !File.Exists(WorldJson))
         {
             EditorUtility.DisplayDialog("The Cabin", "The cabin's model files are missing from Assets/Cabin/Models. Re-import the package.", "OK");
             return;
@@ -78,23 +83,30 @@ public static class CabinWorldBuilder
         RenderSettings.fog = false;
 
         var root = new GameObject("Cabin").transform;
-        var mat = ScanMaterial();
-        Place(pcMesh, PcName, root, mat);
-        Place(questMesh, QuestName, root, mat);
+        var arch = new GameObject("Architecture").transform; arch.SetParent(root, false);
+        foreach (var p in Architecture) Place(model[p.model], p.tex, arch, Mat(p.tex));
+        var scanMat = Mat("ScanTexture");
+        Place(model["Cabin_Objects_PC"], PcName, root, scanMat);
+        Place(model["Cabin_Objects_Quest"], QuestName, root, scanMat);
 
-        // Invisible copy of the lighter (Quest) mesh that players walk on and bump into, on both platforms.
-        var col = (GameObject)PrefabUtility.InstantiatePrefab(questMesh);
-        PrefabUtility.UnpackPrefabInstance(col, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-        col.name = "Cabin Collider";
-        col.transform.SetParent(root, false);
-        foreach (var mf in col.GetComponentsInChildren<MeshFilter>())
+        // Invisible copies players walk on and bump into, on both platforms: the clean architecture
+        // (so floors and stairs landings are flat) and the lighter set of objects.
+        var col = new GameObject("Collider").transform; col.SetParent(root, false);
+        foreach (var m in Architecture.Select(p => p.model).Append("Cabin_Objects_Quest"))
         {
-            var mc = mf.gameObject.AddComponent<MeshCollider>();
-            mc.sharedMesh = mf.sharedMesh;
-            Object.DestroyImmediate(mf.GetComponent<MeshRenderer>());
-            Object.DestroyImmediate(mf);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(model[m]);
+            PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            go.name = m + " collider";
+            go.transform.SetParent(col, false);
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+            {
+                var mc = mf.gameObject.AddComponent<MeshCollider>();
+                mc.sharedMesh = mf.sharedMesh;
+                Object.DestroyImmediate(mf.GetComponent<MeshRenderer>());
+                Object.DestroyImmediate(mf);
+            }
         }
-        GameObjectUtility.SetStaticEditorFlags(col, StaticEditorFlags.BatchingStatic);
+        GameObjectUtility.SetStaticEditorFlags(col.gameObject, StaticEditorFlags.BatchingStatic);
 
         // Safety floor just under the ground floor, in case the scan has a hole someone steps into.
         var min = V(info.min); var max = V(info.max);
@@ -151,17 +163,18 @@ public static class CabinWorldBuilder
         GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
     }
 
-    static Material ScanMaterial()
+    static Material Mat(string tex)
     {
-        var mat = AssetDatabase.LoadAssetAtPath<Material>(MatPath);
+        var path = Materials + tex + ".mat";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (mat == null)
         {
-            Directory.CreateDirectory("Assets/Cabin/Materials");
+            Directory.CreateDirectory(Materials);
             mat = new Material(Shader.Find("Cabin/Unlit Scan"));
-            AssetDatabase.CreateAsset(mat, MatPath);
+            AssetDatabase.CreateAsset(mat, path);
         }
         mat.shader = Shader.Find("Cabin/Unlit Scan");
-        mat.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(TexPath);
+        mat.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(Textures + tex + ".jpg");
         EditorUtility.SetDirty(mat);
         AssetDatabase.SaveAssets();
         return mat;

@@ -1,0 +1,3 @@
+newmtl Cabin_Objects_Quest
+Kd 1 1 1
+map_Kd ../Textures/ScanTexture.jpg

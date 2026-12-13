@@ -5,8 +5,8 @@ using UnityEngine;
 /// <summary>
 /// Import settings for the scan, applied whenever Unity imports these files, so nothing needs
 /// setting by hand: the meshes come in without materials, animation or normals (the shader is
-/// unlit), and the texture is 4096 on PC and 4096 ASTC 6x6 on Quest. The scan's texture is thousands
-/// of tiny islands, and at 2048 they blur into each other.
+/// unlit), and textures are 4096 on PC; on Quest (ASTC 6x6) the scan's texture stays 4096 and the
+/// baked architecture atlases are 2048.
 /// </summary>
 public class CabinImportSettings : AssetPostprocessor
 {
@@ -25,7 +25,7 @@ public class CabinImportSettings : AssetPostprocessor
         m.importCameras = false;
         m.importLights = false;
         m.addCollider = false;
-        m.isReadable = assetPath.Contains("Quest");          // the Quest mesh doubles as the MeshCollider
+        m.isReadable = !assetPath.Contains("_PC");           // the others double as MeshColliders
         m.meshCompression = ModelImporterMeshCompression.Off;
         m.optimizeMeshPolygons = true;
         m.optimizeMeshVertices = true;
@@ -49,7 +49,10 @@ public class CabinImportSettings : AssetPostprocessor
         t.textureCompression = TextureImporterCompression.CompressedHQ;
         t.SetPlatformTextureSettings(new TextureImporterPlatformSettings
         {
-            name = "Android", overridden = true, maxTextureSize = 4096,
+            name = "Android", overridden = true,
+            // the scan's own texture is thousands of tiny islands that blur together below 4096;
+            // the baked atlases are big flat pieces and hold up at 2048
+            maxTextureSize = assetPath.EndsWith("ScanTexture.jpg") ? 4096 : 2048,
             format = TextureImporterFormat.ASTC_6x6, compressionQuality = 50,
         });
     }
