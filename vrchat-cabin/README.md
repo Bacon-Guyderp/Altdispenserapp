@@ -42,7 +42,10 @@ From the [`cabin-world` release](https://github.com/Bacon-Guyderp/Altdispenserap
 
 **How the texture is put back** (`tools/bake_model.py`, using Blender's Cycles): each flat piece gets its own UV
 island, and for every texel a short ray finds the scan surface beside it and copies the scan's colour from its
-original texture. Spots the scan never saw, such as filled holes, take the colours around them.
+original texture. About 30% of the rebuilt surface was never seen by the scan: corners that were closed up, floors
+under beds, walls behind shelves. **`tools/inpaint_textures.py` repaints those spots with LaMa**, an open-source AI
+inpainting model (Suvorov et al. 2022, Apache-2.0) that runs locally on the CPU. It continues wood grain, boards and
+block walls into the gaps. The model only sees real scan pixels, and everything the scan did see stays exactly as baked.
 
 **Known rough spots:** curved surfaces like round logs and pipes don't count as planes, so they stay as scanned.
 Furniture keeps the scan's ragged edges. A few small floor gaps remain where nothing in the scan hints at the floor.
@@ -78,6 +81,8 @@ You get a scan's `.glb` from its share link (`https://m.3dscannerapp.com/m?id=..
 pip install bpy numpy pillow trimesh rtree opencv-python-headless shapely mapbox_earcut   # bpy is Blender as a module
 python tools/rebuild_geometry.py the_cabin.glb work/          # about 30 s: planes, objects, spawn point
 python tools/bake_model.py work/ Assets/Cabin                 # about 4 min: UVs, texture bake, export
+pip install torch opencv-python-headless                        # then fetch big-lama.pt (link in the script)
+python tools/inpaint_textures.py work/ Assets/Cabin --model big-lama.pt   # about 7 min: AI repaints unseen spots
 python tools/make_glb.py                                      # Cabin.glb
 python tools/make_unitypackage.py                             # TheCabin.unitypackage and TheCabin-folder.zip
 ```

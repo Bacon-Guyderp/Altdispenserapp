@@ -130,6 +130,18 @@ def main():
         px = np.empty(a.atlas * a.atlas * 4, np.float32); atlas.pixels.foreach_get(px)
         px = px.reshape(a.atlas, a.atlas, 4)[..., :3]
         miss = px.max(axis=2) < 1 / 512                       # Blender leaves texels no ray reached pure black
+        # Texels inside UV islands that no ray reached: what the scan never saw. Saved for
+        # inpaint_textures.py, which repaints them; until then they get the colours around them.
+        import cv2
+        arch.data.calc_loop_triangles()
+        uvd = arch.data.uv_layers.active.data
+        tris = np.array([[uvd[l].uv[:] for l in t.loops] for t in arch.data.loop_triangles], np.float32)
+        inside = np.zeros((a.atlas, a.atlas), np.uint8)
+        cv2.fillPoly(inside, list(np.round(tris * a.atlas - 0.5).astype(np.int32)), 255)
+        inside = cv2.erode(inside, np.ones((3, 3), np.uint8))   # island edges are half-covered texels
+        holes = (miss & (inside > 0)).astype(np.uint8) * 255
+        Image.fromarray(np.flipud(holes)).save(os.path.join(src, f"holes_{g}.png"))
+        log(f"{g}: {holes.mean() / 255 / max(inside.mean() / 255, 1e-9) * 100:.1f}% of the surface was never seen by the scan")
         px = fill_unbaked(px, miss)
         Image.fromarray((np.flipud(np.clip(px, 0, 1)) * 255 + 0.5).astype(np.uint8)).save(os.path.join(out, f"{g}.png"), optimize=True)
         del px, miss
