@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; script-src 'self' app: 'wasm-unsafe-eval' 'sha256-03UK0SOXAWyZ9/NzqxxT14M4rFf7UvfQae6vM6jygZs='; style-src 'self' app: 'unsafe-inline'; img-src 'self' app: data: blob:; media-src 'self' app: blob:; connect-src 'self' app: blob: data:; worker-src 'self' app: blob:">
+<title>ClipCraft 3D</title>
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">▶</span> ClipCraft <b>3D</b></div>
+  <div class="top-actions">
+    <button id="btnNew" title="Start over">New</button>
+    <button id="btnOpen" title="Open a saved project">Open</button>
+    <button id="btnSave" title="Save this project">Save</button>
+    <button id="btnSettings">Settings</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- LEFT: prompt + library -->
+  <aside class="panel left">
+    <section class="card">
+      <h2>1 · Your idea</h2>
+      <textarea id="prompt" rows="3" placeholder="What happens if you swallow gum?"></textarea>
+      <div class="chips" id="examples"></div>
+      <div class="grid2">
+        <label>Length
+          <select id="length"><option value="short">Short (~20 s)</option><option value="standard" selected>Standard (~40 s)</option><option value="long">Long (~60 s)</option></select>
+        </label>
+        <label>Script
+          <select id="mode"><option value="ai">AI script (Claude)</option><option value="quick">Quick script (offline)</option></select>
+        </label>
+        <label>Main character
+          <select id="star"></select>
+        </label>
+        <label>Music
+          <select id="mood"><option value="">Auto</option><option value="mystery">Mystery</option><option value="tense">Tense</option><option value="upbeat">Upbeat</option><option value="epic">Epic</option><option value="none">No music</option></select>
+        </label>
+        <label>Narrator voice
+          <select id="voice"><option value="">Default</option></select>
+        </label>
+        <label>Voice speed <span id="rateVal">0</span>
+          <input id="rate" type="range" min="-5" max="5" step="1" value="0">
+        </label>
+      </div>
+      <button id="btnGenerate" class="primary big">✨ Make my video</button>
+      <p class="hint" id="modeHint"></p>
+    </section>
+
+    <section class="card grow">
+      <div class="row between">
+        <h2>My 3D models</h2>
+        <button id="btnImport" class="small">+ Import</button>
+      </div>
+      <div id="dropzone" class="dropzone">Drop <b>.glb .gltf .fbx .obj .stl .ply .dae</b> files here</div>
+      <div id="libgrid" class="libgrid"></div>
+    </section>
+  </aside>
+
+  <!-- CENTRE: preview -->
+  <section class="stage">
+    <div class="viewport" id="viewport">
+      <canvas id="out"></canvas>
+      <div class="empty" id="emptyMsg">
+        <h1>Make a 3D short from one sentence</h1>
+        <p>Type an idea on the left (for example <i>"What happens if you fall into a volcano?"</i>) and press <b>Make my video</b>.<br>Import your own 3D models and they can star in it.</p>
+      </div>
+      <div class="busy hidden" id="busy"><div class="spinner"></div><div id="busyText">Working...</div></div>
+    </div>
+    <div class="transport">
+      <button id="btnPlay" class="round" title="Play / pause (Space)">▶</button>
+      <input type="range" id="scrub" min="0" max="1000" value="0">
+      <span id="time" class="mono">0:00 / 0:00</span>
+      <button id="btnExport" class="primary">⬇ Export MP4</button>
+    </div>
+    <div class="status" id="status">Ready.</div>
+  </section>
+
+  <!-- RIGHT: storyboard -->
+  <aside class="panel right">
+    <section class="card grow">
+      <div class="row between">
+        <h2>2 · Storyboard</h2>
+        <button id="btnAddScene" class="small">+ Scene</button>
+      </div>
+      <div class="grid2">
+        <label>Title <input id="sbTitle" type="text"></label>
+        <label>Music mood <select id="sbMood"></select></label>
+      </div>
+      <div id="scenes" class="scenes"><p class="hint">Your scenes will appear here. Every line, setting, camera move and character can be changed.</p></div>
+    </section>
+  </aside>
+</main>
+
+<!-- export progress -->
+<div class="modal hidden" id="exportModal">
+  <div class="dialog">
+    <h2 id="exportTitle">Exporting video</h2>
+    <div class="progress"><div id="exportBar"></div></div>
+    <p id="exportText" class="mono">Preparing...</p>
+    <div class="row end">
+      <button id="btnExportCancel">Cancel</button>
+      <button id="btnExportShow" class="primary hidden">Show in folder</button>
+      <button id="btnExportPlay" class="hidden">Play video</button>
+      <button id="btnExportClose" class="hidden">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- model editor -->
+<div class="modal hidden" id="modelModal">
+  <div class="dialog wide">
+    <div class="row between"><h2>Model</h2><button id="mmClose" class="small">✕</button></div>
+    <div class="row top gap">
+      <canvas id="mmPreview" width="320" height="320"></canvas>
+      <div class="col grow">
+        <label>Name (Claude and the Quick script use this to pick your model) <input id="mmName" type="text"></label>
+        <label>Tags, comma separated (e.g. <i>dog, pet, animal</i>) <input id="mmTags" type="text"></label>
+        <label>What is it? (optional) <input id="mmDesc" type="text" placeholder="a cartoon shark with big teeth"></label>
+        <div class="grid3">
+          <label>Real height (m) <input id="mmHeight" type="number" step="0.01" min="0.01"></label>
+          <label>Turn to face camera <select id="mmYaw"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+          <label>Up axis <select id="mmUp"><option value="y">Y up (most files)</option><option value="z">Z up (CAD / 3D printing)</option></select></label>
+        </div>
+        <p class="hint" id="mmInfo"></p>
+        <div class="row gap">
+          <button id="mmStar" class="primary">Use as main character</button>
+          <button id="mmDelete" class="danger">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- settings -->
+<div class="modal hidden" id="settingsModal">
+  <div class="dialog wide">
+    <div class="row between"><h2>Settings</h2><button id="stClose" class="small">✕</button></div>
+    <h3>AI scripts</h3>
+    <p class="hint">AI scripts are written by Claude. Paste an Anthropic API key from <a href="#" id="consoleLink">console.anthropic.com</a>. It's stored encrypted on this PC. Without a key, use <b>Quick script</b>.</p>
+    <div class="grid2">
+      <label>Anthropic API key <input id="stKey" type="password" placeholder="sk-ant-..." autocomplete="off"></label>
+      <label>Claude model <input id="stModel" type="text"></label>
+    </div>
+    <p class="hint" id="stKeyState"></p>
+    <h3>Video</h3>
+    <div class="grid3">
+      <label>Size
+        <select id="stRes"><option value="1080x1920">1080×1920 (Shorts / TikTok / Reels)</option><option value="720x1280">720×1280 (faster)</option><option value="1080x1080">1080×1080 (square)</option><option value="1920x1080">1920×1080 (landscape)</option></select>
+      </label>
+      <label>Frame rate <select id="stFps"><option value="24">24</option><option value="30">30</option><option value="60">60</option></select></label>
+      <label>Quality <select id="stQuality"><option value="draft">Draft (fast)</option><option value="standard">Standard</option><option value="high">High</option></select></label>
+      <label>Captions <select id="stCaptions"><option value="pop">Bold, word by word</option><option value="classic">Classic</option><option value="none">None</option></select></label>
+      <label>Depth of field (blurry background) <select id="stDof"><option value="1">On</option><option value="0">Off (faster)</option></select></label>
+      <label>Watermark / handle <input id="stWatermark" type="text" placeholder="@yourname"></label>
+    </div>
+    <h3>Sound</h3>
+    <div class="grid2">
+      <label>Music volume <input id="stMusic" type="range" min="0" max="0.6" step="0.01"></label>
+      <label>Sound effects volume <input id="stSfx" type="range" min="0" max="1" step="0.01"></label>
+    </div>
+    <div class="row end"><button id="stSave" class="primary">Save</button></div>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

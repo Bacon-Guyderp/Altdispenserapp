@@ -1,0 +1,79 @@
+name: ClipCraft 3D (Windows app)
+
+# Builds ClipCraft3D.exe (a portable Windows program: no installer, nothing else to install),
+# runs its tests and its self-test (imports a 3D model, renders every setting/model/action and
+# exports a real MP4), then publishes the exe as a GitHub Release.
+on:
+  push:
+    branches: ["**"]
+    paths: ["clipcraft-3d/**", ".github/workflows/clipcraft-3d.yml"]
+  pull_request:
+    paths: ["clipcraft-3d/**", ".github/workflows/clipcraft-3d.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: clipcraft-3d
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: clipcraft-3d/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build ClipCraft3D.exe
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Self-test the built app (renders and exports a video)
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem "dist\win-unpacked\*.exe" | Where-Object { $_.Name -notlike "Uninstall*" } | Select-Object -First 1
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList "--selftest", "$PWD\selftest" -Wait -PassThru
+          Get-Content selftest\selftest_result.txt
+          if ($p.ExitCode -ne 0) { throw "self-test failed ($($p.ExitCode))" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClipCraft3D-windows
+          path: clipcraft-3d/dist/ClipCraft3D.exe
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clipcraft3d-selftest
+          path: |
+            clipcraft-3d/selftest/*.png
+            clipcraft-3d/selftest/*.mp4
+            clipcraft-3d/selftest/*.txt
+
+      - name: Publish release
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: clipcraft3d-v1.0.${{ github.run_number }}
+          name: ClipCraft 3D 1.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: false
+          body: |
+            Download **ClipCraft3D.exe** below and double-click it. It's a portable program for 64-bit
+            Windows 10/11; nothing else needs to be installed. If SmartScreen warns about an unrecognised
+            app, choose *More info > Run anyway*.
+
+            Built from ${{ github.sha }}.
+          files: clipcraft-3d/dist/ClipCraft3D.exe
