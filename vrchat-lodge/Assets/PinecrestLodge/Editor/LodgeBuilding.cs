@@ -5,18 +5,19 @@ using UnityEngine;
 using VRC.SDK3.Components;
 
 /// <summary>
-/// The lodge building, laid out after the resort map: four floors. Level 1 runs along the south side
-/// of the water park and holds every attraction; Levels 2 to 4 sit above it. Each place keeps the spot
-/// it has on the map:
+/// The lodge building, laid out after the resort map: a four-floor main lodge over the water park's south
+/// side, with two long guest wings that run out west and east and then bend away north (LodgeWings.cs).
+/// Level 1 holds every attraction; numbers match the map:
 ///
-///   Level 1 (y 0):  west wing: gem sluice (8) | Evergreen meeting room (21) |
-///                   west stairs | restrooms | creamery (11) | pizzeria (9) | elevator | Splash Services (2)
-///                   and the water park doors | swim shop (17) / Stuff-a-Cub (19) | lockers | east stairs |
-///                   bowling (4) and arcade (5) either side of the grand stair | mini golf (7) | east wing.
-///   Level 2 (y 5):  the lobby. Lantern Quest hall (6) and every rune, front desk (1), buffet (12), market (15), fireside hearth, coffee (14),
-///                   candy (18), trading post (20), grill (13); conference center in the west wing,
-///                   sample suites in the east wing.
-///   Level 3 (y 10) and Level 4 (y 15): guest suite wings.
+///   Level 1 (y 0):  north row: restrooms | Trailside Burgers (14) | Snowdrift Creamery (12) | west stairs |
+///                   swim shop (22) | pizzeria (13) | market (11) | elevator | Splash Services (2) and the water
+///                   park doors | gem sluice (9) | Starlight Laser Trail (7) | east stairs | restrooms.
+///                   south row: Little Pine Lanes bowling (3, in the west wing) | Moonglow Mini Golf (5) |
+///                   Aurora Arcade (4) either side of the grand stair | Frontier VR Outpost (8).
+///                   Out back: Eagle Ridge Ropes Course (10) by the lagoon; ballrooms (23, 24) off the east wing.
+///   Level 2 (y 5):  the lobby. Lantern Quest hall (6) and every rune, front desk (1), buffet (15), fireside hearth,
+///                   coffee (16), Stuff-a-Cub (19), trading post (20), candy (21); sample suites in the east wing.
+///   Levels 2 to 4:  guest rooms along both wings.
 /// </summary>
 public static partial class LodgeWorldBuilder
 {
@@ -24,7 +25,7 @@ public static partial class LodgeWorldBuilder
 
     // building extents
     const float BX0 = -45f, BX1 = 30f, BZ0 = 0f, BZ1 = 25f;       // the main building over the water park's south side
-    const float WX0 = -75f, EX1 = 66f, WZ1 = 22f;                 // guest/conference wings
+    const float EX1 = 66f, WZ1 = 22f;                             // the east wing's straight run (sample suites) and the wings' back line
     const float CorZ0 = 11f, CorZ1 = 14f;                         // wing corridors line up with the Level 1 hallway
     const float Ceil = 4.7f;                                      // ceiling height on each level
 
@@ -72,7 +73,8 @@ public static partial class LodgeWorldBuilder
         for (int i = 0; i < 160; i++)
         {
             float x = (float)(rnd.NextDouble() * 270 - 135), z = (float)(rnd.NextDouble() * 270 - 110);
-            if (x > -80 && x < 80 && z > -66 && z < 25) continue;
+            if (x > -50 && x < 35 && z > -66 && z < 25) continue;                              // the lodge, drive and parking
+            if (WingDistance(x, z) < 16f || InBallrooms(x, z)) continue;                                           // the guest wings and ballrooms
             if (x > DeckX0 - 8 && x < DeckX1 + 12 && z >= 25 && z < DeckZ1 + 16) continue;   // the water park, its lagoon and the Bobcat bowl
             Pine(new Vector3(x, z < 0 ? L2 - 0.05f : -0.05f, z), 0.8f + (float)rnd.NextDouble() * 0.9f);
         }
@@ -102,52 +104,38 @@ public static partial class LodgeWorldBuilder
         Slab(BX0, BZ0, BX1, BZ1, L3, holesUpper, cCarpet2);
         Slab(BX0, BZ0, BX1, BZ1, L4, holesUpper, cCarpet2);
         Slab(BX0, BZ0, BX1, BZ1, L4 + 5f, null, cRoof);
-        foreach (var y in new[] { L1, L2, L3, L4, L4 + 5f })
-        {
-            Color f = y == L1 ? cTile : y == L2 ? cCarpet : y == L4 + 5f ? cRoof : cCarpet2;
-            Slab(WX0, 0, BX0, WZ1, y, null, f);
-            Slab(BX1, 0, EX1, WZ1, y, null, f);
-        }
         // a low green parapet and gables on the roof
-        S.Gable(WX0, -0.5f, EX1, WZ1 + 0.5f, L4 + 5f, 4f, cRoofGreen, cTimber);
+        S.Gable(BX0 - 0.5f, -0.5f, BX1 + 0.5f, BZ1 + 0.5f, L4 + 5f, 5f, cRoofGreen, cTimber);
 
-        // outer walls, per level
+        // outer walls, per level (the wings join at the west and east ends of the corridor)
         foreach (var y in new[] { L1, L2, L3, L4 })
         {
             float top = y + 5f;
             // south face: the lobby doors are on Level 2
             if (y == L2)
             {
-                S.Wall(WX0, 0, -8f, 0, y, top, cWallWarm);
-                S.Wall(-3f, 0, EX1, 0, y, top, cWallWarm);
+                S.Wall(BX0, 0, -8f, 0, y, top, cWallWarm);
+                S.Wall(-3f, 0, BX1, 0, y, top, cWallWarm);
                 S.Wall(-8f, 0, -3f, 0, y + 3f, top, cWallWarm);
                 D.Box(new Vector3(-8f, y, -0.12f), new Vector3(-3f, y + 0.08f, 0.12f), cStoneDark);
             }
-            else S.Wall(WX0, 0, EX1, 0, y, top, cWallWarm);
-            // wing ends and wing backs
-            S.Wall(WX0, 0, WX0, WZ1, y, top, cWallWarm);
-            S.Wall(EX1, 0, EX1, WZ1, y, top, cWallWarm);
-            S.Wall(WX0, WZ1, BX0, WZ1, y, top, cWallWarm);
-            S.Wall(BX1, WZ1, EX1, WZ1, y, top, cWallWarm);
-            S.Wall(BX0, WZ1, BX0, BZ1, y, top, cWallWarm);
-            S.Wall(BX1, WZ1, BX1, BZ1, y, top, cWallWarm);
-            // where the wings meet the main building: open corridors
+            else S.Wall(BX0, 0, BX1, 0, y, top, cWallWarm);
+            // the end walls, with the wing corridors through them
             foreach (var x in new[] { BX0, BX1 })
             {
-                S.Wall(x, 0, x, CorZ0, y, top, cWall);
-                S.Wall(x, CorZ1, x, WZ1, y, top, cWall);
-                S.Wall(x, CorZ0, x, CorZ1, y + 3f, top, cWall);
+                S.Wall(x, 0, x, CorZ0, y, top, cWallWarm);
+                S.Wall(x, CorZ1, x, BZ1, y, top, cWallWarm);
+                S.Wall(x, CorZ0, x, CorZ1, y + 3f, top, cWallWarm);
             }
-            // windows along the outside: lit panes on the walls
-            for (float x = WX0 + 2f; x < EX1 - 2f; x += 3.6f)
+            // windows along the front: lit panes on the wall
+            for (float x = BX0 + 2f; x < BX1 - 2f; x += 3.6f)
             {
                 if (y == L2 && x > -12f && x < 2f) continue;
                 if (y == L1) continue;   // Level 1's front is underground
                 G.Box(new Vector3(x - 0.7f, y + 1.2f, -0.13f), new Vector3(x + 0.7f, y + 3.4f, -0.11f), Hex("ffe6a8"));
-                G.Box(new Vector3(x - 0.7f, y + 1.2f, WZ1 + 0.11f), new Vector3(x + 0.7f, y + 3.4f, WZ1 + 0.13f), Hex("ffe6a8"));
             }
             // log-cabin corner posts
-            foreach (var x in new[] { WX0, BX0, BX1, EX1 })
+            foreach (var x in new[] { BX0, BX1 })
                 D.Cylinder(new Vector3(x, y, -0.2f), 0.35f, 5f, cLog, 8, false);
         }
         // lobby entrance: glass doors, timber frame
@@ -353,100 +341,101 @@ public static partial class LodgeWorldBuilder
     static void BuildVenues()
     {
         var rnd = new System.Random(11);
-        Color sand = Hex("c9b28a"), dark = Hex("1a1d2b");
+        Color dark = Hex("1a1d2b");
 
         // ================================ LEVEL 1 ================================
-        // hallway signs
-        Sign(new Vector3(-36f, L1 + 3.3f, 12.5f), Vector3.right, 3.4f, 0.7f, "\u2190 Prospector's Sluice", "Pan for gems in the west wing", Hex("3a2a7a"), Color.white);
-        Sign(new Vector3(28f, L1 + 3.3f, 12.5f), Vector3.left, 3f, 0.7f, "Guest suites \u2192", "East wing", cWoodDark, Hex("f3d9a6"));
+        // hallway signs at the wing ends
+        Sign(new Vector3(-43f, L1 + 3.3f, 12.5f), Vector3.right, 3.4f, 0.7f, "\u2190 Little Pine Lanes", "Bowling and guest rooms, west wing", cOrange, Color.white);
+        Sign(new Vector3(28f, L1 + 3.3f, 12.5f), Vector3.left, 3.4f, 0.7f, "Ballrooms 23\u201324 \u2192", "And guest rooms, east wing", cWoodDark, Hex("f3d9a6"));
 
-        // 21 Evergreen meeting room
-        var mr = Venue("21", "Evergreen Room", "Meetings, parties and team days", -27f, 0f, -14f, CorZ0, L1, 'N', cBlue, Hex("394a5e"));
-        for (int r = 0; r < 4; r++)
-            for (int k = 0; k < 3; k++)
-            {
-                Vector3 p = new Vector3(-24.5f + k * 3.6f, L1, 3.2f + r * 1.7f);
-                S.Box(p + new Vector3(-1.2f, 0.7f, -0.3f), p + new Vector3(1.2f, 0.76f, 0.3f), cWhite);
-                for (int c = -1; c <= 1; c++) LBox(S, p + new Vector3(c * 0.75f, 0, -0.7f), Quaternion.identity, new Vector3(0, 0.23f, 0), new Vector3(0.45f, 0.46f, 0.45f), cBlue);
-            }
-        Board(new Vector3(-20.5f, L1 + 2.2f, 0.25f), Vector3.forward, 5f, 2.2f,
-              "<b>Evergreen Room</b>\nSeats about 80 for meetings, birthday bashes and team days.\n\nAsk the front desk about catering from Ember Grill, A/V, and group water park passes.", Hex("1f3b56"));
+        // ---- north row, opening south onto the hallway
+        RestRoom(-45f, CorZ1, -41f, BZ1, L1);
 
-        // restrooms
-        RestRoom(-24f, 14.5f, -20f, BZ1, L1);
+        Venue("14", "Trailside Burgers", "Burgers, sandwiches, salads and snacks", -41f, CorZ1, -35.5f, BZ1, L1, 'S', Hex("c0612a"), Hex("4a3324"));
+        Counter(new Vector3(-40.4f, L1, 21f), new Vector3(-36.1f, L1, 21f), cStone);
+        S.Box(new Vector3(-40.5f, L1, 23.6f), new Vector3(-36f, L1 + 1.0f, 24.8f), cMetal);    // the grill line
+        G.Box(new Vector3(-40.3f, L1 + 1.0f, 23.8f), new Vector3(-36.2f, L1 + 1.04f, 24.6f), Hex("ff6a1a"));
+        Board(new Vector3(-38.25f, L1 + 2.6f, BZ1 - 0.15f), Vector3.back, 4.8f, 1.3f,
+              "<b>Trailside burger</b> $14 \u00b7 <b>Campfire chicken sandwich</b> $13\n<b>Harvest salad</b> $11 \u00b7 <b>Loaded tots</b> $8 \u00b7 <b>Kids slider meal</b> $9", Hex("4a1f0c"));
+        Table(new Vector3(-39.5f, L1, 16.8f)); Table(new Vector3(-37f, L1, 16.8f));
 
-        // 11 creamery and 9 pizzeria (north row, opening south to the hallway)
-        Venue("11", "Snowdrift Creamery", "Ice cream, shakes and sweet treats", -16f, CorZ1, -9f, BZ1, L1, 'S', Hex("5aa7c9"), Hex("e9f4f8"));
-        Counter(new Vector3(-15.3f, L1, 21f), new Vector3(-9.7f, L1, 21f), cWhite);
-        for (int i = 0; i < 8; i++) D.Box(new Vector3(-15f + i * 0.7f, L1 + 1.06f, 20.8f), new Vector3(-14.5f + i * 0.7f, L1 + 1.12f, 21.2f), new[] { cWhite, Hex("f6b7c9"), Hex("7a4e2b"), Hex("b8e6a5"), cYellow }[i % 5]);
-        Board(new Vector3(-12.5f, L1 + 2.4f, BZ1 - 0.15f), Vector3.back, 5.5f, 1.4f,
-              "<b>Scoops</b>  one $5 \u00b7 two $7\nVanilla bean \u00b7 Chocolate trail mix \u00b7 Moose tracks \u00b7 Birthday cake \u00b7 Mint chip\n<b>Shakes</b> $8   <b>Campfire s'mores sundae</b> $9   <b>Kids cup</b> $4", Hex("2c5f7a"));
-        Table(new Vector3(-14.5f, L1, 16.5f)); Table(new Vector3(-11f, L1, 16.5f));
+        Venue("12", "Snowdrift Creamery", "Ice cream, shakes and sweet treats", -35.5f, CorZ1, -30f, BZ1, L1, 'S', Hex("5aa7c9"), Hex("e9f4f8"));
+        Counter(new Vector3(-34.9f, L1, 21f), new Vector3(-30.6f, L1, 21f), cWhite);
+        for (int i = 0; i < 6; i++) D.Box(new Vector3(-34.6f + i * 0.7f, L1 + 1.06f, 20.8f), new Vector3(-34.1f + i * 0.7f, L1 + 1.12f, 21.2f), new[] { cWhite, Hex("f6b7c9"), Hex("7a4e2b"), Hex("b8e6a5"), cYellow }[i % 5]);
+        Board(new Vector3(-32.75f, L1 + 2.4f, BZ1 - 0.15f), Vector3.back, 4.8f, 1.4f,
+              "<b>Scoops</b>  one $5 \u00b7 two $7\nVanilla bean \u00b7 Chocolate trail mix \u00b7 Moose tracks \u00b7 Birthday cake \u00b7 Mint chip\n<b>Shakes</b> $8   <b>S'mores sundae</b> $9   <b>Kids cup</b> $4", Hex("2c5f7a"));
+        Table(new Vector3(-33.8f, L1, 16.8f), 0.45f);
 
-        Venue("9", "Howling Hearth Pizzeria", "Pizza, pasta and salads to share", -9f, CorZ1, -1.5f, BZ1, L1, 'S', cRed, Hex("6b3a2a"));
-        Counter(new Vector3(-8.3f, L1, 21.5f), new Vector3(-2.2f, L1, 21.5f), cStone);
-        S.Box(new Vector3(-7.5f, L1, 23.3f), new Vector3(-4.5f, L1 + 2.2f, 24.9f), cStone);   // wood-fired oven
-        D.Lathe(new Vector3(-6f, L1 + 2.2f, 24.1f), new[] { 1.4f, 1.0f, 0.2f }, new[] { 0f, 0.6f, 1.0f }, cStoneDark, 10, false);
-        G.Box(new Vector3(-6.6f, L1 + 0.7f, 23.25f), new Vector3(-5.4f, L1 + 1.4f, 23.29f), Hex("ff8a2a"));
-        Board(new Vector3(-5.2f, L1 + 3.6f, BZ1 - 0.15f), Vector3.back, 6f, 0.9f,
+        // (west stairs, -30 to -27.2)
+        Venue("22", "Paddle & Towel Swim Shop", "Swimwear, goggles, flip-flops, sunscreen", -27.2f, CorZ1, -20.5f, BZ1, L1, 'S', cGreen, Hex("cfe7d8"));
+        Shelves(new Vector3(-26.6f, L1, 15.5f), new Vector3(-26.6f, L1, 22.5f), 1.8f, rnd);
+        Shelves(new Vector3(-21.1f, L1, 15.5f), new Vector3(-21.1f, L1, 22.5f), 1.8f, rnd);
+        Counter(new Vector3(-25f, L1, 23f), new Vector3(-22.6f, L1, 23f), cWhite);
+
+        Venue("13", "Howling Hearth Pizzeria", "Pizza, pasta and salads to share", -20.5f, CorZ1, -12.5f, BZ1, L1, 'S', cRed, Hex("6b3a2a"));
+        Counter(new Vector3(-19.8f, L1, 21.5f), new Vector3(-13.2f, L1, 21.5f), cStone);
+        S.Box(new Vector3(-19f, L1, 23.3f), new Vector3(-16f, L1 + 2.2f, 24.9f), cStone);   // wood-fired oven
+        D.Lathe(new Vector3(-17.5f, L1 + 2.2f, 24.1f), new[] { 1.4f, 1.0f, 0.2f }, new[] { 0f, 0.6f, 1.0f }, cStoneDark, 10, false);
+        G.Box(new Vector3(-18.1f, L1 + 0.7f, 23.25f), new Vector3(-16.9f, L1 + 1.4f, 23.29f), Hex("ff8a2a"));
+        Board(new Vector3(-16.5f, L1 + 3.6f, BZ1 - 0.15f), Vector3.back, 6f, 0.9f,
               "<b>Pizzas</b> Cheese $18 \u00b7 Pepperoni $20 \u00b7 Lumberjack $24   <b>Pasta</b> $12   <b>Garlic knots</b> $7   <b>Kids slice & juice</b> $8", Hex("5a1f14"));
-        Table(new Vector3(-7.5f, L1, 16.8f)); Table(new Vector3(-4.2f, L1, 16.8f));
+        Table(new Vector3(-18.5f, L1, 16.8f)); Table(new Vector3(-15f, L1, 16.8f));
 
-        // 2 Splash Services: the hallway to the water park doors
+        Venue("11", "Birchwood Market", "Grab-and-go meals, snacks, drinks, sunscreen", -12.5f, CorZ1, -1.5f, BZ1, L1, 'S', cRed, Hex("e8e0cf"));
+        for (int i = 0; i < 6; i++) G.Box(new Vector3(-12f + i * 1.5f, L1, 23.8f), new Vector3(-10.7f + i * 1.5f, L1 + 2.1f, 24.5f), Hex("dff4ff"));
+        Shelves(new Vector3(-11.5f, L1, 18.5f), new Vector3(-6.5f, L1, 18.5f), 1.6f, rnd);
+        Counter(new Vector3(-4.8f, L1, 16f), new Vector3(-2.3f, L1, 16f), cWhite);
+
+        // 2 Splash Services: the hallway past the elevator to the water park doors
         venueCount++;
         D.Floor(1.6f, CorZ1, 6f, BZ1, L1 + 0.01f, cPoolTile);
-        S.Wall(6f, CorZ1, 6f, BZ1, L1, L1 + Ceil, cWall);
         Counter(new Vector3(2.2f, L1, 16f), new Vector3(2.2f, L1, 22.5f), cWhite);
-        for (int i = 0; i < 5; i++) D.Box(new Vector3(1.6f, L1 + 1.06f + i * 0.0f, 16.4f + i * 1.2f), new Vector3(2.0f, L1 + 1.3f, 17.2f + i * 1.2f), new[] { cWhite, cBlue, cWhite, cOrange, cWhite }[i]);
-        for (int i = 0; i < 6; i++) D.Box(new Vector3(5.4f, L1 + 0.4f + (i % 3) * 0.55f, 16f + (i / 3) * 1.2f), new Vector3(5.9f, L1 + 0.9f + (i % 3) * 0.55f, 17f + (i / 3) * 1.2f), cOrange);
+        for (int i = 0; i < 5; i++) D.Box(new Vector3(1.6f, L1 + 1.06f, 16.4f + i * 1.2f), new Vector3(2.0f, L1 + 1.3f, 17.2f + i * 1.2f), new[] { cWhite, cBlue, cWhite, cOrange, cWhite }[i]);
         Sign(new Vector3(3.8f, L1 + 3.6f, CorZ1 + 0.2f), Vector3.back, 4.2f, 0.95f, "2  Splash Services", "Water park entrance \u00b7 towels \u00b7 life jackets \u00b7 lockers", cBlue, Color.white);
-        Board(new Vector3(5.85f, L1 + 1.9f, 20.5f), Vector3.left, 3.6f, 1.6f,
-              "<b>Before you splash</b>\n\u2022 Towels and Coast Guard-approved life jackets are free, first come, first served.\n\u2022 Life jackets are strongly recommended for anyone under 48 in.\n\u2022 Lockers rent by the day.\n\u2022 Kept at a warm 84\u00b0F all year.", Hex("1f4f7a"));
         S.Wall(1.5f, CorZ1, 1.5f, Elevator.yMin, L1, L1 + Ceil, cWall);
 
-        // 17 swim shop and 19 Stuff-a-Cub
-        Venue("17", "Paddle & Towel Swim Shop", "Swimwear, goggles, flip-flops, sunscreen", 6f, CorZ1, 14f, 19.5f, L1, 'S', cGreen, Hex("cfe7d8"));
-        Shelves(new Vector3(6.6f, L1, 15f), new Vector3(6.6f, L1, 19f), 1.8f, rnd);
-        Shelves(new Vector3(13.4f, L1, 15f), new Vector3(13.4f, L1, 19f), 1.8f, rnd);
-        Counter(new Vector3(9f, L1, 18.6f), new Vector3(11.5f, L1, 18.6f), cWhite);
-        var bw = Venue("19", "Stuff-a-Cub Workshop", "Pick a forest friend, stuff it, give it a heart", 6f, 19.5f, 14f, BZ1, L1, 'E', cGreen, Hex("f6dbe4"));
-        S.Box(new Vector3(8.5f, L1, 21.5f), new Vector3(10f, L1 + 1.0f, 23f), cWhite);
-        G.Box(new Vector3(8.6f, L1 + 1.0f, 21.6f), new Vector3(9.9f, L1 + 2.0f, 22.9f), Hex("f4f4ff"));   // the fluff tumbler
-        for (int i = 0; i < 10; i++) Plush(new Vector3(6.6f, L1 + 0.9f + (i / 5) * 0.6f, 20.2f + (i % 5) * 0.9f), rnd);
-        // lockers
-        for (int i = 0; i < 6; i++)
+        // 9 gem sluice, next to the water park doors
+        BuildSluice();
+        Board(new Vector3(5.85f, L1 + 1.9f, 20.5f), Vector3.left, 3.2f, 1.6f,
+              "<b>Before you splash</b>\n\u2022 Towels and life jackets are free at Splash Services.\n\u2022 Life jackets are recommended for anyone under 48 in.\n\u2022 Lockers rent by the day.\n\u2022 Kept at a warm 84\u00b0F all year.", Hex("1f4f7a"));
+
+        // 7 laser tag
+        Venue("7", "Starlight Laser Trail", "Laser tag in the dark forest: pick a blaster", 13f, CorZ1, 24f, BZ1, L1, 'S', Hex("2a3a9a"), Hex("0c0f22"));
+        BuildLaserTag(13f, CorZ1, 24f, BZ1, L1);
+        // (east stairs, 24 to 26.8)
+        RestRoom(26.8f, CorZ1, BX1, BZ1, L1);
+
+        // ---- south row, opening north onto the hallway
+        // 3 bowling, in the west wing
+        Venue("3", "Little Pine Lanes", "Real bowling, only smaller!", -63f, 0f, -51f, CorZ0, L1, 'N', cOrange, Hex("27304a"));
+        BuildBowling(-52f);
+        // 5 mini golf
+        BuildMiniGolf(-61f);
+        // 4 arcade: west of the grand stair, and its skee-ball room east of it
+        Venue("4", "Aurora Arcade", "Open 24 hours \u00b7 play with your wristband", -31f, 0f, -1.5f, CorZ0, L1, 'N', Hex("5b3fa0"), dark);
+        for (int i = 0; i < 20; i++) Cabinet(new Vector3(-30f + i * 1.25f, L1, 0.6f), Vector3.forward, rnd);
+        for (int i = 0; i < 12; i++)
         {
-            float x = 16.5f + i * 1.2f;
-            S.Box(new Vector3(x, L1, 24f), new Vector3(x + 1.1f, L1 + 2.2f, 24.9f), i % 2 == 0 ? cGreen : cGreen * 0.85f);
-            for (int k = 1; k < 4; k++) D.Box(new Vector3(x + 0.05f, L1 + k * 0.55f, 23.97f), new Vector3(x + 1.05f, L1 + k * 0.55f + 0.03f, 24f), cBlack);
+            Cabinet(new Vector3(-27.5f + i * 1.25f, L1, 4.6f), Vector3.back, rnd);
+            Cabinet(new Vector3(-27.5f + i * 1.25f, L1, 6.2f), Vector3.forward, rnd);
         }
-        Sign(new Vector3(20f, L1 + 3f, 24.8f), Vector3.back, 3f, 0.6f, "Lockers", "Rent one for the day at Splash Services", cWoodDark, Hex("f3d9a6"));
-
-        // 4 bowling (two mini lanes running west) and 5 arcade (west half and east half)
-        venueCount++;
-        D.Floor(-10f, 0.1f, -1.6f, 6f, L1 + 0.01f, Hex("27304a"));
-        S.Wall(-10f, 0, -10f, CorZ0, L1, L1 + Ceil, cWall);
-        Sign(new Vector3(-6f, L1 + 3.7f, 10.9f), Vector3.forward, 4.4f, 0.95f, "4  Little Pine Lanes", "Real bowling, only smaller!", cOrange, Color.white);
-        BuildBowling();
-        venueCount++;
-        D.Floor(-10f, 6f, -1.6f, CorZ0 - 0.1f, L1 + 0.01f, dark);
-        for (int i = 0; i < 6; i++) Cabinet(new Vector3(-9.3f + i * 1.25f, L1, 10.4f), Vector3.back, rnd);
-        Sign(new Vector3(-6f, L1 + 3.2f, 6.1f), Vector3.forward, 3.6f, 0.7f, "5  Aurora Arcade", "Open 24 hours \u00b7 play with your wristband", Hex("5b3fa0"), Color.white);
+        Counter(new Vector3(-3.2f, L1, 2f), new Vector3(-3.2f, L1, 8f), cYellow);
+        for (int i = 0; i < 8; i++) Plush(new Vector3(-2.2f, L1 + 0.9f + (i / 4) * 0.6f, 2.5f + (i % 4) * 1.4f), rnd);
+        Sign(new Vector3(-2.6f, L1 + 2.9f, 5f), Vector3.left, 2.6f, 0.5f, "Prize Counter", "Trade your tickets", Hex("5b3fa0"), Color.white);
         D.Floor(1.6f, 0.1f, 12f, CorZ0 - 0.1f, L1 + 0.01f, dark);
-        S.Wall(12f, 0f, 12f, CorZ0, L1, L1 + Ceil, cWall);
         for (int i = 0; i < 4; i++) Cabinet(new Vector3(11.4f, L1, 6.5f + i * 1.2f), Vector3.left, rnd);
-        Sign(new Vector3(6.8f, L1 + 3.7f, CorZ0 - 0.1f), Vector3.forward, 4.6f, 0.95f, "5  Aurora Arcade", "Skee-ball, prize games and the newest cabinets", Hex("5b3fa0"), Color.white);
+        Sign(new Vector3(6.8f, L1 + 3.7f, CorZ0 - 0.1f), Vector3.forward, 4.6f, 0.95f, "4  Aurora Arcade", "Skee-ball, prize games and the newest cabinets", Hex("5b3fa0"), Color.white);
         BuildSkee();
-
-        // 7 Moonglow mini golf: a dark room with glowing greens
-        BuildMiniGolf();
+        // 8 VR
+        Venue("8", "Frontier VR Outpost", "Virtual reality games, action and fun", 12f, 0f, BX1, CorZ0, L1, 'N', Hex("1f8fa0"), Hex("10202a"));
+        BuildVR(12f, 0f, BX1, CorZ0, L1);
 
         // ================================ LEVEL 2: the lobby ================================
-        // 1 front desk
+        // 1 front desk, facing the doors
         venueCount++;
-        Counter(new Vector3(4.5f, L2, 3.6f), new Vector3(10f, L2, 3.6f), cStone);
-        S.Wall(4f, 0.2f, 10.5f, 0.2f, L2, L2 + Ceil, cLog);
-        Sign(new Vector3(7.2f, L2 + 2.6f, 0.4f), Vector3.forward, 5.4f, 1.1f, "1  Front Desk & Guest Services", "Check-in \u00b7 wristbands \u00b7 lost & found \u00b7 quest wands", Hex("3b2412"), Hex("f3d9a6"));
+        Counter(new Vector3(-9.5f, L2, 10.5f), new Vector3(-3.5f, L2, 10.5f), cStone);
+        S.Wall(-9.8f, 11.6f, -3.2f, 11.6f, L2, L2 + 3.2f, cLog);
+        Sign(new Vector3(-6.5f, L2 + 3.7f, 11.45f), Vector3.back, 5.4f, 1.0f, "1  Front Desk & Guest Services", "Check-in \u00b7 wristbands \u00b7 lost & found \u00b7 quest wands", Hex("3b2412"), Hex("f3d9a6"));
         Board(new Vector3(11.5f, L2 + 1.8f, 0.3f), Vector3.forward, 2.2f, 1.6f,
               "<b>Your wristband</b>\nIt's your room key and your wallet: the lodge is cashless. Water park passes and kids' events are included with every overnight stay.", Hex("2f4f3a"));
         // fireside hearth (story time)
@@ -456,42 +445,45 @@ public static partial class LodgeWorldBuilder
         D.Beam(new Vector3(-9.8f, L2 + 2.2f, 23f), new Vector3(-4.2f, L2 + 2.2f, 23f), 0.3f, cLog);
         for (int i = 0; i < 4; i++) LBox(S, new Vector3(-9.5f + i * 1.6f, L2, 19.8f), Quaternion.Euler(0, 180, 0), new Vector3(0, 0.25f, 0), new Vector3(0.9f, 0.5f, 0.8f), cSofa);
         Sign(new Vector3(-7f, L2 + 3.4f, 22.9f), Vector3.back, 3.6f, 0.8f, "Fireside Hearth", "Story time with the Pinecrest Pals every evening", Hex("3b2412"), Hex("f3d9a6"));
-        // 12 Moose Hall buffet
-        Venue("12", "Moose Hall Buffet", "Start and end your day here: breakfast to dinner", -26f, 3f, -12f, 13f, L2, 'E', cRed, Hex("5a3a26"));
-        for (int i = 0; i < 2; i++) Counter(new Vector3(-24.5f + i * 4f, L2, 5f), new Vector3(-24.5f + i * 4f, L2, 9f), cMetal);
-        for (int i = 0; i < 4; i++) Table(new Vector3(-16f + (i % 2) * 2.5f, L2, 5.2f + (i / 2) * 3.5f));
-        S.Box(new Vector3(-25.7f, L2 + 2.4f, 6f), new Vector3(-25.5f, L2 + 3.6f, 8.4f), cWoodDark);   // moose plaque
-        Board(new Vector3(-20.5f, L2 + 2.4f, 12.85f), Vector3.back, 5f, 1.2f, "<b>Today's buffet</b>  Breakfast 7\u201311 \u00b7 Dinner 5\u20139\nPancake station \u00b7 omelets \u00b7 carving board \u00b7 mac & cheese bar \u00b7 salad bar \u00b7 dessert table", Hex("4a1f12"));
-        // 15 Birchwood market
-        Venue("15", "Birchwood Market", "Grab-and-go meals, snacks, drinks, sunscreen", -22f, 15f, -12f, 24.6f, L2, 'S', cRed, Hex("e8e0cf"));
-        for (int i = 0; i < 4; i++) G.Box(new Vector3(-21.5f + i * 1.5f, L2, 23.8f), new Vector3(-20.2f + i * 1.5f, L2 + 2.1f, 24.5f), Hex("dff4ff"));
-        Shelves(new Vector3(-21f, L2, 18f), new Vector3(-17f, L2, 18f), 1.6f, rnd);
-        Counter(new Vector3(-15.5f, L2, 17f), new Vector3(-13f, L2, 17f), cWhite);
-        // 14 coffee, 18 candy, 20 trading post (north row)
-        Venue("14", "Trailhead Coffee", "Coffee, donuts and breakfast sandwiches", 4f, 18f, 10f, 24.6f, L2, 'S', Hex("c76a2a"), Hex("efe2cf"));
-        Counter(new Vector3(4.6f, L2, 22f), new Vector3(9.4f, L2, 22f), cWood);
-        Board(new Vector3(7f, L2 + 2.4f, 24.45f), Vector3.back, 5f, 1.1f, "<b>Drip</b> $3 \u00b7 <b>Maple latte</b> $6 \u00b7 <b>Hot cocoa</b> $4\n<b>Donut half dozen</b> $11 \u00b7 <b>Egg & cheese</b> $7 \u00b7 <b>OJ</b> $4", Hex("4a2a14"));
-        Venue("18", "Sugar Pine Candy Co.", "Fudge, taffy and every sweet you can name", 10f, 18f, 16f, 24.6f, L2, 'S', Hex("d9437a"), Hex("fbe3ee"));
-        for (int i = 0; i < 12; i++) D.Cylinder(new Vector3(10.7f + (i % 6) * 0.9f, L2 + 0.9f + (i / 6) * 0.6f, 24.1f), 0.25f, 0.45f, new[] { cRed, cYellow, cGreen, Hex("f6b7c9"), cBlue, cOrange }[i % 6], 10);
-        S.Box(new Vector3(10.6f, L2, 23.6f), new Vector3(15.4f, L2 + 0.85f, 24.5f), cWood);
-        Venue("20", "Trading Post", "Souvenirs, hoodies, plush and vacation essentials", 16f, 18f, 22f, 24.6f, L2, 'S', cGreen, Hex("d8ead9"));
-        Shelves(new Vector3(16.6f, L2, 19f), new Vector3(16.6f, L2, 24f), 1.8f, rnd);
-        Shelves(new Vector3(21.4f, L2, 19f), new Vector3(21.4f, L2, 24f), 1.8f, rnd);
+        // 15 Moose Hall buffet
+        Venue("15", "Moose Hall Buffet", "Start and end your day here: breakfast to dinner", -26f, 14.5f, -12f, BZ1 - 0.4f, L2, 'S', cRed, Hex("5a3a26"));
+        Counter(new Vector3(-25f, L2, 22.6f), new Vector3(-20.5f, L2, 22.6f), cMetal);
+        Counter(new Vector3(-19.5f, L2, 22.6f), new Vector3(-15f, L2, 22.6f), cMetal);
+        for (int i = 0; i < 6; i++) Table(new Vector3(-23.5f + (i % 3) * 3.5f, L2, 16.6f + (i / 3) * 2.8f));
+        S.Box(new Vector3(-25.9f, L2 + 2.4f, 21f), new Vector3(-25.7f, L2 + 3.6f, 23.4f), cWoodDark);   // moose plaque
+        Board(new Vector3(-13.5f, L2 + 2.4f, 24.45f), Vector3.back, 2.6f, 1.6f, "<b>Today's buffet</b>\nBreakfast 7\u201311\nDinner 5\u20139\nPancakes \u00b7 omelets \u00b7 carving board \u00b7 mac & cheese \u00b7 salads \u00b7 desserts", Hex("4a1f12"));
+        // 16 coffee, by the doors
+        Venue("16", "Trailhead Coffee", "Coffee, donuts and breakfast sandwiches", 3f, 0f, 10f, 7f, L2, 'N', Hex("c76a2a"), Hex("efe2cf"));
+        Counter(new Vector3(3.6f, L2, 3.5f), new Vector3(9.4f, L2, 3.5f), cWood);
+        Board(new Vector3(6.5f, L2 + 2.4f, 0.15f), Vector3.forward, 5f, 1.1f, "<b>Drip</b> $3 \u00b7 <b>Maple latte</b> $6 \u00b7 <b>Hot cocoa</b> $4\n<b>Donut half dozen</b> $11 \u00b7 <b>Egg & cheese</b> $7 \u00b7 <b>OJ</b> $4", Hex("4a2a14"));
+        // 19 Stuff-a-Cub, 20 trading post and 21 candy (north row)
+        Venue("19", "Stuff-a-Cub Workshop", "Pick a forest friend, stuff it, give it a heart", 4f, 18f, 10f, 24.6f, L2, 'S', cGreen, Hex("f6dbe4"));
+        S.Box(new Vector3(6.2f, L2, 22.2f), new Vector3(7.7f, L2 + 1.0f, 23.7f), cWhite);
+        G.Box(new Vector3(6.3f, L2 + 1.0f, 22.3f), new Vector3(7.6f, L2 + 2.0f, 23.6f), Hex("f4f4ff"));   // the fluff tumbler
+        for (int i = 0; i < 10; i++) Plush(new Vector3(9.4f, L2 + 0.9f + (i / 5) * 0.6f, 19.2f + (i % 5) * 0.9f), rnd);
+        Venue("20", "Trading Post", "Souvenirs, hoodies, plush and vacation essentials", 10f, 18f, 16f, 24.6f, L2, 'S', cGreen, Hex("d8ead9"));
+        Shelves(new Vector3(10.6f, L2, 19f), new Vector3(10.6f, L2, 23.6f), 1.8f, rnd);
+        Shelves(new Vector3(15.4f, L2, 19f), new Vector3(15.4f, L2, 23.6f), 1.8f, rnd);
+        Venue("21", "Sugar Pine Candy Co.", "Fudge, taffy and every sweet you can name", 16f, 18f, 22f, 24.6f, L2, 'S', Hex("d9437a"), Hex("fbe3ee"));
+        for (int i = 0; i < 12; i++) D.Cylinder(new Vector3(16.7f + (i % 6) * 0.9f, L2 + 0.9f + (i / 6) * 0.6f, 24.1f), 0.25f, 0.45f, new[] { cRed, cYellow, cGreen, Hex("f6b7c9"), cBlue, cOrange }[i % 6], 10);
+        S.Box(new Vector3(16.6f, L2, 23.6f), new Vector3(21.4f, L2 + 0.85f, 24.5f), cWood);
         RestRoom(26.4f, 18f, BX1, BZ1, L2);
-        // 13 Ember Grill
-        Venue("13", "Ember Grill", "Wood-fired steaks, burgers and drinks for grown-ups", 17f, 1f, 25f, 10f, L2, 'W', Hex("a0401a"), Hex("3a2418"));
-        for (int i = 0; i < 4; i++) Table(new Vector3(19f + (i % 2) * 3f, L2, 3f + (i / 2) * 3.5f));
-        S.Box(new Vector3(24.3f, L2, 2f), new Vector3(24.9f, L2 + 1.1f, 9f), cWoodDark);
-        Board(new Vector3(24.85f, L2 + 2.4f, 5.5f), Vector3.left, 4f, 1.2f, "<b>Smokehouse burger</b> $17 \u00b7 <b>Ribeye</b> $32 \u00b7 <b>Cedar salmon</b> $26\n<b>Kids grilled cheese</b> $9 \u00b7 <b>Campfire cobbler</b> $8", Hex("3b1a0c"));
+        // a quiet lounge by the east windows
+        for (int i = 0; i < 3; i++)
+        {
+            LBox(S, new Vector3(16f + i * 3f, L2, 2.4f), Quaternion.identity, new Vector3(0, 0.25f, 0), new Vector3(2f, 0.5f, 0.8f), cSofa);
+            LBox(S, new Vector3(16f + i * 3f, L2, 2.0f), Quaternion.identity, new Vector3(0, 0.6f, 0), new Vector3(2f, 0.7f, 0.2f), cSofa);
+            Table(new Vector3(16f + i * 3f, L2, 4.1f), 0.4f, false);
+        }
 
-        // ================================ LEVELS 3 AND 4 ================================
+        // ================================ LEVELS 2 TO 4: wing signs ================================
         foreach (var y in new[] { L3, L4 })
         {
             int lv = Level(y);
-            Sign(new Vector3(-36f, y + 3.3f, 12.5f), Vector3.right, 3f, 0.7f, "\u2190 Suites " + lv + "201\u2013" + lv + "220", "", cWoodDark, Hex("f3d9a6"));
-            Sign(new Vector3(28f, y + 3.3f, 12.5f), Vector3.left, 3f, 0.7f, "Suites " + lv + "101\u2013" + lv + "120 \u2192", "", cWoodDark, Hex("f3d9a6"));
+            Sign(new Vector3(-43f, y + 3.3f, 12.5f), Vector3.right, 3f, 0.7f, "\u2190 Rooms " + lv + "201 and up", "West wing", cWoodDark, Hex("f3d9a6"));
+            Sign(new Vector3(28f, y + 3.3f, 12.5f), Vector3.left, 3f, 0.7f, "Rooms " + lv + "101 and up \u2192", "East wing", cWoodDark, Hex("f3d9a6"));
         }
-        Sign(new Vector3(-44f, L2 + 3.3f, 12.5f), Vector3.right, 2.6f, 0.7f, "\u2190 Conference center", "Aspen, Birch and Cedar halls \u00b7 suites 2201\u20132210", cWoodDark, Hex("f3d9a6"));
+        Sign(new Vector3(-43f, L2 + 3.3f, 12.5f), Vector3.right, 3f, 0.7f, "\u2190 Rooms 2201 and up", "West wing", cWoodDark, Hex("f3d9a6"));
         Sign(new Vector3(28f, L2 + 3.3f, 12.5f), Vector3.left, 3.2f, 0.7f, "Sample suites 2101\u20132110 \u2192", "Step inside and look around", cWoodDark, Hex("f3d9a6"));
     }
 
@@ -559,7 +551,7 @@ public static partial class LodgeWorldBuilder
         return m;
     }
 
-    static void BuildBowling()
+    static void BuildBowling(float ox)
     {
         var grp = Group("Little Pine Lanes");
         float[] laneZ = { 1.7f, 4.4f };
@@ -569,12 +561,12 @@ public static partial class LodgeWorldBuilder
             float z = laneZ[l];
             var items = new List<VRCObjectSync>();
             // lane, gutters, pin deck, back wall
-            D.Floor(-9.8f, z - 0.55f, -3f, z + 0.55f, L1 + 0.03f, Hex("d9b77a"));
-            D.Floor(-9.8f, z - 0.75f, -3f, z - 0.55f, L1 + 0.02f, cMetal);
-            D.Floor(-9.8f, z + 0.55f, -3f, z + 0.75f, L1 + 0.02f, cMetal);
-            S.Box(new Vector3(-10f, L1, z - 0.9f), new Vector3(-9.85f, L1 + 1f, z + 0.9f), cBlack);
-            S.Box(new Vector3(-9.8f, L1, z + 0.75f), new Vector3(-3f, L1 + 0.15f, z + 0.85f), cWoodDark);
-            G.Box(new Vector3(-9.8f, L1 + 1.0f, z - 0.8f), new Vector3(-9.7f, L1 + 1.6f, z + 0.8f), Hex("37c8ff"));
+            D.Floor(ox + (-9.8f), z - 0.55f, ox + (-3f), z + 0.55f, L1 + 0.03f, Hex("d9b77a"));
+            D.Floor(ox + (-9.8f), z - 0.75f, ox + (-3f), z - 0.55f, L1 + 0.02f, cMetal);
+            D.Floor(ox + (-9.8f), z + 0.55f, ox + (-3f), z + 0.75f, L1 + 0.02f, cMetal);
+            S.Box(new Vector3(ox + (-10f), L1, z - 0.9f), new Vector3(ox + (-9.85f), L1 + 1f, z + 0.9f), cBlack);
+            S.Box(new Vector3(ox + (-9.8f), L1, z + 0.75f), new Vector3(ox + (-3f), L1 + 0.15f, z + 0.85f), cWoodDark);
+            G.Box(new Vector3(ox + (-9.8f), L1 + 1.0f, z - 0.8f), new Vector3(ox + (-9.7f), L1 + 1.6f, z + 0.8f), Hex("37c8ff"));
             // ten pins in a triangle (mini: 30 cm apart)
             int n = 0;
             for (int row = 0; row < 4; row++)
@@ -583,7 +575,7 @@ public static partial class LodgeWorldBuilder
                     var pm = new LodgeMesh();
                     pm.Cylinder(Vector3.zero, 0.055f, 0.36f, cWhite, 8);
                     pm.Cylinder(new Vector3(0, 0.22f, 0), 0.058f, 0.04f, cRed, 8, false);
-                    var pin = Part("Pin " + (l + 1) + "-" + (++n), grp, new Vector3(-8.6f - row * 0.26f, L1 + 0.04f, z + (k - row * 0.5f) * 0.3f), pm, mLit, "BowlingPin");
+                    var pin = Part("Pin " + (l + 1) + "-" + (++n), grp, new Vector3(ox - 8.6f - row * 0.26f, L1 + 0.04f, z + (k - row * 0.5f) * 0.3f), pm, mLit, "BowlingPin");
                     var cc = pin.AddComponent<CapsuleCollider>();
                     cc.radius = 0.06f; cc.height = 0.36f; cc.center = new Vector3(0, 0.18f, 0);
                     var rb = pin.AddComponent<Rigidbody>();
@@ -593,16 +585,16 @@ public static partial class LodgeWorldBuilder
             // two balls on the return rack
             for (int b = 0; b < 2; b++)
             {
-                var ball = Pickup("Bowling ball " + (l + 1) + "-" + (b + 1), grp, new Vector3(-2.4f, L1 + 0.75f, z - 0.25f + b * 0.5f),
+                var ball = Pickup("Bowling ball " + (l + 1) + "-" + (b + 1), grp, new Vector3(ox + (-2.4f), L1 + 0.75f, z - 0.25f + b * 0.5f),
                                   Ball(0.12f, b == 0 ? Hex("3a5bd9") : Hex("c8321f")), "BowlingBall" + b, null, 3f, "Bowl");
                 var sc = ball.AddComponent<SphereCollider>();
                 sc.radius = 0.12f;
                 items.Add(ball.GetComponent<VRCObjectSync>());
             }
-            S.Box(new Vector3(-2.7f, L1, z - 0.5f), new Vector3(-2.1f, L1 + 0.6f, z + 0.5f), cWoodDark);
+            S.Box(new Vector3(ox + (-2.7f), L1, z - 0.5f), new Vector3(ox + (-2.1f), L1 + 0.6f, z + 0.5f), cWoodDark);
             var reset = new GameObject("Reset lane " + (l + 1));
             reset.transform.SetParent(grp, false);
-            reset.transform.position = new Vector3(-2.2f, L1 + 1.2f, z + 0.65f);
+            reset.transform.position = new Vector3(ox + (-2.2f), L1 + 1.2f, z + 0.65f);
             reset.AddComponent<BoxCollider>().size = new Vector3(0.3f, 0.3f, 0.1f);
             G.Box(reset.transform.position - new Vector3(0.15f, 0.15f, 0.05f), reset.transform.position + new Vector3(0.15f, 0.15f, 0.05f), cYellow);
             var rr = Behaviour<LodgeReset>(reset, "Reset pins and balls", 2f);
@@ -673,28 +665,28 @@ public static partial class LodgeWorldBuilder
 
     static Color cBrown() => Hex("8a5a33");
 
-    static void BuildMiniGolf()
+    static void BuildMiniGolf(float ox)
     {
         venueCount++;
         var grp = Group("Moonglow Mini Golf");
-        float x0 = 16f, x1 = BX1, z0 = 0f, z1 = CorZ0, y = L1;
+        float x0 = 16f + ox, x1 = BX1 + ox, z0 = 0f, z1 = CorZ0, y = L1;
         D.Floor(x0 + 0.1f, z0 + 0.1f, x1 - 0.1f, z1 - 0.1f, y + 0.01f, Hex("0c0f22"));
         S.Wall(x0, z0, x0, z1, y, y + Ceil, Hex("10142a"));
         S.Wall(x0, z1, x0 + 4f, z1, y, y + Ceil, Hex("10142a"));
         S.Wall(x0 + 6f, z1, x1, z1, y, y + Ceil, Hex("10142a"));
         S.Wall(x0 + 4f, z1, x0 + 6f, z1, y + 3.1f, y + Ceil, Hex("10142a"));
         D.Box(new Vector3(x0, y + Ceil - 0.25f, z0), new Vector3(x1, y + Ceil - 0.2f, z1), Hex("070914"));   // black ceiling
-        Sign(new Vector3(x0 + 5f, y + 3.7f, z1 + 0.25f), Vector3.forward, 4.8f, 0.95f, "7  Moonglow Mini Golf", "Nine glowing holes deep in the night forest", Hex("1d2a6b"), Hex("9dff57"));
-        G.Disc(new Vector3(27.5f, y + 3.6f, 9.5f), 0.9f, Hex("fff6c8"), 20, false);   // the moon
+        Sign(new Vector3(x0 + 5f, y + 3.7f, z1 + 0.25f), Vector3.forward, 4.8f, 0.95f, "5  Moonglow Mini Golf", "Nine glowing holes deep in the night forest", Hex("1d2a6b"), Hex("9dff57"));
+        G.Disc(new Vector3(ox + 27.5f, y + 3.6f, 9.5f), 0.9f, Hex("fff6c8"), 20, false);   // the moon
         // nine short holes snaking through the room
-        Vector2[] tees = { new Vector2(18f, 9f), new Vector2(21f, 9f), new Vector2(24f, 9f), new Vector2(27f, 9f),
-                           new Vector2(27f, 5f), new Vector2(24f, 5f), new Vector2(21f, 5f), new Vector2(18f, 5f), new Vector2(18f, 1.6f) };
+        Vector2[] tees = { new Vector2(ox + 18f, 9f), new Vector2(ox + 21f, 9f), new Vector2(ox + 24f, 9f), new Vector2(ox + 27f, 9f),
+                           new Vector2(ox + 27f, 5f), new Vector2(ox + 24f, 5f), new Vector2(ox + 21f, 5f), new Vector2(ox + 18f, 5f), new Vector2(ox + 18f, 1.6f) };
         Color[] neon = { Hex("37c8ff"), Hex("ff4fa8"), Hex("9dff57"), Hex("ffd23f") };
         for (int i = 0; i < tees.Length; i++)
         {
             Vector2 t = tees[i];
             bool lastRow = i == 8;
-            float gx0 = t.x - 1.2f, gx1 = lastRow ? 28.6f : t.x + 1.2f, gz0 = t.y - 1.4f, gz1 = t.y + 1.2f;
+            float gx0 = t.x - 1.2f, gx1 = lastRow ? ox + 28.6f : t.x + 1.2f, gz0 = t.y - 1.4f, gz1 = t.y + 1.2f;
             if (lastRow) { gz0 = 0.6f; gz1 = 2.6f; }
             D.Floor(gx0, gz0, gx1, gz1, y + 0.05f, Hex("1f7a3a"));
             Color edge = neon[i % neon.Length];
@@ -704,33 +696,33 @@ public static partial class LodgeWorldBuilder
             S.Box(new Vector3(gx1, y, gz0), new Vector3(gx1 + 0.08f, y + 0.14f, gz1), edge);
             G.Box(new Vector3(gx0, y + 0.13f, gz0 - 0.08f), new Vector3(gx1, y + 0.15f, gz0), edge);
             G.Box(new Vector3(gx0, y + 0.13f, gz1), new Vector3(gx1, y + 0.15f, gz1 + 0.08f), edge);
-            Vector3 cup = lastRow ? new Vector3(28f, y + 0.06f, 1.6f) : new Vector3(t.x, y + 0.06f, gz0 + 0.4f);
+            Vector3 cup = lastRow ? new Vector3(ox + 28f, y + 0.06f, 1.6f) : new Vector3(t.x, y + 0.06f, gz0 + 0.4f);
             D.Disc(cup, 0.06f, cBlack, 10);
             D.Beam(cup, cup + Vector3.up * 0.7f, 0.015f, cWhite);
             G.Box(cup + new Vector3(0, 0.55f, 0), cup + new Vector3(0.2f, 0.7f, 0.02f), edge);
-            Text("Hole", grp, new Vector3(t.x, y + 1.2f, gz1 + 0.1f), Vector3.back, new Vector2(0.6f, 0.3f), 0.2f, (i + 1).ToString(), edge);
+            Text("Hole", grp, new Vector3(t.x, y + 1.2f, gz1 + 0.1f), Vector3.back, new Vector2(ox + 0.6f, 0.3f), 0.2f, (i + 1).ToString(), edge);
             if (i % 2 == 0) { G.Cone(new Vector3(t.x + 0.6f, y + 0.05f, t.y - 0.2f), 0.25f, 0.6f, edge * 0.8f, 6); }
         }
         // balls and putters
         var items = new List<VRCObjectSync>();
         for (int i = 0; i < 6; i++)
         {
-            var ball = Pickup("Golf ball " + (i + 1), grp, new Vector3(20f + i * 0.3f, y + 0.9f, 10.5f), Ball(0.03f, neon[i % 4]), "GolfBall" + (i % 4), null, 0.05f, "Golf ball");
+            var ball = Pickup("Golf ball " + (i + 1), grp, new Vector3(ox + 20f + i * 0.3f, y + 0.9f, 10.5f), Ball(0.03f, neon[i % 4]), "GolfBall" + (i % 4), null, 0.05f, "Golf ball");
             ball.AddComponent<SphereCollider>().radius = 0.03f;
             items.Add(ball.GetComponent<VRCObjectSync>());
             var pm = new LodgeMesh();
             pm.Box(new Vector3(0, 0.45f, 0), new Vector3(0.03f, 0.9f, 0.03f), cMetal, Quaternion.identity);
             pm.Box(new Vector3(0.05f, 0.02f, 0), new Vector3(0.14f, 0.04f, 0.04f), cBlack, Quaternion.identity);
-            var putter = Pickup("Putter " + (i + 1), grp, new Vector3(23f + i * 0.35f, y + 0.85f, 10.6f), pm, "Putter", null, 0.4f, "Putter");
+            var putter = Pickup("Putter " + (i + 1), grp, new Vector3(ox + 23f + i * 0.35f, y + 0.85f, 10.6f), pm, "Putter", null, 0.4f, "Putter");
             var bc = putter.AddComponent<BoxCollider>();
             bc.size = new Vector3(0.14f, 0.06f, 0.05f);
             bc.center = new Vector3(0.05f, 0.02f, 0);
             items.Add(putter.GetComponent<VRCObjectSync>());
         }
-        S.Box(new Vector3(19.5f, y, 10.2f), new Vector3(25.5f, y + 0.8f, 10.9f), cWoodDark);
+        S.Box(new Vector3(ox + 19.5f, y, 10.2f), new Vector3(ox + 25.5f, y + 0.8f, 10.9f), cWoodDark);
         var reset = new GameObject("Collect balls");
         reset.transform.SetParent(grp, false);
-        reset.transform.position = new Vector3(26f, y + 1.2f, 10.8f);
+        reset.transform.position = new Vector3(ox + 26f, y + 1.2f, 10.8f);
         reset.AddComponent<BoxCollider>().size = new Vector3(0.4f, 0.3f, 0.1f);
         G.Box(reset.transform.position - new Vector3(0.2f, 0.15f, 0.05f), reset.transform.position + new Vector3(0.2f, 0.15f, 0.05f), Hex("9dff57"));
         Behaviour<LodgeReset>(reset, "Bring back the balls and putters", 2f).items = items.ToArray();
@@ -739,24 +731,24 @@ public static partial class LodgeWorldBuilder
     static void BuildSluice()
     {
         var grp = Group("Prospector's Sluice");
-        float x0 = WX0, x1 = WX0 + 10f, z0 = 0f, z1 = CorZ0, y = L1;
-        Venue("8", "Prospector's Sluice", "Pan a bag of rough and sift out real gemstones", x0, z0, x1, z1, y, 'N', cOrange, Hex("8a7a5c"));
-        // the flume along the south wall: a long wooden trough with running water and a wheel at its east end
-        const float ox = WX0 - 13f, oz = -10.6f;   // the flume layout below is drawn from (14, 13); this puts it in the room
-        S.Box(new Vector3(ox + 14f, y, oz + 14.2f), new Vector3(ox + 21f, y + 0.9f, oz + 15.6f), cWood);
+        float x0 = 6f, x1 = 13f, z0 = CorZ1, z1 = BZ1, y = L1;
+        Venue("9", "Prospector's Sluice", "Pan a bag of rough and sift out real gemstones", x0, z0, x1, z1, y, 'S', cOrange, Hex("8a7a5c"));
+        // the flume along the back (north) wall: a long wooden trough with running water and a wheel at its east end
+        const float ox = -7.4f, oz = 8.4f;   // the flume layout below is drawn from (14, 14.2); this puts it along the back wall
+        S.Box(new Vector3(ox + 14f, y, oz + 14.2f), new Vector3(ox + 19f, y + 0.9f, oz + 15.6f), cWood);
         var water = new LodgeMesh();
-        water.Floor(ox + 14.15f, oz + 14.35f, ox + 20.85f, oz + 15.45f, y + 0.85f, Color.white);
+        water.Floor(ox + 14.15f, oz + 14.35f, ox + 18.85f, oz + 15.45f, y + 0.85f, Color.white);
         Emit("Sluice water", water, mRiver, false, grp);
         for (int i = 0; i < 8; i++)
         {
             float a = i * Mathf.PI / 4f;
-            D.Beam(new Vector3(ox + 21.3f, y + 1.6f, oz + 14.9f), new Vector3(ox + 21.3f, y + 1.6f + Mathf.Sin(a) * 1.2f, oz + 14.9f + Mathf.Cos(a) * 1.2f), 0.12f, cWoodDark);
+            D.Beam(new Vector3(ox + 19.4f, y + 1.6f, oz + 14.9f), new Vector3(ox + 19.4f, y + 1.6f + Mathf.Sin(a) * 1.2f, oz + 14.9f + Mathf.Cos(a) * 1.2f), 0.12f, cWoodDark);
         }
-        D.Cylinder(new Vector3(ox + 21.3f, y + 0.3f, oz + 14.9f), 0.12f, 1.3f, cWoodDark, 6, false);
+        D.Cylinder(new Vector3(ox + 19.4f, y + 0.3f, oz + 14.9f), 0.12f, 1.3f, cWoodDark, 6, false);
         // the pan you press, and a gem that shows what you found
         var pan = new GameObject("Gem pan");
         pan.transform.SetParent(grp, false);
-        pan.transform.position = new Vector3(ox + 17.5f, y + 1.0f, oz + 15.8f);
+        pan.transform.position = new Vector3(ox + 16.5f, y + 1.0f, oz + 13.8f);
         pan.AddComponent<BoxCollider>().size = new Vector3(0.7f, 0.25f, 0.5f);
         D.Lathe(pan.transform.position, new[] { 0.35f, 0.32f, 0.05f }, new[] { 0.08f, 0.02f, 0f }, cMetal, 14, true);
         string[] gems = { "Quartz", "Amethyst", "Rose quartz", "Tiger's eye", "Citrine", "Emerald", "Ruby", "Sapphire" };
@@ -774,45 +766,15 @@ public static partial class LodgeWorldBuilder
         sl.gems = gems;
         sl.weights = weights;
         sl.gemShows = shows;
-        sl.display = Board(new Vector3(x1 - 0.15f, y + 2.2f, 5.5f), Vector3.left, 3.4f, 1.6f, "Press the pan to sift a scoop of rough.", Hex("3b2412"));
+        sl.display = Board(new Vector3(x1 - 0.15f, y + 2.2f, 19f), Vector3.left, 3.4f, 1.6f, "Press the pan to sift a scoop of rough.", Hex("3b2412"));
     }
 
     // ------------------------------------------------------------------ suites
 
     static void BuildSuites()
     {
-        // corridors in every wing and level
-        foreach (var y in new[] { L1, L2, L3, L4 })
-        {
-            Color carpet = y == L1 ? Hex("54616b") : Hex("6b2f2a");
-            D.Floor(WX0, CorZ0, BX0, CorZ1, y + 0.01f, carpet);
-            D.Floor(BX1, CorZ0, EX1, CorZ1, y + 0.01f, carpet);
-            for (float x = WX0 + 3f; x < EX1; x += 6f)
-            {
-                if (x > BX0 && x < BX1) continue;
-                G.Box(new Vector3(x - 0.3f, y + Ceil - 0.06f, 12.2f), new Vector3(x + 0.3f, y + Ceil - 0.02f, 12.8f), Hex("ffe9b8"));
-            }
-        }
-        // Level 1 west wing: the gem sluice (built elsewhere), closed off to the north
-        S.Wall(WX0, CorZ1, BX0, CorZ1, L1, L1 + Ceil, cWall);
-        // Level 2 west: conference center on the south side, suites on the north
-        string[] halls = { "Aspen Hall", "Birch Hall", "Cedar Hall" };
-        for (int i = 0; i < 3; i++)
-        {
-            float x0 = BX0 - 10f * (i + 1), x1 = x0 + 10f;
-            Venue(null, halls[i], "Conference center \u00b7 seats 120", x0, 0f, x1, CorZ0, L2, 'N', cBlue, Hex("3a4652"));
-            for (int r = 0; r < 4; r++)
-                for (int c = 0; c < 5; c++)
-                    LBox(S, new Vector3(x0 + 2f + c * 1.5f, L2, 3f + r * 1.6f), Quaternion.identity, new Vector3(0, 0.23f, 0), new Vector3(0.45f, 0.46f, 0.45f), cFabric);
-        }
-        // closed guest-room doors along the other corridors
-        foreach (var y in new[] { L1, L2, L3, L4 })
-        {
-            int lv = Level(y);
-            // west wing: suites on Levels 2 (north side only) to 4; east wing: every level but 2, which holds the sample suites
-            if (y != L1) DoorRow(WX0, BX0, y, lv * 1000 + 201, y != L2);
-            if (y != L2) DoorRow(BX1, EX1, y, lv * 1000 + 101);
-        }
+        // the guest wings, their rooms and the ballrooms (LodgeWings.cs)
+        BuildWings();
         // Level 2 east: ten sample suites to walk through
         var types = new[]
         {
@@ -827,34 +789,13 @@ public static partial class LodgeWorldBuilder
             ("Big Timber Suite", "Sleeps 8 \u00b7 two bedrooms, 3 queens, sleeper sofa, fireplace"),
             ("Deluxe Bunk Den Suite", "Sleeps 12 \u00b7 log den + bedroom, 3 queens, bunks, 2 sleeper sofas"),
         };
-        float w = (EX1 - BX1) / 5f;
+        const float w = 6f;   // five a side, stopping short of the bend
         for (int i = 0; i < 10; i++)
         {
             bool south = i < 5;
             float x0 = BX1 + (i % 5) * w, x1 = x0 + w;
             float z0 = south ? 0f : CorZ1, z1 = south ? CorZ0 : WZ1;
             Suite(i, 2101 + i, types[i].Item1, types[i].Item2, x0, z0, x1, z1, L2, south);
-        }
-    }
-
-    static void DoorRow(float x0, float x1, float y, int first, bool southSide = true)
-    {
-        int n = first;
-        for (float x = x0 + 3f; x < x1 - 2f; x += 6f)
-        {
-            foreach (var south in new[] { true, false })
-            {
-                if (south && !southSide) continue;
-                float z = south ? CorZ0 : CorZ1;
-                Vector3 f = south ? Vector3.forward : Vector3.back;
-                S.Wall(x - 3f, z, x + 3f, z, y, y + Ceil, cWall);
-                D.Box(new Vector3(x - 0.5f, y, z - 0.06f), new Vector3(x + 0.5f, y + 2.2f, z + 0.06f), cWood);
-                D.Box(new Vector3(x + 0.3f, y + 1.0f, z + (south ? 0.06f : -0.1f)), new Vector3(x + 0.38f, y + 1.2f, z + (south ? 0.1f : -0.06f)), cMetal);
-                Text("Room", Group("Signs"), new Vector3(x + 0.8f, y + 1.6f, z + f.z * 0.08f), f, new Vector2(0.4f, 0.2f), 0.12f, (n++).ToString(), Hex("3b2412"));
-                // the suite behind the door: walls only
-                float z2 = south ? 0f : WZ1;
-                S.Wall(x - 3f, Mathf.Min(z, z2), x - 3f, Mathf.Max(z, z2), y, y + Ceil, cWall);
-            }
         }
     }
 
@@ -1038,17 +979,17 @@ public static partial class LodgeWorldBuilder
     {
         string l1 = "<b>Level 1</b>  Water park & every attraction\n" +
                     "Timber Falls Water Park (through 2 Splash Services)\n2 Splash Services \u00b7 towels, life jackets, lockers\n" +
-                    "4 Little Pine Lanes \u00b7 mini bowling\n5 Aurora Arcade \u00b7 open 24 hours\n" +
-                    "7 Moonglow Mini Golf\n8 Prospector's Sluice \u00b7 west wing\n9 Howling Hearth Pizzeria\n11 Snowdrift Creamery\n" +
-                    "17 Paddle & Towel Swim Shop\n19 Stuff-a-Cub Workshop\n21 Evergreen Room";
-        string l2 = "<b>Level 2</b>  Lobby\n1 Front Desk & Guest Services\n6 Lantern Quest & Shadow Lantern \u00b7 west end\n12 Moose Hall Buffet\n" +
-                    "13 Ember Grill\n14 Trailhead Coffee\n15 Birchwood Market\n18 Sugar Pine Candy Co.\n20 Trading Post\n" +
-                    "Fireside Hearth \u00b7 story time\nConference center, west wing\nSample suites 2101\u20132110, east wing";
-        string l34 = "<b>Levels 3 & 4</b>  Guest suites, east and west wings";
+                    "3 Little Pine Lanes \u00b7 west wing\n4 Aurora Arcade \u00b7 open 24 hours\n5 Moonglow Mini Golf\n7 Starlight Laser Trail\n" +
+                    "8 Frontier VR Outpost\n9 Prospector's Sluice\n10 Eagle Ridge Ropes Course \u00b7 outdoors, past the lagoon\n11 Birchwood Market\n" +
+                    "12 Snowdrift Creamery\n13 Howling Hearth Pizzeria\n14 Trailside Burgers\n22 Paddle & Towel Swim Shop\n" +
+                    "23\u201324 Ballrooms \u00b7 east wing";
+        string l2 = "<b>Level 2</b>  Lobby\n1 Front Desk & Guest Services\n6 Lantern Quest & Shadow Lantern \u00b7 west end\n15 Moose Hall Buffet\n" +
+                    "16 Trailhead Coffee\n19 Stuff-a-Cub Workshop\n20 Trading Post\n21 Sugar Pine Candy Co.\n" +
+                    "Fireside Hearth \u00b7 story time\nSample suites 2101\u20132110, east wing";
+        string l34 = "<b>Levels 2 to 4</b>  Guest rooms, east and west wings";
         string text = l34 + "\n\n" + l2 + "\n\n" + l1;
         Board(new Vector3(-12.5f, L2 + 2f, 0.25f), Vector3.forward, 3.4f, 4f, "<b>Lodge directory</b>\n\n" + text, Hex("2f4f3a"));
-        S.Wall(BX0, CorZ1, StairW.xMin, CorZ1, L1, L1 + Ceil, cWall);
-        Board(new Vector3(-36f, L1 + 2f, CorZ1 - 0.15f), Vector3.back, 3.2f, 3.8f, "<b>Lodge directory</b>\n\n" + text, Hex("2f4f3a"));
+        Board(new Vector3(-35f, L1 + 2f, CorZ0 + 0.15f), Vector3.forward, 3.2f, 3.8f, "<b>Lodge directory</b>\n\n" + text, Hex("2f4f3a"));
         Board(new Vector3(-6f, L3 + 2f, 0.25f), Vector3.forward, 3.4f, 3.8f, "<b>Lodge directory</b>\n\n" + text, Hex("2f4f3a"));
         Board(new Vector3(-6f, L4 + 2f, 0.25f), Vector3.forward, 3.4f, 3.8f, "<b>Lodge directory</b>\n\n" + text, Hex("2f4f3a"));
 
@@ -1060,11 +1001,11 @@ public static partial class LodgeWorldBuilder
         sch.places = new[] { "Fireside Hearth, Level 2", "Lobby, Level 2", "Lantern Quest hall, Level 2", "Lobby and water park", "Fireside Hearth, Level 2", "Water park deck, Level 1" };
         sch.startHours = new[] { 9f, 11f, 13f, 15.5f, 19f, 20.5f };
         sch.lengthHours = new[] { 0.75f, 1.5f, 0.5f, 1f, 0.5f, 1f };
-        // a free-standing easel in the lobby, facing the doors
-        var at = new Vector3(-6.5f, L2 + 1.9f, 9f);
+        // a free-standing easel in the lobby lounge, facing the doors
+        var at = new Vector3(17f, L2 + 1.9f, 9f);
         sch.display = Board(at, Vector3.back, 3.6f, 2.8f, "Today at the lodge", Hex("3b2412"));
-        D.Box(new Vector3(-8.2f, L2, 9.05f), new Vector3(-8.05f, L2 + 3.3f, 9.2f), cWoodDark);
-        D.Box(new Vector3(-4.95f, L2, 9.05f), new Vector3(-4.8f, L2 + 3.3f, 9.2f), cWoodDark);
+        D.Box(new Vector3(15.25f, L2, 9.05f), new Vector3(15.4f, L2 + 3.3f, 9.2f), cWoodDark);
+        D.Box(new Vector3(18.6f, L2, 9.05f), new Vector3(18.75f, L2 + 3.3f, 9.2f), cWoodDark);
     }
 }
 #endif

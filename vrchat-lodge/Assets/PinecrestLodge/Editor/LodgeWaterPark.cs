@@ -650,7 +650,7 @@ public static partial class LodgeWorldBuilder
 
     static void BuildWaterParkVenues()
     {
-        // 16 Cedar Deck Bar (poolside), in the annex's north-west corner
+        // 18 Cedar Deck Bar (poolside), in the annex's north-west corner
         venueCount++;
         S.Box(new Vector3(18f, 0, 100f), new Vector3(26f, 1.1f, 101f), cWood);
         S.Box(new Vector3(18f, 0, 100f), new Vector3(18.8f, 1.1f, 106f), cWood);
@@ -658,13 +658,13 @@ public static partial class LodgeWorldBuilder
         foreach (var x in new[] { 18.1f, 25.9f }) foreach (var z in new[] { 100.1f, 106.5f }) D.Cylinder(new Vector3(x, 0, z), 0.15f, 3.2f, cLog, 8, false);
         D.Gable(17.5f, 99.4f, 26.5f, 106.9f, 3.2f, 1.6f, cRoof, cTimber);
         for (int i = 0; i < 5; i++) LBox(S, new Vector3(19.4f + i * 1.3f, 0, 99.2f), Quaternion.identity, new Vector3(0, 0.38f, 0), new Vector3(0.4f, 0.76f, 0.4f), cWoodDark);
-        Sign(new Vector3(22f, 3.9f, 99.3f), Vector3.back, 4.4f, 0.9f, "16  Cedar Deck Bar", "Frozen drinks, smoothies and cold ones by the pool. 21+ for alcohol.", Hex("3b2412"), Hex("f3d9a6"));
-        // 10 Driftwood Shack (burgers & bites) beside Hooting Hollow
+        Sign(new Vector3(22f, 3.9f, 99.3f), Vector3.back, 4.4f, 0.9f, "18  Cedar Deck Bar", "Frozen drinks, smoothies and cold ones by the pool. 21+ for alcohol.", Hex("3b2412"), Hex("f3d9a6"));
+        // Driftwood Shack (burgers & bites) beside Hooting Hollow
         venueCount++;
         S.Box(new Vector3(18f, 0, 44f), new Vector3(25f, 2.6f, 52f), cWood);
         S.Box(new Vector3(17.6f, 0, 45f), new Vector3(18f, 1.1f, 51f), cWoodDark);
         D.Box(new Vector3(17.2f, 2.6f, 43.4f), new Vector3(25.6f, 2.8f, 52.6f), cRoof);
-        Sign(new Vector3(17.35f, 3.25f, 48f), Vector3.left, 4.4f, 0.8f, "10  Driftwood Shack", "Burgers, chicken tenders and snacks, right in the water park", cRed, Color.white);
+        Sign(new Vector3(17.35f, 3.25f, 48f), Vector3.left, 4.4f, 0.8f, "Driftwood Shack", "Burgers, chicken tenders and snacks, right in the water park", cRed, Color.white);
         Board(new Vector3(17.95f, 1.85f, 48f), Vector3.left, 3.5f, 0.6f, "Lodge burger & fries $15 \u00b7 Tenders $13 \u00b7 Pretzel bites $7 \u00b7 Lemonade $5", Hex("5a1f14"));
         for (int i = 0; i < 3; i++) Table(new Vector3(19.5f + i * 2.4f, 0, 41f), 0.55f);
         for (int i = 0; i < 3; i++) Table(new Vector3(19f + i * 2.6f, 0, 54.5f), 0.55f);
@@ -695,8 +695,8 @@ public static partial class LodgeWorldBuilder
     static void BuildLagoon()
     {
         venueCount++;
-        // fence round the lagoon deck (the hall wall closes the east side)
-        foreach (var seg in new[] { (a: new Vector2(LX0, LZ0), b: new Vector2(LX1, LZ0)), (a: new Vector2(LX0, LZ1), b: new Vector2(LX1, LZ1)), (a: new Vector2(LX0, LZ0), b: new Vector2(LX0, LZ1)) })
+        // fence round the lagoon deck (the hall wall closes the east side), with a gate north to the ropes course
+        foreach (var seg in new[] { (a: new Vector2(LX0, LZ0), b: new Vector2(LX1, LZ0)), (a: new Vector2(LX0, LZ1), b: new Vector2(-47f, LZ1)), (a: new Vector2(-45f, LZ1), b: new Vector2(LX1, LZ1)), (a: new Vector2(LX0, LZ0), b: new Vector2(LX0, LZ1)) })
         {
             S.Box(new Vector3(Mathf.Min(seg.a.x, seg.b.x) - 0.05f, 0, Mathf.Min(seg.a.y, seg.b.y) - 0.05f), new Vector3(Mathf.Max(seg.a.x, seg.b.x) + 0.05f, 1.2f, Mathf.Max(seg.a.y, seg.b.y) + 0.05f), cWoodDark);
             float len = Vector2.Distance(seg.a, seg.b);
@@ -715,7 +715,7 @@ public static partial class LodgeWorldBuilder
         foreach (var x in new[] { -59.3f, -49.7f }) D.Cylinder(new Vector3(x, 0, 53.6f), 0.14f, 3.2f, cLog, 8, false);
         D.Gable(-60f, 43.2f, -49f, 54f, 3.2f, 1.4f, cRoof, cRed);
         for (int i = 0; i < 6; i++) LBox(S, new Vector3(-58f + i * 1.6f, 0, 50.8f), Quaternion.identity, new Vector3(0, 0.38f, 0), new Vector3(0.4f, 0.76f, 0.4f), cWoodDark);
-        Sign(new Vector3(-54.5f, 3.9f, 54.2f), Vector3.forward, 4.6f, 0.9f, "Otter Lagoon Bar", "Outdoor pool bar, in season", Hex("2f4f3a"), Color.white);
+        Sign(new Vector3(-54.5f, 3.9f, 54.2f), Vector3.forward, 4.6f, 0.9f, "17  Otter Lagoon Bar", "Outdoor pool bar, in season", Hex("2f4f3a"), Color.white);
         for (int i = 0; i < 3; i++) Table(new Vector3(-52f + i * 3f, 0, 58.5f), 0.55f);
 
         // basketball hoops in the west lobe
@@ -749,8 +749,10 @@ public static partial class LodgeWorldBuilder
              "Seasonal outdoor pool with hoops and mushroom fountains, open when the weather warms up. Private cabanas rent by the day at Splash Services.", Hex("2f8f45"), Color.white, 0f);
         for (int i = 0; i < 10; i++) Lounger(new Vector3(-52f, 0, 70f + i * 1.0f), Vector3.left);
         for (int i = 0; i < 8; i++) Lounger(new Vector3(-68f + i * 1.0f, 0, 91.5f), Vector3.back);
-        foreach (var p in new[] { new Vector2(-104f, 46f), new Vector2(-105f, 70f), new Vector2(-103f, 95f), new Vector2(-80f, 103f), new Vector2(-58f, 103f), new Vector2(-70f, 38f) })
+        foreach (var p in new[] { new Vector2(-102f, 52f), new Vector2(-105f, 70f), new Vector2(-103f, 95f), new Vector2(-80f, 103f), new Vector2(-70f, 104f), new Vector2(-70f, 38f) })
             Pine(new Vector3(p.x, -0.05f, p.y), 1.2f);
+        Sign(new Vector3(-46f, 2.2f, LZ1 - 0.3f), Vector3.back, 2.6f, 0.6f, "Ropes course ↑", "10 Eagle Ridge, through the gate", Hex("2f4f3a"), Color.white);
+        BuildRopesCourse();
     }
 
     static void BuildWaterParkSigns()
@@ -941,14 +943,14 @@ public static partial class LodgeWorldBuilder
         {
             ("Rune of the Ancient Tree", new Vector3(-35.2f, L2 + 1.6f, 0.15f), Vector3.forward),     // the quest hall
             ("Rune of the Hearth", new Vector3(-9.1f, L2 + 1.2f, 23.15f), Vector3.back),             // the fireside hearth
-            ("Rune of the Welcome", new Vector3(9.3f, L2 + 0.55f, 3.97f), Vector3.forward),          // the front desk
-            ("Rune of the Moose", new Vector3(-25.85f, L2 + 1.6f, 10.5f), Vector3.right),            // Moose Hall Buffet
-            ("Rune of the Market", new Vector3(-21.85f, L2 + 1.5f, 21f), Vector3.right),             // Birchwood Market
+            ("Rune of the Welcome", new Vector3(-6.5f, L2 + 0.55f, 10.13f), Vector3.back),           // the front desk
+            ("Rune of the Moose", new Vector3(-25.85f, L2 + 1.6f, 18f), Vector3.right),            // Moose Hall Buffet
+            ("Rune of the Cub", new Vector3(4.15f, L2 + 1.5f, 20f), Vector3.right),                  // Stuff-a-Cub Workshop
             ("Rune of the Snowdrift", new Vector3(-27.05f, L2 + 1.6f, 18.5f), Vector3.right),        // the west stairwell
-            ("Rune of the Morning Bean", new Vector3(4.15f, L2 + 1.5f, 20f), Vector3.right),         // Trailhead Coffee
-            ("Rune of the Sweet Tooth", new Vector3(15.85f, L2 + 1.5f, 20.5f), Vector3.left),        // Sugar Pine Candy Co.
-            ("Rune of the Trading Post", new Vector3(19f, L2 + 1.6f, 24.45f), Vector3.back),         // Trading Post
-            ("Rune of the Ember", new Vector3(21f, L2 + 1.6f, 1.15f), Vector3.forward),              // Ember Grill
+            ("Rune of the Morning Bean", new Vector3(3.15f, L2 + 1.5f, 5.5f), Vector3.right),         // Trailhead Coffee
+            ("Rune of the Sweet Tooth", new Vector3(21.85f, L2 + 1.5f, 20.5f), Vector3.left),        // Sugar Pine Candy Co.
+            ("Rune of the Trading Post", new Vector3(13f, L2 + 1.6f, 24.45f), Vector3.back),         // Trading Post
+            ("Rune of the Open Door", new Vector3(-10f, L2 + 1.6f, 0.15f), Vector3.forward),         // beside the lobby doors
             ("Rune of the Mountain Lift", new Vector3(-1.65f, L2 + 1.6f, 18.5f), Vector3.left),      // beside the elevator
             ("Rune of the Long Hall", new Vector3(29.85f, L2 + 1.6f, 8f), Vector3.left),             // the lobby's east end
         };
