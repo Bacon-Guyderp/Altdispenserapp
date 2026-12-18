@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pinecrest Hollow Lodge guide</title>
-<meta name="claude:search" content="A guest app for Pinecrest Hollow Lodge, a fictional Northwoods-themed family resort with an indoor water park. Guests tap an illustrated three-level map, search the directory, check live hours and slide waits, plan their day, order food ahead, collect trail-quest stamps and price a stay. It shows an 84°F, 13-slide water park, 401 suites and seasonal outdoor lagoon. It looks like a lodge resort app in pine green, lake blue and campfire orange.">
+<meta name="claude:search" content="A guest app for Pinecrest Hollow Lodge, a fictional Northwoods-themed family resort with an indoor water park. Guests tap an illustrated three-level map, search the directory, check live hours and slide waits, plan their day, order food ahead, collect trail-quest stamps and price a stay. It opens on a drawing of the timber-roofed slide hall and shows an 84°F, 13-slide water park, 401 suites and seasonal outdoor lagoon. It looks like a lodge resort app in pine green, lake blue and campfire orange.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
 <style>
@@ -35,6 +35,11 @@ nav a{flex:none;color:#d6eadd;text-decoration:none;font-weight:800;padding:12px 
 nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 nav a b{background:var(--fire);color:#fff;border-radius:99px;padding:0 7px;font-size:13px;margin-left:4px}
 section[hidden]{display:none}
+.hero{position:relative;border-radius:18px;overflow:hidden;margin-bottom:20px;background:#f1e4c6}
+.hero svg{display:block;width:100%;height:auto;min-height:170px}
+.hcap{padding:14px 18px;background:var(--pine);color:#fff;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.hcap h2{font-size:clamp(22px,3vw,34px)}.hcap p{margin:0;font-size:15px;color:#e6f0ea}
+@media(max-width:600px){.hero text{display:none}}
 .mapgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:860px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
 .levels{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
@@ -149,7 +154,51 @@ footer .wrap{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-bet
 </header>
 
 <main>
-<section id="v-map" class="band"><div class="wrap mapgrid">
+<section id="v-map" class="band"><div class="wrap"><div class="hero" id="hero">
+<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Drawing of the indoor water park: timber roof, slide tower, tube and bowl slides, lounge chairs">
+<defs>
+<linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98a52"/><stop offset="1" stop-color="#e8d3a8"/></linearGradient>
+<linearGradient id="hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fd0"/><stop offset="1" stop-color="#173f8f"/></linearGradient>
+<linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6ef"/><stop offset="1" stop-color="#5aa7c9"/></linearGradient>
+<linearGradient id="ho" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b13a"/><stop offset="1" stop-color="#d9861a"/></linearGradient>
+<linearGradient id="hf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9dfcc"/><stop offset="1" stop-color="#c9bba2"/></linearGradient>
+</defs>
+<rect width="1200" height="420" fill="#f1e4c6"/>
+<path d="M0 0H1200V150L600 30 0 150Z" fill="url(#hw)"/>
+<path d="M0 150 600 30 1200 150" stroke="#6b4423" stroke-width="14" fill="none"/>
+<g stroke="#7a5230" stroke-width="7" fill="none"><path d="M120 126 600 30 1080 126M200 110v-40M360 78V30M520 46V0M680 46V0M840 78V30M1000 110V70M200 110 360 30M360 78 520 0M840 78 680 0M1000 110 840 30"/></g>
+<g fill="#fbf6ea" stroke="#d8c9a8" stroke-width="2"><path d="M120 250h70v-60a35 35 0 0 0-70 0Z"/><path d="M1010 250h70v-60a35 35 0 0 0-70 0Z"/><path d="M250 230h60v-50a30 30 0 0 0-60 0Z"/><path d="M890 230h60v-50a30 30 0 0 0-60 0Z"/></g>
+<path d="M0 205h1200" stroke="#7a5230" stroke-width="5"/>
+<g stroke="#efe6d2" stroke-width="30" fill="none" stroke-linecap="round"><path d="M-20 92H380q40 0 40 40v40"/><path d="M1220 100H860q-40 0-40 40v90"/></g>
+<g stroke="#d6c9ae" stroke-width="2" fill="none"><path d="M-20 79H380M1220 87H860"/></g>
+<g transform="translate(720 70)"><circle r="7" fill="#9aa3a9"/><path d="M0 0 70 12M0 0-70-12M0 0 20 60M0 0-20-60M0 0 60-34M0 0-60 34" stroke="#c9ced1" stroke-width="5"/></g>
+<rect x="440" y="120" width="180" height="250" fill="#8a5a33"/><rect x="440" y="120" width="180" height="250" fill="none" stroke="#5f3b1f" stroke-width="5"/>
+<g stroke="#5f3b1f" stroke-width="4"><path d="M440 180h180M440 240h180M440 300h180"/><path d="M450 120v250M490 120v250M530 120v250M570 120v250M610 120v250" stroke-width="2"/></g>
+<path d="M470 360 600 190" stroke="#c9a370" stroke-width="10"/>
+<path d="M90 400 470 130" stroke="#3d7fd6" stroke-width="40" stroke-linecap="round"/><path d="M90 400 470 130" stroke="#5a9be6" stroke-width="12"/>
+<path d="M600 190q120-20 220-60" stroke="url(#hb)" stroke-width="44" fill="none" stroke-linecap="round"/>
+<ellipse cx="870" cy="120" rx="120" ry="52" fill="url(#hl)"/><ellipse cx="870" cy="120" rx="58" ry="22" fill="#2b6aa0"/>
+<path d="M870 172V380" stroke="#e8dcc0" stroke-width="16"/><path d="M870 230 820 175M870 230 920 175" stroke="#e8dcc0" stroke-width="8"/>
+<path d="M600 250q260-10 320-70t-40-60" stroke="#2e5fc2" stroke-width="42" fill="none"/>
+<path d="M600 250Q300 290 220 330" stroke="url(#hb)" stroke-width="42" fill="none" stroke-linecap="round"/>
+<g stroke="#163a83" stroke-width="3" opacity=".5"><path d="M300 300v40M360 286v40M420 274v40M680 236v40M760 226v40"/></g>
+<path d="M560 205q-60-20-120 0" stroke="url(#ho)" stroke-width="40" fill="none" stroke-linecap="round"/>
+<path d="M620 215q140 0 280 40" stroke="url(#ho)" stroke-width="40" fill="none"/>
+<ellipse cx="1040" cy="270" rx="140" ry="44" fill="url(#ho)"/><ellipse cx="1040" cy="270" rx="70" ry="18" fill="#b46b10"/>
+<path d="M1000 300q20 80 140 90" stroke="url(#ho)" stroke-width="60" fill="none"/>
+<path d="M1040 300v90M1130 300v80" stroke="#e8dcc0" stroke-width="12"/>
+<g fill="#6b4423"><rect x="560" y="260" width="22" height="120"/><rect x="200" y="230" width="26" height="160"/></g>
+<g transform="translate(110 330)"><rect x="0" y="0" width="150" height="56" fill="#7a5230"/><path d="M-14 0 75-34 164 0Z" fill="#5f3b1f"/><rect x="20" y="10" width="110" height="22" rx="3" fill="#3b2412"/><text x="75" y="26" fill="#f3d9a6" font-size="14" font-weight="800" text-anchor="middle" font-family="Nunito Sans,sans-serif">Cedar Deck Bar</text></g>
+<rect x="0" y="380" width="1200" height="40" fill="url(#hf)"/>
+<g fill="#20292e"><path transform="translate(250 392)" d="M0 0l30-42h9L12 0h40l5 12H-3Z"/><path transform="translate(302 398)" d="M0 0l30-42h9L12 0h40l5 12H-3Z"/><path transform="translate(354 392)" d="M0 0l30-42h9L12 0h40l5 12H-3Z"/><path transform="translate(406 398)" d="M0 0l30-42h9L12 0h40l5 12H-3Z"/><path transform="translate(458 392)" d="M0 0l30-42h9L12 0h40l5 12H-3Z"/><path transform="translate(510 398)" d="M0 0l30-42h9L12 0h40l5 12H-3Z"/><path transform="translate(562 392)" d="M0 0l30-42h9L12 0h40l5 12H-3Z"/><path transform="translate(614 398)" d="M0 0l30-42h9L12 0h40l5 12H-3Z"/><path transform="translate(666 392)" d="M0 0l30-42h9L12 0h40l5 12H-3Z"/><path transform="translate(718 398)" d="M0 0l30-42h9L12 0h40l5 12H-3Z"/><path transform="translate(770 392)" d="M0 0l30-42h9L12 0h40l5 12H-3Z"/><path transform="translate(822 398)" d="M0 0l30-42h9L12 0h40l5 12H-3Z"/><path transform="translate(874 392)" d="M0 0l30-42h9L12 0h40l5 12H-3Z"/><path transform="translate(926 398)" d="M0 0l30-42h9L12 0h40l5 12H-3Z"/></g>
+<g transform="translate(1110 330)"><rect width="56" height="54" fill="#2c5fa8"/><path d="M0 18h56M0 36h56M18 0v54M38 0v54" stroke="#173f8f" stroke-width="3"/></g>
+<g font-family="Nunito Sans,sans-serif" font-weight="800" font-size="15" fill="#fff" paint-order="stroke" stroke="#14231c" stroke-width="4">
+<text x="250" y="235">Lookout Towers</text><text x="300" y="282">Timber Twist</text><text x="830" y="70">Howling Hollow</text><text x="985" y="225">Canyon Rapids Run</text><text x="480" y="112">Fort tower</text>
+</g>
+</svg>
+<div class="hcap"><h2>Timber Falls indoor water park</h2><p>About 50,000 sq ft under a timber roof · 84°F year-round · 13 slides</p></div>
+</div>
+</div><div class="wrap mapgrid">
   <div>
     <div class="levels" id="levels" role="group" aria-label="Floor">
       <button class="chip" data-l="1">Level 1 · water park</button><button class="chip" data-l="2">Level 2 · lobby</button><button class="chip" data-l="3">Level 3 · quest hall</button>
