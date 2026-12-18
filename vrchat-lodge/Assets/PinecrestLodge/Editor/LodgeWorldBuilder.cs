@@ -82,7 +82,6 @@ public static partial class LodgeWorldBuilder
             Emit("Decor", D, mLit, false);
             Emit("Glow", G, mGlow, false);
             Emit("SlideTubes", Tb, mTube, false);
-            if (useClearWater) SetupWaterLighting();
 
             var spawn = new GameObject("Spawn").transform;
             spawn.SetParent(root, false);
@@ -137,16 +136,6 @@ public static partial class LodgeWorldBuilder
         if (mRiver.HasProperty("_Flow")) mRiver.SetVector("_Flow", new Vector4(0.4f, 0.2f, 0, 0));
         mWave = Mat("WavePool", water, new Color(0.1f, 0.5f, 0.82f, 0.6f));
         if (mWave.HasProperty("_Wave")) mWave.SetFloat("_Wave", 0.35f);
-        // Silent's Clear Water 2 (bundled in ThirdParty) on PC. Quest can't afford its grab pass and depth reads,
-        // so an Android build keeps the light Pinecrest water: switch platform, then Build World again.
-        var cw = Shader.Find(ClearWaterShader);
-        useClearWater = cw != null && EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android;
-        if (useClearWater)
-        {
-            mWater = ClearWater("ClearWater Pools", cw, 0.09f, new Vector2(0.22f, 0.52f), 0.6f, new Color(0.13f, 0.5f, 0.6f));
-            mRiver = ClearWater("ClearWater River", cw, 0.1f, new Vector2(0.9f, 0.2f), 1.4f, new Color(0.12f, 0.46f, 0.58f));
-            mWave = ClearWater("ClearWater Wave Pool", cw, 0.22f, new Vector2(0.05f, -0.9f), 1.2f, new Color(0.12f, 0.45f, 0.6f));
-        }
         mCurtain = Mat("Curtain", Shader.Find("Pinecrest/Curtain"), new Color(0.9f, 0.97f, 1f, 0.75f));
         mSky = Mat("Sky", Shader.Find("Pinecrest/Sky"), Color.white);
         fontMat = FontMaterial();
@@ -167,50 +156,7 @@ public static partial class LodgeWorldBuilder
         return m;
     }
 
-    public const string ClearWaterShader = "Silent/Clear Water 2 Refractive E";
-    static bool useClearWater;
-
-    /// <summary>A Clear Water 2 material: two scrolling wave normal maps, shoreline foam and depth tint.</summary>
-    static Material ClearWater(string name, Shader shader, float strength, Vector2 scroll, float speed, Color depthColour)
-    {
-        string dir = Root + "/ThirdParty/Clear Water/Assets/";
-        var m = Mat(name, shader, Color.white);
-        m.SetTexture("_Wave", AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "Water_N_A.png"));
-        m.SetTexture("_Wave2", AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "Water_N_B.png"));
-        m.SetTexture("_Foam", AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "Foam.png"));
-        m.SetTextureScale("_Wave", new Vector2(0.1f, 0.1f));
-        m.SetTextureScale("_Wave2", new Vector2(0.1f, 0.1f));
-        m.SetColor("_Tint", new Color(0f, 0f, 0f, 0f));
-        m.SetFloat("_Glossiness", 1f);
-        m.SetFloat("_Metallic", 0f);
-        m.SetFloat("_IgnoreUVs", 1f);
-        m.SetFloat("_IgnoreVertexColour", 1f);
-        m.SetFloat("_IgnoreDepthBuffer", 0f);
-        m.SetFloat("_WaveStrength", strength);
-        m.SetFloat("_WaveScrollX", scroll.x);
-        m.SetFloat("_WaveScrollY", scroll.y);
-        m.SetFloat("_WaveScrollSpeed", speed);
-        m.SetFloat("_Wave2Strength", strength * 1.1f);
-        m.SetFloat("_Wave2ScrollX", -scroll.y * 0.6f + scroll.x * 0.5f);
-        m.SetFloat("_Wave2ScrollY", scroll.x * 0.3f);
-        m.SetFloat("_Wave2ScrollSpeed", speed * 0.3f);
-        m.SetFloat("_WaveReflectionDistortion", 0.25f);
-        m.SetColor("_FoamColour", Color.white);
-        m.SetFloat("_FoamDensity", 1f);
-        m.SetFloat("_FoamMax", 0.17f);
-        m.SetFloat("_FoamMin", 1.08f);
-        m.SetFloat("_FoamDistortion", 0.5f);
-        m.SetFloat("_FoamScrollSpeed", 1f);
-        m.SetFloat("_DepthNear", -80f);
-        m.SetFloat("_DepthFar", 100f);
-        m.SetColor("_DepthColour", depthColour);
-        m.SetFloat("_DepthMultiply", 1f);
-        m.SetFloat("_CullMode", 0f);   // seen from above and from under the water
-        EditorUtility.SetDirty(m);
-        return m;
-    }
-
-    /// <summary>A water surface: tangents for the normal maps, the Water layer, and reflections.</summary>
+    /// <summary>A water surface on the Water layer.</summary>
     static GameObject EmitWater(string name, LodgeMesh mb, Material mat, Transform parent)
     {
         if (mb.VertexCount == 0) return null;
@@ -228,29 +174,6 @@ public static partial class LodgeWorldBuilder
         r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.BlendProbes;
         go.isStatic = true;
         return go;
-    }
-
-    /// <summary>Clear Water reads the camera depth texture, which VRChat only renders when a directional light
-    /// casts shadows. This sun lights only the Water layer, so it costs almost nothing and doesn't change
-    /// the look of the vertex-lit lodge. A reflection probe over the water park gives the water something to reflect.</summary>
-    static void SetupWaterLighting()
-    {
-        var sun = new GameObject("Sun (for water depth)");
-        sun.transform.SetParent(root, false);
-        sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-        var l = sun.AddComponent<Light>();
-        l.type = LightType.Directional;
-        l.color = new Color(1f, 0.96f, 0.88f);
-        l.intensity = 0.8f;
-        l.shadows = LightShadows.Hard;
-        l.cullingMask = 1 << 4;
-        var probeGo = new GameObject("Water park reflections");
-        probeGo.transform.SetParent(root, false);
-        probeGo.transform.position = new Vector3(7f, 7f, 66f);
-        var probe = probeGo.AddComponent<ReflectionProbe>();
-        probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Baked;
-        probe.size = new Vector3(100f, 28f, 84f);   // the main hall and its annex
-        probe.boxProjection = true;
     }
 
     static Material FontMaterial()

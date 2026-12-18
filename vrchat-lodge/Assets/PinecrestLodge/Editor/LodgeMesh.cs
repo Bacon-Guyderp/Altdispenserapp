@@ -203,7 +203,7 @@ public class LodgeMesh
     }
 
     /// <param name="flatSurface">For a horizontal surface such as water: adds world-space UVs and tangents
-    /// pointing east, which normal-mapped shaders (Clear Water) need.</param>
+    /// pointing east, which normal-mapped water shaders need.</param>
     public Mesh ToMesh(string name, bool flatSurface = false)
     {
         var m = new Mesh { name = name };

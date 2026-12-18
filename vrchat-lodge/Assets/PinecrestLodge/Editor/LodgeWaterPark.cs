@@ -764,9 +764,6 @@ public static partial class LodgeWorldBuilder
             "<b>Slides</b> Bobcat Blaster, Timber Twist, Birch Falls, Ridge Canyon Rapids, Slalom Racer, Lookout Towers\n" +
             "<b>Outdoors</b> Otter Lagoon (seasonal), out the west door\n\n" +
             "Life jackets strongly recommended under 48 in. No inflatables. Towels stay in the water park.", Hex("1f4f7a"));
-        Board(new Vector3(-17.5f, 1.2f, HZ0 + 0.13f), Vector3.forward, 2.6f, 0.7f,
-            "<size=70%>Water: <b>Clear Water 2</b> shader by Silent (gitlab.com/s-ilent/clear-water), GPL-2.0+ / CC BY-SA 4.0. " +
-            "Water textures \u00a9 UnionBytes, Achim Menzel (MIT).</size>", Hex("27323a"));
     }
 
     // ------------------------------------------------------------------ slides
