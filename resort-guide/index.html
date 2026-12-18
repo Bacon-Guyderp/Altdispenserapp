@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pinecrest Hollow Lodge guide</title>
-<meta name="claude:search" content="A guest app for Pinecrest Hollow Lodge, a fictional Northwoods-themed family resort with an indoor water park. Guests tap an illustrated three-level map, search the directory, check live hours and slide waits, plan their day, order food ahead, collect trail-quest stamps and price a stay. It looks like a lodge resort app in pine green, lake blue and campfire orange.">
+<meta name="claude:search" content="A guest app for Pinecrest Hollow Lodge, a fictional Northwoods-themed family resort with an indoor water park. Guests tap an illustrated three-level map, search the directory, check live hours and slide waits, plan their day, order food ahead, collect trail-quest stamps and price a stay. It shows an 84°F, 13-slide water park, 401 suites and seasonal outdoor lagoon. It looks like a lodge resort app in pine green, lake blue and campfire orange.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
 <style>
@@ -66,6 +66,7 @@ section[hidden]{display:none}
 .rides{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
 .rides li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 10px;border-radius:10px;background:var(--pine2);font-size:15px}
 .rides small{display:block;color:var(--mute);font-size:13px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.facts span{background:var(--lake);color:#fff;border-radius:12px;padding:10px;font-size:13px;text-align:center}.facts b{display:block;font-family:"Alfa Slab One",serif;font-weight:400;font-size:24px;line-height:1.1}
 .wait{font-weight:800;text-align:right}
 .bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;grid-column:1/-1}
 .bar i{display:block;height:100%;background:var(--lake)}
@@ -196,7 +197,7 @@ footer .wrap{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-bet
 
 <section id="v-stay" class="band" hidden><div class="wrap two">
   <div>
-    <h2>Plan a stay</h2>
+    <h2>Plan a stay</h2><p style="margin:8px 0 0;max-width:65ch">401 suites from 448 to 896 sq ft. Every suite has a mini-fridge, microwave, coffee maker, hair dryer and in-room safe, and every guest gets water park passes.</p>
     <div class="tools">
       <label class="f">Check-in<input type="date" id="ci"></label>
       <label class="f">Nights<select id="nights"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
@@ -212,7 +213,7 @@ footer .wrap{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-bet
 
 <footer class="band"><div class="wrap">
   <span>Pinecrest Hollow Lodge is a fictional resort; names, hours, rates and waits are sample data.</span>
-  <span>Water park daily 9 am – 9 pm · Front desk 24 hours</span>
+  <span>Indoor water park daily 9 am – 9 pm, 84°F · Otter Lagoon Memorial Day to Labor Day · Front desk 24 hours</span>
 </div></footer>
 
 <dialog id="dlg"></dialog>
@@ -224,11 +225,11 @@ const C={svc:['Guest services','var(--svc)','#5b6670'],att:['Attractions','var(-
 // h:[open,close] in hours; close past 24 runs after midnight
 const P=[
 {id:1,n:'Front Desk & Guest Services',c:'svc',lv:2,w:'center',x:560,y:470,h:[0,24],d:'Check-in, wristbands, lost & found, quest patches and room requests.'},
-{id:2,n:'Splash Services',c:'svc',lv:1,w:'center',x:532,y:458,h:[8.5,21.5],d:'Towels, life jackets, cabana check-in and water park help.'},
-{id:3,n:'Timber Falls Water Park',c:'att',lv:1,w:'center',x:470,y:300,h:[9,21],d:'Pools, slides and splash zones for every age, all at a warm 84°F.',rides:1},
+{id:2,n:'Splash Services',c:'svc',lv:1,w:'center',x:532,y:458,h:[8.5,21.5],d:'Towels, life jackets, Otter Lagoon cabana rentals and water park help.'},
+{id:3,n:'Timber Falls Water Park',c:'att',lv:1,w:'center',x:470,y:300,h:[9,21],d:'About 50,000 sq ft of indoor water park kept at 84°F year-round, with 13 waterslides, several pools, hot springs and a seasonal outdoor lagoon.',rides:1},
 {id:4,n:'Little Pine Lanes',c:'att',lv:1,w:'center',x:470,y:560,h:[10,22],d:'Pint-size bowling for the whole family. Lanes by the half hour.',price:'$14 per lane, 30 min'},
 {id:5,n:'Aurora Arcade',c:'att',lv:1,w:'center',x:470,y:515,h:[9,23],d:'The newest games, classic cabinets and a prize counter.'},
-{id:6,n:'Lantern Quest',c:'att',lv:3,w:'center',x:590,y:330,h:[9,22],d:'An interactive adventure: tap your lantern wand at hidden runes all over the lodge.',price:'$22 per wand'},
+{id:6,n:'Lantern Quest & Shadow Quest',c:'att',lv:3,w:'center',x:590,y:330,h:[9,22],d:'Interactive adventure games: wave your lantern wand at hidden runes all over the lodge. Lantern Quest for younger heroes, Shadow Quest for older kids and grown-ups.',price:'$22 per wand'},
 {id:7,n:'Moonglow Mini Golf',c:'att',lv:1,w:'east',x:815,y:530,h:[10,22],d:'Nine challenging holes under blacklight forest scenery.',price:'$10 per player'},
 {id:8,n:"Prospector's Sluice",c:'att',lv:2,w:'east',x:690,y:395,h:[10,20],d:'Pan a bag of mining rough and sift out real gemstones.',price:'$12 per bag'},
 {id:9,n:'Howling Hearth Pizzeria',c:'din',lv:1,w:'center',x:420,y:458,h:[11,22],d:'Wood-fired pizza, pasta and garlic knots.',menu:'pz'},
@@ -246,15 +247,16 @@ const P=[
 {id:21,n:'Evergreen Meeting Room',c:'grp',lv:1,w:'west',x:230,y:530,h:[7,22],d:'Seats 80 for meetings, parties and team events. Book through Guest Services.'}
 ];
 const RIDES=[
-{n:'Whitecap Wave Pool',h:0,b:6,t:'Waves every 10 minutes'},
-{n:'Lazy Loon River',h:0,b:4,t:'Tubes provided'},
-{n:'Tree Fort Splash & Bucket',h:0,b:2,t:'1,000-gallon tip every 4 min'},
-{n:'Cub Creek Splash Zone',h:0,b:1,t:'48 in and under, with an adult'},
-{n:'Timber Twist Tube Slides',h:42,b:12,t:'Two-person tubes'},
-{n:'Big Bear Funnel',h:48,b:20,t:'Four-person raft'},
-{n:'Thunder Bowl',h:48,b:14,t:'Bowl slide, single or double tube'},
-{n:'Loggers Plunge Body Slides',h:54,b:10,t:'Body slide, 40 ft drop'},
-{n:'Fishhook Racers',h:42,b:8,t:'Mat racing, four lanes'}
+{n:'Fort Timberline',h:0,b:3,k:4,t:'Four-story treehouse water fort, 1,000-gallon bucket tip'},
+{n:'Lazy Loon River',h:0,b:4,t:'Lazy river; tubes provided'},
+{n:'Beaver Tail Pond',h:0,b:2,t:'Activity pool with lily-pad walk and hoops'},
+{n:'Canyon Rapids Run',h:42,b:18,k:1,t:'Family raft ride through a rocky canyon'},
+{n:'Lookout Towers',h:48,b:12,k:3,t:'Body and tube slides off two lookout towers'},
+{n:'Birch Falls',h:42,b:14,k:1,t:'Raft slide ending in a waterfall splash'},
+{n:'Timber Twist',h:42,b:11,k:3,t:'Three intertwined tube slides'},
+{n:'Howling Hollow',h:48,b:15,k:1,t:'Funnel and bowl slide, two-person tube'},
+{n:'Hot Springs',h:0,b:1,t:'Indoor hot tubs; under 14 with an adult'},
+{n:'Otter Lagoon',h:0,b:3,s:1,t:'Seasonal outdoor pool; cabanas extra, book at Splash Services'}
 ];
 const MENUS={
 pz:[['Cheese pizza, 14 in',18],['Pepperoni pizza, 14 in',20],['Lumberjack pizza, 14 in',24],['Kids pasta & butter',8],['Garlic knots, 6',7],['Caesar salad',10]],
@@ -262,12 +264,12 @@ bg:[['Lodge burger & fries',15],['Chicken tenders & fries',13],['Turkey club wra
 ic:[['Two-scoop cone',6],['Campfire s’mores sundae',9],['Pine cone cupcake',5],['Milkshake',8],['Kids cup with sprinkles',4]],
 cf:[['Drip coffee',3],['Maple latte',6],['Hot cocoa',4],['Egg & cheese sandwich',7],['Donut box, 6',11],['Orange juice',4]]
 };
-const QUEST=[[3,'Wave pool lifeguard tower'],[5,'Aurora Arcade token booth'],[7,'Hole 9 moose'],[19,'Stuff-a-Cub heart station'],[1,'Lobby fireplace'],[8,'Sluice water wheel'],[18,'Candy shop bear'],[6,'Quest hall lantern tree']];
+const QUEST=[[3,'Fort Timberline bucket bell'],[5,'Aurora Arcade token booth'],[7,'Hole 9 moose'],[19,'Stuff-a-Cub heart station'],[1,'Lobby fireplace'],[8,'Sluice water wheel'],[18,'Candy shop bear'],[6,'Quest hall lantern tree']];
 const ROOMS=[
-{k:'den',n:'Bunk Den Suite',r:289,max:6,d:'Queen bed plus a log-cabin bunk room for the kids.'},
-{k:'fam',n:'Family Queen',r:229,max:4,d:'Two queens, sofa and a view of the courtyard.'},
-{k:'loft',n:'Treehouse Loft',r:379,max:8,d:'Two floors, king bed, kids loft and fireplace.'},
-{k:'kng',n:'Fireside King',r:249,max:3,d:'King bed, sleeper sofa and gas fireplace.'}
+{k:'fam',n:'Family Suite',r:229,max:6,sq:448,d:'Two queen beds plus a sitting area with sleeper sofa.'},
+{k:'den',n:'Bunk Den Suite',r:289,max:6,sq:520,d:'Queen bed, sleeper sofa and a log-walled bunk den for the kids.'},
+{k:'cub',n:'Cub Cabin Suite',r:299,max:6,sq:540,d:'Queen bed, sleeper sofa and a kids cabin with bunks and a TV.'},
+{k:'dlx',n:'Deluxe Bunk Den Suite',r:449,max:8,sq:896,d:'Two bedrooms: a king room, a bunk den and a living room.'}
 ];
 const ADD=[['passes','Water park passes for every guest, every day',0,'incl.'],['wand','Lantern Quest wand',22,'each'],['late','Late check-out, 2 pm',49,'once'],['dine','Dining plan',38,'per guest/night']];
 
@@ -288,7 +290,8 @@ function status(p,h=nowH()){
 }
 const hoursTxt=p=>p.h[0]===0&&p.h[1]===24?'24 hours':fmt(p.h[0])+' – '+fmt(p.h[1]);
 // simulated waits follow a crowd curve over the day
-function wait(r,i){const h=nowH();if(h<9||h>=21)return null;const crowd=Math.max(.15,Math.sin(Math.PI*(h-9)/12));const wob=(Math.sin((Math.floor(Date.now()/3e5)+i*7))+1)/2;return Math.round(r.b*(0.4+crowd*1.4)*(0.7+wob*0.6))}
+const inSeason=()=>{const d=new Date(),m=d.getMonth(),t=d.getDate();return (m>=5&&m<=7)||(m===4&&t>=25)||(m===8&&t<=7)};
+function wait(r,i){const h=nowH();if(h<9||h>=21||(r.s&&!inSeason()))return null;const crowd=Math.max(.15,Math.sin(Math.PI*(h-9)/12));const wob=(Math.sin((Math.floor(Date.now()/3e5)+i*7))+1)/2;return Math.round(r.b*(0.4+crowd*1.4)*(0.7+wob*0.6))}
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 
@@ -307,21 +310,21 @@ function L1(){return `
 <path d="M70 420 140 70 500 22 900 70 960 420Z" fill="#f2e3bd"/><path d="M70 420 140 70 160 80 100 420Z" fill="#e3cf9f"/>
 <path d="M150 110q120-40 260-20l-10 120q-130 10-240-20Z" fill="url(#wa)"/>
 <path d="M170 110q110-30 220-12M168 140q110-28 225-10M170 170q110-20 225-6" stroke="#fff" stroke-width="5" fill="none" opacity=".75"/>
-<text class="lbl" x="280" y="225">Whitecap Wave Pool</text>
+<text class="lbl" x="280" y="225">Beaver Tail Pond</text>
 <path d="M130 260q40-30 130-10t140 40q60 30 30 70t-150 30q-130-10-150-60t0-70Z" fill="url(#wa)"/>
 <path d="M150 290q30-20 110-5t120 40q40 25 10 45t-120 15q-110-10-125-40t5-55Z" fill="#f2e3bd"/>
 <text class="lbl dk" x="250" y="330">Lazy Loon River</text>
 <path d="M560 300q90-30 180-10t110 80q-10 50-110 50t-200-40q-40-50 20-80Z" fill="url(#wa)"/>
-<text class="lbl" x="690" y="370">Activity pool</text>
-<circle cx="250" cy="395" r="34" fill="url(#wa)"/><text class="lbl dk" x="250" y="448">Cub Creek</text>
+<text class="lbl" x="690" y="370">Canyon splash pool</text>
+<circle cx="250" cy="395" r="34" fill="url(#wa)"/><text class="lbl dk" x="250" y="448">Hot Springs</text>
 <path d="M520 70c120-40 260 0 260 70s-160 40-200 90-60 60-40 90" stroke="#2f8f45" stroke-width="20" fill="none" stroke-linecap="round"/>
 <path d="M540 90c80-10 120 60 60 110s-140 30-130 90" stroke="#1f6fb8" stroke-width="20" fill="none" stroke-linecap="round"/>
 <path d="M600 120c60 0 140 20 180 70s110 20 120 90-60 70-110 60" stroke="#ef6a1f" stroke-width="20" fill="none" stroke-linecap="round"/>
 <path d="M680 110c90 10 130 60 140 100" stroke="#f2c230" stroke-width="18" fill="none" stroke-linecap="round"/>
-<circle cx="790" cy="140" r="42" fill="#f2c230"/><circle cx="790" cy="140" r="26" fill="#d9a514"/><text class="lbl dk" x="790" y="92">Thunder Bowl</text>
+<circle cx="790" cy="140" r="42" fill="#f2c230"/><circle cx="790" cy="140" r="26" fill="#d9a514"/><text class="lbl dk" x="790" y="92">Howling Hollow</text>
 <path d="M900 280l-20-60" stroke="#ef6a1f" stroke-width="18" stroke-linecap="round"/>
-<g transform="translate(470 230)"><rect x="-70" y="-30" width="140" height="80" fill="#8a5a33"/><rect x="-70" y="-30" width="140" height="80" fill="none" stroke="#5f3b1f" stroke-width="4"/><path d="M-85-30 0-80 85-30Z" fill="#c8321f"/><path d="M0-80 85-30H0Z" fill="#a0281a"/><path d="M-20-95h40l-6 22h-28Z" fill="#b07a45"/><path d="M-60 50v30M60 50v30M-20 50v30M20 50v30" stroke="#5f3b1f" stroke-width="7"/><text class="lbl" x="0" y="15">Tree Fort</text></g>
-<text class="lbl dk" x="700" y="262">Timber Twist &amp; Big Bear Funnel</text>
+<g transform="translate(470 230)"><rect x="-70" y="-30" width="140" height="80" fill="#8a5a33"/><rect x="-70" y="-30" width="140" height="80" fill="none" stroke="#5f3b1f" stroke-width="4"/><path d="M-85-30 0-80 85-30Z" fill="#c8321f"/><path d="M0-80 85-30H0Z" fill="#a0281a"/><path d="M-20-95h40l-6 22h-28Z" fill="#b07a45"/><path d="M-60 50v30M60 50v30M-20 50v30M20 50v30" stroke="#5f3b1f" stroke-width="7"/><text class="lbl" x="0" y="8">Fort</text><text class="lbl" x="0" y="26">Timberline</text></g>
+<text class="lbl dk" x="700" y="262">Timber Twist &amp; Lookout Towers</text>
 ${pine(90,140,1.1)}${pine(120,400,1.2)}${pine(930,380,1.1)}${pine(950,150,.9)}${pine(400,420,.8)}${pine(880,110,.7)}${pine(520,40,.7)}
 <g transform="translate(850 220)"><rect x="-40" y="-14" width="80" height="34" fill="#8a5a33"/><path d="M-50-14 0-40 50-14Z" fill="#5f3b1f"/></g>
 <path d="M80 430h860v170H80Z" fill="#9aa3a9"/><path d="M80 430h860v12H80Z" fill="#b7bec3"/>
@@ -374,8 +377,8 @@ function detail(){
   <div class="btns"><button class="btn pn" data-act="plan" data-id="${p.id}">${inPlan?'In my day ✓':'Add to my day'}</button>${p.menu?`<button class="btn go" data-act="order" data-id="${p.id}">Order ahead</button>`:''}<button class="btn" data-act="dir" data-id="${p.id}">Directions</button></div>
   <div id="dirbox"></div>`;
   if(p.rides){const ht=+S.ht||0;
-    h+=`<h3 style="margin-top:18px">Slides &amp; pools</h3><label class="f" style="margin-top:8px">Rider height check (inches)<input type="number" id="ht" min="30" max="80" inputmode="numeric" placeholder="e.g. 44" value="${esc(S.ht)}"></label>
-    <ul class="rides">${RIDES.map((r,i)=>{const w=wait(r,i),ok=!ht||ht>=r.h;return `<li class="${ok?'':'no'}"><span><b>${esc(r.n)}</b><small>${r.h?r.h+' in minimum · ':''}${esc(r.t)}</small></span><span class="wait">${w==null?'Closed':w<3?'Walk on':w+' min'}</span>${w!=null?`<span class="bar"><i style="width:${Math.min(100,w/30*100)}%"></i></span>`:''}</li>`}).join('')}</ul><p class="note">Waits refresh every 5 minutes.</p>`}
+    h+=`<div class="facts"><span><b>50,000</b>sq ft</span><span><b>84°F</b>year-round</span><span><b>13</b>waterslides</span></div><h3 style="margin-top:18px">Slides &amp; pools</h3><label class="f" style="margin-top:8px">Rider height check (inches)<input type="number" id="ht" min="30" max="80" inputmode="numeric" placeholder="e.g. 44" value="${esc(S.ht)}"></label>
+    <ul class="rides">${RIDES.map((r,i)=>{const w=wait(r,i),ok=!ht||ht>=r.h;return `<li class="${ok?'':'no'}"><span><b>${esc(r.n)}</b><small>${r.k?r.k+(r.k>1?' slides':' slide')+' · ':''}${r.h?r.h+' in minimum · ':''}${esc(r.t)}</small></span><span class="wait">${w==null?(r.s&&!inSeason()?'Seasonal':'Closed'):w<3?'Walk on':w+' min'}</span>${w!=null?`<span class="bar"><i style="width:${Math.min(100,w/30*100)}%"></i></span>`:''}</li>`}).join('')}</ul><p class="note">Waits refresh every 5 minutes.</p>`}
   $('detail').innerHTML=h;
 }
 function showDir(id){
@@ -445,9 +448,9 @@ function drawQuest(){
 function drawStay(){
   if(!$('ci').value){const d=new Date();d.setDate(d.getDate()+14);$('ci').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
   const g=+$('guests').value;
-  $('rooms').innerHTML=ROOMS.map(r=>`<button class="room" data-room="${r.k}" aria-pressed="${S.room===r.k}"${g>r.max?' disabled style="opacity:.45"':''}><h3>${r.n}</h3><p class="note" style="font-size:14px;margin:4px 0 8px">${esc(r.d)} Sleeps ${r.max}.</p><b>$${r.r}</b> <span class="note">/ night from</span></button>`).join('');
+  $('rooms').innerHTML=ROOMS.map(r=>`<button class="room" data-room="${r.k}" aria-pressed="${S.room===r.k}"${g>r.max?' disabled style="opacity:.45"':''}><h3>${r.n}</h3><p class="note" style="font-size:14px;margin:4px 0 8px">${r.sq} sq ft · sleeps ${r.max}. ${esc(r.d)}</p><b>$${r.r}</b> <span class="note">/ night from</span></button>`).join('');
   $('addons').innerHTML=ADD.map(([k,n,pr,u])=>`<button class="chip" data-add="${k}" aria-pressed="${!!S.add[k]}"${k==='passes'?' disabled':''}>${n}${pr?` · $${pr} ${u}`:' · included'}</button>`).join('');
-  let r=ROOMS.find(x=>x.k===S.room);if(g>r.max){r=ROOMS.find(x=>g<=x.max);S.room=r.k}
+  let r=ROOMS.find(x=>x.k===S.room)||ROOMS[0];if(g>r.max){r=ROOMS.find(x=>g<=x.max);S.room=r.k}
   const nights=+$('nights').value,[y,m,dd]=$('ci').value.split('-').map(Number),start=new Date(y,m-1,dd);
   const lines=[];let room=0;
   for(let i=0;i<nights;i++){const d=new Date(start);d.setDate(d.getDate()+i);const wk=d.getDay()===5||d.getDay()===6;room+=r.r*(wk?1.25:1)}
