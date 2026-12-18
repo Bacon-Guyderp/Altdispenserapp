@@ -908,15 +908,16 @@ public static partial class LodgeWorldBuilder
 
     static void BuildQuest()
     {
-        // 8 the gem sluice and 6 the quest hall: the Level 1 west wing, with every other attraction on Level 1
+        // 8 the gem sluice stays in the Level 1 west wing
         BuildSluice();
-        const float qx0 = -65f, qx1 = -45f, qz0 = 0f, qz1 = CorZ0, qy = L1;
-        Vector3 tree = new Vector3(-55f, qy, 5.5f);
+        // 6 the quest hall, at the west end of the Level 2 lobby; every rune is hidden round the lobby
+        const float qx0 = -45f, qx1 = -30f, qz0 = 0f, qz1 = CorZ0, qy = L2;
+        Vector3 tree = new Vector3(-37.5f, qy, 5.5f);
         Venue("6", "Lantern Quest & Shadow Lantern", "An interactive quest through the whole lodge", qx0, qz0, qx1, qz1, qy, 'N', Hex("3a2a7a"), Hex("1c2240"));
         D.Box(new Vector3(qx0, qy + Ceil - 0.25f, qz0), new Vector3(qx1, qy + Ceil - 0.2f, qz1), Hex("12162b"));
         for (int i = 0; i < 10; i++)
         {
-            Vector3 at = i < 6 ? new Vector3(-62.5f + i * 3.4f, qy, 1.2f) : new Vector3(i < 8 ? -63.8f : -46.2f, qy, i % 2 == 0 ? 7.5f : 9.2f);
+            Vector3 at = i < 6 ? new Vector3(-42.5f + i * 2.4f, qy, 1.2f) : new Vector3(i < 8 ? -43.8f : -31.2f, qy, i % 2 == 0 ? 7.5f : 9.2f);
             G.Cone(at, 0.35f, 1.2f + (i % 3) * 0.4f, new[] { Hex("37c8ff"), Hex("9b59d0"), Hex("ffd23f") }[i % 3], 5);
         }
         // the ancient lantern tree in the middle of the hall
@@ -928,7 +929,7 @@ public static partial class LodgeWorldBuilder
             D.Beam(tree + Vector3.up * 3.2f, tip, 0.18f, cBark);
             G.Box(tip + new Vector3(-0.15f, -0.5f, -0.15f), tip + new Vector3(0.15f, -0.15f, 0.15f), Hex("ffd27a"));
         }
-        Counter(new Vector3(-63.7f, qy, 2.5f), new Vector3(-63.7f, qy, 6f), Hex("3a2a7a"));
+        Counter(new Vector3(-43.7f, qy, 2.5f), new Vector3(-43.7f, qy, 6f), Hex("3a2a7a"));
         Board(new Vector3(qx0 + 0.15f, qy + 2.4f, 4.25f), Vector3.right, 3.4f, 1.2f, "<b>Wand counter</b>\nGet your lantern wand here: $22. Shadow Lantern unlocks the harder, darker quests for older kids and grown-ups.", Hex("2a1f55"));
 
         var grp = Group("Lantern Quest");
@@ -938,18 +939,18 @@ public static partial class LodgeWorldBuilder
 
         var spots = new (string name, Vector3 at, Vector3 face)[]
         {
-            ("Rune of the Ancient Tree", new Vector3(-49.5f, L1 + 1.6f, 0.15f), Vector3.forward),
-            ("Rune of the Hearth", new Vector3(-9.1f, L2 + 1.2f, 23.15f), Vector3.back),
-            ("Rune of the Welcome", new Vector3(9.3f, L2 + 0.55f, 3.97f), Vector3.forward),
-            ("Rune of the Water Wheel", new Vector3(WX0 + 0.15f, L1 + 1.5f, 8f), Vector3.right),
-            ("Rune of the Northern Lights", new Vector3(-9.87f, L1 + 1.6f, 8.5f), Vector3.right),
-            ("Rune of the Night Moon", new Vector3(29.87f, L1 + 1.5f, 5f), Vector3.left),
-            ("Rune of the Snowdrift", new Vector3(-15.87f, L1 + 1.6f, 18f), Vector3.right),
-            ("Rune of the Fort", new Vector3(-13.15f, 6.6f + 1.4f, 42.3f), Vector3.left),
-            ("Rune of the Summit", new Vector3(TowerX0 + 0.15f, 14f + 1.4f, 84f), Vector3.right),
-            ("Rune of the Hot Springs", new Vector3(29f, 1.3f, AZ0 + 0.15f), Vector3.forward),
-            ("Rune of the Otter", new Vector3(-70f, 1.4f, 46f), Vector3.forward),
-            ("Rune of the Long Hall", new Vector3(65.85f, L2 + 1.6f, 12.5f), Vector3.left),
+            ("Rune of the Ancient Tree", new Vector3(-35.2f, L2 + 1.6f, 0.15f), Vector3.forward),     // the quest hall
+            ("Rune of the Hearth", new Vector3(-9.1f, L2 + 1.2f, 23.15f), Vector3.back),             // the fireside hearth
+            ("Rune of the Welcome", new Vector3(9.3f, L2 + 0.55f, 3.97f), Vector3.forward),          // the front desk
+            ("Rune of the Moose", new Vector3(-25.85f, L2 + 1.6f, 10.5f), Vector3.right),            // Moose Hall Buffet
+            ("Rune of the Market", new Vector3(-21.85f, L2 + 1.5f, 21f), Vector3.right),             // Birchwood Market
+            ("Rune of the Snowdrift", new Vector3(-27.05f, L2 + 1.6f, 18.5f), Vector3.right),        // the west stairwell
+            ("Rune of the Morning Bean", new Vector3(4.15f, L2 + 1.5f, 20f), Vector3.right),         // Trailhead Coffee
+            ("Rune of the Sweet Tooth", new Vector3(15.85f, L2 + 1.5f, 20.5f), Vector3.left),        // Sugar Pine Candy Co.
+            ("Rune of the Trading Post", new Vector3(19f, L2 + 1.6f, 24.45f), Vector3.back),         // Trading Post
+            ("Rune of the Ember", new Vector3(21f, L2 + 1.6f, 1.15f), Vector3.forward),              // Ember Grill
+            ("Rune of the Mountain Lift", new Vector3(-1.65f, L2 + 1.6f, 18.5f), Vector3.left),      // beside the elevator
+            ("Rune of the Long Hall", new Vector3(29.85f, L2 + 1.6f, 8f), Vector3.left),             // the lobby's east end
         };
         var lit = new GameObject[spots.Length];
         var names = new string[spots.Length];
@@ -964,8 +965,6 @@ public static partial class LodgeWorldBuilder
             go.AddComponent<BoxCollider>().size = new Vector3(0.6f, 0.6f, 0.2f);
             // the carved stone, and the glowing rune that appears once you've lit it
             D.Box(s.at - s.face * 0.02f, new Vector3(0.6f, 0.6f, 0.06f), Hex("5c5a6e"), Quaternion.LookRotation(s.face));
-            if (s.name == "Rune of the Otter")   // the only rune out in the open: it stands on a post
-                D.Box(new Vector3(s.at.x, s.at.y * 0.5f - 0.15f, s.at.z - s.face.z * 0.06f), new Vector3(0.15f, s.at.y - 0.3f, 0.15f), cWoodDark, Quaternion.identity);
             var rm = new LodgeMesh();
             rm.Box(new Vector3(0, 0.12f, 0), new Vector3(0.08f, 0.3f, 0.02f), Color.white, Quaternion.identity);
             rm.Box(new Vector3(0, -0.06f, 0), new Vector3(0.3f, 0.07f, 0.02f), Color.white, Quaternion.Euler(0, 0, 35));
@@ -985,12 +984,12 @@ public static partial class LodgeWorldBuilder
         quest.runeNames = names;
         quest.boards = new[]
         {
-            Board(new Vector3(-58.5f, L1 + 2.2f, 0.15f), Vector3.forward, 3.6f, 3.6f, "Lantern Quest", Hex("2a1f55")),
-            Board(new Vector3(-45.15f, L1 + 2.2f, 5f), Vector3.left, 3.4f, 3.6f, "Lantern Quest", Hex("2a1f55")),
+            Board(new Vector3(-38f, L2 + 2.2f, 0.15f), Vector3.forward, 3.6f, 3.6f, "Lantern Quest", Hex("2a1f55")),
+            Board(new Vector3(-30.15f, L2 + 2.2f, 5f), Vector3.left, 3.4f, 3.6f, "Lantern Quest", Hex("2a1f55")),
         };
         var reset = new GameObject("Start over");
         reset.transform.SetParent(grp, false);
-        reset.transform.position = new Vector3(-53f, L1 + 1.2f, 0.15f);
+        reset.transform.position = new Vector3(-33f, L2 + 1.2f, 0.15f);
         reset.AddComponent<BoxCollider>().size = new Vector3(0.6f, 0.3f, 0.1f);
         G.Box(reset.transform.position - new Vector3(0.3f, 0.15f, 0.05f), reset.transform.position + new Vector3(0.3f, 0.15f, 0.05f), Hex("9b59d0"));
         Text("Label", grp, reset.transform.position + Vector3.forward * 0.06f, Vector3.forward, new Vector2(0.58f, 0.28f), 0.1f, "Start over", Color.white);

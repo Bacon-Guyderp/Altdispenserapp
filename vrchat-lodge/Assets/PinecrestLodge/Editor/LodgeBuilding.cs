@@ -9,11 +9,11 @@ using VRC.SDK3.Components;
 /// of the water park and holds every attraction; Levels 2 to 4 sit above it. Each place keeps the spot
 /// it has on the map:
 ///
-///   Level 1 (y 0):  west wing: gem sluice (8) and the Lantern Quest hall (6) | Evergreen meeting room (21) |
+///   Level 1 (y 0):  west wing: gem sluice (8) | Evergreen meeting room (21) |
 ///                   west stairs | restrooms | creamery (11) | pizzeria (9) | elevator | Splash Services (2)
 ///                   and the water park doors | swim shop (17) / Stuff-a-Cub (19) | lockers | east stairs |
 ///                   bowling (4) and arcade (5) either side of the grand stair | mini golf (7) | east wing.
-///   Level 2 (y 5):  the lobby. Front desk (1), buffet (12), market (15), fireside hearth, coffee (14),
+///   Level 2 (y 5):  the lobby. Lantern Quest hall (6) and every rune, front desk (1), buffet (12), market (15), fireside hearth, coffee (14),
 ///                   candy (18), trading post (20), grill (13); conference center in the west wing,
 ///                   sample suites in the east wing.
 ///   Level 3 (y 10) and Level 4 (y 15): guest suite wings.
@@ -357,7 +357,7 @@ public static partial class LodgeWorldBuilder
 
         // ================================ LEVEL 1 ================================
         // hallway signs
-        Sign(new Vector3(-36f, L1 + 3.3f, 12.5f), Vector3.right, 3.4f, 0.7f, "\u2190 Lantern Quest \u00b7 Gem sluice", "West wing attractions", Hex("3a2a7a"), Color.white);
+        Sign(new Vector3(-36f, L1 + 3.3f, 12.5f), Vector3.right, 3.4f, 0.7f, "\u2190 Prospector's Sluice", "Pan for gems in the west wing", Hex("3a2a7a"), Color.white);
         Sign(new Vector3(28f, L1 + 3.3f, 12.5f), Vector3.left, 3f, 0.7f, "Guest suites \u2192", "East wing", cWoodDark, Hex("f3d9a6"));
 
         // 21 Evergreen meeting room
@@ -491,7 +491,7 @@ public static partial class LodgeWorldBuilder
             Sign(new Vector3(-36f, y + 3.3f, 12.5f), Vector3.right, 3f, 0.7f, "\u2190 Suites " + lv + "201\u2013" + lv + "220", "", cWoodDark, Hex("f3d9a6"));
             Sign(new Vector3(28f, y + 3.3f, 12.5f), Vector3.left, 3f, 0.7f, "Suites " + lv + "101\u2013" + lv + "120 \u2192", "", cWoodDark, Hex("f3d9a6"));
         }
-        Sign(new Vector3(-36f, L2 + 3.3f, 12.5f), Vector3.right, 3.2f, 0.7f, "\u2190 Conference center", "Aspen, Birch and Cedar halls \u00b7 suites 2201\u20132210", cWoodDark, Hex("f3d9a6"));
+        Sign(new Vector3(-44f, L2 + 3.3f, 12.5f), Vector3.right, 2.6f, 0.7f, "\u2190 Conference center", "Aspen, Birch and Cedar halls \u00b7 suites 2201\u20132210", cWoodDark, Hex("f3d9a6"));
         Sign(new Vector3(28f, L2 + 3.3f, 12.5f), Vector3.left, 3.2f, 0.7f, "Sample suites 2101\u20132110 \u2192", "Step inside and look around", cWoodDark, Hex("f3d9a6"));
     }
 
@@ -793,7 +793,7 @@ public static partial class LodgeWorldBuilder
                 G.Box(new Vector3(x - 0.3f, y + Ceil - 0.06f, 12.2f), new Vector3(x + 0.3f, y + Ceil - 0.02f, 12.8f), Hex("ffe9b8"));
             }
         }
-        // Level 1 west wing: the attractions (gem sluice and Lantern Quest hall, built elsewhere), closed off to the north
+        // Level 1 west wing: the gem sluice (built elsewhere), closed off to the north
         S.Wall(WX0, CorZ1, BX0, CorZ1, L1, L1 + Ceil, cWall);
         // Level 2 west: conference center on the south side, suites on the north
         string[] halls = { "Aspen Hall", "Birch Hall", "Cedar Hall" };
@@ -1038,10 +1038,10 @@ public static partial class LodgeWorldBuilder
     {
         string l1 = "<b>Level 1</b>  Water park & every attraction\n" +
                     "Timber Falls Water Park (through 2 Splash Services)\n2 Splash Services \u00b7 towels, life jackets, lockers\n" +
-                    "4 Little Pine Lanes \u00b7 mini bowling\n5 Aurora Arcade \u00b7 open 24 hours\n6 Lantern Quest & Shadow Lantern \u00b7 west wing\n" +
+                    "4 Little Pine Lanes \u00b7 mini bowling\n5 Aurora Arcade \u00b7 open 24 hours\n" +
                     "7 Moonglow Mini Golf\n8 Prospector's Sluice \u00b7 west wing\n9 Howling Hearth Pizzeria\n11 Snowdrift Creamery\n" +
                     "17 Paddle & Towel Swim Shop\n19 Stuff-a-Cub Workshop\n21 Evergreen Room";
-        string l2 = "<b>Level 2</b>  Lobby\n1 Front Desk & Guest Services\n12 Moose Hall Buffet\n" +
+        string l2 = "<b>Level 2</b>  Lobby\n1 Front Desk & Guest Services\n6 Lantern Quest & Shadow Lantern \u00b7 west end\n12 Moose Hall Buffet\n" +
                     "13 Ember Grill\n14 Trailhead Coffee\n15 Birchwood Market\n18 Sugar Pine Candy Co.\n20 Trading Post\n" +
                     "Fireside Hearth \u00b7 story time\nConference center, west wing\nSample suites 2101\u20132110, east wing";
         string l34 = "<b>Levels 3 & 4</b>  Guest suites, east and west wings";
@@ -1057,7 +1057,7 @@ public static partial class LodgeWorldBuilder
         go.transform.SetParent(root, false);
         var sch = Behaviour<LodgeSchedule>(go);
         sch.events = new[] { "Family Yoga Tails", "Arts & Crafts", "Lantern Quest welcome ceremony", "Meet the Pinecrest Pals", "Fireside story time", "Glow dance party" };
-        sch.places = new[] { "Fireside Hearth, Level 2", "Lobby, Level 2", "Lantern Quest hall, Level 1", "Lobby and water park", "Fireside Hearth, Level 2", "Water park deck, Level 1" };
+        sch.places = new[] { "Fireside Hearth, Level 2", "Lobby, Level 2", "Lantern Quest hall, Level 2", "Lobby and water park", "Fireside Hearth, Level 2", "Water park deck, Level 1" };
         sch.startHours = new[] { 9f, 11f, 13f, 15.5f, 19f, 20.5f };
         sch.lengthHours = new[] { 0.75f, 1.5f, 0.5f, 1f, 0.5f, 1f };
         // a free-standing easel in the lobby, facing the doors
