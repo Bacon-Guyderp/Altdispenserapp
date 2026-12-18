@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinecrest Hollow Lodge guide</title>
+<meta name="claude:search" content="A guest app for Pinecrest Hollow Lodge, a fictional Northwoods-themed family resort with an indoor water park. Guests tap an illustrated three-level map, search the directory, check live hours and slide waits, plan their day, order food ahead, collect trail-quest stamps and price a stay. It looks like a lodge resort app in pine green, lake blue and campfire orange.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1a14);--ink:light-dark(#14231c,#e9f0ea);--mute:light-dark(#56655d,#a3b5aa);
+--pine:#123d2e;--pine2:light-dark(#e6efe9,#132c22);--line:light-dark(#d8e2db,#24402f);
+--card:light-dark(#ffffff,#10251c);--lake:#1f86c7;--fire:#ef6a1f;--sand:light-dark(#f3e6c4,#3a3423);
+--svc:#5b6670;--att:#e8641b;--din:#c8321f;--shp:#2f8f45;--grp:#1f6fb8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,4vw,38px)}h3{font-size:20px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--pine);color:#fff;padding:14px max(4vw,16px) 0}
+.top{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top svg{flex:none}
+.top h1{font-size:clamp(24px,3.4vw,34px)}
+.top p{margin:0;color:#bfe0cd;font-size:14px}
+.clock{margin-left:auto;text-align:right;font-weight:800;font-size:15px;color:#ffd9b8}
+nav{max-width:1240px;margin:12px auto 0;display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#d6eadd;text-decoration:none;font-weight:800;padding:12px 16px;border-radius:12px 12px 0 0;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a b{background:var(--fire);color:#fff;border-radius:99px;padding:0 7px;font-size:13px;margin-left:4px}
+section[hidden]{display:none}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+.levels{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px;min-height:44px;font-weight:800}
+.chip[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+.mapbox{background:light-dark(#dfeee5,#0f2a1f);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.mapbox svg{display:block;width:100%;height:auto}
+.pin{cursor:pointer}
+.pin circle{stroke:#fff;stroke-width:3}
+.pin text{fill:#fff;font:800 15px "Nunito Sans",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pin.sel circle{stroke:#ffd23f;stroke-width:5}
+.pin:focus-visible{outline:none}.pin:focus-visible circle{stroke:#ffd23f;stroke-width:6}
+.lbl{font:800 13px "Nunito Sans",sans-serif;fill:#fff;text-anchor:middle;pointer-events:none}
+.lbl.dk{fill:#173327}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px;color:var(--mute)}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;position:sticky;top:12px}
+@media(max-width:860px){.panel{position:static}}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px;color:#fff;background:var(--c)}
+.open{color:#1d8a3c;font-weight:800}.closed{color:#c8321f;font-weight:800}.soon{color:#c76a00;font-weight:800}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .open{color:#6fd68a}:root:not([data-theme=light]) .closed{color:#ff8a76}}
+:root[data-theme=dark] .open{color:#6fd68a}:root[data-theme=dark] .closed{color:#ff8a76}
+.meta{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:8px 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:800;background:var(--pine2);color:var(--ink)}
+.btn.go{background:var(--fire);color:#fff}
+.btn.pn{background:var(--pine);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.rides{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.rides li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 10px;border-radius:10px;background:var(--pine2);font-size:15px}
+.rides small{display:block;color:var(--mute);font-size:13px}
+.wait{font-weight:800;text-align:right}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;grid-column:1/-1}
+.bar i{display:block;height:100%;background:var(--lake)}
+.no{opacity:.5;text-decoration:line-through}
+.dir{margin-top:12px;padding:12px;border-radius:12px;background:light-dark(#eaf4fb,#0f2533);font-size:15px}
+.dir ol{margin:6px 0 0;padding-left:20px}
+label.f{display:grid;gap:4px;font-weight:800;font-size:14px}
+input[type=search],input[type=number],input[type=date],select{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;min-height:44px;font-size:16px;width:100%}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:14px 0}
+.tools .s{flex:1 1 240px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column}
+.card p{margin:6px 0 0;font-size:15px}
+.card .btns{margin-top:auto;padding-top:12px}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;font-size:14px;margin-right:8px;flex:none}
+.ct{display:flex;align-items:center}
+.empty{padding:30px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:16px}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.plan{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.plan li{display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:8px 10px}
+@media(max-width:520px){.plan li{grid-template-columns:minmax(0,1fr) auto}.plan li select{grid-column:1/-1}}
+.plan small{display:block;color:var(--mute);font-size:13px}
+.x{border:0;background:none;font-size:22px;width:44px;height:44px;border-radius:10px;color:var(--mute)}
+.x:hover{background:var(--pine2)}
+.warn{color:#c8321f;font-weight:800}
+.order{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px;font-size:13px}
+.steps span{padding:6px 4px;border-top:5px solid var(--line);color:var(--mute);text-align:center}
+.steps span.on{border-color:var(--fire);color:var(--ink);font-weight:800}
+.trail{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.stamp{border:2px dashed var(--line);border-radius:16px;padding:14px;text-align:center;background:var(--card)}
+.stamp svg{width:74px;height:74px;display:block;margin:0 auto 6px}
+.stamp.got{border-style:solid;border-color:var(--fire)}
+.prog{height:16px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+.prog i{display:block;height:100%;background:var(--fire);transition:width .4s}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 18px}
+.badge{padding:8px 14px;border-radius:99px;font-weight:800;background:var(--pine2);color:var(--mute)}
+.badge.got{background:var(--fire);color:#fff}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.room{border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--card);text-align:left;display:block;width:100%}
+.room[aria-pressed=true]{border-color:var(--fire);box-shadow:0 0 0 2px var(--fire) inset}
+.room b{font-size:24px;font-family:"Alfa Slab One",serif;font-weight:400}
+.quote{background:var(--pine);color:#fff;border-radius:18px;padding:20px}
+.quote table{width:100%;border-collapse:collapse;font-size:15px}
+.quote td{padding:6px 0;border-bottom:1px solid #2f5d4a}.quote td:last-child{text-align:right;font-weight:800}
+.quote .tot td{font-size:22px;border:0;padding-top:12px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.quote .note{color:#bfe0cd}
+dialog{border:0;border-radius:20px;padding:0;max-width:560px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0009}
+.dh{background:var(--din);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dh .x{color:#fff}
+.db{padding:16px 20px;max-height:60vh;overflow:auto}
+.menu{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.menu li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.menu small{display:block;color:var(--mute);font-size:13px}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:40px;height:40px;border-radius:10px;border:0;background:var(--pine2);font-weight:800;font-size:18px}
+.qty span{width:24px;text-align:center;font-weight:800}
+.df{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.df .t{font-weight:800;font-size:20px;margin-right:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--pine);color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;box-shadow:0 6px 24px #0005;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+footer{background:var(--pine);color:#bfe0cd;font-size:14px}
+footer .wrap{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-between}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><rect width="54" height="54" rx="12" fill="#0b2a1f"/><path d="M27 7 40 27h-6l9 13H11l9-13h-6z" fill="#3c9a5a"/><rect x="24" y="40" width="6" height="7" fill="#8a5a33"/><circle cx="40" cy="13" r="5" fill="#ffd9b8"/></svg>
+    <div><h1>Pinecrest Hollow Lodge</h1><p>Northwoods family resort &amp; indoor water park · guest guide</p></div>
+    <div class="clock" id="clock"></div>
+  </div>
+  <nav id="nav" aria-label="Sections">
+    <a href="#map">Map</a><a href="#directory">Directory</a><a href="#plan">My day <b id="pc" hidden></b></a><a href="#quest">Trail quest</a><a href="#stay">Stay</a>
+  </nav>
+</header>
+
+<main>
+<section id="v-map" class="band"><div class="wrap mapgrid">
+  <div>
+    <div class="levels" id="levels" role="group" aria-label="Floor">
+      <button class="chip" data-l="1">Level 1 · water park</button><button class="chip" data-l="2">Level 2 · lobby</button><button class="chip" data-l="3">Level 3 · quest hall</button>
+    </div>
+    <div class="mapbox"><svg id="svg" viewBox="0 0 1000 620" role="img" aria-label="Resort map"></svg></div>
+    <div class="key"><span style="--c:var(--svc)">Guest services</span><span style="--c:var(--att)">Attractions</span><span style="--c:var(--din)">Dining</span><span style="--c:var(--shp)">Shopping</span><span style="--c:var(--grp)">Groups &amp; meetings</span><span style="--c:#1c2a33">E elevator · S stairs · R restrooms</span></div>
+  </div>
+  <aside class="panel" id="detail" aria-live="polite"></aside>
+</div></section>
+
+<section id="v-directory" class="band" hidden><div class="wrap">
+  <h2>Everything under one roof</h2>
+  <div class="tools">
+    <label class="f s">Search<input type="search" id="q" placeholder="Pizza, bowling, towels…"></label>
+    <label class="f">Floor<select id="fl"><option value="">All floors</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option></select></label>
+    <button class="chip" id="onow" aria-pressed="false">Open now</button>
+  </div>
+  <div class="levels" id="cats" role="group" aria-label="Category"></div>
+  <div class="cards" id="list"></div>
+</div></section>
+
+<section id="v-plan" class="band" hidden><div class="wrap two">
+  <div>
+    <h2>My day</h2>
+    <p class="note" style="font-size:15px">Add places from the map or directory, then set a time. Times outside opening hours are flagged.</p>
+    <ul class="plan" id="plan"></ul>
+    <div class="btns"><button class="btn" id="sample">Fill with a suggested family day</button><button class="btn" id="clear">Clear plan</button><button class="btn" id="copyplan">Copy plan</button></div>
+  </div>
+  <div>
+    <h3>Food orders</h3>
+    <p class="note" style="font-size:15px">Order ahead from any dining spot and pick up at the counter.</p>
+    <div id="orders"></div>
+  </div>
+</div></section>
+
+<section id="v-quest" class="band" hidden><div class="wrap">
+  <h2>Pinecrest trail quest</h2>
+  <p style="max-width:65ch">Find the carved wooden marker at each stop and tap <b>Stamp it</b> when you get there. Collect four for the Trail Scout patch and all eight for the Lodge Legend patch, redeemable at Guest Services.</p>
+  <div class="prog" role="progressbar" aria-label="Stamps collected" id="qp"><i></i></div>
+  <div id="qn" class="note" style="font-size:15px"></div>
+  <div class="badges" id="badges"></div>
+  <div class="trail" id="trail"></div>
+  <div class="btns"><button class="btn" id="qreset">Start the trail over</button></div>
+</div></section>
+
+<section id="v-stay" class="band" hidden><div class="wrap two">
+  <div>
+    <h2>Plan a stay</h2>
+    <div class="tools">
+      <label class="f">Check-in<input type="date" id="ci"></label>
+      <label class="f">Nights<select id="nights"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label class="f">Guests<select id="guests"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select></label>
+    </div>
+    <div class="rooms" id="rooms"></div>
+    <h3 style="margin-top:22px">Add-ons</h3>
+    <div class="tools" id="addons"></div>
+  </div>
+  <div class="quote" id="quote"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <span>Pinecrest Hollow Lodge is a fictional resort; names, hours, rates and waits are sample data.</span>
+  <span>Water park daily 9 am – 9 pm · Front desk 24 hours</span>
+</div></footer>
+
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const C={svc:['Guest services','var(--svc)','#5b6670'],att:['Attractions','var(--att)','#e8641b'],din:['Dining','var(--din)','#c8321f'],shp:['Shopping','var(--shp)','#2f8f45'],grp:['Groups & meetings','var(--grp)','#1f6fb8']};
+// h:[open,close] in hours; close past 24 runs after midnight
+const P=[
+{id:1,n:'Front Desk & Guest Services',c:'svc',lv:2,w:'center',x:560,y:470,h:[0,24],d:'Check-in, wristbands, lost & found, quest patches and room requests.'},
+{id:2,n:'Splash Services',c:'svc',lv:1,w:'center',x:532,y:458,h:[8.5,21.5],d:'Towels, life jackets, cabana check-in and water park help.'},
+{id:3,n:'Timber Falls Water Park',c:'att',lv:1,w:'center',x:470,y:300,h:[9,21],d:'Pools, slides and splash zones for every age, all at a warm 84°F.',rides:1},
+{id:4,n:'Little Pine Lanes',c:'att',lv:1,w:'center',x:470,y:560,h:[10,22],d:'Pint-size bowling for the whole family. Lanes by the half hour.',price:'$14 per lane, 30 min'},
+{id:5,n:'Aurora Arcade',c:'att',lv:1,w:'center',x:470,y:515,h:[9,23],d:'The newest games, classic cabinets and a prize counter.'},
+{id:6,n:'Lantern Quest',c:'att',lv:3,w:'center',x:590,y:330,h:[9,22],d:'An interactive adventure: tap your lantern wand at hidden runes all over the lodge.',price:'$22 per wand'},
+{id:7,n:'Moonglow Mini Golf',c:'att',lv:1,w:'east',x:815,y:530,h:[10,22],d:'Nine challenging holes under blacklight forest scenery.',price:'$10 per player'},
+{id:8,n:"Prospector's Sluice",c:'att',lv:2,w:'east',x:690,y:395,h:[10,20],d:'Pan a bag of mining rough and sift out real gemstones.',price:'$12 per bag'},
+{id:9,n:'Howling Hearth Pizzeria',c:'din',lv:1,w:'center',x:420,y:458,h:[11,22],d:'Wood-fired pizza, pasta and garlic knots.',menu:'pz'},
+{id:10,n:'Driftwood Shack',c:'din',lv:1,w:'east',x:850,y:170,h:[11,20],d:'Poolside burgers, wraps, salads and snacks.',menu:'bg'},
+{id:11,n:'Snowdrift Creamery',c:'din',lv:1,w:'center',x:375,y:458,h:[12,22],d:'Ice cream, cupcakes, shakes and other treats.',menu:'ic'},
+{id:12,n:'Moose Hall Buffet',c:'din',lv:2,w:'west',x:330,y:400,h:[7,21],d:'A buffet for every meal of the day: pancakes to pot roast.'},
+{id:13,n:'Ember Grill',c:'din',lv:2,w:'east',x:720,y:440,h:[16,23],d:'Locally sourced plates, steaks and drinks for grown-ups.'},
+{id:14,n:'Trailhead Coffee',c:'din',lv:2,w:'east',x:640,y:300,h:[6,15],d:'Coffee, donuts and breakfast sandwiches.',menu:'cf'},
+{id:15,n:'Birchwood Market',c:'din',lv:2,w:'west',x:360,y:300,h:[6,24],d:'Grab-and-go meals, snacks, drinks and sunscreen.'},
+{id:16,n:"Cedar Deck Bar",c:'din',lv:1,w:'center',x:470,y:95,h:[11,25],d:'Poolside soft drinks, smoothies, cocktails and cold beer. 21+ for alcohol.'},
+{id:17,n:'Paddle & Towel Swim Shop',c:'shp',lv:1,w:'center',x:575,y:505,h:[8,21],d:'Swimwear, goggles, flip-flops, towels and swim diapers.'},
+{id:18,n:'Sugar Pine Candy Co.',c:'shp',lv:2,w:'east',x:700,y:300,h:[9,22],d:'A wide assortment of fudge, taffy and other sweets.'},
+{id:19,n:'Stuff-a-Cub Workshop',c:'shp',lv:1,w:'center',x:575,y:458,h:[10,21],d:'Pick a plush forest friend, stuff it and give it a heart.'},
+{id:20,n:'Trading Post',c:'shp',lv:2,w:'east',x:760,y:300,h:[8,22],d:'Souvenirs, hoodies, gifts and vacation essentials.'},
+{id:21,n:'Evergreen Meeting Room',c:'grp',lv:1,w:'west',x:230,y:530,h:[7,22],d:'Seats 80 for meetings, parties and team events. Book through Guest Services.'}
+];
+const RIDES=[
+{n:'Whitecap Wave Pool',h:0,b:6,t:'Waves every 10 minutes'},
+{n:'Lazy Loon River',h:0,b:4,t:'Tubes provided'},
+{n:'Tree Fort Splash & Bucket',h:0,b:2,t:'1,000-gallon tip every 4 min'},
+{n:'Cub Creek Splash Zone',h:0,b:1,t:'48 in and under, with an adult'},
+{n:'Timber Twist Tube Slides',h:42,b:12,t:'Two-person tubes'},
+{n:'Big Bear Funnel',h:48,b:20,t:'Four-person raft'},
+{n:'Thunder Bowl',h:48,b:14,t:'Bowl slide, single or double tube'},
+{n:'Loggers Plunge Body Slides',h:54,b:10,t:'Body slide, 40 ft drop'},
+{n:'Fishhook Racers',h:42,b:8,t:'Mat racing, four lanes'}
+];
+const MENUS={
+pz:[['Cheese pizza, 14 in',18],['Pepperoni pizza, 14 in',20],['Lumberjack pizza, 14 in',24],['Kids pasta & butter',8],['Garlic knots, 6',7],['Caesar salad',10]],
+bg:[['Lodge burger & fries',15],['Chicken tenders & fries',13],['Turkey club wrap',12],['Kids hot dog meal',8],['Soft pretzel',7],['Lemonade, large',5]],
+ic:[['Two-scoop cone',6],['Campfire s’mores sundae',9],['Pine cone cupcake',5],['Milkshake',8],['Kids cup with sprinkles',4]],
+cf:[['Drip coffee',3],['Maple latte',6],['Hot cocoa',4],['Egg & cheese sandwich',7],['Donut box, 6',11],['Orange juice',4]]
+};
+const QUEST=[[3,'Wave pool lifeguard tower'],[5,'Aurora Arcade token booth'],[7,'Hole 9 moose'],[19,'Stuff-a-Cub heart station'],[1,'Lobby fireplace'],[8,'Sluice water wheel'],[18,'Candy shop bear'],[6,'Quest hall lantern tree']];
+const ROOMS=[
+{k:'den',n:'Bunk Den Suite',r:289,max:6,d:'Queen bed plus a log-cabin bunk room for the kids.'},
+{k:'fam',n:'Family Queen',r:229,max:4,d:'Two queens, sofa and a view of the courtyard.'},
+{k:'loft',n:'Treehouse Loft',r:379,max:8,d:'Two floors, king bed, kids loft and fireplace.'},
+{k:'kng',n:'Fireside King',r:249,max:3,d:'King bed, sleeper sofa and gas fireplace.'}
+];
+const ADD=[['passes','Water park passes for every guest, every day',0,'incl.'],['wand','Lantern Quest wand',22,'each'],['late','Late check-out, 2 pm',49,'once'],['dine','Dining plan',38,'per guest/night']];
+
+const $=i=>document.getElementById(i), byId=id=>P.find(p=>p.id===id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S;try{S=JSON.parse(localStorage.getItem('pinecrest')||'null')}catch(e){}
+S=Object.assign({lv:1,sel:3,cat:'',plan:[],orders:[],stamps:[],room:'den',add:{passes:1},ht:''},S||{});
+window.claude?.hot?.snapshot?.(()=>S);
+const save=()=>{try{localStorage.setItem('pinecrest',JSON.stringify(S))}catch(e){}};
+
+const nowH=()=>{const d=new Date();return d.getHours()+d.getMinutes()/60};
+const fmt=h=>{h=((h%24)+24)%24;const m=Math.round((h%1)*60),hh=Math.floor(h);return (hh%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(hh<12?' am':' pm')};
+function status(p,h=nowH()){
+  const [o,c]=p.h;if(o===0&&c===24)return['open','Open 24 hours'];
+  const inn=x=>x>=o&&x<c, open=inn(h)||inn(h+24);
+  if(open){const left=(h<o?h+24:h);return c-left<=1?['soon','Closes at '+fmt(c)]:['open','Open until '+fmt(c)]}
+  return['closed','Opens at '+fmt(o)];
+}
+const hoursTxt=p=>p.h[0]===0&&p.h[1]===24?'24 hours':fmt(p.h[0])+' – '+fmt(p.h[1]);
+// simulated waits follow a crowd curve over the day
+function wait(r,i){const h=nowH();if(h<9||h>=21)return null;const crowd=Math.max(.15,Math.sin(Math.PI*(h-9)/12));const wob=(Math.sin((Math.floor(Date.now()/3e5)+i*7))+1)/2;return Math.round(r.b*(0.4+crowd*1.4)*(0.7+wob*0.6))}
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* ---------- map drawing ---------- */
+const pine=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="3" cy="2" rx="16" ry="5" fill="#0003"/><path d="M0-46 14-18H7L18 0H-18L-7-18H-14Z" fill="#2c6e49"/><path d="M0-46 14-18H7L18 0H0Z" fill="#1f5538"/><rect x="-3" y="0" width="6" height="7" fill="#7a4e2b"/></g>`;
+const icon={
+E:(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-15" y="-15" width="30" height="30" rx="6" fill="#1c2a33" stroke="#fff" stroke-width="2"/><path d="M-6-3-1-9 4-3ZM-6 3-1 9 4 3Z" fill="#fff"/><title>Elevator</title></g>`,
+S:(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-15" y="-15" width="30" height="30" rx="6" fill="#1c2a33" stroke="#fff" stroke-width="2"/><path d="M-9 9V4h5V-1h5V-6h6V9Z" fill="#fff"/><title>Stairs</title></g>`,
+R:(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-15" y="-15" width="30" height="30" rx="6" fill="#1c2a33" stroke="#fff" stroke-width="2"/><circle cx="-5" cy="-7" r="2.6" fill="#fff"/><circle cx="5" cy="-7" r="2.6" fill="#fff"/><path d="M-8-3h6v12h-6ZM2 9 4-3h2l2 12Z" fill="#fff"/><title>Restrooms</title></g>`
+};
+const room=(x,y,w,h,c,t,dk)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${c}"/><rect x="${x}" y="${y+h-8}" width="${w}" height="8" fill="#0002"/>${t?`<text class="lbl${dk?' dk':''}" x="${x+w/2}" y="${y+18}">${t}</text>`:''}`;
+function L1(){return `
+<defs><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc7ee"/><stop offset="1" stop-color="#1f86c7"/></linearGradient>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe7d8"/><stop offset="1" stop-color="#a9d3bb"/></linearGradient></defs>
+<rect width="1000" height="620" fill="url(#sk)"/>
+<path d="M70 420 140 70 500 22 900 70 960 420Z" fill="#f2e3bd"/><path d="M70 420 140 70 160 80 100 420Z" fill="#e3cf9f"/>
+<path d="M150 110q120-40 260-20l-10 120q-130 10-240-20Z" fill="url(#wa)"/>
+<path d="M170 110q110-30 220-12M168 140q110-28 225-10M170 170q110-20 225-6" stroke="#fff" stroke-width="5" fill="none" opacity=".75"/>
+<text class="lbl" x="280" y="225">Whitecap Wave Pool</text>
+<path d="M130 260q40-30 130-10t140 40q60 30 30 70t-150 30q-130-10-150-60t0-70Z" fill="url(#wa)"/>
+<path d="M150 290q30-20 110-5t120 40q40 25 10 45t-120 15q-110-10-125-40t5-55Z" fill="#f2e3bd"/>
+<text class="lbl dk" x="250" y="330">Lazy Loon River</text>
+<path d="M560 300q90-30 180-10t110 80q-10 50-110 50t-200-40q-40-50 20-80Z" fill="url(#wa)"/>
+<text class="lbl" x="690" y="370">Activity pool</text>
+<circle cx="250" cy="395" r="34" fill="url(#wa)"/><text class="lbl dk" x="250" y="448">Cub Creek</text>
+<path d="M520 70c120-40 260 0 260 70s-160 40-200 90-60 60-40 90" stroke="#2f8f45" stroke-width="20" fill="none" stroke-linecap="round"/>
+<path d="M540 90c80-10 120 60 60 110s-140 30-130 90" stroke="#1f6fb8" stroke-width="20" fill="none" stroke-linecap="round"/>
+<path d="M600 120c60 0 140 20 180 70s110 20 120 90-60 70-110 60" stroke="#ef6a1f" stroke-width="20" fill="none" stroke-linecap="round"/>
+<path d="M680 110c90 10 130 60 140 100" stroke="#f2c230" stroke-width="18" fill="none" stroke-linecap="round"/>
+<circle cx="790" cy="140" r="42" fill="#f2c230"/><circle cx="790" cy="140" r="26" fill="#d9a514"/><text class="lbl dk" x="790" y="92">Thunder Bowl</text>
+<path d="M900 280l-20-60" stroke="#ef6a1f" stroke-width="18" stroke-linecap="round"/>
+<g transform="translate(470 230)"><rect x="-70" y="-30" width="140" height="80" fill="#8a5a33"/><rect x="-70" y="-30" width="140" height="80" fill="none" stroke="#5f3b1f" stroke-width="4"/><path d="M-85-30 0-80 85-30Z" fill="#c8321f"/><path d="M0-80 85-30H0Z" fill="#a0281a"/><path d="M-20-95h40l-6 22h-28Z" fill="#b07a45"/><path d="M-60 50v30M60 50v30M-20 50v30M20 50v30" stroke="#5f3b1f" stroke-width="7"/><text class="lbl" x="0" y="15">Tree Fort</text></g>
+<text class="lbl dk" x="700" y="262">Timber Twist &amp; Big Bear Funnel</text>
+${pine(90,140,1.1)}${pine(120,400,1.2)}${pine(930,380,1.1)}${pine(950,150,.9)}${pine(400,420,.8)}${pine(880,110,.7)}${pine(520,40,.7)}
+<g transform="translate(850 220)"><rect x="-40" y="-14" width="80" height="34" fill="#8a5a33"/><path d="M-50-14 0-40 50-14Z" fill="#5f3b1f"/></g>
+<path d="M80 430h860v170H80Z" fill="#9aa3a9"/><path d="M80 430h860v12H80Z" fill="#b7bec3"/>
+${room(150,470,170,110,'#1f6fb8','Evergreen Room')}
+${room(340,440,140,48,'#c8321f','')}
+${room(340,492,260,98,'#ef7a2b','')}<text class="lbl" x="540" y="540">Arcade</text><text class="lbl" x="540" y="578">Lanes</text>${''}
+${room(548,440,52,48,'#2f8f45','')}
+${room(604,440,60,150,'#2f8f45','Shops')}
+${room(740,470,160,110,'#ef7a2b','Mini golf')}
+${icon.S(110,455)}${icon.S(320,600-12)}${icon.R(705,455)}${icon.E(497,463)}${icon.S(700,575)}${icon.S(920,575)}
+<text class="lbl" x="120" y="612" text-anchor="start" style="text-anchor:start">◂ Conference &amp; guest rooms</text><text class="lbl" x="930" y="612" style="text-anchor:end">Guest rooms ▸</text>`}
+function strip(extra){return `
+<rect width="1000" height="620" fill="#cfe7d8"/>
+${pine(80,560,1.6)}${pine(930,560,1.5)}${pine(140,230,1.1)}${pine(880,220,1.2)}${pine(60,360,1)}${pine(950,380,.9)}
+<path d="M200 250 500 130 800 250Z" fill="#5f3b1f"/><path d="M500 130 800 250H500Z" fill="#4a2e17"/>
+<rect x="200" y="250" width="600" height="250" fill="#9aa3a9"/><rect x="200" y="250" width="600" height="12" fill="#b7bec3"/>
+<path d="M120 300h80v160h-80ZM800 300h80v160h-80Z" fill="#b7bec3"/>
+<text class="lbl dk" x="160" y="290">◂ Rooms</text><text class="lbl dk" x="840" y="290">Rooms ▸</text>${extra}`}
+function L2(){return strip(`
+${room(290,275,140,60,'#2f8f45','Market')}${room(290,345,140,90,'#c8321f','Moose Hall')}
+${room(450,275,90,210,'#d9b77a','',1)}<text class="lbl dk" x="495" y="440">Grand stair</text><path d="M462 300h66M462 320h66M462 340h66M462 360h66M462 380h66M462 400h66" stroke="#b08a50" stroke-width="5"/>
+${room(560,275,180,55,'#c8321f','Coffee · Candy')}${room(745,275,50,55,'#2f8f45','')}
+${room(560,340,180,80,'#ef7a2b','Sluice')}${room(560,430,110,60,'#5b6670','Lobby')}${room(680,425,110,60,'#c8321f','Ember Grill')}
+${icon.E(495,290)}${icon.R(770,360)}${icon.S(230,470)}${icon.S(770,470)}`)}
+function L3(){return strip(`
+${room(250,280,200,150,'#9aa3a9','',1)}<text class="lbl dk" x="350" y="360">Guest rooms</text>
+${room(460,275,80,210,'#d9b77a','',1)}<path d="M472 300h56M472 320h56M472 340h56M472 360h56M472 380h56" stroke="#b08a50" stroke-width="5"/>
+${room(550,280,200,150,'#ef7a2b','Quest hall')}
+${pine(610,410,.6)}${pine(690,410,.55)}
+${icon.E(500,295)}${icon.S(230,470)}${icon.S(770,470)}`)}
+
+function drawMap(){
+  const svg=$('svg');svg.innerHTML=[L1,L2,L3][S.lv-1]()+P.filter(p=>p.lv===S.lv).map(p=>`<g class="pin${p.id===S.sel?' sel':''}" tabindex="0" role="button" data-id="${p.id}" aria-label="${esc(p.id+' '+p.n)}"><circle cx="${p.x}" cy="${p.y}" r="17" fill="${C[p.c][2]}"/><text x="${p.x}" y="${p.y}">${p.id}</text></g>`).join('');
+  document.querySelectorAll('#levels .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===S.lv));
+}
+function route(from,to){
+  const t=byId(to);const f=from?byId(from):byId(1);
+  const s=[];const wing=w=>w==='center'?'the center of the building':'the '+w+' wing';
+  if(f.lv!==t.lv){s.push(`From ${esc(f.n)}, head to the elevator by the grand stair (center) or the nearest stairs.`);s.push(`Go ${t.lv>f.lv?'up':'down'} to Level ${t.lv}.`)}
+  if(t.id===3||t.id===16||t.id===10)s.push('Enter the water park through the Splash Services doors; wristband needed.');
+  s.push(`Follow the Level ${t.lv} corridor toward ${wing(t.w)}; look for marker ${t.id}.`);
+  return s;
+}
+function detail(){
+  const p=byId(S.sel),[k,txt]=status(p),inPlan=S.plan.some(x=>x.id===p.id);
+  let h=`<span class="tag" style="--c:${C[p.c][1]}">${C[p.c][0]}</span>
+  <h2 style="margin-top:10px;font-size:clamp(24px,3vw,32px)">${p.id}. ${esc(p.n)}</h2>
+  <div class="meta"><span class="${k}">${txt}</span><span>Level ${p.lv}</span><span>${hoursTxt(p)}</span>${p.price?`<span>${esc(p.price)}</span>`:''}</div>
+  <p style="margin:0">${esc(p.d)}</p>
+  <div class="btns"><button class="btn pn" data-act="plan" data-id="${p.id}">${inPlan?'In my day ✓':'Add to my day'}</button>${p.menu?`<button class="btn go" data-act="order" data-id="${p.id}">Order ahead</button>`:''}<button class="btn" data-act="dir" data-id="${p.id}">Directions</button></div>
+  <div id="dirbox"></div>`;
+  if(p.rides){const ht=+S.ht||0;
+    h+=`<h3 style="margin-top:18px">Slides &amp; pools</h3><label class="f" style="margin-top:8px">Rider height check (inches)<input type="number" id="ht" min="30" max="80" inputmode="numeric" placeholder="e.g. 44" value="${esc(S.ht)}"></label>
+    <ul class="rides">${RIDES.map((r,i)=>{const w=wait(r,i),ok=!ht||ht>=r.h;return `<li class="${ok?'':'no'}"><span><b>${esc(r.n)}</b><small>${r.h?r.h+' in minimum · ':''}${esc(r.t)}</small></span><span class="wait">${w==null?'Closed':w<3?'Walk on':w+' min'}</span>${w!=null?`<span class="bar"><i style="width:${Math.min(100,w/30*100)}%"></i></span>`:''}</li>`}).join('')}</ul><p class="note">Waits refresh every 5 minutes.</p>`}
+  $('detail').innerHTML=h;
+}
+function showDir(id){
+  const from=$('from')?.value;
+  const opts=P.filter(p=>p.id!==id).map(p=>`<option value="${p.id}"${+from===p.id?' selected':''}>${p.id}. ${esc(p.n)}</option>`).join('');
+  $('dirbox').innerHTML=`<div class="dir"><label class="f">Starting from<select id="from"><option value="1">Front Desk (lobby)</option>${opts}</select></label><ol>${route(+(from||1),id).map(s=>`<li>${s}</li>`).join('')}</ol></div>`;
+  $('from').onchange=()=>{const v=$('from').value;$('dirbox').querySelector('ol').innerHTML=route(+v,id).map(s=>`<li>${s}</li>`).join('')};
+}
+function select(id,go){S.sel=id;const p=byId(id);S.lv=p.lv;save();drawMap();detail();if(go)location.hash='map'}
+
+/* ---------- directory ---------- */
+let onlyOpen=false;
+function drawDir(){
+  $('cats').innerHTML=[['','All'],...Object.entries(C).map(([k,v])=>[k,v[0]])].map(([k,n])=>`<button class="chip" data-cat="${k}" aria-pressed="${S.cat===k}">${n}</button>`).join('');
+  const q=$('q').value.trim().toLowerCase(),fl=$('fl').value;
+  const rows=P.filter(p=>(!S.cat||p.c===S.cat)&&(!fl||p.lv===+fl)&&(!onlyOpen||status(p)[0]!=='closed')&&(!q||(p.n+' '+p.d+' '+C[p.c][0]).toLowerCase().includes(q)));
+  $('list').innerHTML=rows.length?rows.map(p=>{const[k,t]=status(p);return `<article class="card"><div class="ct"><span class="num" style="--c:${C[p.c][1]}">${p.id}</span><h3>${esc(p.n)}</h3></div><div class="meta"><span class="${k}">${t}</span><span>Level ${p.lv}</span></div><p>${esc(p.d)}</p><div class="btns"><button class="btn" data-act="show" data-id="${p.id}">On map</button><button class="btn pn" data-act="plan" data-id="${p.id}">${S.plan.some(x=>x.id===p.id)?'In my day ✓':'Add to day'}</button>${p.menu?`<button class="btn go" data-act="order" data-id="${p.id}">Order</button>`:''}</div></article>`}).join(''):`<div class="empty">Nothing matches. Try another word or clear the filters.</div>`;
+}
+
+/* ---------- plan ---------- */
+const slots=[];for(let t=6;t<=24;t+=.5)slots.push(t);
+function addPlan(id){
+  const i=S.plan.findIndex(x=>x.id===id);
+  if(i>=0){S.plan.splice(i,1);toast('Removed from my day')}else{const p=byId(id);let t=Math.max(Math.ceil(nowH()*2)/2,p.h[0]);if(t>23.5)t=p.h[0];S.plan.push({id,t});toast('Added to my day')}
+  save();refresh();
+}
+function drawPlan(){
+  S.plan.sort((a,b)=>a.t-b.t);
+  $('pc').hidden=!S.plan.length;$('pc').textContent=S.plan.length;
+  $('plan').innerHTML=S.plan.length?S.plan.map((x,i)=>{const p=byId(x.id),off=status(p,x.t)[0]==='closed';return `<li style="--c:${C[p.c][1]}"><select id="pt${x.id}" data-i="${i}" aria-label="Time for ${esc(p.n)}">${slots.map(t=>`<option value="${t}"${t===x.t?' selected':''}>${fmt(t)}</option>`).join('')}</select><span><b>${esc(p.n)}</b><small>Level ${p.lv} · ${hoursTxt(p)}${off?' · <span class="warn">closed at this time</span>':''}</small></span><button class="x" data-act="rm" data-i="${i}" aria-label="Remove">×</button></li>`}).join(''):`<li class="empty" style="display:block;border-left:2px dashed var(--line)">Your day is empty. Add a few places, or fill it with a suggested day.</li>`;
+}
+function drawOrders(){
+  const now=Date.now();
+  $('orders').innerHTML=S.orders.length?S.orders.slice().reverse().map(o=>{const p=byId(o.id),mins=(now-o.at)/6e4,st=Math.min(3,mins<1?0:mins<o.ready-2?1:mins<o.ready?2:3);return `<div class="order"><div class="ct"><span class="num" style="--c:var(--din)">${p.id}</span><b>${esc(p.n)}</b><span style="margin-left:auto;font-weight:800">#${o.no}</span></div><div class="note" style="font-size:14px">${o.items.map(([n,q])=>q+' × '+esc(n)).join(', ')} · $${o.total.toFixed(2)} · pickup ${o.when}</div><div class="steps">${['Received','Cooking','Almost ready','Ready for pickup'].map((s,i)=>`<span class="${i<=st?'on':''}">${s}</span>`).join('')}</div></div>`}).join('')+`<button class="btn" data-act="clrorders">Clear finished orders</button>`:`<div class="empty">No orders yet. Pizzeria, poolside shack, creamery and coffee bar take orders ahead.</div>`;
+}
+
+/* ---------- ordering ---------- */
+let cart={},cartFor=0;
+function openOrder(id){
+  cart={};cartFor=id;const p=byId(id),[k]=status(p);
+  const d=$('dlg');
+  d.innerHTML=`<div class="dh"><h3>${esc(p.n)}</h3><button class="x" data-act="close" aria-label="Close">×</button></div>
+  <div class="db">${k==='closed'?`<p class="warn">Closed right now. You can still order for later today.</p>`:''}<ul class="menu">${MENUS[p.menu].map(([n,pr],i)=>`<li><span>${esc(n)}<small>$${pr.toFixed(2)}</small></span><span class="qty"><button data-q="${i}" data-d="-1" aria-label="Fewer ${esc(n)}">−</button><span id="q${i}">0</span><button data-q="${i}" data-d="1" aria-label="More ${esc(n)}">+</button></span></li>`).join('')}</ul></div>
+  <div class="df"><span class="t" id="ctot">$0.00</span><label class="f">Pickup<select id="when">${pickTimes(p).map(t=>`<option>${t}</option>`).join('')}</select></label><button class="btn go" id="place" disabled>Place order</button></div>`;
+  d.showModal();
+}
+function pickTimes(p){const out=['As soon as possible'];let t=Math.ceil((nowH()+.25)*4)/4;for(let i=0;i<10;i++,t+=.25){if(status(p,t)[0]!=='closed')out.push(fmt(t))}return out}
+function cartTotal(){const m=MENUS[byId(cartFor).menu];return Object.entries(cart).reduce((s,[i,q])=>s+m[i][1]*q,0)}
+function place(){
+  const p=byId(cartFor),m=MENUS[p.menu];
+  const items=Object.entries(cart).filter(([,q])=>q>0).map(([i,q])=>[m[i][0],q]);
+  S.orders.push({id:cartFor,items,total:cartTotal(),when:$('when').value,at:Date.now(),ready:8+Math.round(Math.random()*6),no:100+Math.floor(Math.random()*900)});
+  save();$('dlg').close();toast('Order placed. Track it under My day.');drawOrders();
+}
+
+/* ---------- quest ---------- */
+const stampSvg=(got,id)=>`<svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="33" fill="${got?'#ef6a1f':'none'}" stroke="${got?'#ef6a1f':'currentColor'}" stroke-width="3" stroke-dasharray="${got?'0':'6 5'}" opacity="${got?1:.4}"/>${got?`<path d="M37 14 50 34h-6l9 13H21l9-13h-6z" fill="#fff"/><text x="37" y="62" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" font-family="Nunito Sans">${id}</text>`:`<text x="37" y="44" fill="currentColor" opacity=".5" font-size="20" font-weight="800" text-anchor="middle" font-family="Nunito Sans">${id}</text>`}</svg>`;
+function drawQuest(){
+  const n=S.stamps.length;
+  $('qp').querySelector('i').style.width=n/QUEST.length*100+'%';$('qp').setAttribute('aria-valuenow',n);$('qp').setAttribute('aria-valuemax',QUEST.length);
+  $('qn').textContent=`${n} of ${QUEST.length} stamps collected`+(n===QUEST.length?' · show this screen at Guest Services for your patches':'');
+  $('badges').innerHTML=[['Trail Scout',4],['Lodge Legend',8]].map(([b,k])=>`<span class="badge${n>=k?' got':''}">${b} patch${n>=k?' earned':' · '+(k-n)+' to go'}</span>`).join('');
+  $('trail').innerHTML=QUEST.map(([id,where])=>{const p=byId(id),got=S.stamps.includes(id);return `<div class="stamp${got?' got':''}">${stampSvg(got,id)}<b>${esc(p.n)}</b><div class="note">${esc(where)} · Level ${p.lv}</div><div class="btns" style="justify-content:center"><button class="btn ${got?'':'go'}" data-act="stamp" data-id="${id}">${got?'Stamped ✓':'Stamp it'}</button><button class="btn" data-act="show" data-id="${id}">Map</button></div></div>`}).join('');
+}
+
+/* ---------- stay ---------- */
+function drawStay(){
+  if(!$('ci').value){const d=new Date();d.setDate(d.getDate()+14);$('ci').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+  const g=+$('guests').value;
+  $('rooms').innerHTML=ROOMS.map(r=>`<button class="room" data-room="${r.k}" aria-pressed="${S.room===r.k}"${g>r.max?' disabled style="opacity:.45"':''}><h3>${r.n}</h3><p class="note" style="font-size:14px;margin:4px 0 8px">${esc(r.d)} Sleeps ${r.max}.</p><b>$${r.r}</b> <span class="note">/ night from</span></button>`).join('');
+  $('addons').innerHTML=ADD.map(([k,n,pr,u])=>`<button class="chip" data-add="${k}" aria-pressed="${!!S.add[k]}"${k==='passes'?' disabled':''}>${n}${pr?` · $${pr} ${u}`:' · included'}</button>`).join('');
+  let r=ROOMS.find(x=>x.k===S.room);if(g>r.max){r=ROOMS.find(x=>g<=x.max);S.room=r.k}
+  const nights=+$('nights').value,[y,m,dd]=$('ci').value.split('-').map(Number),start=new Date(y,m-1,dd);
+  const lines=[];let room=0;
+  for(let i=0;i<nights;i++){const d=new Date(start);d.setDate(d.getDate()+i);const wk=d.getDay()===5||d.getDay()===6;room+=r.r*(wk?1.25:1)}
+  lines.push([`${r.n}, ${nights} night${nights>1?'s':''}`,room]);
+  lines.push([`Water park passes, ${g} guests`,0]);
+  if(S.add.wand)lines.push([`Lantern Quest wands × ${g}`,22*g]);
+  if(S.add.late)lines.push(['Late check-out',49]);
+  if(S.add.dine)lines.push([`Dining plan, ${g} × ${nights}`,38*g*nights]);
+  const sub=lines.reduce((s,l)=>s+l[1],0),fee=25*nights,tax=(sub+fee)*.115,tot=sub+fee+tax;
+  const out=new Date(start);out.setDate(out.getDate()+nights);
+  const ds=d=>d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  $('quote').innerHTML=`<h3>Your stay</h3><p style="margin:6px 0 12px">${ds(start)} → ${ds(out)} · ${g} guests</p><table>${lines.map(([n,v])=>`<tr><td>${n}</td><td>${v?'$'+v.toFixed(2):'Included'}</td></tr>`).join('')}<tr><td>Resort fee</td><td>$${fee.toFixed(2)}</td></tr><tr><td>Taxes, about 11.5%</td><td>$${tax.toFixed(2)}</td></tr><tr class="tot"><td>Estimated total</td><td>$${tot.toFixed(2)}</td></tr></table><div class="btns"><button class="btn go" data-act="copyquote">Copy quote</button></div><p class="note">Sample rates; Friday and Saturday nights are 25% higher. Passes start at 1 pm on arrival day and run through close on departure day.</p>`;
+  drawStay.text=`Pinecrest Hollow Lodge quote\n${ds(start)} to ${ds(out)}, ${g} guests\n`+lines.map(([n,v])=>`${n}: ${v?'$'+v.toFixed(2):'Included'}`).join('\n')+`\nResort fee: $${fee.toFixed(2)}\nTaxes: $${tax.toFixed(2)}\nEstimated total: $${tot.toFixed(2)}`;
+}
+
+/* ---------- routing & wiring ---------- */
+const VIEWS=['map','directory','plan','quest','stay'];
+function show(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'map';
+  VIEWS.forEach(n=>$('v-'+n).hidden=n!==v);
+  document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  refresh();
+}
+function refresh(){drawMap();detail();drawDir();drawPlan();drawOrders();drawQuest();drawStay()}
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleDateString(undefined,{weekday:'long'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
+
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Copy was blocked by the browser')}}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act],[data-l],[data-cat],[data-q],[data-room],[data-add],.pin');if(!b)return;
+  if(b.classList.contains('pin'))return select(+b.dataset.id);
+  if(b.dataset.l){S.lv=+b.dataset.l;const f=P.find(p=>p.lv===S.lv&&p.id===S.sel)||P.find(p=>p.lv===S.lv);S.sel=f.id;save();drawMap();detail();return}
+  if(b.dataset.cat!=null&&b.closest('#cats')){S.cat=b.dataset.cat;save();drawDir();return}
+  if(b.dataset.q!=null){const i=b.dataset.q;cart[i]=Math.max(0,(cart[i]||0)+ +b.dataset.d);$('q'+i).textContent=cart[i];const t=cartTotal();$('ctot').textContent='$'+t.toFixed(2);$('place').disabled=!t;return}
+  if(b.dataset.room){S.room=b.dataset.room;save();drawStay();return}
+  if(b.dataset.add){S.add[b.dataset.add]=!S.add[b.dataset.add];save();drawStay();return}
+  const id=+b.dataset.id,a=b.dataset.act;
+  if(a==='plan')addPlan(id);
+  else if(a==='order')openOrder(id);
+  else if(a==='dir')showDir(id);
+  else if(a==='show')select(id,1);
+  else if(a==='rm'){S.plan.splice(+b.dataset.i,1);save();refresh()}
+  else if(a==='close')$('dlg').close();
+  else if(a==='stamp'){if(!S.stamps.includes(id)){S.stamps.push(id);toast(S.stamps.length===QUEST.length?'Lodge Legend! All eight found.':S.stamps.length===4?'Trail Scout patch earned!':'Stamped!')}else S.stamps=S.stamps.filter(x=>x!==id);save();drawQuest()}
+  else if(a==='clrorders'){const n=Date.now();S.orders=S.orders.filter(o=>(n-o.at)/6e4<o.ready);save();drawOrders()}
+  else if(a==='copyquote')copy(drawStay.text);
+});
+document.addEventListener('keydown',e=>{const p=e.target.closest?.('.pin');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+p.dataset.id)}});
+document.addEventListener('change',e=>{
+  if(e.target.matches('#plan select')){S.plan[+e.target.dataset.i].t=+e.target.value;save();drawPlan()}
+  if(['ci','nights','guests'].includes(e.target.id))drawStay();
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q')drawDir();
+  if(e.target.id==='ht'){S.ht=e.target.value;save();const ht=+S.ht||0;document.querySelectorAll('.rides li').forEach((li,i)=>li.classList.toggle('no',!!ht&&ht<RIDES[i].h))}
+});
+$('fl').onchange=drawDir;
+$('onow').onclick=()=>{onlyOpen=!onlyOpen;$('onow').setAttribute('aria-pressed',onlyOpen);drawDir()};
+$('dlg').addEventListener('click',e=>{if(e.target.id==='place')place()});
+$('sample').onclick=()=>{S.plan=[{id:14,t:8},{id:3,t:9.5},{id:10,t:12.5},{id:19,t:14.5},{id:6,t:15.5},{id:4,t:17},{id:9,t:18},{id:7,t:19.5},{id:11,t:20.5}];save();refresh();toast('Suggested day added')};
+$('clear').onclick=()=>{S.plan=[];save();refresh()};
+$('copyplan').onclick=()=>copy('My day at Pinecrest Hollow Lodge\n'+S.plan.map(x=>`${fmt(x.t)}  ${byId(x.id).n} (Level ${byId(x.id).lv})`).join('\n'));
+$('qreset').onclick=()=>{S.stamps=[];save();drawQuest()};
+addEventListener('hashchange',show);
+addEventListener('claude:export',e=>e.detail.setRows('#list',P.map(p=>({Number:p.id,Name:p.n,Category:C[p.c][0],Level:p.lv,Hours:hoursTxt(p),About:p.d}))));
+tick();setInterval(tick,30000);
+setInterval(()=>{if(!$('v-map').hidden&&byId(S.sel).rides&&document.activeElement?.id!=='ht')detail();drawOrders()},60000);
+show();
+}
+</script>
+</body>
+</html>
