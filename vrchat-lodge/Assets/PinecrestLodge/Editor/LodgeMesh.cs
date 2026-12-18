@@ -164,6 +164,20 @@ public class LodgeMesh
 
     /// <summary>A tube (or an open trough when arc &lt; 1) round a path. sides faces, arc = fraction of the
     /// circle kept, centred on the bottom. Uses parallel transport so the tube never twists.</summary>
+    /// <summary>A round pipe from a to b, faced outward (ducts, poles at an angle).</summary>
+    public void Pipe(Vector3 a, Vector3 b, float r, Color col, int sides = 12)
+    {
+        Vector3 ax = (b - a).normalized;
+        Vector3 s = Vector3.Cross(ax, Mathf.Abs(ax.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
+        Vector3 u = Vector3.Cross(s, ax);
+        for (int k = 0; k < sides; k++)
+        {
+            float a0 = k * Mathf.PI * 2f / sides, a1 = (k + 1) * Mathf.PI * 2f / sides;
+            Vector3 d0 = s * Mathf.Cos(a0) + u * Mathf.Sin(a0), d1 = s * Mathf.Cos(a1) + u * Mathf.Sin(a1);
+            Quad(a + d0 * r, b + d0 * r, b + d1 * r, a + d1 * r, col, d0 + d1);
+        }
+    }
+
     public void Tube(Vector3[] path, float r, Color col, int sides = 12, float arc = 1f, Color? stripe = null)
     {
         if (path.Length < 2) return;

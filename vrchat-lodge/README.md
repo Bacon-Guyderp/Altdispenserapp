@@ -75,6 +75,7 @@ Two stairwells and an elevator reach all four floors.
 - **Annex:** **Beaver Tail Bay** wave pool (beach entry on the west, wave machine on the east), **Pine Springs** hot tubs (all ages, and 21+), the Bobcat Blaster landing pool, the **Whitecap Surf Rider** (a flow-rider ramp with bodyboards), cabanas and **18 Cedar Deck Bar**
 - **Otter Lagoon**, the seasonal outdoor pool out the west door: a freeform pool, basketball hoops, mushroom fountains, cabanas, the red **17 Otter Lagoon Bar**, and a fenced deck
 - loungers and towel stations throughout
+- **The hall's look**, after your photos: cream walls with tall windows, an exposed ceiling of pale steel trusses and big white round ducts, columns carved as giant tree trunks (one rises out of the fort's splash pool), a stamped-concrete deck with pale coping round the pools, a red-roofed timber fort, a green steel slide tower, blue loungers, splash totems with tipping cups, and cafe tables behind rope-net fences
 
 Pools are sunk into the deck with real depth. You wade more slowly in water deeper than your knees.
 

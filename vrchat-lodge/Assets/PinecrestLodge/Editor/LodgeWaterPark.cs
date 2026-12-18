@@ -183,12 +183,23 @@ public static partial class LodgeWorldBuilder
 
         // ground colour per cell
         Color sandDeck = Hex("e3d3b0");
+        Color[] stamped = { Hex("cfc6b3"), Hex("c5baa5"), Hex("d6cdbb") };
         System.Func<int, int, Color> colorAt = (i, k) =>
         {
             float x = DeckX0 + (i + 0.5f) * Cell, z = DeckZ0 + (k + 0.5f) * Cell;
             int o = owner[k * W + i];
             if (o >= 0) return pools[o].tile * Mathf.Lerp(1f, 0.78f, depth[k * W + i] / 32f);
-            if (InHall(x, z)) return ((i / 4 + k / 4) % 2 == 0) ? cDeck : cDeck * 0.96f;
+            if (InHall(x, z))
+            {
+                for (int di = -1; di <= 1; di++)
+                    for (int dk = -1; dk <= 1; dk++)
+                    {
+                        int ii = i + di, kk = k + dk;
+                        if (ii >= 0 && ii < W && kk >= 0 && kk < H && owner[kk * W + ii] >= 0) return Hex("e4ddcc");
+                    }
+                int bx = (i + ((k / 5) % 2) * 3) / 6, bz = k / 5;
+                return stamped[((bx * 7 + bz * 13) % 3 + 3) % 3];
+            }
             if (OnLagoonDeck(x, z)) return ((i / 3 + k / 3) % 2 == 0) ? sandDeck : sandDeck * 0.97f;
             return cGrass;
         };
@@ -286,24 +297,139 @@ public static partial class LodgeWorldBuilder
             G.Box(new Vector3(x + inward * 0.1f, 9f, z - 2f), new Vector3(x + inward * 0.13f, 17f, z + 2f), Hex("dff1fb"));
     }
 
+    static readonly Color cHallWall = Hex("efe7d2"), cSteel = Hex("cfd3d4"), cCeiling = Hex("e8e4da"), cDuct = Hex("f4f5f3");
+
+    /// <summary>Open-web steel trusses across the hall every 6 m, purlins along it, and a pale ceiling deck
+    /// under the gable roof, like the exposed roof of a big indoor water park.</summary>
     static void Trusses(float x0, float x1, float z0, float z1, float rise)
     {
-        float zm = (z0 + z1) * 0.5f;
+        float zm = (z0 + z1) * 0.5f, half = (z1 - z0) * 0.5f;
+        System.Func<float, float> roofY = z => HallH - 0.35f + rise * (1f - Mathf.Abs(z - zm) / half);
+        System.Func<float, float> lowY = z => HallH - 1.4f + rise * 0.55f * (1f - Mathf.Abs(z - zm) / half);
+        // ceiling deck under both slopes
+        D.Quad(new Vector3(x0, HallH - 0.25f, z0), new Vector3(x1, HallH - 0.25f, z0), new Vector3(x1, HallH + rise - 0.25f, zm), new Vector3(x0, HallH + rise - 0.25f, zm), cCeiling, Vector3.down);
+        D.Quad(new Vector3(x0, HallH - 0.25f, z1), new Vector3(x1, HallH - 0.25f, z1), new Vector3(x1, HallH + rise - 0.25f, zm), new Vector3(x0, HallH + rise - 0.25f, zm), cCeiling, Vector3.down);
         for (float x = x0 + 3f; x < x1; x += 6f)
         {
-            D.Beam(new Vector3(x, HallH - 0.3f, z0), new Vector3(x, HallH - 0.3f, z1), 0.45f, cTimber);
-            D.Beam(new Vector3(x, HallH - 0.3f, zm), new Vector3(x, HallH + rise - 0.4f, zm), 0.35f, cTimber);
-            D.Beam(new Vector3(x, HallH - 0.3f, z0 + 6f), new Vector3(x, HallH + rise - 1f, zm - 2f), 0.3f, cTimber);
-            D.Beam(new Vector3(x, HallH - 0.3f, z1 - 6f), new Vector3(x, HallH + rise - 1f, zm + 2f), 0.3f, cTimber);
+            // top and bottom chords, and a zigzag of web members between them
+            D.Beam(new Vector3(x, roofY(z0), z0), new Vector3(x, roofY(zm), zm), 0.22f, cSteel);
+            D.Beam(new Vector3(x, roofY(zm), zm), new Vector3(x, roofY(z1), z1), 0.22f, cSteel);
+            D.Beam(new Vector3(x, lowY(z0), z0), new Vector3(x, lowY(zm), zm), 0.18f, cSteel);
+            D.Beam(new Vector3(x, lowY(zm), zm), new Vector3(x, lowY(z1), z1), 0.18f, cSteel);
+            bool up = true;
+            for (float z = z0; z < z1 - 0.1f; z += 2f)
+            {
+                float zn = Mathf.Min(z + 2f, z1);
+                D.Beam(new Vector3(x, up ? lowY(z) : roofY(z), z), new Vector3(x, up ? roofY(zn) : lowY(zn), zn), 0.08f, cSteel);
+                up = !up;
+            }
         }
+        // purlins along the hall, every 3 m up each slope
+        for (float z = z0 + 1.5f; z < z1; z += 3f)
+            D.Beam(new Vector3(x0, roofY(z) - 0.1f, z), new Vector3(x1, roofY(z) - 0.1f, z), 0.12f, cSteel);
+    }
+
+    /// <summary>A big round white duct along X near the ceiling, with collars and a drop every few metres.</summary>
+    static void Duct(float x0, float x1, float z, float y)
+    {
+        D.Pipe(new Vector3(x0, y, z), new Vector3(x1, y, z), 0.75f, cDuct, 14);
+        for (float x = x0 + 1.5f; x < x1; x += 3f)
+            D.Pipe(new Vector3(x - 0.06f, y, z), new Vector3(x + 0.06f, y, z), 0.8f, cSteel, 14);
+        for (float x = x0 + 6f; x < x1 - 2f; x += 12f)
+        {
+            D.Pipe(new Vector3(x, y, z), new Vector3(x, y - 2.2f, z), 0.4f, cDuct, 10);
+            D.Pipe(new Vector3(x, y - 2.2f, z), new Vector3(x, y - 2.35f, z), 0.55f, cSteel, 10);
+        }
+        // hangers to the trusses
+        for (float x = x0 + 3f; x < x1; x += 6f)
+            D.Beam(new Vector3(x, y + 0.7f, z), new Vector3(x, y + 2.6f, z), 0.04f, cSteel);
+    }
+
+    /// <summary>A giant carved tree trunk standing in for a column: flared roots, bark grooves, a knot,
+    /// branch stubs near the top and tall reeds round its foot.</summary>
+    static void TreeTrunk(Vector2 p, float r, float top)
+    {
+        Vector3 b = new Vector3(p.x, 0, p.y);
+        Color bark = Hex("7d5a3a"), barkDark = Hex("5a3e26");
+        S.Cylinder(b, r, top, bark, 12, false);
+        D.Lathe(b, new[] { r * 1.8f, r * 1.25f, r * 1.05f, r }, new[] { 0f, 0.5f, 1.4f, 2.4f }, bark, 12, false);
+        D.Lathe(b + Vector3.up * (top - 0.4f), new[] { r, r * 1.12f, r * 0.9f }, new[] { 0f, 0.4f, 0.55f }, barkDark, 12, false);
+        D.Disc(b + Vector3.up * (top + 0.15f), r * 0.9f, Hex("c9a370"), 12);
+        for (int k = 0; k < 8; k++)
+        {
+            float a = k * Mathf.PI / 4f + 0.2f;
+            Vector3 dir = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+            D.Box(b + dir * (r + 0.01f) + Vector3.up * (top * 0.5f), new Vector3(0.12f, top - 2.4f, 0.04f), barkDark, Quaternion.LookRotation(dir));
+        }
+        D.Disc(b + new Vector3(0, 6f, -r - 0.03f), 0.35f, barkDark, 10, false);
+        // branch stubs lean in toward the middle of the hall, never out through a wall
+        float toMid = Mathf.Atan2(60f - p.y, -5f - p.x);
+        foreach (var a in new[] { toMid - 0.9f, toMid + 0.9f })
+        {
+            Vector3 dir = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+            D.Pipe(b + Vector3.up * (top - 3f), b + Vector3.up * (top - 1.6f) + dir * (r + 1.4f), r * 0.35f, bark, 8);
+        }
+        for (int k = 0; k < 9; k++)
+        {
+            float a = k * 0.7f;
+            Vector3 at = b + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (r * 1.5f);
+            D.Cone(at, 0.18f, 1.1f + (k % 3) * 0.45f, k % 2 == 0 ? Hex("4f9a3a") : Hex("6fb84a"), 3);
+        }
+    }
+
+    /// <summary>A rope-net fence on timber posts, with optional gaps given as distances along it.</summary>
+    static void NetFence(Vector3 a, Vector3 b, params Vector2[] gaps)
+    {
+        float len = Vector3.Distance(a, b);
+        Vector3 d = (b - a) / len;
+        Color post = Hex("9b7a52"), rope = Hex("4a4a44");
+        System.Func<float, bool> inGap = t => { foreach (var g in gaps) if (t > g.x && t < g.y) return true; return false; };
+        float s = 0f;
+        while (s < len - 0.01f)
+        {
+            float e = Mathf.Min(s + 2.4f, len);
+            foreach (var g in gaps) if (g.x > s + 0.01f && g.x < e) e = g.x;
+            float mid = (s + e) * 0.5f;
+            if (!inGap(mid))
+            {
+                Vector3 p = a + d * s, q = a + d * e;
+                S.Box(Vector3.Min(p, q) + new Vector3(-0.03f, 0, -0.03f), Vector3.Max(p, q) + new Vector3(0.03f, 1.05f, 0.03f), rope * 0.6f);
+                D.Beam(p + Vector3.up * 1.1f, q + Vector3.up * 1.1f, 0.05f, Hex("d9c39a"));
+                for (float t = 0.2f; t < e - s; t += 0.3f)
+                {
+                    D.Beam(p + d * t + Vector3.up * 0.05f, p + d * Mathf.Min(t + 0.3f, e - s) + Vector3.up * 1.05f, 0.015f, rope);
+                    D.Beam(p + d * Mathf.Min(t + 0.3f, e - s) + Vector3.up * 0.05f, p + d * t + Vector3.up * 1.05f, 0.015f, rope);
+                }
+                foreach (var at in new[] { p, q }) S.Cylinder(at, 0.1f, 1.25f, post, 8, true);
+            }
+            s = e;
+            foreach (var g in gaps) if (Mathf.Abs(s - g.x) < 0.01f) s = Mathf.Min(g.y, len);
+        }
+    }
+
+    /// <summary>A splash totem: a pole in shallow water with tipping cups on arms, like spray features in a kids' area.</summary>
+    static void SprayTotem(Vector3 at)
+    {
+        Color pole = Hex("2f8a5a");
+        Color[] cups = { Hex("f2c230"), Hex("e8562a"), Hex("2a7fd0"), Hex("d93a5a") };
+        S.Cylinder(at + Vector3.down * 0.5f, 0.1f, 3.3f, pole, 8, false);
+        for (int k = 0; k < 4; k++)
+        {
+            float a = k * Mathf.PI * 0.5f + 0.3f, h = 1.8f + k * 0.35f;
+            Vector3 dir = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+            Vector3 tip = at + dir * 0.7f + Vector3.up * h;
+            D.Pipe(at + Vector3.up * (h - 0.2f), tip, 0.04f, pole, 6);
+            D.Lathe(tip + Vector3.down * 0.25f, new[] { 0.05f, 0.3f, 0.32f }, new[] { 0f, 0.25f, 0.28f }, cups[k], 12, false);
+        }
+        D.Lathe(at + Vector3.up * 2.8f, new[] { 0.1f, 0.45f, 0.42f }, new[] { 0f, 0.2f, 0.26f }, cups[0], 12, false);
     }
 
     static void BuildHall()
     {
         // south wall, shared with the lodge's north face: door to Splash Services, windows from the Level 3 corridor
-        S.Wall(-45f, HZ0, 1.5f, HZ0, 0f, HallH, cWallWarm);
-        S.Wall(6f, HZ0, 30f, HZ0, 0f, HallH, cWallWarm);
-        S.Wall(1.5f, HZ0, 6f, HZ0, 3f, HallH, cWallWarm);
+        S.Wall(-45f, HZ0, 1.5f, HZ0, 0f, HallH, cHallWall);
+        S.Wall(6f, HZ0, 30f, HZ0, 0f, HallH, cHallWall);
+        S.Wall(1.5f, HZ0, 6f, HZ0, 3f, HallH, cHallWall);
         D.Box(new Vector3(1.3f, 0, HZ0 - 0.2f), new Vector3(6.2f, 3.2f, HZ0 + 0.2f), cWoodDark);
         Sign(new Vector3(3.75f, 3.8f, HZ0 + 0.2f), Vector3.forward, 4.6f, 0.8f, "Back to the lodge", "Splash Services \u00b7 elevator \u00b7 Level 1 hallway", cWoodDark, Hex("f3d9a6"));
         Sign(new Vector3(3.75f, 3.8f, HZ0 - 0.25f), Vector3.back, 4.6f, 0.9f, "Timber Falls Water Park", "Make a splash with your crew!", Hex("1f6fb8"), Color.white);
@@ -313,20 +439,20 @@ public static partial class LodgeWorldBuilder
             G.Box(new Vector3(x0, L3 + 1.1f, HZ0 - 0.13f), new Vector3(x1, L3 + 3.2f, HZ0 - 0.1f), cGlass);
         }
         // west wall, with the door out to Otter Lagoon
-        S.Wall(HX0, HZ0, HX0, 52f, 0f, HallH, cWallWarm);
-        S.Wall(HX0, 58f, HX0, HZ1, 0f, HallH, cWallWarm);
-        S.Wall(HX0, 52f, HX0, 58f, 3.2f, HallH, cWallWarm);
+        S.Wall(HX0, HZ0, HX0, 52f, 0f, HallH, cHallWall);
+        S.Wall(HX0, 58f, HX0, HZ1, 0f, HallH, cHallWall);
+        S.Wall(HX0, 52f, HX0, 58f, 3.2f, HallH, cHallWall);
         D.Box(new Vector3(HX0 - 0.2f, 0, 51.8f), new Vector3(HX0 + 0.2f, 3.4f, 58.2f), cWoodDark);
         Sign(new Vector3(HX0 + 0.25f, 4f, 55f), Vector3.right, 4f, 0.9f, "\u2190 Otter Lagoon", "Seasonal outdoor pool \u00b7 open Memorial Day to Labor Day", Hex("2f8f45"), Color.white);
         Sign(new Vector3(HX0 - 0.25f, 4f, 55f), Vector3.left, 4f, 0.9f, "Timber Falls Water Park", "Indoor water park \u00b7 84\u00b0F all year", Hex("1f6fb8"), Color.white);
         // the main block's north wall (the slide tower stands against it) and its east wall below the annex
-        S.Wall(HX0, HZ1, AX0, HZ1, 0f, HallH, cWallWarm);
-        S.Wall(HX1, HZ0, HX1, AZ0, 0f, HallH, cWallWarm);
+        S.Wall(HX0, HZ1, AX0, HZ1, 0f, HallH, cHallWall);
+        S.Wall(HX1, HZ0, HX1, AZ0, 0f, HallH, cHallWall);
         // the annex
-        S.Wall(AX0, HZ1, AX0, AZ1, 0f, HallH, cWallWarm);
-        S.Wall(AX0, AZ1, AX1, AZ1, 0f, HallH, cWallWarm);
-        S.Wall(AX1, AZ0, AX1, AZ1, 0f, HallH, cWallWarm);
-        S.Wall(HX1, AZ0, AX1, AZ0, 0f, HallH, cWallWarm);
+        S.Wall(AX0, HZ1, AX0, AZ1, 0f, HallH, cHallWall);
+        S.Wall(AX0, AZ1, AX1, AZ1, 0f, HallH, cHallWall);
+        S.Wall(AX1, AZ0, AX1, AZ1, 0f, HallH, cHallWall);
+        S.Wall(HX1, AZ0, AX1, AZ0, 0f, HallH, cHallWall);
         // tall windows and clerestory light
         TallWindowsX(HX0, -16f, HZ1, -1f);
         TallWindowsX(1.5f, AX0, HZ1, -1f);
@@ -337,15 +463,26 @@ public static partial class LodgeWorldBuilder
         TallWindowsZ(AZ0, AZ1, AX1, -1f);
         TallWindowsZ(HZ0, AZ0, HX1, -1f);
         // roofs: a big timber gable over the main block, another over the annex, both ridges running east-west
-        S.Gable(HX0 - 0.5f, HZ0 - 0.5f, HX1 + 0.5f, HZ1 + 0.5f, HallH, 9f, cRoofGreen, cWallWarm);
-        S.Gable(AX0 - 0.5f, AZ0 - 0.5f, AX1 + 0.5f, AZ1 + 0.5f, HallH, 8f, cRoofGreen, cWallWarm);
+        S.Gable(HX0 - 0.5f, HZ0 - 0.5f, HX1 + 0.5f, HZ1 + 0.5f, HallH, 9f, cRoofGreen, cHallWall);
+        S.Gable(AX0 - 0.5f, AZ0 - 0.5f, AX1 + 0.5f, AZ1 + 0.5f, HallH, 8f, cRoofGreen, cHallWall);
         Trusses(HX0, HX1, HZ0, HZ1, 9f);
         Trusses(AX0, AX1, AZ0, AZ1, 8f);
-        D.Beam(new Vector3(HX0, HallH - 1.6f, HZ0 + 9f), new Vector3(HX1, HallH - 1.6f, HZ0 + 9f), 1.1f, Hex("efe6d2"));
-        D.Beam(new Vector3(HX0, HallH - 1.6f, 70f), new Vector3(AX1, HallH - 1.6f, 70f), 1.1f, Hex("efe6d2"));
-        // log columns, and indoor pines in planters
-        foreach (var p in new[] { new Vector2(-23f, 51f), new Vector2(4f, 53f), new Vector2(16f, 58f), new Vector2(28.6f, 86f), new Vector2(10f, 79f), new Vector2(-40.5f, 70f) })
-            S.Cylinder(new Vector3(p.x, 0, p.y), 0.5f, HallH, cLog, 10, false);
+        Duct(HX0, HX1, HZ0 + 9f, HallH - 2.4f);
+        Duct(HX0, HX1, 52f, HallH - 1.8f);
+        Duct(HX0, AX1, 70f, HallH - 1.8f);
+        Duct(AX0, AX1, 96f, HallH - 2.4f);
+        // a pale band along the walls at deck level, the way the hall's lower walls are finished
+        foreach (var w in new[] { (HX0, HZ0, HX0, 52f), (HX0, 58f, HX0, HZ1), (HX1, HZ0, HX1, AZ0), (AX1, AZ0, AX1, AZ1) })
+        {
+            float sx = w.Item1 == HX0 ? 0.13f : -0.13f;
+            D.Box(new Vector3(w.Item1 + sx - 0.02f, 0, w.Item2), new Vector3(w.Item1 + sx + 0.02f, 1.2f, w.Item4), Hex("d8cdb4"));
+        }
+        // columns as giant carved tree trunks (the one beside Ridge Canyon stays slim to clear the raft trough),
+        // and indoor pines in planters
+        S.Cylinder(new Vector3(-23f, 0, 51f), 0.5f, HallH, cLog, 10, false);
+        foreach (var p in new[] { new Vector2(4f, 53f), new Vector2(16f, 58f), new Vector2(28.6f, 86f), new Vector2(10f, 79f), new Vector2(-40.5f, 70f) })
+            TreeTrunk(p, 0.9f, HallH - 1.2f);
+        TreeTrunk(new Vector2(-10f, 46f), 1.0f, 15f);   // a big trunk rising out of the fort's splash pool
         foreach (var p in new[] { new Vector2(-40f, 50.5f), new Vector2(25.2f, 26.4f), new Vector2(13.5f, 55f), new Vector2(-39.5f, 79f), new Vector2(12.5f, 72f), new Vector2(53f, 58.5f) })
         {
             S.Cylinder(new Vector3(p.x, 0, p.y), 1.2f, 0.6f, cStone, 10);
@@ -421,7 +558,7 @@ public static partial class LodgeWorldBuilder
         venueCount++;
         // west tower (green roof) and east tower (red decks, purple roof), joined by rope bridges
         var towers = new[] { (x0: -19f, z0: 37f, x1: -13f, z1: 43f, deck: Hex("3f9a4a"), roof: cRoofGreen, cap: Hex("3a6ea5")),
-                             (x0: -4f, z0: 38f, x1: 2f, z1: 44f, deck: cRed, roof: cPurple, cap: Hex("6f5380")) };
+                             (x0: -4f, z0: 38f, x1: 2f, z1: 44f, deck: cRed, roof: Hex("c8321f"), cap: Hex("8a1f14")) };
         foreach (var t in towers)
         {
             for (int lv = 0; lv < FortLevels.Length; lv++)
@@ -678,13 +815,22 @@ public static partial class LodgeWorldBuilder
             S.Box(p + new Vector3(-0.8f, 0, -0.3f), p + new Vector3(0.8f, 1.6f, 0.3f), cWoodDark);
             for (int k = 0; k < 3; k++) D.Box(p + new Vector3(-0.7f, 0.2f + k * 0.5f, -0.35f), p + new Vector3(0.7f, 0.5f + k * 0.5f, -0.3f), k == 1 ? cOrange : cWhite);
         }
+        // cafe tables behind a rope-net fence along the fort's splash pool, and by Hooting Hollow
+        foreach (var x in new[] { -20.5f, -17.5f, -11f, -8f, -5f }) Table(new Vector3(x, 0, 26.2f), 0.55f);
+        NetFence(new Vector3(-21f, 0, 27.4f), new Vector3(-2f, 0, 27.4f), new Vector2(6.4f, 7.8f));
+        NetFence(new Vector3(17.6f, 0, 38.6f), new Vector3(17.6f, 0, 43.4f));
+        // splash totems with tipping cups in the fort's splash pool
+        SprayTotem(new Vector3(-20f, 0, 31f));
+        SprayTotem(new Vector3(-6f, 0, 31f));
     }
 
     static void Lounger(Vector3 at, Vector3 facing)
     {
         var r = Quaternion.LookRotation(facing);
-        LBox(S, at, r, new Vector3(0, 0.3f, 0), new Vector3(0.65f, 0.08f, 1.6f), Hex("1e3a5a"));
-        LBox(D, at, r, new Vector3(0, 0.6f, 0.8f), new Vector3(0.65f, 0.08f, 0.7f), Hex("1e3a5a"), Quaternion.Euler(-50, 0, 0));
+        LBox(S, at, r, new Vector3(0, 0.3f, 0), new Vector3(0.65f, 0.08f, 1.6f), Hex("24479a"));
+        LBox(D, at, r, new Vector3(0, 0.6f, 0.8f), new Vector3(0.65f, 0.08f, 0.7f), Hex("24479a"), Quaternion.Euler(-50, 0, 0));
+        LBox(D, at, r, new Vector3(0.34f, 0.3f, 0), new Vector3(0.04f, 0.1f, 1.62f), cBlack);
+        LBox(D, at, r, new Vector3(-0.34f, 0.3f, 0), new Vector3(0.04f, 0.1f, 1.62f), cBlack);
         LBox(D, at, r, new Vector3(0, 0.13f, 0), new Vector3(0.6f, 0.26f, 0.05f), cBlack);
     }
 
@@ -791,7 +937,14 @@ public static partial class LodgeWorldBuilder
         }
         foreach (var px in new[] { TowerX0, -8.5f, TowerX1, TowerStairs.xMax })
             foreach (var pz in new[] { TowerZ0 + 0.3f, TowerZ1 })
-                S.Cylinder(new Vector3(px, 0, pz), 0.25f, 15.2f, cWhite, 8, false);
+                S.Cylinder(new Vector3(px, 0, pz), 0.25f, 15.2f, Hex("1f7a5a"), 8, false);
+        // green steel cross bracing on the tower's west end
+        for (int i = 0; i < 4; i++)
+        {
+            float y0 = i * 3.5f, y1 = y0 + 3.5f;
+            D.Beam(new Vector3(TowerX0, y0 + 0.3f, TowerZ0 + 0.3f), new Vector3(TowerX0, y1 - 0.3f, TowerZ1), 0.1f, Hex("1f7a5a"));
+            D.Beam(new Vector3(TowerX0, y0 + 0.3f, TowerZ1), new Vector3(TowerX0, y1 - 0.3f, TowerZ0 + 0.3f), 0.1f, Hex("1f7a5a"));
+        }
         D.Pyramid(new Vector3(-6.5f, 16.8f, 83.6f), 15f, 8f, 2.4f, cRoofGreen, 0.4f);
         foreach (var px in new[] { TowerX0, TowerStairs.xMax }) foreach (var pz in new[] { TowerZ0, TowerZ1 }) D.Cylinder(new Vector3(px, 14f, pz), 0.12f, 2.8f, cWoodDark, 6, false);
 
