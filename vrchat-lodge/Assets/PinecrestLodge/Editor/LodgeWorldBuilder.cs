@@ -246,10 +246,10 @@ public static partial class LodgeWorldBuilder
         l.cullingMask = 1 << 4;
         var probeGo = new GameObject("Water park reflections");
         probeGo.transform.SetParent(root, false);
-        probeGo.transform.position = new Vector3(1.5f, 6f, 52.5f);
+        probeGo.transform.position = new Vector3(7f, 7f, 66f);
         var probe = probeGo.AddComponent<ReflectionProbe>();
         probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Baked;
-        probe.size = new Vector3(90f, 24f, 58f);
+        probe.size = new Vector3(100f, 28f, 84f);   // the main hall and its annex
         probe.boxProjection = true;
     }
 

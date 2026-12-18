@@ -5,34 +5,41 @@ using UnityEngine;
 using VRC.SDK3.Components;
 
 /// <summary>
-/// Timber Falls indoor water park (about 50,000 sq ft, kept at 84°F) and the seasonal Otter
-/// Lagoon outside, laid out as on the resort map:
+/// Timber Falls indoor water park (kept at 84°F) and the seasonal Otter Lagoon outside, laid out as
+/// on the resort's bird's-eye view, all on Level 1 behind the lodge:
 ///
-///   north-west: Beaver Tail Bay wave pool        north-centre: slide tower and Cedar Deck Bar (16)
-///   west: Lazy Loon River round an island with   north-east: Bobcat Blaster bowl and splash landing
-///         Hooting Hollow and the hot springs     east: Driftwood Shack (10), door out to Otter Lagoon
-///   centre: Fort Timberline and its bucket       south-east: Slalom Racer / Ridge Canyon Rapids landing
-///   south: the activity pool (Lily Pad Pass, Splash Hoops Cove) and Cub Creek kiddie pool
+///   main hall, south: the activity pool (Lily Pad Pass, Splash Hoops Cove), Fort Timberline in its
+///                     splash pool, Hooting Hollow and Cub Creek for little kids, the Driftwood Shack
+///   main hall, north: the Lazy Loon River winding round an island, the slide tower on the north wall
+///   east annex:       Beaver Tail Bay wave pool, Pine Springs hot tubs, the Bobcat Blaster landing pool,
+///                     the Whitecap Surf Rider, cabanas and the Cedar Deck Bar
+///   outside, west:    Otter Lagoon, a freeform pool with hoops, mushroom fountains, cabanas and a bar
+///   outside, north:   the Bobcat Blaster funnel bowl and the slides that loop out of the building
 ///
 /// The floor is one grid with every pool sunk into it, so pools have real depth and
 /// gentle zero-depth entries, and LodgeSwim can tell how deep you are from the same grid.
 /// </summary>
 public static partial class LodgeWorldBuilder
 {
-    // the deck grid (covers the hall and the lagoon outside)
-    public const float DeckX0 = -44f, DeckX1 = 74f, DeckZ0 = 25f, DeckZ1 = 82f, Cell = 0.5f;
-    // the water park hall
-    const float HX0 = -42f, HX1 = 45f, HZ0 = 25f, HZ1 = 80f, HallH = 20f;
+    // the deck grid (covers the hall, its annex and the lagoon outside)
+    public const float DeckX0 = -100f, DeckX1 = 58f, DeckZ0 = 25f, DeckZ1 = 108f, Cell = 0.5f;
+    // the water park hall: a main block, and an annex to the north-east
+    const float HX0 = -41.5f, HX1 = 26.5f, HZ0 = 25f, HZ1 = 87.5f;        // main block
+    const float AX0 = 15.5f, AX1 = 55.5f, AZ0 = 56f, AZ1 = 107f;          // annex
+    const float HallH = 20f;
     const float WaterY = -0.12f;
+    // the outdoor lagoon deck (a rounded rectangle west of the hall)
+    const float LX0 = -99f, LX1 = -42f, LZ0 = 43f, LZ1 = 98f, LR = 8f;
 
     class Pool
     {
         public string name;
-        public int shape;            // 0 rounded rectangle, 1 circle, 2 ring (lazy river: a channel round a rounded rectangle)
+        public int shape;            // 0 rounded rectangle, 1 circle, 3 channel along a closed path (the lazy river)
         public float x0, z0, x1, z1, r, width, depth, slope = 1.2f;
         public float beachZ = float.NaN, beachX = float.NaN, beachSlope = 0.12f;
         public int water;            // 0 still, 1 river, 2 waves
         public Color tile;
+        public Vector2[] path;       // shape 3
     }
 
     static readonly List<Pool> pools = new List<Pool>();
@@ -52,11 +59,28 @@ public static partial class LodgeWorldBuilder
         return outside - r;
     }
 
+    static float PathDistance(Vector2[] path, float x, float z)
+    {
+        float best = float.MaxValue;
+        var p = new Vector2(x, z);
+        for (int i = 0; i < path.Length - 1; i++)
+        {
+            Vector2 a = path[i], b = path[i + 1], ab = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f));
+            best = Mathf.Min(best, (a + ab * t - p).sqrMagnitude);
+        }
+        return Mathf.Sqrt(best);
+    }
+
     static float PoolDepth(Pool p, float x, float z)
     {
         float din;
         if (p.shape == 1) din = p.r - new Vector2(x - p.x0, z - p.z0).magnitude;
-        else if (p.shape == 2) din = p.width * 0.5f - Mathf.Abs(RoundRectSdf(x, z, p.x0, p.z0, p.x1, p.z1, p.r));
+        else if (p.shape == 3)
+        {
+            if (x < p.x0 || x > p.x1 || z < p.z0 || z > p.z1) return 0f;
+            din = p.width * 0.5f - PathDistance(p.path, x, z);
+        }
         else din = -RoundRectSdf(x, z, p.x0, p.z0, p.x1, p.z1, p.r);
         if (din <= 0f) return 0f;
         float d = Mathf.Min(p.depth, din * p.slope);
@@ -65,27 +89,65 @@ public static partial class LodgeWorldBuilder
         return Mathf.Max(0f, d);
     }
 
-    static bool InHall(float x, float z) => x > HX0 && x < HX1 && z > HZ0 && z < HZ1;
+    static bool InHall(float x, float z) => (x > HX0 && x < HX1 && z > HZ0 && z < HZ1) || (x > AX0 && x < AX1 && z > AZ0 && z < AZ1);
+    static bool OnLagoonDeck(float x, float z) => RoundRectSdf(x, z, LX0, LZ0, LX1, LZ1, LR) < 0f;
+
+    /// <summary>A smooth closed loop through the points (Catmull-Rom, wrapping round), resampled every step metres.</summary>
+    static Vector3[] ClosedSpline(Vector3[] ctrl, float step = 0.5f)
+    {
+        int n = ctrl.Length;
+        var dense = new List<Vector3>();
+        for (int i = 0; i < n; i++)
+        {
+            Vector3 p0 = ctrl[(i - 1 + n) % n], p1 = ctrl[i], p2 = ctrl[(i + 1) % n], p3 = ctrl[(i + 2) % n];
+            int segs = Mathf.Max(2, Mathf.CeilToInt(Vector3.Distance(p1, p2) / (step * 0.5f)));
+            for (int k = 0; k < segs; k++)
+            {
+                float t = k / (float)segs, t2 = t * t, t3 = t2 * t;
+                dense.Add(0.5f * (2f * p1 + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (-p0 + 3f * p1 - 3f * p2 + p3) * t3));
+            }
+        }
+        dense.Add(ctrl[0]);
+        return Resample(dense, step);
+    }
+
+    // the lazy river's centre line, winding round the island north of the fort
+    static readonly Vector3[] RiverCtrl =
+    {
+        new Vector3(-23.5f, 0, 78.5f), new Vector3(-12f, 0, 78.5f), new Vector3(-5.5f, 0, 76f), new Vector3(-3.5f, 0, 71f),
+        new Vector3(-7f, 0, 67f), new Vector3(-15.5f, 0, 66f), new Vector3(-22f, 0, 63.5f), new Vector3(-25f, 0, 58.5f),
+        new Vector3(-28.5f, 0, 54.5f), new Vector3(-33.5f, 0, 54f), new Vector3(-36.5f, 0, 57.5f), new Vector3(-36f, 0, 63f),
+        new Vector3(-34.5f, 0, 69f), new Vector3(-32.5f, 0, 74.5f), new Vector3(-28.5f, 0, 78f),
+    };
+    static Vector3[] riverLine;
 
     // ------------------------------------------------------------------ the water park
 
     static void BuildWaterPark()
     {
         pools.Clear();
-        var river = AddPool("Lazy Loon River", 2, -39f, 29f, -21f, 58f, 5f, 0.9f, 1);
-        river.width = 3.4f; river.slope = 1.5f;
-        var hollow = AddPool("Hooting Hollow", 0, -36f, 33f, -25f, 43f, 2f, 0.5f);
-        hollow.beachZ = 33f; hollow.beachSlope = 0.15f; hollow.tile = Hex("f2d98a");
-        var hotN = AddPool("North Hot Springs", 1, -31f, 51.5f, 0, 0, 2.3f, 0.8f); hotN.slope = 2f; hotN.tile = Hex("9fd8d0");
-        var hotS = AddPool("South Hot Springs", 1, -25.6f, 50f, 0, 0, 2.6f, 0.7f); hotS.slope = 2f; hotS.tile = Hex("9fd8d0");
-        var wave = AddPool("Beaver Tail Bay", 0, -17f, 57f, 0f, 77f, 2f, 1.4f, 2);
-        wave.beachZ = 57.5f; wave.beachSlope = 0.11f; wave.tile = Hex("7cc8e6");
-        var activity = AddPool("Activity pool", 0, -15f, 28f, 5f, 37.5f, 2.5f, 1.0f);
-        var cub = AddPool("Cub Creek", 0, -15.5f, 40.5f, -9.5f, 47.5f, 2f, 0.3f); cub.slope = 0.4f; cub.tile = Hex("f2d98a");
-        var landA = AddPool("Splash landing", 0, 13f, 55f, 40f, 68f, 3f, 1.1f);
-        var landB = AddPool("Racer landing", 0, 18f, 26.5f, 36f, 37f, 3f, 1.1f);
-        var lagoon = AddPool("Otter Lagoon", 0, 52f, 52f, 70f, 72f, 4f, 1.2f);
-        lagoon.beachX = 52.5f; lagoon.beachSlope = 0.2f; lagoon.tile = Hex("8fd3ea");
+        riverLine = ClosedSpline(RiverCtrl);
+        var river = AddPool("Lazy Loon River", 3, -41f, 49f, 1f, 83f, 0f, 0.9f, 1);
+        river.width = 4f; river.slope = 1.5f;
+        river.path = new Vector2[riverLine.Length];
+        for (int i = 0; i < riverLine.Length; i++) river.path[i] = new Vector2(riverLine[i].x, riverLine[i].z);
+
+        var activity = AddPool("Activity pool", 0, -39.5f, 26.5f, -24f, 48f, 3f, 1.0f);
+        var fortPool = AddPool("Fort splash pool", 0, -22f, 28f, 3f, 47.5f, 3f, 0.4f); fortPool.slope = 0.5f; fortPool.tile = Hex("9fdcef");
+        var hollow = AddPool("Hooting Hollow", 0, 5f, 35f, 15f, 51f, 2.5f, 0.5f);
+        hollow.beachZ = 35f; hollow.beachSlope = 0.15f; hollow.tile = Hex("f2d98a");
+        var cub = AddPool("Cub Creek", 0, 12f, 26.5f, 24f, 33.5f, 2.5f, 0.3f); cub.slope = 0.4f; cub.tile = Hex("f2d98a");
+        var wave = AddPool("Beaver Tail Bay", 0, 13f, 63f, 45.5f, 83f, 3f, 1.6f, 2);
+        wave.beachX = 13.5f; wave.beachSlope = 0.08f; wave.tile = Hex("7cc8e6");
+        var hotN = AddPool("Pine Springs (21+)", 1, 45f, 59.2f, 0, 0, 2.2f, 0.8f); hotN.slope = 2f; hotN.tile = Hex("9fd8d0");
+        var hotS = AddPool("Pine Springs (all ages)", 1, 34f, 59.2f, 0, 0, 2.2f, 0.7f); hotS.slope = 2f; hotS.tile = Hex("9fd8d0");
+        AddPool("Bobcat landing", 0, 17f, 89.5f, 29f, 98f, 2.5f, 1.1f);
+        // Otter Lagoon: one freeform pool made of three lobes
+        foreach (var lobe in new[] { new Vector4(-82f, 66f, -56f, 86f), new Vector4(-93f, 57f, -72f, 72f), new Vector4(-80f, 50f, -62f, 64f) })
+        {
+            var l = AddPool("Otter Lagoon", 0, lobe.x, lobe.y, lobe.z, lobe.w, 6f, 1.2f);
+            l.slope = 0.3f; l.tile = Hex("8fd3ea");
+        }
 
         BuildDeckGrid();
         BuildHall();
@@ -93,6 +155,7 @@ public static partial class LodgeWorldBuilder
         BuildFort();
         BuildActivityPool();
         BuildHootingHollow();
+        BuildAnnex();
         BuildWaterParkVenues();
         BuildLagoon();
         BuildWaterParkSigns();
@@ -119,14 +182,14 @@ public static partial class LodgeWorldBuilder
             }
 
         // ground colour per cell
+        Color sandDeck = Hex("e3d3b0");
         System.Func<int, int, Color> colorAt = (i, k) =>
         {
             float x = DeckX0 + (i + 0.5f) * Cell, z = DeckZ0 + (k + 0.5f) * Cell;
             int o = owner[k * W + i];
-            if (o >= 0) return pools[o].tile * Mathf.Lerp(1f, 0.78f, depth[k * W + i] / 30f);
+            if (o >= 0) return pools[o].tile * Mathf.Lerp(1f, 0.78f, depth[k * W + i] / 32f);
             if (InHall(x, z)) return ((i / 4 + k / 4) % 2 == 0) ? cDeck : cDeck * 0.96f;
-            if (x > 47f && x < 74f && z > 44f && z < 78f) return cConcrete;
-            if (x >= HX1 && x <= 47.5f && z > 44f && z < 48f) return cConcrete;
+            if (OnLagoonDeck(x, z)) return ((i / 3 + k / 3) % 2 == 0) ? sandDeck : sandDeck * 0.97f;
             return cGrass;
         };
 
@@ -186,6 +249,8 @@ public static partial class LodgeWorldBuilder
                 i = j;
             }
         }
+        // the surf rider's sheet of water runs up its ramp
+        SurfRamp(null, flow);
         var wgrp = Group("Water");
         EmitWater("Water", still, mWater, wgrp);
         EmitWater("Lazy river water", flow, mRiver, wgrp);
@@ -204,96 +269,114 @@ public static partial class LodgeWorldBuilder
         swim.surfaceY = WaterY;
     }
 
+    // ------------------------------------------------------------------ the hall
+
+    static void TallWindowsX(float x0, float x1, float z, float inward)
+    {
+        for (float x = x0 + 4f; x < x1 - 3f; x += 6f)
+        {
+            G.Box(new Vector3(x - 1.4f, 4f, z + inward * 0.1f), new Vector3(x + 1.4f, 16f, z + inward * 0.13f), Hex("dff1fb"));
+            D.Box(new Vector3(x - 0.06f, 4f, z + inward * 0.12f), new Vector3(x + 0.06f, 16f, z + inward * 0.16f), cWoodDark);
+        }
+    }
+
+    static void TallWindowsZ(float z0, float z1, float x, float inward)
+    {
+        for (float z = z0 + 4f; z < z1 - 3f; z += 7f)
+            G.Box(new Vector3(x + inward * 0.1f, 9f, z - 2f), new Vector3(x + inward * 0.13f, 17f, z + 2f), Hex("dff1fb"));
+    }
+
+    static void Trusses(float x0, float x1, float z0, float z1, float rise)
+    {
+        float zm = (z0 + z1) * 0.5f;
+        for (float x = x0 + 3f; x < x1; x += 6f)
+        {
+            D.Beam(new Vector3(x, HallH - 0.3f, z0), new Vector3(x, HallH - 0.3f, z1), 0.45f, cTimber);
+            D.Beam(new Vector3(x, HallH - 0.3f, zm), new Vector3(x, HallH + rise - 0.4f, zm), 0.35f, cTimber);
+            D.Beam(new Vector3(x, HallH - 0.3f, z0 + 6f), new Vector3(x, HallH + rise - 1f, zm - 2f), 0.3f, cTimber);
+            D.Beam(new Vector3(x, HallH - 0.3f, z1 - 6f), new Vector3(x, HallH + rise - 1f, zm + 2f), 0.3f, cTimber);
+        }
+    }
+
     static void BuildHall()
     {
-        // walls: the south wall is shared with the lodge; door to Splash Services, windows from the Level 3 corridor
-        S.Wall(HX0, HZ0, 1.5f, HZ0, 0f, HallH, cWallWarm);
-        S.Wall(6f, HZ0, HX1, HZ0, 0f, HallH, cWallWarm);
+        // south wall, shared with the lodge's north face: door to Splash Services, windows from the Level 3 corridor
+        S.Wall(-45f, HZ0, 1.5f, HZ0, 0f, HallH, cWallWarm);
+        S.Wall(6f, HZ0, 30f, HZ0, 0f, HallH, cWallWarm);
         S.Wall(1.5f, HZ0, 6f, HZ0, 3f, HallH, cWallWarm);
         D.Box(new Vector3(1.3f, 0, HZ0 - 0.2f), new Vector3(6.2f, 3.2f, HZ0 + 0.2f), cWoodDark);
         Sign(new Vector3(3.75f, 3.8f, HZ0 + 0.2f), Vector3.forward, 4.6f, 0.8f, "Back to the lodge", "Splash Services \u00b7 elevator \u00b7 Level 1 hallway", cWoodDark, Hex("f3d9a6"));
         Sign(new Vector3(3.75f, 3.8f, HZ0 - 0.25f), Vector3.back, 4.6f, 0.9f, "Timber Falls Water Park", "Make a splash with your crew!", Hex("1f6fb8"), Color.white);
-        S.Wall(HX0, HZ0, HX0, HZ1, 0f, HallH, cWallWarm);
-        S.Wall(HX0, HZ1, HX1, HZ1, 0f, HallH, cWallWarm);
-        S.Wall(HX1, HZ0, HX1, 44f, 0f, HallH, cWallWarm);
-        S.Wall(HX1, 48f, HX1, HZ1, 0f, HallH, cWallWarm);
-        S.Wall(HX1, 44f, HX1, 48f, 3.2f, HallH, cWallWarm);
-        D.Box(new Vector3(HX1 - 0.2f, 0, 43.8f), new Vector3(HX1 + 0.2f, 3.4f, 48.2f), cWoodDark);
-        Sign(new Vector3(HX1 - 0.25f, 4f, 46f), Vector3.left, 4f, 0.9f, "Otter Lagoon \u2192", "Seasonal outdoor pool \u00b7 open Memorial Day to Labor Day", Hex("2f8f45"), Color.white);
-        // windows from Level 3 over the water park (with a rail)
         for (int i = 0; i < 2; i++)
         {
             float x0 = -26f + i * 11f, x1 = x0 + 9f;
             G.Box(new Vector3(x0, L3 + 1.1f, HZ0 - 0.13f), new Vector3(x1, L3 + 3.2f, HZ0 - 0.1f), cGlass);
         }
-        // tall windows up the north wall and clerestory light
-        for (float x = HX0 + 4f; x < HX1 - 3f; x += 6f)
-        {
-            G.Box(new Vector3(x - 1.4f, 4f, HZ1 - 0.13f), new Vector3(x + 1.4f, 16f, HZ1 - 0.1f), Hex("dff1fb"));
-            D.Box(new Vector3(x - 0.06f, 4f, HZ1 - 0.16f), new Vector3(x + 0.06f, 16f, HZ1 - 0.12f), cWoodDark);
-        }
-        for (float z = HZ0 + 5f; z < HZ1 - 3f; z += 7f)
-        {
-            G.Box(new Vector3(HX0 + 0.1f, 9f, z - 2f), new Vector3(HX0 + 0.13f, 17f, z + 2f), Hex("dff1fb"));
-            G.Box(new Vector3(HX1 - 0.13f, 9f, z - 2f), new Vector3(HX1 - 0.1f, 17f, z + 2f), Hex("dff1fb"));
-        }
-        // roof: a big timber gable, ridge running east-west, with exposed trusses
-        S.Gable(HX0 - 0.5f, HZ0 - 0.5f, HX1 + 0.5f, HZ1 + 0.5f, HallH, 8f, cRoofGreen, cWallWarm);
-        float zm = (HZ0 + HZ1) * 0.5f;
-        for (float x = HX0 + 3f; x < HX1; x += 6f)
-        {
-            D.Beam(new Vector3(x, HallH - 0.3f, HZ0), new Vector3(x, HallH - 0.3f, HZ1), 0.45f, cTimber);
-            D.Beam(new Vector3(x, HallH - 0.3f, zm), new Vector3(x, HallH + 7.6f, zm), 0.35f, cTimber);
-            D.Beam(new Vector3(x, HallH - 0.3f, HZ0 + 6f), new Vector3(x, HallH + 7f, zm - 2f), 0.3f, cTimber);
-            D.Beam(new Vector3(x, HallH - 0.3f, HZ1 - 6f), new Vector3(x, HallH + 7f, zm + 2f), 0.3f, cTimber);
-            // duct runs, as in a real water park hall
-        }
+        // west wall, with the door out to Otter Lagoon
+        S.Wall(HX0, HZ0, HX0, 52f, 0f, HallH, cWallWarm);
+        S.Wall(HX0, 58f, HX0, HZ1, 0f, HallH, cWallWarm);
+        S.Wall(HX0, 52f, HX0, 58f, 3.2f, HallH, cWallWarm);
+        D.Box(new Vector3(HX0 - 0.2f, 0, 51.8f), new Vector3(HX0 + 0.2f, 3.4f, 58.2f), cWoodDark);
+        Sign(new Vector3(HX0 + 0.25f, 4f, 55f), Vector3.right, 4f, 0.9f, "\u2190 Otter Lagoon", "Seasonal outdoor pool \u00b7 open Memorial Day to Labor Day", Hex("2f8f45"), Color.white);
+        Sign(new Vector3(HX0 - 0.25f, 4f, 55f), Vector3.left, 4f, 0.9f, "Timber Falls Water Park", "Indoor water park \u00b7 84\u00b0F all year", Hex("1f6fb8"), Color.white);
+        // the main block's north wall (the slide tower stands against it) and its east wall below the annex
+        S.Wall(HX0, HZ1, AX0, HZ1, 0f, HallH, cWallWarm);
+        S.Wall(HX1, HZ0, HX1, AZ0, 0f, HallH, cWallWarm);
+        // the annex
+        S.Wall(AX0, HZ1, AX0, AZ1, 0f, HallH, cWallWarm);
+        S.Wall(AX0, AZ1, AX1, AZ1, 0f, HallH, cWallWarm);
+        S.Wall(AX1, AZ0, AX1, AZ1, 0f, HallH, cWallWarm);
+        S.Wall(HX1, AZ0, AX1, AZ0, 0f, HallH, cWallWarm);
+        // tall windows and clerestory light
+        TallWindowsX(HX0, -16f, HZ1, -1f);
+        TallWindowsX(1.5f, AX0, HZ1, -1f);
+        TallWindowsX(AX0, AX1, AZ1, -1f);
+        TallWindowsX(HX1, AX1, AZ0, 1f);
+        TallWindowsZ(HZ0, 50f, HX0, 1f);
+        TallWindowsZ(60f, HZ1, HX0, 1f);
+        TallWindowsZ(AZ0, AZ1, AX1, -1f);
+        TallWindowsZ(HZ0, AZ0, HX1, -1f);
+        // roofs: a big timber gable over the main block, another over the annex, both ridges running east-west
+        S.Gable(HX0 - 0.5f, HZ0 - 0.5f, HX1 + 0.5f, HZ1 + 0.5f, HallH, 9f, cRoofGreen, cWallWarm);
+        S.Gable(AX0 - 0.5f, AZ0 - 0.5f, AX1 + 0.5f, AZ1 + 0.5f, HallH, 8f, cRoofGreen, cWallWarm);
+        Trusses(HX0, HX1, HZ0, HZ1, 9f);
+        Trusses(AX0, AX1, AZ0, AZ1, 8f);
         D.Beam(new Vector3(HX0, HallH - 1.6f, HZ0 + 9f), new Vector3(HX1, HallH - 1.6f, HZ0 + 9f), 1.1f, Hex("efe6d2"));
-        D.Beam(new Vector3(HX0, HallH - 1.6f, HZ1 - 9f), new Vector3(HX1, HallH - 1.6f, HZ1 - 9f), 1.1f, Hex("efe6d2"));
-        // log columns and indoor pines in planters
-        foreach (var p in new[] { new Vector2(-20f, 40f), new Vector2(10f, 42f), new Vector2(-6f, 70f), new Vector2(38f, 45f), new Vector2(-40f, 70f), new Vector2(40f, 75f) })
-        {
+        D.Beam(new Vector3(HX0, HallH - 1.6f, 70f), new Vector3(AX1, HallH - 1.6f, 70f), 1.1f, Hex("efe6d2"));
+        // log columns, and indoor pines in planters
+        foreach (var p in new[] { new Vector2(-23f, 51f), new Vector2(4f, 53f), new Vector2(16f, 58f), new Vector2(28.6f, 86f), new Vector2(10f, 79f), new Vector2(-40.5f, 70f) })
             S.Cylinder(new Vector3(p.x, 0, p.y), 0.5f, HallH, cLog, 10, false);
-        }
-        foreach (var p in new[] { new Vector2(-40f, 28f), new Vector2(-19f, 72f), new Vector2(42f, 28f), new Vector2(11f, 30f), new Vector2(-4f, 56f), new Vector2(40f, 66f) })
+        foreach (var p in new[] { new Vector2(-40f, 50.5f), new Vector2(25.2f, 26.4f), new Vector2(13.5f, 55f), new Vector2(-39.5f, 79f), new Vector2(12.5f, 72f), new Vector2(53f, 58.5f) })
         {
             S.Cylinder(new Vector3(p.x, 0, p.y), 1.2f, 0.6f, cStone, 10);
             Pine(new Vector3(p.x, 0.6f, p.y), 0.8f);
         }
-        // the outside of the hall from the lawn: log trim at the corners
-        foreach (var c in new[] { new Vector2(HX0, HZ0), new Vector2(HX0, HZ1), new Vector2(HX1, HZ1), new Vector2(HX1, HZ0) })
+        // log trim on the outside corners
+        foreach (var c in new[] { new Vector2(HX0, HZ0), new Vector2(HX0, HZ1), new Vector2(AX0, HZ1), new Vector2(AX0, AZ1), new Vector2(AX1, AZ1), new Vector2(AX1, AZ0), new Vector2(HX1, AZ0), new Vector2(HX1, HZ0) })
             D.Cylinder(new Vector3(c.x, 0, c.y), 0.6f, HallH, cLog, 10, false);
     }
 
     static void BuildRiverTubes()
     {
-        // the lazy river's centre line, round the rounded rectangle, clockwise when seen from above
-        var ctr = new List<Vector3>();
-        float x0 = -39f, z0 = 29f, x1 = -21f, z1 = 58f, r = 5f;
-        int seg = 10;
-        var corners = new[] { new Vector3(x1 - r, 0, z1 - r), new Vector3(x1 - r, 0, z0 + r), new Vector3(x0 + r, 0, z0 + r), new Vector3(x0 + r, 0, z1 - r) };
-        float[] start = { 90f, 0f, -90f, -180f };
-        for (int c = 0; c < 4; c++)
-            for (int s = 0; s <= seg; s++)
-            {
-                float a = (start[c] - s * 90f / seg) * Mathf.Deg2Rad;
-                ctr.Add(corners[c] + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * r + Vector3.up * 0.45f);
-            }
-        ctr.Add(ctr[0]);
-        var loop = Resample(ctr, 0.5f);
+        var loop = new Vector3[riverLine.Length];
+        for (int i = 0; i < loop.Length; i++) loop[i] = riverLine[i] + Vector3.up * 0.45f;
         float len = 0f;
         for (int i = 1; i < loop.Length; i++) len += Vector3.Distance(loop[i - 1], loop[i]);
         Color[] tubeCols = { cYellow, cOrange, Hex("37c8ff"), cGreen, cRed, Hex("ff4fa8"), cYellow, cOrange, Hex("37c8ff"), cGreen };
         for (int i = 0; i < 10; i++)
-            Ride("River tube " + (i + 1), loop, 0.6f, Color.white, null, 1f, 0.9f, new Vector3(-30f, 0.05f, 27.6f), tubeCols[i], true, len * i / 10f, false);
-        // a footbridge over the east side of the river to the island; the stairs land clear of the water
-        float bz = 44f, bx0 = -23.5f, bx1 = -18.5f;
-        S.Box(new Vector3(bx0, 1.4f, bz - 1f), new Vector3(bx1, 1.6f, bz + 1f), cWood);
-        StraightStairX(bx1, bx1 + 2.4f, bz - 1f, bz + 1f, 1.6f, 0f);
-        StraightStairX(bx0, bx0 - 2.4f, bz - 1f, bz + 1f, 1.6f, 0f);
-        Railing(new Vector3(bx0, 1.6f, bz - 1f), new Vector3(bx1, 1.6f, bz - 1f));
-        Railing(new Vector3(bx0, 1.6f, bz + 1f), new Vector3(bx1, 1.6f, bz + 1f));
-        Sign(new Vector3(-26f, 2.4f, 27f), Vector3.back, 3.6f, 1.2f, "Lazy Loon River", "Grab a tube and float the loop. Press a tube to climb in; jump to hop out.", Hex("1f6fb8"), Color.white, 0f);
+            Ride("River tube " + (i + 1), loop, 0.6f, Color.white, null, 1f, 0.9f, new Vector3(-21f, 0.05f, 83.5f), tubeCols[i], true, len * i / 10f, false);
+        // a footbridge over the south-east bend to the island
+        float bx0 = -12f, bx1 = -10f, bz0 = 63.4f, bz1 = 69.6f;
+        S.Box(new Vector3(bx0, 1.4f, bz0), new Vector3(bx1, 1.6f, bz1), cWood);
+        StraightStair(bx0, bx1, bz0, bz0 - 2.4f, 1.6f, 0f, cWood);
+        StraightStair(bx0, bx1, bz1, bz1 + 2.4f, 1.6f, 0f, cWood);
+        Railing(new Vector3(bx0, 1.6f, bz0), new Vector3(bx0, 1.6f, bz1));
+        Railing(new Vector3(bx1, 1.6f, bz0), new Vector3(bx1, 1.6f, bz1));
+        // the island: pines, loungers and a log bench
+        foreach (var p in new[] { new Vector2(-28f, 66f), new Vector2(-22f, 73f), new Vector2(-15f, 72.5f) })
+            Pine(new Vector3(p.x, 0f, p.y), 0.75f);
+        for (int i = 0; i < 4; i++) Lounger(new Vector3(-29f + i * 0.9f, 0, 72f), Vector3.back);
+        Sign(new Vector3(-9f, 1.5f, 60.4f), Vector3.back, 3.6f, 1.2f, "Lazy Loon River", "Grab a tube and float the loop round the island. Press a tube to climb in; jump to hop out.", Hex("1f6fb8"), Color.white, 0f);
     }
 
     /// <summary>A short straight stair climbing along X from (xBottom, 0) to (xTop, yTop).</summary>
@@ -310,74 +393,102 @@ public static partial class LodgeWorldBuilder
         }
     }
 
+    /// <summary>A 1 m rail along one side of a deck, solid to walk into, leaving out the gaps listed (as along-the-side ranges).</summary>
+    static void DeckRail(Vector3 a, Vector3 b, Color col, params Vector2[] gaps)
+    {
+        float len = Vector3.Distance(a, b);
+        Vector3 dir = (b - a) / len;
+        var cuts = new List<float> { 0f };
+        foreach (var g in gaps) { cuts.Add(Mathf.Clamp(g.x, 0, len)); cuts.Add(Mathf.Clamp(g.y, 0, len)); }
+        cuts.Add(len);
+        for (int i = 0; i + 1 < cuts.Count; i += 2)
+        {
+            if (cuts[i + 1] - cuts[i] < 0.05f) continue;
+            Vector3 p = a + dir * cuts[i], q = a + dir * cuts[i + 1];
+            Vector3 lo = Vector3.Min(p, q) - new Vector3(0.05f, 0, 0.05f), hi = Vector3.Max(p, q) + new Vector3(0.05f, 1f, 0.05f);
+            S.Box(lo, hi, col);
+        }
+    }
+
     // ------------------------------------------------------------------ Fort Timberline
 
-    static readonly Rect FortStairs = new Rect(-6f, 47f, 2.8f, 4.6f);
+    static readonly Rect FortStairs = new Rect(-19f, 43f, 2.8f, 4.6f);
     static readonly float[] FortLevels = { 2.2f, 4.4f, 6.6f };
+    const float BridgeZ0 = 39.1f, BridgeZ1 = 40.9f;
 
     static void BuildFort()
     {
         venueCount++;
-        // west tower (green decks, slate roof) and east tower (red decks, purple roof)
-        var towers = new[] { (x0: -6f, z0: 41f, x1: 0f, z1: 47f, deck: Hex("3f9a4a"), roof: cSlate, cap: Hex("3a6ea5")),
-                             (x0: 3f, z0: 44f, x1: 9f, z1: 50f, deck: cRed, roof: cPurple, cap: Hex("6f5380")) };
+        // west tower (green roof) and east tower (red decks, purple roof), joined by rope bridges
+        var towers = new[] { (x0: -19f, z0: 37f, x1: -13f, z1: 43f, deck: Hex("3f9a4a"), roof: cRoofGreen, cap: Hex("3a6ea5")),
+                             (x0: -4f, z0: 38f, x1: 2f, z1: 44f, deck: cRed, roof: cPurple, cap: Hex("6f5380")) };
         foreach (var t in towers)
         {
-            foreach (var y in FortLevels)
+            for (int lv = 0; lv < FortLevels.Length; lv++)
             {
+                float y = FortLevels[lv];
+                bool top = lv == FortLevels.Length - 1, first = lv == 0;
                 S.Box(new Vector3(t.x0, y - 0.2f, t.z0), new Vector3(t.x1, y, t.z1), cWood);
-                // railings in the tower colour, with a gap toward the bridge
-                D.Box(new Vector3(t.x0, y, t.z0 - 0.05f), new Vector3(t.x1, y + 1f, t.z0 + 0.05f), t.deck);
-                S.Box(new Vector3(t.x0, y, t.z0 - 0.05f), new Vector3(t.x1, y + 1f, t.z0 + 0.05f), t.deck);
-                if (t.x0 < 0f)
+                if (t.x0 < -10f)   // the west tower
                 {
-                    S.Box(new Vector3(t.x0 - 0.05f, y, t.z0), new Vector3(t.x0 + 0.05f, y + 1f, t.z1), t.deck);
-                    S.Box(new Vector3(t.x1 - 0.05f, y, t.z0), new Vector3(t.x1 + 0.05f, y + 1f, 44.5f - 0.0f), t.deck);
-                    S.Box(new Vector3(-3.2f, y, t.z1 - 0.05f), new Vector3(t.x1, y + 1f, t.z1 + 0.05f), t.deck);
+                    // gaps: the stair on the north side, the bridge on the east, the Lookout slides off the west side of the top deck,
+                    // and the kid slide off the south side of the first deck
+                    DeckRail(new Vector3(t.x0, y, t.z1), new Vector3(t.x1, y, t.z1), t.deck, new Vector2(0f, FortStairs.width));
+                    DeckRail(new Vector3(t.x1, y, t.z0), new Vector3(t.x1, y, t.z1), t.deck, new Vector2(BridgeZ0 - t.z0, BridgeZ1 - t.z0));
+                    if (top) DeckRail(new Vector3(t.x0, y, t.z0), new Vector3(t.x0, y, t.z1), t.deck, new Vector2(0.8f, 2.4f), new Vector2(3.6f, 5.2f));
+                    else DeckRail(new Vector3(t.x0, y, t.z0), new Vector3(t.x0, y, t.z1), t.deck);
+                    if (first) DeckRail(new Vector3(t.x0, y, t.z0), new Vector3(t.x1, y, t.z0), t.deck, new Vector2(2.4f, 3.6f));
+                    else DeckRail(new Vector3(t.x0, y, t.z0), new Vector3(t.x1, y, t.z0), t.deck);
                 }
                 else
                 {
-                    S.Box(new Vector3(t.x1 - 0.05f, y, t.z0), new Vector3(t.x1 + 0.05f, y + 1f, t.z1), t.deck);
-                    S.Box(new Vector3(t.x0 - 0.05f, y, 46.5f), new Vector3(t.x0 + 0.05f, y + 1f, t.z1), t.deck);
-                    S.Box(new Vector3(t.x0, y, t.z1 - 0.05f), new Vector3(t.x1, y + 1f, t.z1 + 0.05f), t.deck);
+                    DeckRail(new Vector3(t.x0, y, t.z0), new Vector3(t.x0, y, t.z1), t.deck, new Vector2(BridgeZ0 - t.z0, BridgeZ1 - t.z0));
+                    DeckRail(new Vector3(t.x1, y, t.z0), new Vector3(t.x1, y, t.z1), t.deck);
+                    DeckRail(new Vector3(t.x0, y, t.z1), new Vector3(t.x1, y, t.z1), t.deck);
+                    if (first) DeckRail(new Vector3(t.x0, y, t.z0), new Vector3(t.x1, y, t.z0), t.deck, new Vector2(2.4f, 3.6f));
+                    else DeckRail(new Vector3(t.x0, y, t.z0), new Vector3(t.x1, y, t.z0), t.deck);
                 }
-                // rope bridge between the towers
-                S.Box(new Vector3(0f, y - 0.15f, 44.6f), new Vector3(3f, y - 0.05f, 46.4f), Hex("c9a370"));
-                D.Beam(new Vector3(0f, y + 1f, 44.6f), new Vector3(3f, y + 0.85f, 44.6f), 0.05f, Hex("d9c39a"));
-                D.Beam(new Vector3(0f, y + 1f, 46.4f), new Vector3(3f, y + 0.85f, 46.4f), 0.05f, Hex("d9c39a"));
-                S.Box(new Vector3(0f, y, 44.55f), new Vector3(3f, y + 0.9f, 44.6f), Hex("d9c39a") * 0.9f);
-                S.Box(new Vector3(0f, y, 46.4f), new Vector3(3f, y + 0.9f, 46.45f), Hex("d9c39a") * 0.9f);
             }
             foreach (var px in new[] { t.x0, t.x1 })
                 foreach (var pz in new[] { t.z0, t.z1 })
-                    S.Cylinder(new Vector3(px, 0, pz), 0.18f, 8.6f, cWoodDark, 8, false);
+                    S.Cylinder(new Vector3(px, -0.4f, pz), 0.18f, 9f, cWoodDark, 8, false);
             // shingled hip roof and a cupola with a little pyramid cap
             Vector3 rc = new Vector3((t.x0 + t.x1) * 0.5f, 8.6f, (t.z0 + t.z1) * 0.5f);
             D.Pyramid(rc, t.x1 - t.x0, t.z1 - t.z0, 2.2f, t.roof, 0.7f);
             D.Box(rc + new Vector3(-0.8f, 1.6f, -0.8f), rc + new Vector3(0.8f, 2.8f, 0.8f), cWood);
             D.Pyramid(rc + Vector3.up * 2.8f, 1.6f, 1.6f, 1.8f, t.cap, 0.15f);
         }
+        // rope bridges between the towers at every level (the east tower is reached across them)
+        foreach (var y in FortLevels)
+        {
+            S.Box(new Vector3(-13f, y - 0.15f, BridgeZ0), new Vector3(-4f, y - 0.05f, BridgeZ1), Hex("c9a370"));
+            D.Beam(new Vector3(-13f, y + 1f, BridgeZ0), new Vector3(-4f, y + 1f, BridgeZ0), 0.05f, Hex("d9c39a"));
+            D.Beam(new Vector3(-13f, y + 1f, BridgeZ1), new Vector3(-4f, y + 1f, BridgeZ1), 0.05f, Hex("d9c39a"));
+            S.Box(new Vector3(-13f, y, BridgeZ0 - 0.05f), new Vector3(-4f, y + 0.9f, BridgeZ0), Hex("d9c39a") * 0.9f);
+            S.Box(new Vector3(-13f, y, BridgeZ1), new Vector3(-4f, y + 0.9f, BridgeZ1 + 0.05f), Hex("d9c39a") * 0.9f);
+        }
         // the stair up the west tower, north side (three short switchbacks)
         Switchback("Fort stairs", FortStairs, 0f, 2.2f);
         Switchback("Fort stairs", FortStairs, 2.2f, 2.2f);
         Switchback("Fort stairs", FortStairs, 4.4f, 2.2f, true);
-        // little water toys round the base: spray posts and water cannons
+        // spray posts and water cannons round the base
         for (int i = 0; i < 6; i++)
         {
-            Vector3 p = new Vector3(-5f + i * 2.4f, 0, 39.5f);
-            D.Cylinder(p, 0.12f, 1.2f, i % 2 == 0 ? cYellow : cBlue, 8);
-            D.Box(p + new Vector3(-0.2f, 1.2f, -0.2f), p + new Vector3(0.2f, 1.35f, 0.2f), cOrange);
+            Vector3 p = new Vector3(-18f + i * 2.4f, -0.4f, 33.5f);
+            D.Cylinder(p, 0.12f, 1.6f, i % 2 == 0 ? cYellow : cBlue, 8);
+            D.Box(p + new Vector3(-0.2f, 1.6f, -0.2f), p + new Vector3(0.2f, 1.75f, 0.2f), cOrange);
         }
 
-        // the giant tipping bucket on a timber frame north of the towers
+        // the giant tipping bucket on a timber frame between the towers
         var grp = Group("Fort Timberline bucket");
-        Vector3 axle = new Vector3(1.5f, 11.2f, 51.2f);
-        foreach (var px in new[] { -0.4f, 3.4f })
-            foreach (var pz in new[] { 49.8f, 52.6f })
-                S.Cylinder(new Vector3(px, 0, pz), 0.22f, 12f, cWoodDark, 8, false);
-        D.Beam(new Vector3(-0.6f, 11.9f, 49.8f), new Vector3(3.6f, 11.9f, 49.8f), 0.3f, cWoodDark);
-        D.Beam(new Vector3(-0.6f, 11.9f, 52.6f), new Vector3(3.6f, 11.9f, 52.6f), 0.3f, cWoodDark);
-        D.Beam(new Vector3(-0.4f, axle.y, 51.2f), new Vector3(3.4f, axle.y, 51.2f), 0.18f, cMetal);
+        float bx = -8.5f, bz = 44.5f;
+        Vector3 axle = new Vector3(bx, 11.2f, bz);
+        foreach (var px in new[] { bx - 1.9f, bx + 1.9f })
+            foreach (var pz in new[] { bz - 1.4f, bz + 1.4f })
+                S.Cylinder(new Vector3(px, -0.4f, pz), 0.22f, 12.4f, cWoodDark, 8, false);
+        D.Beam(new Vector3(bx - 2.1f, 11.9f, bz - 1.4f), new Vector3(bx + 2.1f, 11.9f, bz - 1.4f), 0.3f, cWoodDark);
+        D.Beam(new Vector3(bx - 2.1f, 11.9f, bz + 1.4f), new Vector3(bx + 2.1f, 11.9f, bz + 1.4f), 0.3f, cWoodDark);
+        D.Beam(new Vector3(bx - 1.9f, axle.y, bz), new Vector3(bx + 1.9f, axle.y, bz), 0.18f, cMetal);
         var pivot = new GameObject("Bucket pivot").transform;
         pivot.SetParent(grp, false);
         pivot.position = axle;
@@ -389,90 +500,180 @@ public static partial class LodgeWorldBuilder
         var bucket = Part("Bucket", pivot, axle, bm, mLit);
         bucket.transform.localPosition = Vector3.zero;
         var cm = new LodgeMesh();
-        // tipped forward 135 degrees, the bucket pours over its north lip at about (y 10, z 50.7)
         cm.Lathe(Vector3.zero, new[] { 1.9f, 1.4f, 0.8f }, new[] { 0f, 5.5f, 10f }, Color.white, 18, false);
-        var curtain = Part("Water curtain", grp, new Vector3(1.5f, 0f, 51.2f), cm, mCurtain);
+        var curtain = Part("Water curtain", grp, new Vector3(bx, -0.4f, bz), cm, mCurtain);
         curtain.SetActive(false);
-        G.Floor(-0.4f, 49.4f, 3.4f, 53f, 0.01f, Hex("bfe9f8"));   // splash zone
         var bgo = new GameObject("Bucket timer");
         bgo.transform.SetParent(grp, false);
         var b = Behaviour<LodgeBucket>(bgo);
         b.pivot = pivot;
         b.curtain = curtain;
         b.period = 240f;
-        b.countdown = Sign(new Vector3(-2.6f, 2.6f, 55.6f), Vector3.forward, 2.6f, 0.8f, "Bucket tips in 4:00", "", Hex("3b2412"), Hex("ffd23f"), 0f);
-        Sign(new Vector3(9.5f, 2.2f, 40.2f), Vector3.back, 3.8f, 1.6f, "3  Fort Timberline",
-             "A four-story treehouse water fort with rope bridges, water cannons, kid slides and a 1,000-gallon tipping bucket. No height minimum.", cOrange, Color.white, 0f);
+        b.countdown = Sign(new Vector3(bx, 2.6f, 48.6f), Vector3.forward, 2.6f, 0.8f, "Bucket tips in 4:00", "", Hex("3b2412"), Hex("ffd23f"), 0f);
+        Sign(new Vector3(4f, 2.2f, 29.5f), Vector3.right, 3.8f, 1.6f, "3  Fort Timberline",
+             "A treehouse water fort with rope bridges, water cannons, kid slides and a 1,000-gallon tipping bucket. No height minimum.", cOrange, Color.white, 0f);
+
+        // two open kid slides off the first decks
+        Ride("Fort slide (yellow)", Spline(new[] { new Vector3(-16f, 2.5f, 36.8f), new Vector3(-15.5f, 1.5f, 34.5f), new Vector3(-14f, 0.45f, 32.5f) }), 0.5f, cYellow, null, 0.55f, 4f, new Vector3(-12f, 0.05f, 30.5f), cYellow);
+        Ride("Fort slide (green)", Spline(new[] { new Vector3(-1f, 2.5f, 37.8f), new Vector3(-1.5f, 1.5f, 35.5f), new Vector3(-0.5f, 0.45f, 33f) }), 0.5f, Hex("3f9a4a"), null, 0.55f, 4f, new Vector3(1f, 0.05f, 30.5f), cGreen);
     }
 
     static void BuildActivityPool()
     {
-        // Lily Pad Pass: floating pads across the pool with a rope net overhead
-        float z = 33.5f;
-        for (int i = 0; i < 9; i++)
+        // Lily Pad Pass: floating pads running north-south across the pool, with a rope net overhead
+        for (int i = 0; i < 7; i++)
         {
-            float x = -13.5f + i * 1.4f;
-            float zz = z + (i % 2 == 0 ? 0.35f : -0.35f);
-            S.Cylinder(new Vector3(x, WaterY - 0.06f, zz), 0.55f, 0.12f, i % 3 == 0 ? Hex("5cb85c") : Hex("78c46a"), 12);
+            float z = 39.5f + i * 1.3f;
+            float x = -35f + (i % 2 == 0 ? 0.35f : -0.35f);
+            S.Cylinder(new Vector3(x, WaterY - 0.06f, z), 0.55f, 0.12f, i % 3 == 0 ? Hex("5cb85c") : Hex("78c46a"), 12);
         }
-        for (float x = -14f; x <= -1.5f; x += 1.4f) D.Beam(new Vector3(x, 2.3f, 32.6f), new Vector3(x, 2.3f, 34.4f), 0.04f, Hex("d9c39a"));
-        D.Beam(new Vector3(-14.5f, 2.3f, 32.6f), new Vector3(-1.4f, 2.3f, 32.6f), 0.05f, Hex("d9c39a"));
-        D.Beam(new Vector3(-14.5f, 2.3f, 34.4f), new Vector3(-1.4f, 2.3f, 34.4f), 0.05f, Hex("d9c39a"));
-        foreach (var x in new[] { -14.5f, -1.4f }) foreach (var zz in new[] { 32.6f, 34.4f }) D.Cylinder(new Vector3(x, -1f, zz), 0.1f, 3.3f, cYellow, 8);
-        Sign(new Vector3(-16.2f, 1.6f, 32f), Vector3.left, 2.6f, 1.3f, "Lily Pad Pass", "Hold the ropes and hop across the floating pads. Max 400 lb.", Hex("2f8f45"), Color.white, 0f);
-        // Splash Hoops Cove: water basketball at the east end
+        for (float z = 39f; z <= 47.5f; z += 1.3f) D.Beam(new Vector3(-36f, 2.3f, z), new Vector3(-34f, 2.3f, z), 0.04f, Hex("d9c39a"));
+        D.Beam(new Vector3(-36f, 2.3f, 38.5f), new Vector3(-36f, 2.3f, 48f), 0.05f, Hex("d9c39a"));
+        D.Beam(new Vector3(-34f, 2.3f, 38.5f), new Vector3(-34f, 2.3f, 48f), 0.05f, Hex("d9c39a"));
+        foreach (var x in new[] { -36f, -34f }) foreach (var z in new[] { 38.5f, 48f }) D.Cylinder(new Vector3(x, -1f, z), 0.1f, 3.3f, cYellow, 8);
+        Sign(new Vector3(-35f, 1.6f, 49.6f), Vector3.forward, 2.6f, 1.3f, "Lily Pad Pass", "Hold the ropes and hop across the floating pads. Max 400 lb.", Hex("2f8f45"), Color.white, 0f);
+        // Splash Hoops Cove: water basketball at the south end
         var grp = Group("Splash Hoops Cove");
-        S.Cylinder(new Vector3(4.2f, -1f, 30f), 0.1f, 4f, cMetal, 8, false);
-        D.Box(new Vector3(4.15f, 2.6f, 29.2f), new Vector3(4.25f, 3.6f, 30.8f), cWhite);
-        D.Lathe(new Vector3(3.8f, 2.9f, 30f), new[] { 0.25f, 0.25f }, new[] { 0f, 0.02f }, cOrange, 12, false);
-        S.Cylinder(new Vector3(-0.5f, -1f, 30f), 0.1f, 4f, cMetal, 8, false);
-        var hoopBall = Pickup("Water basketball", grp, new Vector3(2f, 0.6f, 31f), Ball(0.12f, cOrange), "Basketball", null, 0.4f, "Shoot");
+        foreach (var x in new[] { -35f, -28.5f })
+        {
+            S.Cylinder(new Vector3(x, -1f, 27.2f), 0.1f, 4f, cMetal, 8, false);
+            D.Box(new Vector3(x - 0.8f, 2.6f, 27.25f), new Vector3(x + 0.8f, 3.6f, 27.35f), cWhite);
+            D.Lathe(new Vector3(x, 2.9f, 27.65f), new[] { 0.25f, 0.25f }, new[] { 0f, 0.02f }, cOrange, 12, false);
+        }
+        var hoopBall = Pickup("Water basketball", grp, new Vector3(-31.5f, 0.6f, 30f), Ball(0.12f, cOrange), "Basketball", null, 0.4f, "Shoot");
         hoopBall.AddComponent<SphereCollider>().radius = 0.12f;
-        Sign(new Vector3(6.4f, 1.6f, 31f), Vector3.right, 2.4f, 1.1f, "Splash Hoops Cove", "Water basketball in the activity pool. Shoot!", Hex("1f6fb8"), Color.white, 0f);
-        // Cub Creek kiddie pool
-        for (int i = 0; i < 4; i++) D.Cylinder(new Vector3(-14.2f + i * 1.3f, -0.3f, 44f), 0.1f, 1.0f, new[] { cYellow, cRed, cBlue, cGreen }[i], 8);
-        Sign(new Vector3(-12.5f, 1.5f, 48.6f), Vector3.forward, 2.6f, 1.1f, "Cub Creek", "Kiddie pool with sprays and splashes. 52 in and under.", cYellow, Hex("3b2412"), 0f);
+        Sign(new Vector3(-23.2f, 1.6f, 29f), Vector3.right, 2.4f, 1.1f, "Splash Hoops Cove", "Water basketball in the activity pool. Shoot!", Hex("1f6fb8"), Color.white, 0f);
+        // Cub Creek: a toddler pool with sprays and a little slide
+        for (int i = 0; i < 4; i++) D.Cylinder(new Vector3(14f + i * 1.3f, -0.3f, 28.5f), 0.1f, 1.0f, new[] { cYellow, cRed, cBlue, cGreen }[i], 8);
+        S.Box(new Vector3(18.5f, -0.3f, 30.5f), new Vector3(20.5f, 1f, 32.5f), cWood);
+        StraightStairX(20.5f, 22.6f, 31f, 32.4f, 1f, -0.3f);
+        D.Pyramid(new Vector3(19.5f, 2.4f, 31.5f), 2.2f, 2.2f, 0.8f, cRed, 0.2f);
+        foreach (var x in new[] { 18.6f, 20.4f }) foreach (var z in new[] { 30.6f, 32.4f }) D.Cylinder(new Vector3(x, 1f, z), 0.07f, 1.4f, cWoodDark, 6, false);
+        Ride("Cub Creek slide", Spline(new[] { new Vector3(18.4f, 1.4f, 31.2f), new Vector3(17f, 0.8f, 30.2f), new Vector3(15.5f, 0.15f, 29.8f) }), 0.45f, cBlue, null, 0.55f, 3f, new Vector3(16f, 0.05f, 25.8f), cYellow);
+        Sign(new Vector3(18f, 1.5f, 34.6f), Vector3.forward, 2.6f, 1.1f, "Cub Creek", "Toddler pool with sprays and a little slide. 48 in and under.", cYellow, Hex("3b2412"), 0f);
     }
 
     static void BuildHootingHollow()
     {
         // a two-metre play platform in the little-kid pool, with two small slides into it
-        S.Box(new Vector3(-35.5f, -0.5f, 40f), new Vector3(-32.5f, 1.8f, 42.6f), cWood);
-        D.Pyramid(new Vector3(-34f, 3.6f, 41.3f), 3f, 2.6f, 1.2f, Hex("e0a72e"), 0.3f);
-        foreach (var x in new[] { -35.4f, -32.6f }) foreach (var z in new[] { 40.1f, 42.5f }) D.Cylinder(new Vector3(x, 1.8f, z), 0.08f, 1.8f, cWoodDark, 6, false);
-        StraightStairX(-32.5f, -29.6f, 41.4f, 42.5f, 1.8f, -0.5f);
-        Ride("Hooting Hollow slide (west)", Spline(new[] { new Vector3(-34.8f, 2.25f, 39.8f), new Vector3(-35f, 1.2f, 37.5f), new Vector3(-34f, 0.25f, 35.4f) }), 0.55f, cYellow, null, 0.6f, 4f, new Vector3(-34f, 0f, 33.6f), cBlue);
-        Ride("Hooting Hollow slide (east)", Spline(new[] { new Vector3(-33.2f, 2.25f, 39.8f), new Vector3(-31.6f, 1.4f, 38f), new Vector3(-30.2f, 0.25f, 36.2f) }), 0.55f, cGreen, null, 0.6f, 4f, new Vector3(-28f, 0f, 34f), cOrange);
-        Sign(new Vector3(-30.5f, 1.5f, 32.2f), Vector3.back, 2.8f, 1.2f, "Hooting Hollow", "Play pool with little slides for little explorers. 52 in and under.", cYellow, Hex("3b2412"), 0f);
-        Sign(new Vector3(-28f, 1.5f, 54.6f), Vector3.forward, 3.6f, 1.2f, "Pine Springs",
-             "North Hot Springs: grown-ups only (21+). South Hot Springs: open to all ages.", Hex("2f4f3a"), Color.white, 0f);
+        S.Box(new Vector3(9.5f, -0.5f, 45.5f), new Vector3(13.5f, 1.8f, 49f), cWood);
+        D.Pyramid(new Vector3(11.5f, 3.6f, 47.25f), 4f, 3.5f, 1.2f, Hex("e0a72e"), 0.3f);
+        foreach (var x in new[] { 9.6f, 13.4f }) foreach (var z in new[] { 45.6f, 48.9f }) D.Cylinder(new Vector3(x, 1.8f, z), 0.08f, 1.8f, cWoodDark, 6, false);
+        StraightStairX(13.5f, 16.3f, 47.6f, 48.8f, 1.8f, -0.1f);
+        Ride("Hooting Hollow slide (west)", Spline(new[] { new Vector3(9.8f, 2.25f, 45.3f), new Vector3(8.5f, 1.2f, 43f), new Vector3(8f, 0.25f, 40.5f) }), 0.55f, cYellow, null, 0.6f, 4f, new Vector3(4f, 0.05f, 36f), cBlue);
+        Ride("Hooting Hollow slide (east)", Spline(new[] { new Vector3(13.2f, 2.25f, 45.3f), new Vector3(14f, 1.3f, 43f), new Vector3(13.5f, 0.25f, 40.5f) }), 0.55f, cGreen, null, 0.6f, 4f, new Vector3(16f, 0f, 38f), cOrange);
+        Sign(new Vector3(10f, 1.5f, 34.2f), Vector3.back, 2.8f, 1.2f, "Hooting Hollow", "Play pool with little slides for little explorers. 52 in and under.", cYellow, Hex("3b2412"), 0f);
+    }
+
+    // ------------------------------------------------------------------ the annex
+
+    const float SurfX0 = 40f, SurfX1 = 54f, SurfZ0 = 89f, SurfZ1 = 102f;
+
+    /// <summary>The Whitecap Surf Rider's ramp: flat at the front, curling up at the back. Solid into <paramref name="into"/>,
+    /// or the sheet of water just above it into <paramref name="water"/>.</summary>
+    static void SurfRamp(LodgeMesh into, LodgeMesh water)
+    {
+        const int n = 12;
+        for (int i = 0; i < n; i++)
+        {
+            float f0 = i / (float)n, f1 = (i + 1) / (float)n;
+            float z0 = Mathf.Lerp(SurfZ0, SurfZ1, f0), z1 = Mathf.Lerp(SurfZ0, SurfZ1, f1);
+            float y0 = 2.6f * f0 * f0 * f0, y1 = 2.6f * f1 * f1 * f1;
+            Vector3 n0 = new Vector3(0, z1 - z0, -(y1 - y0)).normalized;
+            if (into != null)
+                into.Quad(new Vector3(SurfX0, y0, z0), new Vector3(SurfX1, y0, z0), new Vector3(SurfX1, y1, z1), new Vector3(SurfX0, y1, z1), Hex("2f7fc0") * (0.85f + 0.15f * f0), n0);
+            if (water != null)
+                water.Quad(new Vector3(SurfX0 + 0.3f, y0 + 0.04f, z0), new Vector3(SurfX1 - 0.3f, y0 + 0.04f, z0), new Vector3(SurfX1 - 0.3f, y1 + 0.04f, z1), new Vector3(SurfX0 + 0.3f, y1 + 0.04f, z1), Color.white, n0);
+        }
+    }
+
+    static void BuildAnnex()
+    {
+        // Whitecap Surf Rider: a flow-rider ramp with padded side walls and a viewing rail
+        venueCount++;
+        SurfRamp(S, null);
+        S.Box(new Vector3(SurfX0 - 0.6f, 0, SurfZ0), new Vector3(SurfX0, 1.2f, SurfZ1 + 0.6f), cBlue);
+        S.Box(new Vector3(SurfX1, 0, SurfZ0), new Vector3(SurfX1 + 0.6f, 1.2f, SurfZ1 + 0.6f), cBlue);
+        S.Box(new Vector3(SurfX0, 0, SurfZ1), new Vector3(SurfX1, 3.2f, SurfZ1 + 0.6f), Hex("1d4fa0"));
+        D.Box(new Vector3(SurfX0 - 0.6f, 1.2f, SurfZ0), new Vector3(SurfX0, 1.35f, SurfZ1 + 0.6f), cWhite);
+        D.Box(new Vector3(SurfX1, 1.2f, SurfZ0), new Vector3(SurfX1 + 0.6f, 1.35f, SurfZ1 + 0.6f), cWhite);
+        Railing(new Vector3(SurfX0 - 0.6f, 0, SurfZ0 - 1.5f), new Vector3(SurfX1 + 0.6f, 0, SurfZ0 - 1.5f));
+        var grp = Group("Whitecap Surf Rider");
+        for (int i = 0; i < 3; i++)
+        {
+            var board = new LodgeMesh();
+            board.Box(Vector3.zero, new Vector3(0.55f, 0.06f, 1.1f), new[] { cYellow, cOrange, cWhite }[i], Quaternion.identity);
+            var bb = Pickup("Bodyboard " + (i + 1), grp, new Vector3(SurfX0 + 3f + i * 1.2f, 0.3f, SurfZ0 - 2.5f), board, "Bodyboard", null, 1f, "Ride");
+            bb.AddComponent<BoxCollider>().size = new Vector3(0.55f, 0.06f, 1.1f);
+        }
+        Sign(new Vector3((SurfX0 + SurfX1) * 0.5f, 4.2f, SurfZ1 + 0.65f), Vector3.back, 5f, 1.2f, "Whitecap Surf Rider",
+             "Bodyboard or stand-up surf on a sheet of rushing water. 42 in minimum.", Hex("1d4fa0"), Color.white);
+
+        // the wave machine house at the deep end of Beaver Tail Bay
+        S.Box(new Vector3(46f, 0, 63f), new Vector3(53f, 4.2f, 80f), Hex("6f8fa3"));
+        D.Gable(45.6f, 62.6f, 53.4f, 80.4f, 4.2f, 1.6f, cRoofGreen, Hex("6f8fa3"));
+        for (float z = 64.5f; z < 79f; z += 2.5f) D.Box(new Vector3(45.95f, 0.2f, z), new Vector3(46f, 1.2f, z + 1.6f), Hex("3c4f5c"));
+        Sign(new Vector3(45.9f, 3f, 71.5f), Vector3.left, 5.6f, 1.2f, "Beaver Tail Bay", "Wave pool: waves roll in every few minutes. Zero-depth beach entry to 5 ft deep.", Hex("1f6fb8"), Color.white);
+        // the beach end: a few sand-coloured umbrellas
+        foreach (var z in new[] { 66f, 72f, 78f })
+        {
+            D.Cylinder(new Vector3(11f, 0, z), 0.06f, 2.5f, cWhite, 6);
+            D.Cone(new Vector3(11f, 2.3f, z), 1.4f, 0.6f, z == 72f ? cOrange : cYellow, 8);
+            Lounger(new Vector3(10f, 0, z - 1f), Vector3.right);
+            Lounger(new Vector3(10f, 0, z + 1f), Vector3.right);
+        }
+
+        // Pine Springs hot tubs: stone rims and a sign
+        foreach (var c in new[] { new Vector2(34f, 59.2f), new Vector2(45f, 59.2f) })
+            D.Lathe(new Vector3(c.x, 0, c.y), new[] { 2.45f, 2.45f, 2.2f, 2.2f }, new[] { 0f, 0.35f, 0.35f, 0f }, cStone, 20, false);
+        Sign(new Vector3(39.5f, 1.5f, 57.2f), Vector3.forward, 3.6f, 1.2f, "Pine Springs",
+             "West tub: open to all ages. East tub: grown-ups only (21+).", Hex("2f4f3a"), Color.white, 0f);
+
+        // cabanas (extra fee) along the annex's north wall and east of the slide tower
+        foreach (var c in new[] { new Vector3(29f, 0, 104f), new Vector3(33.5f, 0, 104f), new Vector3(38f, 0, 104f),
+                                  new Vector3(4f, 0, 85.4f), new Vector3(8f, 0, 85.4f), new Vector3(12f, 0, 85.4f) })
+            Cabana(c, Vector3.back, c.x < 20f ? cOrange : Hex("2f8f45"));
+        // loungers between the wave pool and the surf rider, and by the landing pool
+        for (int i = 0; i < 9; i++) Lounger(new Vector3(30.5f + i * 0.9f, 0, 86f), Vector3.back);
+        for (int i = 0; i < 6; i++) Lounger(new Vector3(31f, 0, 90f + i * 1.0f), Vector3.left);
+    }
+
+    static void Cabana(Vector3 c, Vector3 facing, Color canopy)
+    {
+        var r = Quaternion.LookRotation(facing);
+        D.Floor(c.x - 1.6f, c.z - 1.6f, c.x + 1.6f, c.z + 1.6f, 0.02f, Hex("d6c8a8"));
+        foreach (var dx in new[] { -1.5f, 1.5f }) foreach (var dz in new[] { -1.5f, 1.5f }) D.Cylinder(c + new Vector3(dx, 0, dz), 0.07f, 2.6f, cWhite, 6);
+        D.Pyramid(c + new Vector3(0, 2.6f, 0), 3.2f, 3.2f, 1.1f, canopy, 0.2f);
+        LBox(S, c, r, new Vector3(0, 0.25f, 0.8f), new Vector3(2.2f, 0.5f, 0.8f), Hex("1e3a5a"), Quaternion.identity);
+        LBox(S, c, r, new Vector3(0, 0.25f, -0.6f), new Vector3(0.8f, 0.5f, 0.8f), cWoodDark, Quaternion.identity);
     }
 
     static void BuildWaterParkVenues()
     {
-        // 16 Cedar Deck Bar (poolside), under the slide tower
+        // 16 Cedar Deck Bar (poolside), in the annex's north-west corner
         venueCount++;
-        S.Box(new Vector3(3.5f, 0, 63f), new Vector3(10.5f, 1.1f, 64f), cWood);
-        S.Box(new Vector3(3.5f, 0, 63f), new Vector3(4.3f, 1.1f, 67.5f), cWood);
-        S.Box(new Vector3(9.7f, 0, 63f), new Vector3(10.5f, 1.1f, 67.5f), cWood);
-        foreach (var x in new[] { 3.6f, 10.4f }) foreach (var z in new[] { 63.1f, 67.4f }) D.Cylinder(new Vector3(x, 0, z), 0.15f, 3.2f, cLog, 8, false);
-        D.Gable(3f, 62.4f, 11f, 68.1f, 3.2f, 1.6f, cRoof, cTimber);
-        for (int i = 0; i < 5; i++) LBox(S, new Vector3(4.5f + i * 1.3f, 0, 62.2f), Quaternion.identity, new Vector3(0, 0.38f, 0), new Vector3(0.4f, 0.76f, 0.4f), cWoodDark);
-        Sign(new Vector3(7f, 3.9f, 62.3f), Vector3.back, 4.4f, 0.9f, "16  Cedar Deck Bar", "Frozen drinks, smoothies and cold ones by the pool. 21+ for alcohol.", Hex("3b2412"), Hex("f3d9a6"));
-        // 10 Driftwood Shack (burgers & bites) on the east deck, with a flat roof that Ridge Canyon Rapids passes over
+        S.Box(new Vector3(18f, 0, 100f), new Vector3(26f, 1.1f, 101f), cWood);
+        S.Box(new Vector3(18f, 0, 100f), new Vector3(18.8f, 1.1f, 106f), cWood);
+        S.Box(new Vector3(25.2f, 0, 100f), new Vector3(26f, 1.1f, 106f), cWood);
+        foreach (var x in new[] { 18.1f, 25.9f }) foreach (var z in new[] { 100.1f, 106.5f }) D.Cylinder(new Vector3(x, 0, z), 0.15f, 3.2f, cLog, 8, false);
+        D.Gable(17.5f, 99.4f, 26.5f, 106.9f, 3.2f, 1.6f, cRoof, cTimber);
+        for (int i = 0; i < 5; i++) LBox(S, new Vector3(19.4f + i * 1.3f, 0, 99.2f), Quaternion.identity, new Vector3(0, 0.38f, 0), new Vector3(0.4f, 0.76f, 0.4f), cWoodDark);
+        Sign(new Vector3(22f, 3.9f, 99.3f), Vector3.back, 4.4f, 0.9f, "16  Cedar Deck Bar", "Frozen drinks, smoothies and cold ones by the pool. 21+ for alcohol.", Hex("3b2412"), Hex("f3d9a6"));
+        // 10 Driftwood Shack (burgers & bites) beside Hooting Hollow
         venueCount++;
-        S.Box(new Vector3(35.5f, 0, 46f), new Vector3(40f, 2.6f, 54f), cWood);
-        S.Box(new Vector3(35.1f, 0, 47f), new Vector3(35.5f, 1.1f, 53f), cWoodDark);
-        D.Box(new Vector3(34.9f, 2.6f, 45.4f), new Vector3(40.4f, 2.8f, 54.6f), cRoof);
-        Sign(new Vector3(34.85f, 3.25f, 50f), Vector3.left, 4.4f, 0.8f, "10  Driftwood Shack", "Burgers, chicken tenders and snacks, right in the water park", cRed, Color.white);
-        Board(new Vector3(35.45f, 1.85f, 50f), Vector3.left, 3.5f, 0.6f, "Lodge burger & fries $15 \u00b7 Tenders $13 \u00b7 Pretzel bites $7 \u00b7 Lemonade $5", Hex("5a1f14"));
-        for (int i = 0; i < 4; i++) Table(new Vector3(31f, 0, 43.5f + i * 2.8f), 0.55f);
+        S.Box(new Vector3(18f, 0, 44f), new Vector3(25f, 2.6f, 52f), cWood);
+        S.Box(new Vector3(17.6f, 0, 45f), new Vector3(18f, 1.1f, 51f), cWoodDark);
+        D.Box(new Vector3(17.2f, 2.6f, 43.4f), new Vector3(25.6f, 2.8f, 52.6f), cRoof);
+        Sign(new Vector3(17.35f, 3.25f, 48f), Vector3.left, 4.4f, 0.8f, "10  Driftwood Shack", "Burgers, chicken tenders and snacks, right in the water park", cRed, Color.white);
+        Board(new Vector3(17.95f, 1.85f, 48f), Vector3.left, 3.5f, 0.6f, "Lodge burger & fries $15 \u00b7 Tenders $13 \u00b7 Pretzel bites $7 \u00b7 Lemonade $5", Hex("5a1f14"));
+        for (int i = 0; i < 3; i++) Table(new Vector3(19.5f + i * 2.4f, 0, 41f), 0.55f);
+        for (int i = 0; i < 3; i++) Table(new Vector3(19f + i * 2.6f, 0, 54.5f), 0.55f);
         // lounge chairs and towel stations round the deck
-        var rows = new[] { new Vector3(-40f, 0, 64f), new Vector3(-40f, 0, 74f), new Vector3(15f, 0, 40f), new Vector3(15f, 0, 47f), new Vector3(19f, 0, 52f), new Vector3(-12f, 0, 52f) };
-        foreach (var start in rows)
-            for (int i = 0; i < 7; i++)
-                Lounger(start + new Vector3(i * 0.9f, 0, 0), Vector3.back);
-        foreach (var p in new[] { new Vector3(-16f, 0, 26.2f), new Vector3(12f, 0, 26.2f), new Vector3(30f, 0, 70f) })
+        for (int i = 0; i < 12; i++) Lounger(new Vector3(5f, 0, 62f + i * 1f), Vector3.right);
+        for (int i = 0; i < 12; i++) Lounger(new Vector3(8.6f, 0, 62f + i * 1f), Vector3.left);
+        for (int i = 0; i < 8; i++) Lounger(new Vector3(-20f + i * 0.9f, 0, 52f), Vector3.back);
+        for (int i = 0; i < 6; i++) Lounger(new Vector3(25.4f, 0, 34f + i * 1f), Vector3.left);
+        foreach (var p in new[] { new Vector3(-15f, 0, 26.2f), new Vector3(12f, 0, 26.2f), new Vector3(20f, 0, 58f), new Vector3(30f, 0, 99f) })
         {
             S.Box(p + new Vector3(-0.8f, 0, -0.3f), p + new Vector3(0.8f, 1.6f, 0.3f), cWoodDark);
             for (int k = 0; k < 3; k++) D.Box(p + new Vector3(-0.7f, 0.2f + k * 0.5f, -0.35f), p + new Vector3(0.7f, 0.5f + k * 0.5f, -0.3f), k == 1 ? cOrange : cWhite);
@@ -489,171 +690,196 @@ public static partial class LodgeWorldBuilder
 
     static void LBox(LodgeMesh m, Vector3 o, Quaternion r, Vector3 center, Vector3 size, Color col, Quaternion extra) => m.Box(o + r * center, size, col, r * extra);
 
+    // ------------------------------------------------------------------ Otter Lagoon (outside, west)
+
     static void BuildLagoon()
     {
         venueCount++;
-        // fence round the lagoon deck
-        float x0 = 47f, x1 = 74f, z0 = 44f, z1 = 78f;
-        for (float x = x0; x <= x1; x += 2.5f) { D.Cylinder(new Vector3(x, 0, z0), 0.08f, 1.2f, cWoodDark, 6); D.Cylinder(new Vector3(x, 0, z1), 0.08f, 1.2f, cWoodDark, 6); }
-        for (float z = z0; z <= z1; z += 2.5f) D.Cylinder(new Vector3(x1, 0, z), 0.08f, 1.2f, cWoodDark, 6);
-        S.Box(new Vector3(x0, 0, z0 - 0.05f), new Vector3(x1, 1.1f, z0 + 0.05f), cWoodDark);
-        S.Box(new Vector3(x0, 0, z1 - 0.05f), new Vector3(x1, 1.1f, z1 + 0.05f), cWoodDark);
-        S.Box(new Vector3(x1 - 0.05f, 0, z0), new Vector3(x1 + 0.05f, 1.1f, z1), cWoodDark);
-        S.Box(new Vector3(x0 - 0.05f, 0, 48f), new Vector3(x0 + 0.05f, 1.1f, z1), cWoodDark);
-        // Otter Lagoon bar
-        S.Box(new Vector3(48f, 0, 72f), new Vector3(52f, 1.1f, 73f), cWood);
-        D.Gable(47.6f, 71.4f, 52.4f, 76.4f, 3f, 1.4f, cRoofGreen, cTimber);
-        foreach (var x in new[] { 48f, 52f }) foreach (var z in new[] { 71.6f, 76f }) D.Cylinder(new Vector3(x, 0, z), 0.12f, 3f, cLog, 8, false);
-        Sign(new Vector3(50f, 3.6f, 71.3f), Vector3.back, 3.6f, 0.8f, "Otter Lagoon Bar", "Outdoor pool bar, in season", Hex("2f4f3a"), Color.white);
-        // cabanas (extra fee) along the east fence
-        for (int i = 0; i < 4; i++)
+        // fence round the lagoon deck (the hall wall closes the east side)
+        foreach (var seg in new[] { (a: new Vector2(LX0, LZ0), b: new Vector2(LX1, LZ0)), (a: new Vector2(LX0, LZ1), b: new Vector2(LX1, LZ1)), (a: new Vector2(LX0, LZ0), b: new Vector2(LX0, LZ1)) })
         {
-            Vector3 c = new Vector3(72f, 0, 50f + i * 6.5f);
-            D.Floor(c.x - 1.8f, c.z - 1.8f, c.x + 1.2f, c.z + 1.8f, 0.02f, Hex("d6c8a8"));
-            foreach (var dx in new[] { -1.6f, 1.0f }) foreach (var dz in new[] { -1.6f, 1.6f }) D.Cylinder(c + new Vector3(dx, 0, dz), 0.07f, 2.6f, cWhite, 6);
-            D.Pyramid(c + new Vector3(-0.3f, 2.6f, 0), 2.8f, 3.4f, 1.2f, i % 2 == 0 ? Hex("f4f1ea") : Hex("2f8f45"), 0.2f);
-            LBox(S, c, Quaternion.identity, new Vector3(-0.3f, 0.25f, 0), new Vector3(1.4f, 0.5f, 0.8f), Hex("1e3a5a"));
+            S.Box(new Vector3(Mathf.Min(seg.a.x, seg.b.x) - 0.05f, 0, Mathf.Min(seg.a.y, seg.b.y) - 0.05f), new Vector3(Mathf.Max(seg.a.x, seg.b.x) + 0.05f, 1.2f, Mathf.Max(seg.a.y, seg.b.y) + 0.05f), cWoodDark);
+            float len = Vector2.Distance(seg.a, seg.b);
+            for (float s = 0; s <= len; s += 2.5f)
+            {
+                var p = Vector2.Lerp(seg.a, seg.b, s / len);
+                D.Cylinder(new Vector3(p.x, 0, p.y), 0.09f, 1.35f, cWoodDark, 6);
+            }
         }
-        Sign(new Vector3(60.5f, 1.6f, 49f), Vector3.back, 4.2f, 1.3f, "Otter Lagoon",
-             "Seasonal outdoor pool, open when the weather warms up. Private cabanas rent by the day at Splash Services.", Hex("2f8f45"), Color.white, 0f);
-        for (int i = 0; i < 8; i++) Lounger(new Vector3(48.5f + (i % 2) * 0.0f, 0, 54f + i * 2.1f), Vector3.right);
-        foreach (var p in new[] { new Vector2(76f, 46f), new Vector2(78f, 60f), new Vector2(76f, 74f), new Vector2(60f, 82f), new Vector2(50f, 84f) })
+        S.Box(new Vector3(LX1, 0, LZ0), new Vector3(HX0, 1.2f, LZ0 + 0.1f), cWoodDark);
+        S.Box(new Vector3(LX1, 0, LZ1 - 0.1f), new Vector3(HX0, 1.2f, LZ1), cWoodDark);
+
+        // Otter Lagoon Bar, the red hut at the south-east corner
+        S.Box(new Vector3(-59.5f, 0, 43.6f), new Vector3(-49.5f, 3f, 49f), cRed);
+        S.Box(new Vector3(-59.5f, 0, 49f), new Vector3(-49.5f, 1.1f, 50f), cWood);
+        foreach (var x in new[] { -59.3f, -49.7f }) D.Cylinder(new Vector3(x, 0, 53.6f), 0.14f, 3.2f, cLog, 8, false);
+        D.Gable(-60f, 43.2f, -49f, 54f, 3.2f, 1.4f, cRoof, cRed);
+        for (int i = 0; i < 6; i++) LBox(S, new Vector3(-58f + i * 1.6f, 0, 50.8f), Quaternion.identity, new Vector3(0, 0.38f, 0), new Vector3(0.4f, 0.76f, 0.4f), cWoodDark);
+        Sign(new Vector3(-54.5f, 3.9f, 54.2f), Vector3.forward, 4.6f, 0.9f, "Otter Lagoon Bar", "Outdoor pool bar, in season", Hex("2f4f3a"), Color.white);
+        for (int i = 0; i < 3; i++) Table(new Vector3(-52f + i * 3f, 0, 58.5f), 0.55f);
+
+        // basketball hoops in the west lobe
+        var grp = Group("Otter Lagoon");
+        foreach (var h in new[] { new Vector3(-88f, 0, 68f), new Vector3(-80f, 0, 62.5f) })
+        {
+            S.Cylinder(new Vector3(h.x, -1.2f, h.z), 0.1f, 4.2f, cMetal, 8, false);
+            D.Box(new Vector3(h.x - 0.8f, 2.6f, h.z - 0.05f), new Vector3(h.x + 0.8f, 3.6f, h.z + 0.05f), cWhite);
+            D.Lathe(new Vector3(h.x, 2.9f, h.z - 0.4f), new[] { 0.25f, 0.25f }, new[] { 0f, 0.02f }, cOrange, 12, false);
+        }
+        var ball = Pickup("Lagoon basketball", grp, new Vector3(-84f, 0.6f, 64f), Ball(0.12f, cOrange), "Basketball", null, 0.4f, "Shoot");
+        ball.AddComponent<SphereCollider>().radius = 0.12f;
+        // mushroom fountains, red with white spots
+        foreach (var m in new[] { new Vector2(-91.5f, 79f), new Vector2(-63.5f, 69f), new Vector2(-50.5f, 62f), new Vector2(-89f, 60f), new Vector2(-74.5f, 58f) })
+        {
+            Vector3 b = new Vector3(m.x, -1.2f, m.y);
+            S.Cylinder(b, 0.28f, 3.6f, cWhite, 10, false);
+            D.Lathe(new Vector3(m.x, 2.3f, m.y), new[] { 1.6f, 1.3f, 0.7f, 0.05f }, new[] { 0f, 0.4f, 0.8f, 0.95f }, cRed, 16, false);
+            D.Disc(new Vector3(m.x, 2.3f, m.y), 1.6f, Hex("f6e7cf"), 16, false);
+            for (int k = 0; k < 5; k++)
+            {
+                float a = k * Mathf.PI * 0.4f;
+                D.Disc(new Vector3(m.x + Mathf.Cos(a) * 0.95f, 2.71f, m.y + Mathf.Sin(a) * 0.95f), 0.18f, cWhite, 8);
+            }
+        }
+        // cabanas (extra fee) along the west and north fences
+        foreach (var c in new[] { new Vector3(-95f, 0, 50f), new Vector3(-96f, 0, 84f), new Vector3(-96f, 0, 90f),
+                                  new Vector3(-85f, 0, 95.5f), new Vector3(-78f, 0, 95.5f), new Vector3(-71f, 0, 95.5f) })
+            Cabana(c, c.x < -95f ? Vector3.right : Vector3.back, Hex("f4f1ea"));
+        Sign(new Vector3(-48.5f, 1.6f, 66f), Vector3.left, 4.2f, 1.3f, "Otter Lagoon",
+             "Seasonal outdoor pool with hoops and mushroom fountains, open when the weather warms up. Private cabanas rent by the day at Splash Services.", Hex("2f8f45"), Color.white, 0f);
+        for (int i = 0; i < 10; i++) Lounger(new Vector3(-52f, 0, 70f + i * 1.0f), Vector3.left);
+        for (int i = 0; i < 8; i++) Lounger(new Vector3(-68f + i * 1.0f, 0, 91.5f), Vector3.back);
+        foreach (var p in new[] { new Vector2(-104f, 46f), new Vector2(-105f, 70f), new Vector2(-103f, 95f), new Vector2(-80f, 103f), new Vector2(-58f, 103f), new Vector2(-70f, 38f) })
             Pine(new Vector3(p.x, -0.05f, p.y), 1.2f);
     }
 
     static void BuildWaterParkSigns()
     {
-        Board(new Vector3(-6f, 2.4f, HZ0 + 0.13f), Vector3.forward, 5.4f, 3.2f,
+        Board(new Vector3(-12f, 2.4f, HZ0 + 0.13f), Vector3.forward, 5.4f, 3.2f,
             "<b>Timber Falls Water Park</b>  84\u00b0F every day of the year\n" +
-            "<b>Wave pool</b> Beaver Tail Bay \u00b7 <b>Lazy river</b> Lazy Loon River\n" +
+            "<b>Wave pool</b> Beaver Tail Bay \u00b7 <b>Lazy river</b> Lazy Loon River \u00b7 <b>Surf</b> Whitecap Surf Rider\n" +
             "<b>Water fort</b> Fort Timberline \u00b7 <b>Little kids</b> Hooting Hollow, Cub Creek\n" +
             "<b>Activity pool</b> Lily Pad Pass, Splash Hoops Cove\n" +
-            "<b>Hot springs</b> North (21+) and South (all ages)\n" +
-            "<b>Slides</b> Birch Falls, Timber Twist, Bobcat Blaster, Slalom Racer, Ridge Canyon Rapids, Lookout Towers\n" +
-            "<b>Outdoors</b> Otter Lagoon (seasonal)\n\n" +
+            "<b>Hot tubs</b> Pine Springs: all ages, and 21+\n" +
+            "<b>Slides</b> Bobcat Blaster, Timber Twist, Birch Falls, Ridge Canyon Rapids, Slalom Racer, Lookout Towers\n" +
+            "<b>Outdoors</b> Otter Lagoon (seasonal), out the west door\n\n" +
             "Life jackets strongly recommended under 48 in. No inflatables. Towels stay in the water park.", Hex("1f4f7a"));
-        Board(new Vector3(-11.5f, 1.2f, HZ0 + 0.13f), Vector3.forward, 2.6f, 0.7f,
+        Board(new Vector3(-17.5f, 1.2f, HZ0 + 0.13f), Vector3.forward, 2.6f, 0.7f,
             "<size=70%>Water: <b>Clear Water 2</b> shader by Silent (gitlab.com/s-ilent/clear-water), GPL-2.0+ / CC BY-SA 4.0. " +
             "Water textures \u00a9 UnionBytes, Achim Menzel (MIT).</size>", Hex("27323a"));
     }
 
     // ------------------------------------------------------------------ slides
 
-    static readonly Rect TowerStairs = new Rect(6f, 73.4f, 2.8f, 4.6f);
+    static readonly Rect TowerStairs = new Rect(-3f, 81.5f, 2.8f, 5.8f);
+    const float TowerX0 = -14f, TowerX1 = -3f, TowerZ0 = 80f, TowerZ1 = 87.3f;
 
     static void BuildSlides()
     {
-        // the slide tower: four switchbacks to 14 m, with a platform at each level on the south side
+        // the slide tower against the north wall: four switchbacks to 14 m, a big platform at each level,
+        // and a strip along the south side joining it to the stair
         float[] levels = { 3.5f, 7f, 10.5f, 14f };
         for (int i = 0; i < 4; i++) Switchback("Slide tower", TowerStairs, i * 3.5f, 3.5f, i == 3);
         foreach (var y in levels)
         {
-            S.Box(new Vector3(3f, y - 0.25f, 69.6f), new Vector3(12.5f, y, TowerStairs.yMin), cWood);
-            Railing(new Vector3(3f, y, 69.6f), new Vector3(12.5f, y, 69.6f));
-            Railing(new Vector3(3f, y, 69.6f), new Vector3(3f, y, TowerStairs.yMin));
+            S.Box(new Vector3(TowerX0, y - 0.25f, TowerZ0), new Vector3(TowerX1, y, TowerZ1), cWood);
+            S.Box(new Vector3(TowerX1, y - 0.25f, TowerZ0), new Vector3(TowerStairs.xMax, y, TowerStairs.yMin), cWood);
+            // the south rail, with a gap where Ridge Canyon Rapids (10.5 m) and the Slalom Racer lanes (7 m) leave
+            if (y == 10.5f) { Railing(new Vector3(TowerX0, y, TowerZ0), new Vector3(-10f, y, TowerZ0)); Railing(new Vector3(-6f, y, TowerZ0), new Vector3(TowerStairs.xMax, y, TowerZ0)); }
+            else if (y == 7f) Railing(new Vector3(TowerX0, y, TowerZ0), new Vector3(-2f, y, TowerZ0));
+            else Railing(new Vector3(TowerX0, y, TowerZ0), new Vector3(TowerStairs.xMax, y, TowerZ0));
+            Railing(new Vector3(TowerX0, y, TowerZ0), new Vector3(TowerX0, y, TowerZ1));
         }
-        foreach (var px in new[] { 3f, 12.5f, 6f, 8.8f })
-            foreach (var pz in new[] { 69.6f, 78f })
+        foreach (var px in new[] { TowerX0, -8.5f, TowerX1, TowerStairs.xMax })
+            foreach (var pz in new[] { TowerZ0 + 0.3f, TowerZ1 })
                 S.Cylinder(new Vector3(px, 0, pz), 0.25f, 15.2f, cWhite, 8, false);
-        D.Pyramid(new Vector3(7.7f, 16.8f, 73.8f), 9.5f, 8.4f, 2.4f, cRoofGreen, 0.4f);
-        foreach (var px in new[] { 3f, 12.5f }) foreach (var pz in new[] { 69.6f, 78f }) D.Cylinder(new Vector3(px, 14f, pz), 0.12f, 2.8f, cWoodDark, 6, false);
+        D.Pyramid(new Vector3(-6.5f, 16.8f, 83.6f), 15f, 8f, 2.4f, cRoofGreen, 0.4f);
+        foreach (var px in new[] { TowerX0, TowerStairs.xMax }) foreach (var pz in new[] { TowerZ0, TowerZ1 }) D.Cylinder(new Vector3(px, 14f, pz), 0.12f, 2.8f, cWoodDark, 6, false);
 
-        Color teal = Hex("37a9c8"), navy = Hex("1d4fa0"), lightBlue = Hex("8fd0ea");
+        Color teal = Hex("37a9c8"), lightBlue = Hex("8fd0ea");
+        // every slide route here was checked for clearance against the others, the bowl, the fort, the river and the walls
 
-        // Birch Falls: tandem tubes, a four-story drop into the splash landing
-        // (every slide route here was checked for clearance against the others, the bowl, the bars and the walls)
-        var birch = Spline(new[] { new Vector3(12.8f, 14.4f, 70.2f), new Vector3(18f, 14f, 69.6f), new Vector3(24f, 13.2f, 69.6f),
-                                   new Vector3(27.5f, 9f, 67.5f), new Vector3(28.5f, 4f, 63.5f), new Vector3(28f, 1.2f, 60.5f), new Vector3(27f, 0.25f, 58.5f) });
-        Ride("Birch Falls", birch, 1.25f, cGreen, cYellow, 1f, 9f, new Vector3(27f, 0.05f, 54.2f), cYellow);
-        SlideSign(new Vector3(12.4f, 15.3f, 70.8f), "Birch Falls", "Two-person tubes drop four stories. 42 in minimum, 250 lb max.");
-
-        // Timber Twist: three tube slides side by side, each spiralling twice round its own column.
-        // Their feeds leave the 10.5 m platform in separate lanes so they never touch.
-        Vector2[] twist = { new Vector2(16.8f, 75.6f), new Vector2(22.4f, 75.6f), new Vector2(28f, 75.6f) };
-        const float twTop = 8.6f, twBottom = 2.2f;
-        var leads = new[]
-        {
-            new[] { new Vector3(12.8f, 10.9f, 73.2f), new Vector3(14.6f, 9.6f, 73.5f), new Vector3(16.8f, twTop, 73.6f) },
-            new[] { new Vector3(12.8f, 10.9f, 71.6f), new Vector3(17f, 10.2f, 71.5f), new Vector3(20.4f, 9.1f, 73.3f), new Vector3(22.4f, twTop, 73.6f) },
-            new[] { new Vector3(12.8f, 10.9f, 70f), new Vector3(20f, 10.3f, 70f), new Vector3(26f, 9.1f, 73.3f), new Vector3(28f, twTop, 73.6f) },
-        };
-        for (int k = 0; k < 3; k++)
-        {
-            var helix = Helix(twist[k].x, twist[k].y, 2f, twTop, twBottom, 2f, 270f, false);
-            var end = helix[helix.Length - 1];
-            var outRun = Spline(new[] { end, new Vector3(end.x + 1.5f, 1.6f, 72.2f), new Vector3(end.x + 2f, 0.25f, 66.5f) });
-            Color c = new[] { cOrange, navy, cYellow }[k];
-            Ride("Timber Twist " + (k + 1), Join(Spline(leads[k]), helix, outRun), 0.7f, c, null, 1f, 8f, new Vector3(18f + k * 3f, 0.05f, 54.4f), c);
-            D.Cylinder(new Vector3(twist[k].x, 0, twist[k].y), 0.35f, twTop + 0.6f, cWhite, 10, false);
-        }
-        SlideSign(new Vector3(12.4f, 11.8f, 70.8f), "Timber Twist", "Three twisting tube slides. Race your crew! 48 in minimum, 250 lb max.");
-
-        // Bobcat Blaster: a 40-foot drop, then round and round a funnel bowl
+        // Bobcat Blaster: from the top, out through the north wall, round into the funnel bowl outside,
+        // then back into the annex's landing pool
         Vector3 bowl = BobcatBowl;
-        float[] br = { 4.8f, 3.6f, 2.0f, 0.9f }, bh = { 7.4f, 6.4f, 5.2f, 4.5f };
-        Tb.Lathe(bowl, br, bh, cYellow, 28, true);
-        Tb.Lathe(bowl, br, new[] { bh[0] - 0.08f, bh[1] - 0.08f, bh[2] - 0.08f, bh[3] - 0.08f }, Hex("d9a514"), 28, false);
-        for (int i = 0; i < 6; i++)
+        Tb.Lathe(bowl, BowlR, BowlH, cYellow, 32, true);
+        Tb.Lathe(bowl, BowlR, new[] { BowlH[0] - 0.08f, BowlH[1] - 0.08f, BowlH[2] - 0.08f, BowlH[3] - 0.08f }, Hex("d9a514"), 32, false);
+        for (int i = 0; i < 8; i++)
         {
-            float a = i * Mathf.PI / 3f;
-            D.Cylinder(bowl + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 3.6f, 0.2f, 6.4f, cWhite, 8, false);
+            float a = i * Mathf.PI / 4f;
+            D.Cylinder(bowl + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 4.5f, 0.22f, BowlH[1], cWhite, 8, false);
         }
-        var drop = Spline(new[] { new Vector3(12.8f, 14.4f, 72.8f), new Vector3(16f, 14.2f, 77.8f), new Vector3(24f, 13.5f, 78.6f),
-                                  new Vector3(30f, 10.5f, 78.6f), new Vector3(34.2f, 8f, 77.4f) });
+        var drop = Spline(new[] { new Vector3(-12f, 14.4f, 86.6f), new Vector3(-13f, 14.1f, 91.5f), new Vector3(-22f, 13.6f, 96f), new Vector3(-29f, 12.8f, 100f),
+                                  new Vector3(-28.5f, 11.6f, 107f), new Vector3(-22f, 10.6f, 111.5f), new Vector3(-17.6f, 9.4f, 111.2f) });
         var spin = new List<Vector3>();
-        int sn = 80;
-        float startA = Mathf.Atan2(77.4f - bowl.z, 34.2f - bowl.x);
+        int sn = 90;
+        float startA = Mathf.Atan2(111.2f - bowl.z, -17.6f - bowl.x);
         for (int i = 0; i <= sn; i++)
         {
             float f = i / (float)sn;
-            float rr = Mathf.Lerp(4.4f, 1.0f, f);
-            float a = startA - f * 2.4f * Mathf.PI;
-            float yy = Mathf.Lerp(7.7f, 4.9f, f);
+            float rr = Mathf.Lerp(5.4f, 1.2f, f);
+            float a = startA + f * 2.4f * 2f * Mathf.PI;
+            float yy = Mathf.Lerp(9.1f, 6.3f, f);
             spin.Add(new Vector3(bowl.x + Mathf.Cos(a) * rr, yy, bowl.z + Mathf.Sin(a) * rr));
         }
         var last = spin[spin.Count - 1];
-        var exit = Spline(new[] { last, new Vector3(bowl.x, 3.6f, bowl.z - 0.5f), new Vector3(bowl.x - 0.5f, 1.4f, bowl.z - 4f), new Vector3(bowl.x - 1f, 0.25f, 66f) });
-        var bobcat = Join(drop, spin.ToArray(), exit);
-        BobcatRide(bobcat, new Vector3(36f, 0.05f, 54.2f));
-        SlideSign(new Vector3(12.4f, 15.3f, 74.6f), "Bobcat Blaster", "A 40-foot drop, then spin round the funnel bowl. 42 in minimum, 250 lb max.");
+        var exit = Spline(new[] { last, new Vector3(bowl.x, 5f, bowl.z - 0.4f), new Vector3(bowl.x + 3f, 3.4f, 106f), new Vector3(4f, 2.5f, 101f),
+                                  new Vector3(14f, 1.6f, 96.5f), new Vector3(19f, 0.8f, 94.5f), new Vector3(23f, 0.25f, 93.5f) });
+        BobcatRide(Join(drop, spin.ToArray(), exit), new Vector3(22f, 0.05f, 87.2f));
+        SlideSign(new Vector3(-12f, 15.3f, 80.2f), "Bobcat Blaster", "Out through the wall, then round and round the funnel bowl. 42 in minimum, 250 lb max.");
 
-        // Slalom Racer: mat racer with high-speed curves and tunnel drops, out over the deck to the south-east landing
-        var racer = Spline(new[] { new Vector3(12.8f, 7.3f, 70.6f), new Vector3(13.2f, 6.8f, 67f), new Vector3(12.4f, 5.6f, 60f),
-                                   new Vector3(12.6f, 4.5f, 52f), new Vector3(16f, 3.5f, 46f), new Vector3(22f, 2f, 42f),
-                                   new Vector3(26f, 0.8f, 38.5f), new Vector3(27f, 0.25f, 33.5f) });
-        Ride("Slalom Racer", racer, 0.8f, cOrange, Hex("c8321f"), 1f, 9f, new Vector3(22f, 0.05f, 25.8f), cRed);
-        SlideSign(new Vector3(12.4f, 8.3f, 70.8f), "Slalom Racer", "Ski-slalom curves and tunnel drops on a mat. 42 in minimum.");
+        // Timber Twist: a green tube that loops a figure-eight outside, then comes back through the north wall into the river
+        var twist = Spline(new[] { new Vector3(-5f, 10.9f, 86.6f), new Vector3(-4f, 10.5f, 91f), new Vector3(1f, 10f, 94.5f), new Vector3(7f, 9.5f, 92f),
+                                   new Vector3(10.5f, 9f, 95.5f), new Vector3(7f, 8.5f, 99f), new Vector3(1f, 8f, 98.5f), new Vector3(-6f, 7.4f, 95.5f),
+                                   new Vector3(-20f, 6.4f, 93.8f), new Vector3(-29f, 5.2f, 95f), new Vector3(-36f, 4.2f, 94f), new Vector3(-38.5f, 3.2f, 91f),
+                                   new Vector3(-37f, 2.4f, 87f), new Vector3(-33.5f, 1.5f, 83f), new Vector3(-30.5f, 0.8f, 80.3f), new Vector3(-28.8f, 0.3f, 78.8f) });
+        Ride("Timber Twist", twist, 0.7f, cGreen, Hex("9be15d"), 1f, 8f, new Vector3(-26f, 0.05f, 83.5f), cGreen);
+        SlideSign(new Vector3(-4.6f, 11.8f, 80.2f), "Timber Twist", "A tube slide that loops a figure-eight outside. 48 in minimum, 250 lb max.");
 
-        // Ridge Canyon Rapids: a wide open raft trough with gentle curves
-        var canyon = Spline(new[] { new Vector3(12.8f, 7.3f, 73f), new Vector3(16.5f, 7f, 70.8f), new Vector3(30f, 6.3f, 70.2f),
-                                    new Vector3(36f, 5.8f, 67.5f), new Vector3(42.6f, 5f, 61f), new Vector3(42.6f, 4f, 50f),
-                                    new Vector3(41f, 2.6f, 38f), new Vector3(35f, 1.2f, 31.5f), new Vector3(31f, 0.3f, 31.5f) });
-        Ride("Ridge Canyon Rapids", canyon, 1.7f, Hex("c76a2a"), null, 0.55f, 6.5f, new Vector3(33f, 0.05f, 25.8f), Hex("1d4fa0"));
-        SlideSign(new Vector3(12.4f, 8.3f, 74.6f), "Ridge Canyon Rapids", "A family raft ride through the canyon. 42 in minimum, 250 lb max.");
+        // Birch Falls: an open flume west along the outside of the north wall, down past the lagoon and into the river
+        var birch = Spline(new[] { new Vector3(-13.5f, 7.3f, 86.6f), new Vector3(-15f, 6.9f, 90.5f), new Vector3(-28f, 6.1f, 90.3f), new Vector3(-39f, 5.3f, 90f),
+                                   new Vector3(-44f, 4.5f, 87.5f), new Vector3(-44.8f, 3.5f, 80f), new Vector3(-41.5f, 2.2f, 74.5f), new Vector3(-36.5f, 1.0f, 72.5f),
+                                   new Vector3(-33.6f, 0.3f, 71.5f) });
+        Ride("Birch Falls", birch, 0.9f, cYellow, null, 0.6f, 8f, new Vector3(-39.5f, 0.05f, 66f), cYellow);
+        SlideSign(new Vector3(-13.5f, 8.3f, 80.2f), "Birch Falls", "An open flume that swings outside and splashes into the river. 42 in minimum.");
 
-        // Lookout Towers: two body slides from the top of the fort into the activity pool
-        var look1 = Spline(new[] { new Vector3(-1f, 7.0f, 41.2f), new Vector3(-2f, 5.8f, 39.4f), new Vector3(-5.5f, 3.6f, 39f), new Vector3(-8f, 1.5f, 37.5f), new Vector3(-8.5f, 0.2f, 34.5f) });
-        Ride("Lookout Towers (west)", look1, 0.6f, lightBlue, null, 1f, 7f, new Vector3(-9f, 0.05f, 27.4f), cGreen);
-        var look2 = Spline(new[] { new Vector3(6f, 7.0f, 44.2f), new Vector3(6.5f, 5.6f, 41.5f), new Vector3(4.5f, 3.4f, 39.6f), new Vector3(2f, 1.3f, 38.4f), new Vector3(0.5f, 0.2f, 35f) });
-        Ride("Lookout Towers (east)", look2, 0.6f, teal, null, 1f, 7f, new Vector3(1f, 0.05f, 27.4f), cRed);
-        SlideSign(new Vector3(2.5f, 7.9f, 44.4f), "Lookout Towers", "Two body slides from the top of the fort. 42 in minimum, 300 lb max.");
+        // Ridge Canyon Rapids: a wide blue raft trough, south over the river and the deck into the activity pool
+        var canyon = Spline(new[] { new Vector3(-8f, 10.9f, 80.2f), new Vector3(-7f, 9.7f, 74f), new Vector3(-3f, 8.5f, 68f), new Vector3(-6f, 7.1f, 61f),
+                                    new Vector3(-14f, 5.7f, 57.5f), new Vector3(-21f, 4.2f, 54f), new Vector3(-26.5f, 2.6f, 51f), new Vector3(-30f, 1.2f, 48f),
+                                    new Vector3(-31f, 0.3f, 44f) });
+        Ride("Ridge Canyon Rapids", canyon, 1.7f, Hex("2a7fd0"), null, 0.55f, 6.5f, new Vector3(-23f, 0.05f, 33f), Hex("1d4fa0"));
+        SlideSign(new Vector3(-12.2f, 11.8f, 80.2f), "Ridge Canyon Rapids", "A family raft ride through the canyon. 42 in minimum, 250 lb max.");
 
-        // two open kid slides off the fort's first deck
-        Ride("Fort slide (yellow)", Spline(new[] { new Vector3(-6.4f, 2.5f, 42f), new Vector3(-8f, 1.5f, 41.8f), new Vector3(-9.6f, 0.45f, 43.5f) }), 0.5f, cYellow, null, 0.55f, 4f, new Vector3(-10f, 0.05f, 45.5f), cYellow);
-        Ride("Fort slide (green)", Spline(new[] { new Vector3(9.4f, 2.5f, 48f), new Vector3(11f, 1.6f, 47f), new Vector3(12.4f, 0.45f, 44.5f) }), 0.5f, Hex("3f9a4a"), null, 0.55f, 4f, new Vector3(13f, 0.05f, 42.5f), cGreen);
+        // Slalom Racer: two mat lanes, green and orange, swinging east and back into the fort's splash pool
+        var lane = new[] { new Vector3(-1f, 7.3f, 80.6f), new Vector3(3f, 6.8f, 76f), new Vector3(6.5f, 6.1f, 70f), new Vector3(7f, 5.3f, 63f),
+                           new Vector3(4f, 4.4f, 58f), new Vector3(0f, 3.2f, 54.5f), new Vector3(-1.5f, 1.8f, 50.5f), new Vector3(-1.5f, 0.3f, 46.5f) };
+        var laneB = new Vector3[lane.Length];
+        for (int i = 0; i < lane.Length; i++) laneB[i] = lane[i] + new Vector3(1.7f, 0, 0);
+        Ride("Slalom Racer (green)", Spline(lane), 0.75f, cGreen, null, 0.7f, 9f, new Vector3(-4f, 0.05f, 50f), cGreen);
+        Ride("Slalom Racer (orange)", Spline(laneB), 0.75f, cOrange, null, 0.7f, 9f, new Vector3(4.5f, 0.05f, 50f), cOrange);
+        SlideSign(new Vector3(-6f, 8.3f, 80.2f), "Slalom Racer", "Race side by side on a mat through ski-slalom curves. 42 in minimum.");
+
+        // Lookout Towers: two body slides from the top of the fort's west tower into the activity pool
+        var look1 = Spline(new[] { new Vector3(-19.3f, 7f, 41.5f), new Vector3(-21.5f, 5.6f, 43f), new Vector3(-24.5f, 3.6f, 42.5f), new Vector3(-27f, 1.6f, 41f), new Vector3(-28.5f, 0.25f, 39f) });
+        Ride("Lookout Towers (north)", look1, 0.6f, lightBlue, null, 1f, 7f, new Vector3(-23f, 0.05f, 46.5f), cGreen);
+        var look2 = Spline(new[] { new Vector3(-19.3f, 7f, 38.5f), new Vector3(-21.5f, 5.4f, 37f), new Vector3(-24.5f, 3.2f, 35.5f), new Vector3(-27f, 1.4f, 33.5f), new Vector3(-28.5f, 0.25f, 31f) });
+        Ride("Lookout Towers (south)", look2, 0.6f, teal, null, 1f, 7f, new Vector3(-23f, 0.05f, 28f), cRed);
+        SlideSign(new Vector3(-16f, 7.9f, 36.8f), "Lookout Towers", "Two body slides from the top of the fort. 42 in minimum, 300 lb max.");
 
         // the height check post at the tower stairs
-        D.Box(new Vector3(9.4f, 0, 69.2f), new Vector3(9.6f, 1.6f, 69.4f), cWhite);
+        float hx = TowerStairs.xMax + 0.6f, hz = TowerZ0 - 0.3f;
+        D.Box(new Vector3(hx, 0, hz), new Vector3(hx + 0.2f, 1.6f, hz + 0.2f), cWhite);
         foreach (var inch in new[] { 42, 48, 52 })
         {
             float h = inch * 0.0254f;
-            D.Box(new Vector3(9.3f, h - 0.02f, 69.1f), new Vector3(9.9f, h + 0.02f, 69.15f), inch == 48 ? cRed : inch == 42 ? cYellow : cGreen);
-            Text("Height " + inch, Group("Signs"), new Vector3(10.2f, h, 69.12f), Vector3.back, new Vector2(0.4f, 0.12f), 0.08f, inch + " in", cBlack);
+            D.Box(new Vector3(hx - 0.1f, h - 0.02f, hz - 0.1f), new Vector3(hx + 0.5f, h + 0.02f, hz - 0.05f), inch == 48 ? cRed : inch == 42 ? cYellow : cGreen);
+            Text("Height " + inch, Group("Signs"), new Vector3(hx + 0.8f, h, hz - 0.08f), Vector3.back, new Vector2(0.4f, 0.12f), 0.08f, inch + " in", cBlack);
         }
-        Sign(new Vector3(7.5f, 2.4f, 69.3f), Vector3.back, 3.4f, 1.3f, "Slide tower", "Birch Falls, Timber Twist, Bobcat Blaster, Slalom Racer and Ridge Canyon Rapids. Check your height here first!", Hex("1d4fa0"), Color.white, 0f);
+        Sign(new Vector3(4.5f, 2.4f, 79.6f), Vector3.back, 3.4f, 1.3f, "Slide tower", "Bobcat Blaster, Timber Twist, Birch Falls, Ridge Canyon Rapids and Slalom Racer. Check your height here first!", Hex("1d4fa0"), Color.white, 0f);
     }
 
-    static readonly Vector3 BobcatBowl = new Vector3(38.5f, 0f, 74f);
+    static readonly Vector3 BobcatBowl = new Vector3(-12f, 0f, 110f);
+    static readonly float[] BowlR = { 6f, 4.5f, 2.4f, 1.0f }, BowlH = { 9f, 7.8f, 6.4f, 5.6f };
 
     static void BobcatRide(Vector3[] path, Vector3 exitAt)
     {
@@ -663,13 +889,18 @@ public static partial class LodgeWorldBuilder
         Vector3 bowl = BobcatBowl;
         foreach (var p in path)
         {
-            bool inBowl = new Vector2(p.x - bowl.x, p.z - bowl.z).magnitude < 4.6f && p.y > 4f;
+            bool inBowl = new Vector2(p.x - bowl.x, p.z - bowl.z).magnitude < BowlR[0] - 0.4f && p.y > BowlH[3] - 0.5f;
             if (!inBowl) outside.Add(p);
             else if (outside.Count > 1) { parts.Add(outside.ToArray()); outside = new List<Vector3>(); }
             else outside.Clear();
         }
         if (outside.Count > 1) parts.Add(outside.ToArray());
-        foreach (var part in parts) Tb.Tube(part, 0.8f, Hex("1d4fa0"), 14, 1f, Hex("37a9c8"));
+        foreach (var part in parts)
+        {
+            Tb.Tube(part, 0.8f, cYellow, 14, 1f, Hex("f29a1f"));
+            for (int i = 6; i < part.Length; i += 14)
+                if (part[i].y - 0.8f > 1.2f) D.Cylinder(new Vector3(part[i].x, 0, part[i].z), 0.14f, part[i].y - 0.8f, cWhite, 6, false);
+        }
         Ride("Bobcat Blaster", path, 0.8f, Color.white, null, 1f, 8.5f, exitAt, cYellow, false, 0f, false);
     }
 
@@ -717,10 +948,10 @@ public static partial class LodgeWorldBuilder
             ("Rune of the Northern Lights", new Vector3(-9.87f, L1 + 1.6f, 8.5f), Vector3.right),
             ("Rune of the Night Moon", new Vector3(29.87f, L1 + 1.5f, 5f), Vector3.left),
             ("Rune of the Snowdrift", new Vector3(-15.87f, L1 + 1.6f, 18f), Vector3.right),
-            ("Rune of the Fort", new Vector3(-3f, 6.6f + 1.4f, 41.1f), Vector3.back),
-            ("Rune of the Summit", new Vector3(3.15f, 14f + 1.4f, 71.5f), Vector3.right),
-            ("Rune of the Hot Springs", new Vector3(-28.2f, 1.3f, 55.6f), Vector3.back),
-            ("Rune of the Otter", new Vector3(62f, 1.4f, 77.9f), Vector3.back),
+            ("Rune of the Fort", new Vector3(-13.15f, 6.6f + 1.4f, 42.3f), Vector3.left),
+            ("Rune of the Summit", new Vector3(TowerX0 + 0.15f, 14f + 1.4f, 84f), Vector3.right),
+            ("Rune of the Hot Springs", new Vector3(29f, 1.3f, AZ0 + 0.15f), Vector3.forward),
+            ("Rune of the Otter", new Vector3(-70f, 1.4f, 46f), Vector3.forward),
             ("Rune of the Long Hall", new Vector3(65.85f, L2 + 1.6f, 12.5f), Vector3.left),
         };
         var lit = new GameObject[spots.Length];
@@ -736,7 +967,7 @@ public static partial class LodgeWorldBuilder
             go.AddComponent<BoxCollider>().size = new Vector3(0.6f, 0.6f, 0.2f);
             // the carved stone, and the glowing rune that appears once you've lit it
             D.Box(s.at - s.face * 0.02f, new Vector3(0.6f, 0.6f, 0.06f), Hex("5c5a6e"), Quaternion.LookRotation(s.face));
-            if (s.at.y < 2.5f && s.at.y > 0f && s.face != Vector3.left && s.face != Vector3.right && i >= 9)
+            if (s.name == "Rune of the Otter")   // the only rune out in the open: it stands on a post
                 D.Box(new Vector3(s.at.x, s.at.y * 0.5f - 0.15f, s.at.z - s.face.z * 0.06f), new Vector3(0.15f, s.at.y - 0.3f, 0.15f), cWoodDark, Quaternion.identity);
             var rm = new LodgeMesh();
             rm.Box(new Vector3(0, 0.12f, 0), new Vector3(0.08f, 0.3f, 0.02f), Color.white, Quaternion.identity);

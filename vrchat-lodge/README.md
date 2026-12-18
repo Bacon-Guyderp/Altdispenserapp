@@ -59,31 +59,20 @@ The lodge has **four floors**. You arrive on Level 2 (the lobby). **Every attrac
 
 Two stairwells and an elevator reach all four floors.
 
-**Timber Falls Water Park (about 50,000 sq ft, 84°F)**
+**Timber Falls Water Park (84°F)**, laid out like the bird's-eye view you sent: a main hall, an annex to the north-east, and an outdoor lagoon to the west.
 - **13 rideable slides.** Press a tube to ride. Everyone sees the same ride because it runs on the server clock.
-  - Birch Falls (a four-story drop for tandem tubes)
-  - Timber Twist ×3
-  - Bobcat Blaster (a 40-ft drop into a funnel bowl)
-  - Slalom Racer
-  - Ridge Canyon Rapids (an open raft trough)
-  - Lookout Towers ×2
-  - two fort slides
-  - two Hooting Hollow slides
-- **Fort Timberline**, the treehouse water fort:
-  - two towers, three decks and rope bridges;
-  - a giant bucket that fills, wobbles and dumps every 4 minutes, with a countdown sign.
-- **Beaver Tail Bay** wave pool with a beach entry
-- **Lazy Loon River**, a loop round an island, with 10 floating tubes you can climb into and a footbridge
-- **Hooting Hollow** and **Cub Creek** for little kids
-- **Pine Springs** hot tubs: North (21+) and South (all ages)
-- the activity pool, with **Lily Pad Pass** and **Splash Hoops Cove** (a throwable basketball)
-- **16 Cedar Deck Bar** and **10 Driftwood Shack**
-- loungers and towel stations
-- a height-check post (42, 48 and 52 in)
-- **Otter Lagoon**, the seasonal outdoor pool:
-  - cabanas;
-  - an outdoor bar;
-  - fenced deck.
+  - Bobcat Blaster: from the top of the slide tower, out through the north wall into a yellow funnel bowl outside, then back into a landing pool in the annex
+  - Timber Twist: a green tube that loops a figure-eight outside, then comes back in and drops into the lazy river
+  - Birch Falls: an open flume that swings outside past the lagoon and into the river
+  - Ridge Canyon Rapids: a wide blue raft trough into the activity pool
+  - Slalom Racer: two side-by-side mat lanes (green and orange) into the fort's splash pool
+  - Lookout Towers ×2, two fort slides, two Hooting Hollow slides, and the Cub Creek toddler slide
+- **Main hall, south:** the activity pool (**Lily Pad Pass**, **Splash Hoops Cove** with a throwable basketball), **Fort Timberline** in its splash pool, **Hooting Hollow**, **Cub Creek** and **10 Driftwood Shack**
+- **Fort Timberline:** two towers, three decks, rope bridges between them, and a giant bucket that tips every 4 minutes, with a countdown sign
+- **Main hall, north:** the **Lazy Loon River** winding round an island (10 floating tubes, a footbridge to the island) and the slide tower against the north wall, with a height-check post (42, 48 and 52 in)
+- **Annex:** **Beaver Tail Bay** wave pool (beach entry on the west, wave machine on the east), **Pine Springs** hot tubs (all ages, and 21+), the Bobcat Blaster landing pool, the **Whitecap Surf Rider** (a flow-rider ramp with bodyboards), cabanas and **16 Cedar Deck Bar**
+- **Otter Lagoon**, the seasonal outdoor pool out the west door: a freeform pool, basketball hoops, mushroom fountains, cabanas, the red **Otter Lagoon Bar**, and a fenced deck
+- loungers and towel stations throughout
 
 Pools are sunk into the deck with real depth. You wade more slowly in water deeper than your knees.
 
@@ -98,7 +87,7 @@ To make Clear Water's depth effects work, the builder adds a sun that lights onl
 Clear Water 2's grab pass is too heavy for Quest. For a Quest upload, switch the platform to Android and run **Pinecrest Lodge > Build World** again; the pools then use the light Pinecrest water shader.
 
 **Lantern Quest:** touch the 12 runes hidden around the lodge to light them.
-- Runes are in the water park, the fort, the top of the slide tower, the hot springs and the lagoon.
+- Runes are in the lodge, the fort, the top of the slide tower, by the hot tubs and out at the lagoon.
 - Your progress is saved between visits (VRChat persistence).
 - The boards in the quest hall show what you've found.
 
@@ -106,15 +95,14 @@ Clear Water 2's grab pass is too heavy for Quest. For a Quest upload, switch the
 
 The world copies the resort map's arrangement position by position:
 - the lodge strip with each numbered venue where the map puts it, all of them on the bottom floor;
-- the water park behind it, with the lazy river in the west and the wave pool in the north-west;
-- the fort in the middle and the slide tower to the north;
-- the splash landings to the east, and the lagoon outside the east door.
+- the water park behind it, following your bird's-eye view: the activity pool, fort and kiddie pools along the south;
+- the lazy river and slide tower to the north, with the funnel bowl outside;
+- the wave pool, surf rider and cabanas in the north-east annex, and the lagoon outside the west door.
 
-The map is a drawing, so the true sizes can't be measured from it. The scale comes from the stated ~50,000 sq ft water park.
+The map is a drawing, so the true sizes can't be measured from it. The scale comes from the stated size of the water park. The bird's-eye view is drawn in perspective, so its positions are approximate.
 Map pixels were converted to metres as follows (X runs west to east, Z runs south to north):
-- `X = (px − 850) × 0.1`
-- water park: `Z = 25 + (545 − py) × 0.115`
-- lodge strip: `Z = (700 − py) × 0.16`
+- lodge strip (resort map): `X = (px − 850) × 0.1`, `Z = (700 − py) × 0.16`
+- water park (bird's-eye view): `X = (px − 1155) × 0.1`, `Z = 25 + (1430 − py) × 0.1`
 
 The slide routes were checked numerically for clearance against each other, the bowl, the buildings and the walls.
 

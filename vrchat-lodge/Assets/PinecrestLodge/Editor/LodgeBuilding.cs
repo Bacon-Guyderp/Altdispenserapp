@@ -72,7 +72,8 @@ public static partial class LodgeWorldBuilder
         for (int i = 0; i < 160; i++)
         {
             float x = (float)(rnd.NextDouble() * 270 - 135), z = (float)(rnd.NextDouble() * 270 - 110);
-            if (x > -80 && x < 80 && z > -66 && z < 86) continue;
+            if (x > -80 && x < 80 && z > -66 && z < 25) continue;
+            if (x > DeckX0 - 8 && x < DeckX1 + 12 && z >= 25 && z < DeckZ1 + 16) continue;   // the water park, its lagoon and the Bobcat bowl
             Pine(new Vector3(x, z < 0 ? L2 - 0.05f : -0.05f, z), 0.8f + (float)rnd.NextDouble() * 0.9f);
         }
         foreach (var p in new[] { new Vector2(-48, -10), new Vector2(38, -10), new Vector2(-30, -8), new Vector2(18, -8), new Vector2(-60, -30), new Vector2(50, -30) })
