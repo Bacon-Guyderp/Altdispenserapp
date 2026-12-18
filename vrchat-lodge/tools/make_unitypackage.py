@@ -62,6 +62,20 @@ def collect():
     return entries
 
 
+def meta_for(path, src):
+    """The asset's own .meta when it ships with one (third-party files keep their author's GUIDs,
+    so their materials and references still resolve); otherwise a generated one."""
+    own = (src if src else os.path.join(PROJECT, path)) + ".meta"
+    if os.path.exists(own):
+        with open(own, "r", encoding="utf-8") as fh:
+            text = fh.read()
+        for line in text.splitlines():
+            if line.startswith("guid:"):
+                return line.split(":", 1)[1].strip(), text
+    g = guid(path)
+    return g, meta(path, g, src is None)
+
+
 def write_unitypackage(out, entries):
     mtime = int(time.time())
 
@@ -81,12 +95,12 @@ def write_unitypackage(out, entries):
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w", format=tarfile.USTAR_FORMAT) as tar:
         for path, src in entries:
-            g = guid(path)
+            g, m = meta_for(path, src)
             add(tar, g)                                   # the GUID folder itself, like Unity's exporter
             if src:
                 with open(src, "rb") as fh:
                     add(tar, f"{g}/asset", fh.read())
-            add(tar, f"{g}/asset.meta", meta(path, g, src is None).encode("utf-8"))
+            add(tar, f"{g}/asset.meta", m.encode("utf-8"))
             add(tar, f"{g}/pathname", path.encode("utf-8"))
     with open(out, "wb") as f, gzip.GzipFile(filename="", mode="wb", fileobj=f, mtime=mtime) as gz:
         gz.write(buf.getvalue())
@@ -95,8 +109,8 @@ def write_unitypackage(out, entries):
 def write_zip(out, entries):
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for path, src in entries:
-            g = guid(path)
-            z.writestr(path + ".meta", meta(path, g, src is None))
+            g, m = meta_for(path, src)
+            z.writestr(path + ".meta", m)
             if src:
                 z.write(src, path)
             else:

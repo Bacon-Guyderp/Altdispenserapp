@@ -202,13 +202,23 @@ public class LodgeMesh
             }
     }
 
-    public Mesh ToMesh(string name)
+    /// <param name="flatSurface">For a horizontal surface such as water: adds world-space UVs and tangents
+    /// pointing east, which normal-mapped shaders (Clear Water) need.</param>
+    public Mesh ToMesh(string name, bool flatSurface = false)
     {
         var m = new Mesh { name = name };
         if (v.Count > 65000) m.indexFormat = IndexFormat.UInt32;
         m.SetVertices(v);
         m.SetNormals(n);
         m.SetColors(c);
+        if (flatSurface)
+        {
+            var uv = new List<Vector2>(v.Count);
+            var tan = new List<Vector4>(v.Count);
+            foreach (var p in v) { uv.Add(new Vector2(p.x, p.z)); tan.Add(new Vector4(1f, 0f, 0f, -1f)); }
+            m.SetUVs(0, uv);
+            m.SetTangents(tan);
+        }
         m.SetTriangles(t, 0);
         m.RecalculateBounds();
         return m;
