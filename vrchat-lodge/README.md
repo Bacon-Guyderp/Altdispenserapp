@@ -37,7 +37,7 @@ The lodge has **four floors**: a main lodge in the middle and two long guest win
 **Level 1 (water park and the attractions)**
 - 2 Splash Services, which leads to the water park doors
 - 3 Little Pine Lanes (just into the west wing): two playable mini bowling lanes with a pin reset
-- 4 Aurora Arcade: open 24 hours, with rows of cabinets, a prize counter, and three playable skee-ball lanes with tickets
+- 4 Aurora Arcade: open 24 hours, with rows of cabinets and working ticket games (see **Arcade tickets** below)
 - 5 Moonglow Mini Golf: nine glowing holes with putters and balls
 - 7 Starlight Laser Trail: a dark laser-tag room with glowing barriers, vests and blasters to pick up
 - 8 Frontier VR Outpost: six VR pods with headsets to pick up, and a game screen
@@ -81,7 +81,7 @@ Two stairwells and an elevator reach all four floors.
 - the lodge front: timber window trim, a fieldstone base, timber bands at each floor line, roof dormers, stone chimneys and a cupola
 - the grounds: birches, boulders and shrubs among the pines; lamp posts, planted parking islands, flagpoles, benches, stone planters and a split-rail fence
 - the lobby: log ceiling beams on posts, antler-ring chandeliers, layered rugs, potted trees, a mounted moose head and lanterns at the doors
-- hanging lanterns and a carpet runner in the main hallways; air hockey, claw machines and basketball lanes in the arcade
+- hanging lanterns and a carpet runner in the main hallways; an air hockey table in the arcade
 - guest corridors: wainscoting, wall sconces and framed pictures between the doors
 - the ballrooms: dressed banquet tables with centrepieces, timber pilasters, crown moulding, tiered chandeliers, and a parquet dance floor and drapes in the Grand Timber Ballroom
 - the water park: rocks and ferns round the pine planters, umbrellas over the cafe tables and lifeguard stands at the wave pool
@@ -89,6 +89,19 @@ Two stairwells and an elevator reach all four floors.
 Pools are sunk into the deck with real depth. You wade more slowly in water deeper than your knees.
 
 **Water:** every pool uses the lodge's own light water shader (Pinecrest/Water), on PC and Quest alike.
+
+**Arcade tickets.** Every game pays tickets into your own wallet. The wallet is saved between visits (VRChat persistence), and "Your tickets" screens round the arcade show your balance.
+- **Skee-ball** (three lanes, next to the arcade): every 10 points is a ticket.
+- **Hoop Shot** (two basketball lanes on the west wall): press START, then score as much as you can in 30 seconds. A basket is 2 points, or 3 in the last 10 seconds. Every 2 points is a ticket, plus 10 bonus tickets for 40 points or more. Missed balls roll back down the ramp.
+- **Northern Lights**: press the big button to send a light racing round a ring of numbers, then press again to stop it. You win the number it stops on: 2 to 25 tickets, or 100 for the red jackpot.
+- **Critter Bop**: press START, then bop the chipmunks as they pop out of six holes. You get one ticket per bop, plus 10 bonus tickets for 25 or more. They speed up as the 30 seconds run out.
+- **Claw machines** (two):
+  - Steer the claw with Left, Right, Far and Near, then press DROP.
+  - The claw grips a prize about 60% of the time.
+  - Each prize is worth 5 to 30 tickets when it drops in the chute.
+  - Won prizes come back after 20 seconds.
+- **Prize counter:** trade tickets for a pine cone pin (10), glow bracelet (25), super bouncy ball (40), lantern keychain (75), moose plush (150) or giant bear plush (400). A prize you've traded for appears on the counter for you to pick up, and it's back there each visit. "Start over" clears your tickets and prizes.
+- **Single player only:** each game runs for the player using it. Other players don't see your claw moves, critters or light, or your prizes. The basketballs and skee-balls are real shared objects, like the bowling balls.
 
 **Lantern Quest:** touch the 12 runes hidden around the Level 2 lobby to light them.
 - Runes are in the quest hall, at the hearth and front desk, in the lobby shops and restaurants, by the elevator and stairs.
@@ -121,8 +134,9 @@ The `previews/` folder has rendered shots of the world. `tools/preview/run.sh` m
 | ![](previews/03-lobby.png) | ![](previews/04-level1-hallway.png) |
 | ![](previews/10-lagoon-ropes.png) | ![](previews/12-grand-timber-ballroom.png) |
 | ![](previews/02-arrival.png) | ![](previews/13-guest-wing-corridor.png) |
+| ![](previews/14-arcade-games.png) | ![](previews/15-hoop-shot-and-claws.png) |
 
 ## Not checked yet
 
 The C# was type-checked against stand-ins for the Unity/VRChat APIs, and the builder runs end to end outside Unity for the previews. It has not been opened in Unity or run in VRChat yet.
-Expect to tune ride speeds, sign sizes and lighting after a first Build & Test.
+Expect to tune ride speeds, sign sizes, lighting and the arcade games (claw grip chance, Northern Lights speed, Hoop Shot ramp angle) after a first Build & Test.

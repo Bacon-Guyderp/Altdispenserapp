@@ -427,6 +427,7 @@ public static partial class LodgeWorldBuilder
         D.Floor(1.6f, 0.1f, 12f, CorZ0 - 0.1f, L1 + 0.01f, dark);
         for (int i = 0; i < 4; i++) Cabinet(new Vector3(11.4f, L1, 6.5f + i * 1.2f), Vector3.left, rnd);
         Sign(new Vector3(6.8f, L1 + 3.7f, CorZ0 - 0.1f), Vector3.forward, 4.6f, 0.95f, "4  Aurora Arcade", "Skee-ball, prize games and the newest cabinets", Hex("5b3fa0"), Color.white);
+        BuildArcadeGames();
         BuildSkee();
         // 8 VR
         Venue("8", "Frontier VR Outpost", "Virtual reality games, action and fun", 12f, 0f, BX1, CorZ0, L1, 'N', Hex("1f8fa0"), Hex("10202a"));
@@ -611,6 +612,7 @@ public static partial class LodgeWorldBuilder
         var ticketsGo = new GameObject("Tickets");
         ticketsGo.transform.SetParent(grp, false);
         var tickets = Behaviour<LodgeTickets>(ticketsGo);
+        tickets.wallet = arcadeWallet;
         tickets.display = Text("Score", grp, new Vector3(6.5f, L1 + 3.1f, 0.3f), Vector3.forward, new Vector2(4.5f, 0.8f), 0.3f, "Your score: 0", Hex("ffd23f"));
         var items = new List<VRCObjectSync>();
         for (int l = 0; l < 3; l++)

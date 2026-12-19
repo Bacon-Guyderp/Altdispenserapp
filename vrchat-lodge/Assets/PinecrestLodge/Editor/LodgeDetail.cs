@@ -363,7 +363,6 @@ public static partial class LodgeWorldBuilder
 
     static void ArcadeExtras()
     {
-        var rnd = new System.Random(41);
         // air hockey
         S.Box(new Vector3(-9.7f, L1, 3.3f), new Vector3(-8.3f, L1 + 0.8f, 5.7f), cBlack);
         G.Box(new Vector3(-9.6f, L1 + 0.8f, 3.4f), new Vector3(-8.4f, L1 + 0.83f, 5.6f), Hex("bfe8ff"));
@@ -371,31 +370,7 @@ public static partial class LodgeWorldBuilder
             D.Box(new Vector3(x - 0.04f, L1 + 0.8f, 3.3f), new Vector3(x + 0.04f, L1 + 0.92f, 5.7f), cRed);
         D.Box(new Vector3(-9.7f, L1 + 0.8f, 4.48f), new Vector3(-8.3f, L1 + 0.835f, 4.52f), cRed);
         foreach (var z in new[] { 3.6f, 5.4f }) D.Cylinder(new Vector3(-9f, L1 + 0.83f, z), 0.12f, 0.08f, cYellow, 10, true);
-        // two claw machines
-        for (int i = 0; i < 2; i++)
-        {
-            float x0 = -12f + i * 1.3f;
-            S.Box(new Vector3(x0, L1, 8.6f), new Vector3(x0 + 1.2f, L1 + 0.9f, 9.7f), i == 0 ? cRed : cBlue);
-            G.Box(new Vector3(x0 + 0.05f, L1 + 0.9f, 8.65f), new Vector3(x0 + 1.15f, L1 + 2.0f, 9.65f), Hex("e9f6ff"));
-            S.Box(new Vector3(x0, L1 + 2.0f, 8.6f), new Vector3(x0 + 1.2f, L1 + 2.35f, 9.7f), cYellow);
-            for (int k = 0; k < 6; k++)
-                D.Box(new Vector3(x0 + 0.2f + (k % 3) * 0.3f, L1 + 0.92f, 8.85f + (k / 3) * 0.4f), new Vector3(x0 + 0.42f + (k % 3) * 0.3f, L1 + 1.12f, 9.07f + (k / 3) * 0.4f),
-                      new[] { Hex("f6b7c9"), cYellow, Hex("9dff57"), cOrange, Hex("37c8ff"), cWhite }[rnd.Next(6)]);
-            D.Pipe(new Vector3(x0 + 0.6f, L1 + 2.0f, 9.15f), new Vector3(x0 + 0.6f, L1 + 1.6f, 9.15f), 0.02f, cMetal, 4);
-            D.Cone(new Vector3(x0 + 0.6f, L1 + 1.45f, 9.15f), 0.12f, 0.15f, cMetal, 6);
-        }
-        // two basketball lanes against the west wall
-        foreach (var z0 in new[] { 7.4f, 8.6f })
-        {
-            S.Box(new Vector3(-30.9f, L1, z0), new Vector3(-28.4f, L1 + 0.9f, z0 + 0.9f), Hex("5b3fa0"));
-            D.Floor(-30.8f, z0 + 0.08f, -28.6f, z0 + 0.82f, L1 + 0.91f, Hex("c98a4a"));
-            D.Box(new Vector3(-30.98f, L1 + 0.9f, z0), new Vector3(-30.9f, L1 + 3.1f, z0 + 0.9f), cWhite);
-            G.Box(new Vector3(-30.9f, L1 + 2.6f, z0 + 0.15f), new Vector3(-30.86f, L1 + 3.0f, z0 + 0.75f), Hex("ff4fa8"));
-            D.Lathe(new Vector3(-30.6f, L1 + 2.3f, z0 + 0.45f), new[] { 0.2f, 0.2f }, new[] { 0f, 0.04f }, cOrange, 10, false);
-            D.Lathe(new Vector3(-30.6f, L1 + 2.0f, z0 + 0.45f), new[] { 0.12f, 0.2f }, new[] { 0f, 0.3f }, cWhite, 8, false);
-            for (int k = 0; k < 3; k++)
-                D.Cylinder(new Vector3(-29.2f + k * 0.0f, L1 + 0.91f, z0 + 0.2f + k * 0.25f), 0.11f, 0.22f, cOrange, 8, true);
-        }
+        // (the claw machines and hoop shot lanes are working games: see LodgeArcade.cs)
     }
 
     // ------------------------------------------------------------------ the water park
