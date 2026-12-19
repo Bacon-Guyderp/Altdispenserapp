@@ -77,6 +77,15 @@ Two stairwells and an elevator reach all four floors.
 - loungers and towel stations throughout
 - **The hall's look**, after your photos: cream walls with tall windows, an exposed ceiling of pale steel trusses and big white round ducts, columns carved as giant tree trunks (one rises out of the fort's splash pool), a stamped-concrete deck with pale coping round the pools, a red-roofed timber fort, a green steel slide tower, blue loungers, splash totems with tipping cups, and cafe tables behind rope-net fences
 
+**Detail shapes** (in `LodgeDetail.cs`, plus the guest corridors and ballrooms):
+- the lodge front: timber window trim, a fieldstone base, timber bands at each floor line, roof dormers, stone chimneys and a cupola
+- the grounds: birches, boulders and shrubs among the pines; lamp posts, planted parking islands, flagpoles, benches, stone planters and a split-rail fence
+- the lobby: log ceiling beams on posts, antler-ring chandeliers, layered rugs, potted trees, a mounted moose head and lanterns at the doors
+- hanging lanterns and a carpet runner in the main hallways; air hockey, claw machines and basketball lanes in the arcade
+- guest corridors: wainscoting, wall sconces and framed pictures between the doors
+- the ballrooms: dressed banquet tables with centrepieces, timber pilasters, crown moulding, tiered chandeliers, and a parquet dance floor and drapes in the Grand Timber Ballroom
+- the water park: rocks and ferns round the pine planters, umbrellas over the cafe tables and lifeguard stands at the wave pool
+
 Pools are sunk into the deck with real depth. You wade more slowly in water deeper than your knees.
 
 **Water:** every pool uses the lodge's own light water shader (Pinecrest/Water), on PC and Quest alike.
@@ -111,6 +120,7 @@ The `previews/` folder has rendered shots of the world. `tools/preview/run.sh` m
 | ![](previews/07-waterpark-from-tower.png) | ![](previews/08-fort.png) |
 | ![](previews/03-lobby.png) | ![](previews/04-level1-hallway.png) |
 | ![](previews/10-lagoon-ropes.png) | ![](previews/12-grand-timber-ballroom.png) |
+| ![](previews/02-arrival.png) | ![](previews/13-guest-wing-corridor.png) |
 
 ## Not checked yet
 

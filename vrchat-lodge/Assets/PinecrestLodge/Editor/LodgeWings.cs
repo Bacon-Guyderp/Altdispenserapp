@@ -159,6 +159,18 @@ public static partial class LodgeWorldBuilder
                 S.Wall(outer[s].x, outer[s].y, outer[s + 1].x, outer[s + 1].y, y, y + 5f, cWallWarm);
                 WallWithGaps(inner[s], inner[s + 1], y, y + 5f, cWallWarm, innerGaps);
                 bool frontUnderground = y == L1 && s == 0;
+                // timber band at the floor line, and a stone base on Level 1 where it's above ground
+                if (y != L1)
+                {
+                    Band(outer[s], outer[s + 1], nrm, y - 0.2f, y + 0.12f, 0.16f, cTimber);
+                    Band(inner[s], inner[s + 1], -nrm, y - 0.2f, y + 0.12f, 0.16f, cTimber);
+                }
+                else
+                {
+                    if (!frontUnderground) Band(outer[s], outer[s + 1], nrm, 0f, 1.1f, 0.25f, cStone);
+                    if (innerGaps == null) Band(inner[s], inner[s + 1], -nrm, 0f, 1.1f, 0.25f, cStone);
+                }
+                if (y == L2 && s == 0) Band(outer[s], outer[s + 1], nrm, L2, L2 + 1.1f, 0.25f, cStone);
                 WingWindows(outer[s], outer[s + 1], nrm, y, frontUnderground ? 0f : 1f);
                 if (innerGaps == null) WingWindows(inner[s], inner[s + 1], -nrm, y, 1f);
 
@@ -220,6 +232,7 @@ public static partial class LodgeWorldBuilder
         {
             Vector2 p = a + d * t + outward * 0.12f;
             G.Box(V3(p, y + 2.3f), new Vector3(1.4f, 2.2f, 0.02f), Hex("ffe6a8"), rot);
+            WindowTrim(V3(p, y + 2.3f), V3(outward, 0), 1.4f, 2.2f);
         }
     }
 
@@ -267,9 +280,43 @@ public static partial class LodgeWorldBuilder
         S.Wall(p.x, p.y, q.x, q.y, y, y + Ceil, cWall);
         Vector2 intoCorridor = -nrm * side;
         var rot = Quaternion.LookRotation(V3(intoCorridor, 0));
-        D.Box(V3(c + intoCorridor * 0.06f, y + 1.1f), new Vector3(1.0f, 2.2f, 0.06f), cWood, rot);
-        D.Box(V3(c + intoCorridor * 0.1f + dir * 0.35f, y + 1.1f), new Vector3(0.08f, 0.2f, 0.06f), cMetal, rot);
-        Text("Room", Group("Signs"), V3(c + intoCorridor * 0.1f - dir * 0.85f, y + 1.6f), V3(intoCorridor, 0), new Vector2(0.4f, 0.2f), 0.12f, number.ToString(), Hex("3b2412"));
+        Vector2 f = c + intoCorridor * 0.1f;   // the corridor face of the wall
+        D.Box(V3(f + intoCorridor * 0.06f, y + 1.1f), new Vector3(1.0f, 2.2f, 0.06f), cWood, rot);
+        D.Box(V3(f + intoCorridor * 0.1f + dir * 0.35f, y + 1.1f), new Vector3(0.08f, 0.2f, 0.06f), cMetal, rot);
+        Text("Room", Group("Signs"), V3(f + intoCorridor * 0.1f - dir * 0.85f, y + 1.6f), V3(intoCorridor, 0), new Vector2(0.4f, 0.2f), 0.12f, number.ToString(), Hex("3b2412"));
+        // wainscot and chair rail, a sconce by the door and a framed picture between doors
+        var along = Quaternion.LookRotation(V3(dir, 0));
+        D.Box(V3(f + intoCorridor * 0.03f, y + 0.45f), new Vector3(0.04f, 0.9f, 6f), cWood, along);
+        D.Box(V3(f + intoCorridor * 0.045f, y + 0.93f), new Vector3(0.07f, 0.07f, 6f), cWoodDark, along);
+        D.Box(V3(f + intoCorridor * 0.06f - dir * 0.85f, y + 2.15f), new Vector3(0.12f, 0.2f, 0.06f), cWoodDark, rot);
+        G.Box(V3(f + intoCorridor * 0.1f - dir * 0.85f, y + 2.3f), new Vector3(0.16f, 0.22f, 0.12f), Hex("ffd98a"), rot);
+        Vector2 pic = f + dir * 1.95f + intoCorridor * 0.04f;
+        D.Box(V3(pic, y + 1.75f), new Vector3(1.0f, 0.75f, 0.05f), cWoodDark, rot);
+        Color[] scenes = { Hex("4f7d6a"), Hex("7a9cc0"), Hex("c08a4a"), Hex("6b8f4a") };
+        D.Box(V3(pic + intoCorridor * 0.02f, y + 1.75f), new Vector3(0.84f, 0.59f, 0.03f), scenes[number % 4], rot);
+        D.Box(V3(pic + intoCorridor * 0.035f, y + 1.62f), new Vector3(0.84f, 0.12f, 0.02f), Color.Lerp(scenes[number % 4], cPineDark, 0.6f), rot);
+    }
+
+    /// <summary>A round banquet table dressed for an event: a cloth to the floor, a centrepiece and six chairs.</summary>
+    static void BanquetTable(Vector3 at, float r, Color sash)
+    {
+        S.Lathe(at, new[] { r + 0.08f, r + 0.02f, r }, new[] { 0f, 0.7f, 0.76f }, cSheet, 16, false);
+        D.Disc(at + Vector3.up * 0.76f, r, cSheet, 16);
+        D.Lathe(at + Vector3.up * 0.45f, new[] { r + 0.065f, r + 0.045f }, new[] { 0f, 0.12f }, sash, 16, false);
+        D.Cylinder(at + Vector3.up * 0.76f, 0.09f, 0.1f, Hex("c9a64a"), 8, true);
+        D.Pipe(at + Vector3.up * 0.86f, at + Vector3.up * 1.15f, 0.015f, cGreen, 3);
+        Blob(D, at + Vector3.up * 1.08f, 0.1f, 0.14f, Hex("f2e8d8"), 6);
+        G.Box(at + new Vector3(0.25f, 0.82f, 0), new Vector3(0.05f, 0.1f, 0.05f), Hex("ffd27a"), Quaternion.identity, true, true);
+        for (int i = 0; i < 6; i++)
+        {
+            float a = i * Mathf.PI / 3f + 0.2f;
+            Vector3 p = at + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (r + 0.42f);
+            var rot = Quaternion.LookRotation(at - p);
+            LBox(D, p, rot, new Vector3(0, 0.45f, 0), new Vector3(0.42f, 0.08f, 0.42f), Hex("c9a64a"));
+            LBox(D, p, rot, new Vector3(0, 0.75f, -0.19f), new Vector3(0.42f, 0.6f, 0.05f), Hex("c9a64a"));
+            foreach (var sx in new[] { -0.18f, 0.18f })
+                LBox(D, p, rot, new Vector3(sx, 0.21f, 0.18f), new Vector3(0.04f, 0.42f, 0.04f), Hex("c9a64a"));
+        }
     }
 
     // ------------------------------------------------------------------ ballrooms (23 and 24)
@@ -312,16 +359,53 @@ public static partial class LodgeWorldBuilder
                 for (float k = 3f; k < r.depth - (r.parts == 1 ? 5f : 2f); k += 3.6f)
                 {
                     if (r.parts > 1 && Mathf.Abs(((s - r.s0) % ((r.s1 - r.s0) / r.parts))) < 0.8f) continue;
-                    Table(V3(at(s, k), 0f), 0.75f);
+                    BanquetTable(V3(at(s, k), 0f), 0.75f, r.num == "23" ? Hex("7a2a3a") : Hex("2f4f7a"));
                 }
             for (float s = r.s0 + 4f; s < r.s1 - 2f; s += 7f)
             {
                 Vector3 ch = V3(at(s, r.depth * 0.5f), H - 1.2f);
                 D.Beam(ch, ch + Vector3.up * 1.15f, 0.04f, cMetal);
                 G.Lathe(ch, new[] { 0.9f, 0.6f }, new[] { 0f, 0.4f }, Hex("ffe9b8"), 10, false);
+                // a second, smaller tier, crystal drops and a pendant
+                D.Lathe(ch + Vector3.down * 0.05f, new[] { 1.0f, 1.0f }, new[] { 0f, 0.08f }, Hex("c9a64a"), 16, false);
+                G.Lathe(ch + Vector3.down * 0.55f, new[] { 0.55f, 0.35f }, new[] { 0f, 0.3f }, Hex("fff1cc"), 10, false);
+                D.Lathe(ch + Vector3.down * 0.6f, new[] { 0.6f, 0.6f }, new[] { 0f, 0.06f }, Hex("c9a64a"), 12, false);
+                for (int i = 0; i < 10; i++)
+                {
+                    float a = i * Mathf.PI * 0.2f;
+                    Vector3 d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+                    D.Pipe(ch + d * 0.95f, ch + d * 0.95f + Vector3.down * 0.35f, 0.012f, cMetal, 3);
+                    G.Cone(ch + d * 0.95f + Vector3.down * 0.5f, 0.05f, 0.15f, Hex("eaf6ff"), 5);
+                }
+                G.Cone(ch + Vector3.down * 1.0f, 0.12f, 0.45f, Hex("ffe9b8"), 8);
             }
+            // timber pilasters along the side and end walls, with uplights
+            for (float s = r.s0 + 2f; s < r.s1 - 1f; s += 4f)
+            {
+                Vector2 pp = at(s, r.depth - 0.25f);
+                D.Box(V3(pp, H * 0.5f), new Vector3(0.45f, H, 0.3f), cTimber, rot);
+                G.Box(V3(at(s, r.depth - 0.45f), 0.25f), new Vector3(0.3f, 0.15f, 0.12f), Hex("ffd27a"), rot);
+            }
+            for (float k = 2f; k < r.depth - 1f; k += 4f)
+                foreach (var s in new[] { r.s0 + 0.25f, r.s1 - 0.25f })
+                    D.Box(V3(at(s, k), H * 0.5f), new Vector3(0.3f, H, 0.45f), cTimber, rot);
+            // a crown moulding round the ceiling
+            foreach (var e in new[] { (at(r.s0, 0.15f), at(r.s1, 0.15f)), (at(r.s0, r.depth - 0.15f), at(r.s1, r.depth - 0.15f)), (at(r.s0 + 0.15f, 0), at(r.s0 + 0.15f, r.depth)), (at(r.s1 - 0.15f, 0), at(r.s1 - 0.15f, r.depth)) })
+                D.Beam(V3(e.Item1, H - 0.2f), V3(e.Item2, H - 0.2f), 0.25f, cWoodDark);
             if (r.parts == 1)
             {
+                // a parquet dance floor in front of the stage
+                float sm = (r.s0 + r.s1) * 0.5f;
+                for (int i = -5; i < 5; i++)
+                    for (int j = 0; j < 2; j++)
+                    {
+                        float s0 = sm + i * 1.2f, k0 = r.depth - 6.4f + j * 1.2f;
+                        Color pc = ((i + j) & 1) == 0 ? Hex("b98a52") : Hex("8a5a33");
+                        D.Quad(V3(at(s0, k0), 0.045f), V3(at(s0 + 1.2f, k0), 0.045f), V3(at(s0 + 1.2f, k0 + 1.2f), 0.045f), V3(at(s0, k0 + 1.2f), 0.045f), pc, Vector3.up);
+                    }
+                // drapes behind the stage
+                for (float s = r.s0 + 6.2f; s < r.s1 - 6.2f; s += 0.6f)
+                    D.Box(V3(at(s, r.depth - 0.55f), H * 0.5f), new Vector3(0.36f, H - 0.4f, 0.2f), ((int)(s * 1.7f) & 1) == 0 ? Hex("6e1f2e") : Hex("581826"), rot);
                 // a stage along the far wall
                 Vector2 st0 = at(r.s0 + 6f, r.depth - 4f), st1 = at(r.s1 - 6f, r.depth);
                 Vector2 mid = (st0 + st1) * 0.5f;

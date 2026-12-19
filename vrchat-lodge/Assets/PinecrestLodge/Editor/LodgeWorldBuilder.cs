@@ -77,6 +77,7 @@ public static partial class LodgeWorldBuilder
             EditorUtility.DisplayProgressBar(RootName, "Lantern Quest and signs", 0.85f);
             BuildQuest();
             BuildDirectories();
+            BuildDetails();
 
             Emit("Structure", S, mLit, true);
             Emit("Decor", D, mLit, false);

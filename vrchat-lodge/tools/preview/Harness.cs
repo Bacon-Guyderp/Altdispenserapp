@@ -18,7 +18,7 @@ public static partial class LodgeWorldBuilder
         lateObjects = new List<GameObject>();
         MakeMaterials();
         mLit.name = "Lit"; mTube.name = "Tube"; mGlow.name = "Glow"; mWater.name = "Water"; mRiver.name = "River"; mWave.name = "WavePool"; mCurtain.name = "Curtain"; mSky.name = "Sky";
-        BuildGrounds(); BuildLodge(); BuildVenues(); BuildSuites(); BuildWaterPark(); BuildSlides(); BuildQuest(); BuildDirectories();
+        BuildGrounds(); BuildLodge(); BuildVenues(); BuildSuites(); BuildWaterPark(); BuildSlides(); BuildQuest(); BuildDirectories(); BuildDetails();
         Emit("Structure", S, mLit, true); Emit("Decor", D, mLit, false); Emit("Glow", G, mGlow, false); Emit("SlideTubes", Tb, mTube, false);
         Console.WriteLine("slides " + slideCount + ", venues " + venueCount + ", suites " + suiteCount);
 
