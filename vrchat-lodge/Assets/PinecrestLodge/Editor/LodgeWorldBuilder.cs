@@ -268,8 +268,9 @@ public static partial class LodgeWorldBuilder
         t.alignment = TextAlignmentOptions.Center;
         t.enableWordWrapping = true;
         t.enableAutoSizing = true;
-        t.fontSizeMin = 0.05f;
-        t.fontSizeMax = fontMax;
+        // 3D TextMeshPro sizes are in points where 10 points is about one metre, and fontMax is in metres
+        t.fontSizeMin = 0.5f;
+        t.fontSizeMax = fontMax * 10f;
         t.richText = true;
         var r = go.GetComponent<MeshRenderer>();
         if (r != null) Quiet(r);

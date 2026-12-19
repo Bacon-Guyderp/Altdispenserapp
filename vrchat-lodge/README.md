@@ -101,7 +101,18 @@ Map pixels were converted to metres as follows (X runs west to east, Z runs sout
 
 The slide routes were checked numerically for clearance against each other, the bowl, the buildings and the walls.
 
+## Previews
+
+The `previews/` folder has rendered shots of the world. `tools/preview/run.sh` makes them without Unity: it runs the same builder code under Mono with working stand-ins for the Unity types, exports every mesh and sign, and renders camera views with three.js in headless Chromium, using the same lighting as the lodge's shader. Camera views are listed in `tools/preview/web/views.json`. The previews skip the water shader's waves and any lighting VRChat adds.
+
+| | |
+|---|---|
+| ![](previews/01-aerial-southwest.png) | ![](previews/06-waterpark-entrance.png) |
+| ![](previews/07-waterpark-from-tower.png) | ![](previews/08-fort.png) |
+| ![](previews/03-lobby.png) | ![](previews/04-level1-hallway.png) |
+| ![](previews/10-lagoon-ropes.png) | ![](previews/12-grand-timber-ballroom.png) |
+
 ## Not checked yet
 
-The C# was type-checked against stand-ins for the Unity/VRChat APIs. It has not been opened in Unity or run in VRChat yet.
+The C# was type-checked against stand-ins for the Unity/VRChat APIs, and the builder runs end to end outside Unity for the previews. It has not been opened in Unity or run in VRChat yet.
 Expect to tune ride speeds, sign sizes and lighting after a first Build & Test.

@@ -11,3 +11,7 @@ TestResults/
 *.u64
 *.d64
 *.ndd
+vrchat-lodge/tools/preview/web/data/
+vrchat-lodge/tools/preview/web/node_modules/
+vrchat-lodge/tools/preview/web/package-lock.json
+vrchat-lodge/tools/preview/preview.exe

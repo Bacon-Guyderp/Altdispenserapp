@@ -1,0 +1,130 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const W = 1600, H = 900;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;   // the shaders below write display values themselves
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+// sky: a vertical gradient on a big sphere
+const sky = new THREE.Mesh(new THREE.SphereGeometry(2000, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
+  vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: 'varying vec3 d; void main(){ float t = clamp(d.y*1.6, 0.0, 1.0); gl_FragColor = vec4(mix(vec3(0.83,0.9,0.95), vec3(0.36,0.6,0.86), t), 1.0); }' }));
+scene.add(sky);
+
+// Unity is left-handed: mirror z to get three's right-handed space, and reverse each triangle so front faces stay front.
+const toGamma = 'vec3 g(vec3 c){ return pow(max(c, 0.0), vec3(1.0/2.2)); }';   // Unity linear colour space: vertex colours are shown brighter
+function litMaterial(glow, cull) {
+  return new THREE.ShaderMaterial({ side: cull ? THREE.FrontSide : THREE.DoubleSide, uniforms: { glow: { value: glow } },
+    vertexShader: `attribute vec4 col; varying vec4 vc; uniform float glow;
+      void main(){ vec3 n = normalize(normal); vec3 sun = normalize(vec3(0.45, 0.8, 0.35));
+        float lit = 0.62 + 0.38*clamp(dot(n, sun), 0.0, 1.0) + 0.08*n.y;
+        vc = col; vc.rgb = pow(vc.rgb, vec3(2.2)); vc.rgb *= mix(lit, 1.15, glow); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader: `varying vec4 vc; ${toGamma} void main(){ gl_FragColor = vec4(g(vc.rgb), 1.0); }` });
+}
+function waterMaterial(c, a) {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Vector4(...c, a) } },
+    vertexShader: 'varying vec3 wp; void main(){ wp = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader: `uniform vec4 c; varying vec3 wp; ${toGamma}
+      void main(){ float r = 0.5 + 0.5*sin(wp.x*1.7 + sin(wp.z*1.3)*1.5) * sin(wp.z*1.9 + wp.x*0.4);
+        vec3 col = c.rgb * (0.9 + 0.25*r) + vec3(0.06)*smoothstep(0.85, 1.0, r); gl_FragColor = vec4(g(col), c.a); }` });
+}
+const mats = { Lit: litMaterial(0, true), Glow: litMaterial(1, true), Tube: litMaterial(0, false),
+  Water: waterMaterial([0.12, 0.55, 0.85], 0.55), River: waterMaterial([0.1, 0.5, 0.8], 0.6), WavePool: waterMaterial([0.1, 0.5, 0.82], 0.6), Curtain: waterMaterial([0.9, 0.97, 1.0], 0.75) };
+
+async function loadAll() {
+  const index = await (await fetch('data/index.json')).json();
+  for (const [name, info] of Object.entries(index)) {
+    const buf = await (await fetch('data/' + name + '.bin')).arrayBuffer();
+    const nv = info.v, nt = info.t;
+    const pos = new Float32Array(buf, 0, nv * 3), nrm = new Float32Array(buf, nv * 12, nv * 3);
+    const col = new Uint8Array(buf, nv * 24, nv * 4), idx = new Uint32Array(buf.slice(nv * 28, nv * 28 + nt * 4));
+    for (let i = 2; i < pos.length; i += 3) { pos[i] = -pos[i]; nrm[i] = -nrm[i]; }
+    for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    geo.setAttribute('col', new THREE.BufferAttribute(col, 4, true));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    const m = new THREE.Mesh(geo, mats[name] || mats.Lit);
+    m.frustumCulled = false;
+    if (name in { Water: 1, River: 1, WavePool: 1, Curtain: 1 }) m.renderOrder = 2;
+    scene.add(m);
+  }
+  window.texts = await (await fetch('data/texts.json')).json();
+}
+
+// ---- TextMeshPro-ish sign text: rich text (<b>, <size=NN%>), word wrap and auto-size into the box
+function layout(ctx, raw, emPx, boxW) {
+  const parts = raw.split(/(<[^>]+>)/); let bold = false, scale = 1; const words = [];
+  for (const p of parts) {
+    if (!p) continue;
+    if (p[0] === '<') { const t = p.toLowerCase();
+      if (t === '<b>') bold = true; else if (t === '</b>') bold = false;
+      else if (t.startsWith('<size=')) scale = parseFloat(t.slice(6)) / 100; else if (t === '</size>') scale = 1; continue; }
+    p.split('\n').forEach((seg, i) => { if (i > 0) words.push({ br: true, scale });
+      seg.split(/(\s+)/).forEach(w => { if (w && !/^\s+$/.test(w)) words.push({ w, bold, scale }); else if (w) words.push({ sp: true, scale }); }); });
+  }
+  const lines = []; let line = { items: [], w: 0, s: 0 };
+  const push = () => { lines.push(line); line = { items: [], w: 0, s: 0 }; };
+  for (const it of words) {
+    if (it.br) { if (!line.items.length) line.s = Math.max(line.s, it.scale); push(); continue; }
+    ctx.font = `${it.bold ? 'bold ' : ''}${emPx * it.scale}px Arial, Helvetica, sans-serif`;
+    if (it.sp) { if (line.items.length) { const sw = ctx.measureText(' ').width; line.items.push({ sp: true, w: sw }); line.w += sw; } continue; }
+    const ww = ctx.measureText(it.w).width;
+    if (line.w + ww > boxW && line.items.length) { while (line.items.length && line.items[line.items.length - 1].sp) line.w -= line.items.pop().w; push(); }
+    line.items.push({ txt: it.w, w: ww, font: ctx.font }); line.w += ww; line.s = Math.max(line.s, it.scale);
+  }
+  push();
+  let h = 0; for (const l of lines) { l.h = (l.s || 1) * emPx * 1.18; h += l.h; }
+  const maxW = Math.max(...lines.map(l => l.w));
+  return { lines, h, maxW };
+}
+function textMesh(t) {
+  const pxPerM = 220, w = t.s[0], h = t.s[1];
+  const cw = Math.min(1400, Math.max(32, Math.round(w * pxPerM))), chh = Math.min(1400, Math.max(16, Math.round(h * pxPerM)));
+  const k = cw / w;
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = chh; const ctx = cv.getContext('2d');
+  let em = t.f / 10 * k, L;
+  for (let i = 0; i < 40; i++) { L = layout(ctx, t.t, em, cw); if ((L.h <= chh && L.maxW <= cw * 1.001) || em <= 0.05 * k) break; em *= 0.92; }
+  const left = t.a.startsWith('TopLeft') || t.a.startsWith('MidlineLeft') || t.a.startsWith('Left');
+  const top = t.a.startsWith('Top');
+  let y = top ? 0 : (chh - L.h) / 2;
+  ctx.fillStyle = `rgb(${t.c.map(v => Math.round(255 * Math.pow(Math.max(v, 0), 1 / 2.2))).join(',')})`; ctx.textBaseline = 'alphabetic';
+  for (const l of L.lines) { let x = left ? 0 : (cw - l.w) / 2; y += l.h;
+    for (const it of l.items) { if (!it.sp) { ctx.font = it.font; ctx.fillText(it.txt, x, y - l.h * 0.22); } x += it.w; } }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false });
+  mat.map.colorSpace = THREE.NoColorSpace;
+  // corners in Unity space (text reads along the object's +X, seen from its -Z side), then mirrored
+  const q = new THREE.Quaternion(t.r[0], t.r[1], t.r[2], t.r[3]);
+  const R = new THREE.Vector3(1, 0, 0).applyQuaternion(q).multiplyScalar(w / 2), U = new THREE.Vector3(0, 1, 0).applyQuaternion(q).multiplyScalar(h / 2);
+  const P = new THREE.Vector3(...t.p), F = new THREE.Vector3(0, 0, -1).applyQuaternion(q).multiplyScalar(0.004);
+  const c = [P.clone().sub(R).add(U), P.clone().add(R).add(U), P.clone().sub(R).sub(U), P.clone().add(R).sub(U)].map(v => v.add(F)).map(v => [v.x, v.y, -v.z]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([...c[0], ...c[1], ...c[2], ...c[3]], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 0, 0, 1, 0], 2));
+  g.setIndex([0, 2, 1, 1, 2, 3]);
+  const m = new THREE.Mesh(g, mat); m.renderOrder = 3; return m;
+}
+
+const camera = new THREE.PerspectiveCamera(60, W / H, 0.1, 5000);
+let textGroup = null;
+window.renderView = (v) => {
+  camera.fov = v.fov || 60; camera.updateProjectionMatrix();
+  camera.position.set(v.pos[0], v.pos[1], -v.pos[2]);
+  camera.lookAt(v.at[0], v.at[1], -v.at[2]);
+  sky.position.copy(camera.position);
+  if (textGroup) { scene.remove(textGroup); textGroup.traverse(o => { if (o.material) { o.material.map?.dispose(); o.material.dispose(); o.geometry.dispose(); } }); }
+  textGroup = new THREE.Group();
+  const cp = new THREE.Vector3(v.pos[0], v.pos[1], v.pos[2]);
+  const near = window.texts.map(t => [t, cp.distanceTo(new THREE.Vector3(...t.p))]).filter(([t, d]) => d < (v.textRange || 40)).sort((a, b) => a[1] - b[1]).slice(0, 400);
+  for (const [t] of near) textGroup.add(textMesh(t));
+  scene.add(textGroup);
+  renderer.render(scene, camera);
+  return near.length;
+};
+loadAll().then(() => { window.ready = true; });
+</script></body></html>

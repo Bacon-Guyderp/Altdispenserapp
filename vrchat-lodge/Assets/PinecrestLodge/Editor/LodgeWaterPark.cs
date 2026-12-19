@@ -309,6 +309,9 @@ public static partial class LodgeWorldBuilder
         // ceiling deck under both slopes
         D.Quad(new Vector3(x0, HallH - 0.25f, z0), new Vector3(x1, HallH - 0.25f, z0), new Vector3(x1, HallH + rise - 0.25f, zm), new Vector3(x0, HallH + rise - 0.25f, zm), cCeiling, Vector3.down);
         D.Quad(new Vector3(x0, HallH - 0.25f, z1), new Vector3(x1, HallH - 0.25f, z1), new Vector3(x1, HallH + rise - 0.25f, zm), new Vector3(x0, HallH + rise - 0.25f, zm), cCeiling, Vector3.down);
+        // the gable ends, seen from inside
+        D.Tri(new Vector3(x0 + 0.12f, HallH, z0), new Vector3(x0 + 0.12f, HallH, z1), new Vector3(x0 + 0.12f, HallH + rise, zm), cHallWall, Vector3.right);
+        D.Tri(new Vector3(x1 - 0.12f, HallH, z0), new Vector3(x1 - 0.12f, HallH, z1), new Vector3(x1 - 0.12f, HallH + rise, zm), cHallWall, Vector3.left);
         for (float x = x0 + 3f; x < x1; x += 6f)
         {
             // top and bottom chords, and a zigzag of web members between them

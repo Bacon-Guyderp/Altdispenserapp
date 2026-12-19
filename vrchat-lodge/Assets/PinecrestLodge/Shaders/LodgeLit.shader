@@ -34,7 +34,12 @@ Shader "Pinecrest/Lit"
                 float3 n = normalize(UnityObjectToWorldNormal(v.normal));
                 float3 sun = normalize(float3(0.45, 0.8, -0.35));
                 float lit = 0.62 + 0.38 * saturate(dot(n, sun)) + 0.08 * n.y;
-                o.col = v.color * _Color;
+                // vertex colours are written as sRGB hex values; Unity doesn't convert them in a Linear project, so do it here
+                fixed4 vc = v.color;
+                #ifndef UNITY_COLORSPACE_GAMMA
+                vc.rgb = GammaToLinearSpace(vc.rgb);
+                #endif
+                o.col = vc * _Color;
                 o.col.rgb *= lerp(lit, 1.15, _Glow);
                 UNITY_TRANSFER_FOG(o, o.pos);
                 return o;

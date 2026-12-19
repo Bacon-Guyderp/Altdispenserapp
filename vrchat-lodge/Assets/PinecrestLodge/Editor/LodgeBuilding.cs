@@ -177,6 +177,8 @@ public static partial class LodgeWorldBuilder
                 if (holes != null) foreach (var h in holes) if (h.Contains(c)) hole = true;
                 if (hole) continue;
                 S.Box(new Vector3(ax, y - 0.3f, az), new Vector3(bx, y, bz), col);
+                // the ceiling of the level below (boxes have no bottom face)
+                if (y > 1f) D.Quad(new Vector3(ax, y - 0.3f, az), new Vector3(bx, y - 0.3f, az), new Vector3(bx, y - 0.3f, bz), new Vector3(ax, y - 0.3f, bz), Hex("efe6d2"), Vector3.down);
             }
     }
 
