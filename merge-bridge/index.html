@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Merge Bridge</title>
-<meta name="claude:search" content="A 3D lane-shooter arcade game played in the browser. Drag a squad of blue-helmet soldiers on a grey bridge over a dark ocean, collect +1 gates, shoot the Merge X2 and X3 gates until they turn green to fuse the squad into stronger units, and hold off a packed red-cap horde and giant brutes with health bars. Similar to merge-army and gate-runner mobile game ads.">
+<meta name="claude:search" content="A 3D lane-shooter arcade game played in the browser. Drag a squad of blue-helmet soldiers on a grey bridge over a dark ocean, collect +5 gates, shoot the Merge X2 and X3 gates until they turn green to fuse the squad into stronger units, and survive endless waves of a packed red-cap horde and giant brutes with health bars. Similar to merge-army and gate-runner mobile game ads.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
@@ -54,7 +54,7 @@ h1{font:400 clamp(56px,16vw,96px)/.95 "Lilita One",system-ui,sans-serif;margin:0
   <div id="count" hidden>9</div>
   <div class="hud" id="hud" hidden>
     <button class="icon" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
-    <div class="bar"><i id="fill"></i><span><b id="lvl">Level 1</b><b id="left">0</b></span></div>
+    <div class="bar"><i id="fill"></i><span><b id="lvl">Wave 1</b><b id="left">0</b></span></div>
     <button class="icon" id="mute" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
   </div>
   <div id="hint" hidden><svg viewBox="0 0 64 72" aria-hidden="true"><path d="M24 68 10 46c-4-6 3-10 7-5l5 6V12c0-7 10-7 10 0v20c0-5 9-5 9 1v3c1-5 9-4 9 1v3c1-4 8-3 8 2v12c0 8-6 14-14 14z"/></svg>Drag to move</div>
@@ -79,12 +79,12 @@ const L1 = -3.4, L2 = 3.4, EDGE = 10.4;      // +1 bridge | merge pad | horde br
 const PLAYER_Z = 15, PAD_Z = 1.6;
 const COLS = 11, COL_W = .6, COL_X = 3.95, ROW = .6;
 const BACK_Z = -108, RANGE_Z = -52, LOD_Z = -24;
-const GATES = 82, GATE_GAP = 1.5;
+const GATES = 82, GATE_GAP = 1.5, PLUS = 5;
 const MAX_FOES = 1300, MAX_FAR = 1900, MAX_FLY = 150, MAX_TROOPS = 60, MAX_BOLTS = 420, MAX_BITS = 420;
 
 /* ---------- Saved progress ---------- */
 const KEY = 'merge-bridge-v1';
-let save = { level: 1, rate: 0, dmg: 0, start: 0, weld: 0, mute: false };
+let save = { best: 0, rate: 0, dmg: 0, start: 0, weld: 0, mute: false };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
 
@@ -258,7 +258,7 @@ const bossMeshes = [bladeBoss, shieldBoss, batBoss].map(g => instanced(g, toy, 6
 
 /* ---------- +1 gates and the merge gate ---------- */
 const GW2 = 5.9, GH2 = 2.7;
-const plusTex = canvasTex(512, 236, plusPaint('+1'));
+const plusTex = canvasTex(512, 236, plusPaint('+' + PLUS));
 const plusFrame = instanced(build([[box(.22, GH2 + .3, .26), 0x1477ec, [-GW2 / 2, GH2 / 2, 0]], [box(.22, GH2 + .3, .26), 0x1477ec, [GW2 / 2, GH2 / 2, 0]], [box(.5, .3, .5), 0x0d5cc0, [-GW2 / 2, .15, 0]], [box(.5, .3, .5), 0x0d5cc0, [GW2 / 2, .15, 0]], [box(GW2, .1, .16), 0x9bdcff, [0, GH2, 0]]]), new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x88bbff }), GATES, true);
 const plusPane = instanced(new THREE.PlaneGeometry(GW2 - .2, GH2 - .1).translate(0, GH2 / 2, 0), new THREE.MeshBasicMaterial({ map: plusTex, side: THREE.DoubleSide }), GATES, true);
 const mergeTex = canvasTex(512, 250, mergePaint(2, 0));
@@ -309,6 +309,7 @@ const sfx = {
   merge: () => { tone('m1', .1, 330, 1320, .5, .13, 'triangle'); tone('m2', .1, 495, 1980, .6, .08, 'sine'); tone('m3', .1, 110, 440, .5, .08, 'sawtooth'); },
   pop: () => tone('pop', .06, 1600, 200, .08, .06, '', true),
   hurt: () => tone('hurt', .1, 220, 70, .14, .09, 'sawtooth'),
+  wave: () => { tone('w1', .1, 260, 390, .35, .1, 'sawtooth'); tone('w2', .1, 390, 585, .45, .06, 'triangle'); },
   crash: () => tone('crash', .1, 2400, 60, .8, .4, '', true),
 };
 
@@ -316,31 +317,31 @@ const sfx = {
 let mode = 'loading', S = null, shake = 0, slow = 0, pop = 0;
 const bits = [], fly = [], flashes = [], hot = new THREE.Color(0xffa030);
 const colX = c => COL_X + c * COL_W;
-const levelSpec = n => ({
-  total: 1100 + n * 300, hp: .6 + n * .1, late: 5 * n ** 2, plus: n, speed: Math.min(2.8, 1.9 + n * .1),
-  gate: 400 * 1.3 ** (n - 1), bossHp: 220 * n ** 1.4,
-});
-const newGate = i => { const hp = Math.round(S.gate0 * 2.6 ** i / (1 + .3 * save.weld)); return { i, k: i % 2 ? 3 : 2, hp, max: hp, z: PAD_Z, y: i ? -3.4 : 0, open: false, wait: i ? 3 : 0, shown: -1, kick: 0 }; };
+// Waves never stop: every WAVE foes the next, tougher wave follows straight on
+const WAVE = 350;
+const grow = w => 1.58 ** (w - 1) * 1.012 ** ((w - 1) ** 2);
+const waveSpec = w => ({ hp: .7 * grow(w), boss: 260 * grow(w) * (w % 5 ? 1 : 2.5), bite: Math.round(1.2 ** (w - 1)), speed: Math.min(3, 1.9 + w * .06) });
+const waveOf = n => Math.floor(n / WAVE) + 1;
+const fmt = v => { if (v < 1e4) return String(Math.ceil(v)); const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc'], e = Math.min(u.length, Math.floor(Math.log10(v) / 3)), x = v / 1000 ** e; return x.toFixed(x < 100 ? 1 : 0) + u[e - 1]; };
+const newGate = i => { const hp = Math.round(400 * 2.6 ** i / (1 + .3 * save.weld)); return { i, k: i % 2 ? 3 : 2, hp, max: hp, z: PAD_Z, y: i ? -3.4 : 0, open: false, wait: i ? 3 : 0, shown: -1, kick: 0 }; };
 function reset() {
-  const n = save.level, L = levelSpec(n);
-  S = { n, total: L.total, hp: L.hp, late: L.late, plus: L.plus, speed: L.speed, gate0: L.gate, bossHp: L.bossHp, squad: (n === 1 ? 20 : 16) + save.start * 10, power: 1, tier: 0, x: 0, tx: 0, t: 0, aux: 0,
-    cols: [], free: [], bosses: [], bolts: [], spawned: 0, killed: 0, fire: 0, grow: 0, rate: 2.6 * (1 + .25 * save.rate), dmg: 1 + .35 * save.dmg, marks: [.02, .2, .4, .6, .8].map(f => Math.round(f * L.total)), nBoss: 0 };
+    S = { wave: 1, speed: waveSpec(1).speed, squad: 16 + save.start * 10, power: 1, tier: 0, x: 0, tx: 0, t: 0,
+    cols: [], free: [], bosses: [], bolts: [], spawned: 0, killed: 0, fire: 0, grow: 0, rate: 2.6 * (1 + .25 * save.rate), dmg: 1 + .35 * save.dmg, nBoss: 0 };
   S.gate = newGate(0);
   for (let c = 0; c < COLS; c++) S.cols.push({ q: [], head: 0 });
   for (let z = -34; z > BACK_Z; z -= ROW) for (let c = 0; c < COLS; c++) spawn(c, z - (c & 1) * ROW / 2);
-  plusTex.repaint(plusPaint('+' + S.plus));
+  
   S.plusZ = Array.from({ length: GATES }, (_, i) => PLAYER_Z - 2 - i * GATE_GAP);
   bits.length = fly.length = flashes.length = 0; slow = 0; $('bars').replaceChildren();
 }
 function spawn(c, z) {
-  if (S.spawned >= S.total) return;
-  S.cols[c].q.push({ z, hp: S.hp + S.late * (S.spawned / S.total) ** 2, jx: rnd(-.11, .11), jz: rnd(-.12, .12), w: rnd(-.3, .3) }); S.spawned++;   // reserves are tougher
-  if (S.marks.length && S.spawned >= S.marks[0]) { S.marks.shift(); addBoss(z, false); }
-  if (S.spawned === S.total) addBoss(z - 4, true);
+  const w = waveOf(S.spawned), L = waveSpec(w);
+  S.cols[c].q.push({ z, hp: L.hp, bite: L.bite, jx: rnd(-.11, .11), jz: rnd(-.12, .12), w: rnd(-.3, .3) });
+  if (S.spawned++ % WAVE === (w === 1 ? 40 : 170)) addBoss(z, w, L);
 }
-function addBoss(z, final) {
-  const i = S.nBoss++, hp = Math.round(S.bossHp * (1 + i * .5 + i * i * .5) * (final ? 2 : 1));
-  S.bosses.push({ x: (L2 + EDGE) / 2 + rnd(-.8, .8), z, hp, max: hp, final, kind: i % 3, s: final ? 2.5 : 1.9, swing: 0, hit: 0, el: null });
+function addBoss(z, w, L) {
+  const big = w % 5 === 0;
+  S.bosses.push({ x: (L2 + EDGE) / 2 + rnd(-.8, .8), z, hp: L.boss, max: L.boss, bite: L.bite * (big ? 14 : 7), kind: S.nBoss++ % 3, s: big ? 2.5 : 1.9, swing: 0, hit: 0, el: null });
 }
 function burst(x, y, z, n, hex, force = 3) { for (let i = 0; i < n && bits.length < MAX_BITS; i++) bits.push({ x, y, z, vx: rnd(-1, 1) * force, vy: rnd(.4, 1.4) * force, vz: rnd(-1, 1) * force, t: rnd(.25, .6), c: hex }); }
 const boltHex = () => TIERS[S.tier].bolt;
@@ -370,7 +371,7 @@ function update(dt) {
   for (let i = 0; i < GATES; i++) {
     const z0 = S.plusZ[i]; S.plusZ[i] += 4 * dt;
     const hit = z0 < PLAYER_Z && S.plusZ[i] >= PLAYER_Z && S.x - Math.min(R, 1.8) < L1 - .7;
-    if (hit) { S.squad += S.plus; S.grow = .25; floatText('+' + S.plus, S.x + rnd(-1.2, 1.8), 3, PLAYER_Z - 2); flash(-6.9, 1.3, PLAYER_Z, 8, 0x46b6ff, .2); flash(S.x, .3, PLAYER_Z, 6, 0xffc030, .25); sfx.plus(); }
+    if (hit) { S.squad += PLUS; S.grow = .25; floatText('+' + PLUS, S.x + rnd(-1.2, 1.8), 3, PLAYER_Z - 2); flash(-6.9, 1.3, PLAYER_Z, 8, 0x46b6ff, .2); flash(S.x, .3, PLAYER_Z, 6, 0xffc030, .25); sfx.plus(); }
     if (hit || S.plusZ[i] > PLAYER_Z + 5) S.plusZ[i] -= GATES * GATE_GAP;
   }
 
@@ -407,7 +408,7 @@ function update(dt) {
       if (q < .34 && q > 1e-5) { const s = Math.sqrt(q), p = (.583 - s) / s * 9; vx += ox * p; vz += oz * p; }
     }
     f.x = clamp(f.x + clamp(vx, -7, 7) * dt, -9.8, 9.8); f.z += clamp(vz, -4, 7) * dt;
-    if (d < R + .3 && S.squad > 0) { f.hp = 0; S.killed++; lose(1); toss(f.x, f.z); }
+    if (d < R + .3 && S.squad > 0) { f.hp = 0; S.killed++; lose(f.bite); toss(f.x, f.z); }
   }
   for (const g of S.bosses) {
     const r = .8 * g.s;
@@ -415,7 +416,7 @@ function update(dt) {
     else {
       const dx = S.x - g.x, dz = PLAYER_Z - g.z, d = Math.hypot(dx, dz);
       if (d > R + r) { g.x += dx / d * 1.5 * dt; g.z = Math.min(g.z + Math.max(dz / d, .3) * 1.5 * dt, PLAYER_Z - 1.6); }
-      if (d < R + r + .7 && (g.swing -= dt) <= 0) { g.swing = .7; lose(Math.ceil((g.final ? 12 : 6) * S.n)); shake = .35; }
+      if (d < R + r + .7 && (g.swing -= dt) <= 0) { g.swing = .7; lose(g.bite); shake = .35; }
     }
   }
 
@@ -447,7 +448,9 @@ function update(dt) {
   }
   S.bolts = S.bolts.filter(b => b.p > 0); S.free = S.free.filter(f => f.hp > 0); S.bosses = S.bosses.filter(g => g.hp > 0 || (g.el?.remove(), false));
 
-  if (S.squad <= 0) finish(false); else if (S.killed >= S.total && !S.bosses.length) finish(true);
+  const w = waveOf(S.killed);
+  if (w > S.wave) { S.wave = w; S.speed = waveSpec(w).speed; floatText('Wave ' + w, 0, 6, 4, true); sfx.wave(); }
+  if (S.squad <= 0) finish();
 }
 const cull = (list, dead) => { for (let i = list.length; i--;) if (dead(list[i])) { list[i] = list[list.length - 1]; list.pop(); } };
 function tickFx(dt) {
@@ -481,7 +484,7 @@ function draw(dt) {
     g.hit = Math.max(0, g.hit - dt);
     const near = g.z > -16 || (g.hp < g.max && g.z > -40); if (g.el) g.el.hidden = !near; if (!near) continue;
     if (!g.el) { g.el = document.createElement('div'); g.el.className = 'hp'; g.el.innerHTML = '<i></i><b></b>'; $('bars').append(g.el); }
-    const [x, y] = toScreen(g.x, 3.4 * g.s, g.z), v = Math.ceil(g.hp); g.el.style.transform = `translate(${Math.min(x, W - 58)}px,${Math.max(y, 86)}px) translate(-50%,-100%)`;
+    const [x, y] = toScreen(g.x, 3.4 * g.s, g.z), v = fmt(g.hp); g.el.style.transform = `translate(${Math.min(x, W - 58)}px,${Math.max(y, 86)}px) translate(-50%,-100%)`;
     if (v !== g.v) { g.v = v; g.el.children[0].style.transform = `scaleX(${clamp(g.hp / g.max, 0, 1)})`; g.el.children[1].textContent = v; }
   }
   // Panes are drawn far to near so the numbers overlap the way real glass would
@@ -499,9 +502,9 @@ function draw(dt) {
   if ((hudAt -= dt) <= 0) {
     hudAt = .06;
     const p = G.open ? 1 : clamp(1 - G.hp / G.max, 0, 1), key = G.k + '|' + Math.round(p * 60); if (key !== G.shown) { G.shown = key; mergeTex.repaint(mergePaint(G.k, p)); frameMat.color.setHex(p >= 1 ? 0x35d83f : 0xe0a40f); }
-    const left = S.total - S.killed; $('fill').style.transform = `scaleX(${left / S.total})`; $('left').textContent = left > 0 ? left.toLocaleString() + ' left' : S.bosses.length ? 'Finish the brutes' : 'Clear';
+const left = WAVE - S.killed % WAVE; $('fill').style.transform = `scaleX(${left / WAVE})`; $('left').textContent = left + ' to go'; $('lvl').textContent = 'Wave ' + S.wave;
   }
-  const sq = Math.ceil(S.squad); if (sq !== was) { if (sq > was) pop = Math.max(pop, .4); $('count').textContent = was = sq; }
+  const sq = Math.ceil(S.squad); if (sq !== was) { if (sq > was) pop = Math.max(pop, .4); was = sq; $('count').textContent = fmt(sq); }
   const [sx, sy] = toScreen(S.x, 0, PLAYER_Z + radius() + .9);
   $('count').style.transform = `translate(${clamp(sx, 45, W - 45)}px,${Math.min(sy, H - 40)}px) translate(-50%,0) scale(${1 + (calm ? 0 : pop * .4)})`; pop = Math.max(0, pop - dt * 3.5);
   shake = Math.max(0, shake - dt); const k = calm ? 0 : shake * .8; camera.position.x = rnd(-k, k); renderer.render(scene, camera);
@@ -516,12 +519,13 @@ function panel(title, msg, go, picks) {
 }
 function play() {
   wake(); if (mode !== 'pause' && mode !== 'ready') reset();
-  mode = 'play'; $('panel').hidden = $('hint').hidden = true; $('lvl').textContent = 'Level ' + S.n; document.activeElement?.blur();
+  mode = 'play'; $('panel').hidden = $('hint').hidden = true; document.activeElement?.blur();
 }
-function finish(won) {
-  mode = won ? 'won' : 'lost';
-  if (won) { save.level++; store(); sfx.merge(); panel('Victory!', `Level ${S.n} cleared with ${Math.ceil(S.squad)} soldiers. Choose an upgrade.`, '', [...UPS].sort(() => Math.random() - .5).slice(0, 3)); }
-  else { sfx.crash(); panel('Fail!', S.tier ? 'Keep charging the next merge gate between waves.' : 'Collect a few gates, then shoot the merge gate until it turns green.', 'Try again'); }
+function finish() {
+  mode = 'lost'; sfx.crash(); const record = S.wave > save.best; if (record) { save.best = S.wave; store(); }
+  // Beating your best wave earns a permanent upgrade
+  if (record) panel('Wave ' + S.wave + '!', 'New best. Choose an upgrade to keep for every run.', '', [...UPS].sort(() => Math.random() - .5).slice(0, 3));
+  else panel('Fail!', `You reached wave ${S.wave}. Your best is wave ${save.best}.`, 'Try again');
 }
 function pause() { if (mode === 'play') { mode = 'pause'; panel('Paused', 'The horde waits.', 'Resume'); } }
 $('go').onclick = play; $('pause').onclick = pause;
@@ -551,7 +555,7 @@ function frame(now) {
 }
 addEventListener('resize', resize);
 await Promise.race([document.fonts.load('60px "Lilita One"'), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
-resize(); reset(); mode = 'ready'; $('panel').hidden = true; $('hint').hidden = $('hud').hidden = $('count').hidden = false; $('lvl').textContent = 'Level ' + S.n;
+resize(); reset(); mode = 'ready'; $('panel').hidden = true; $('hint').hidden = $('hud').hidden = $('count').hidden = false;
 window.game = { get S() { return S; }, get mode() { return mode; }, update, play, save };   // for testing
 requestAnimationFrame(frame);
 </script>
