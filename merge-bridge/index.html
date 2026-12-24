@@ -80,7 +80,7 @@ const PLAYER_Z = 15, PAD_Z = 1.6;
 const COLS = 11, COL_W = .6, COL_X = 3.95, ROW = .6;
 const BACK_Z = -108, RANGE_Z = -52, LOD_Z = -24;
 const GATES = 82, GATE_GAP = 1.5, PLUS = 5;
-const MAX_FOES = 1300, MAX_FAR = 1900, MAX_FLY = 150, MAX_TROOPS = 60, MAX_BOLTS = 420, MAX_BITS = 420;
+const MAX_FOES = 1300, MAX_FAR = 1900, MAX_FLY = 150, MAX_TROOPS = 1000, CROWD = 110, MAX_BOLTS = 420, MAX_BITS = 420;
 
 /* ---------- Saved progress ---------- */
 const KEY = 'merge-bridge-v1';
@@ -207,12 +207,20 @@ const heavy = (helm, trim, suit, gun, glow) => build([
   [ball(.27, 12, 8), helm, [0, 1.2, 0], N0, [1, 1.08, 1.05]], [box(.09, .1, .56), trim, [0, 1.42, 0], [0, 0, 0]], [box(.5, .07, .1), trim, [0, 1.15, .24]], [box(.4, .1, .06), glow, [0, 1.2, -.27]],
 ]);
 const TIERS = [
-  { geo: recruit, s: 1.5, gap: .66, n: 60, bolt: 0xffa51f, bs: 1 },
-  { geo: heavy(0xdfe5ec, 0x8f9aa8, 0x1c6fe0, 0x9aa4b3, 0x3df2ff), s: 1.5, gap: .84, n: 38, bolt: 0x23e6ff, bs: 1.35 },
-  { geo: heavy(0xffc832, 0xb3620e, 0x5a2bd0, 0x463a66, 0xff5df0), s: 1.62, gap: .9, n: 33, bolt: 0xf04cff, bs: 1.6 },
-  { geo: heavy(0x2b2f3d, 0xff4a1f, 0x171b2c, 0xff6a2a, 0xfff06a), s: 1.74, gap: .96, n: 29, bolt: 0xffe23a, bs: 1.9 },
+  { geo: recruit, s: 1.5, gap: .66, bolt: 0xffa51f, bs: 1 },
+  { geo: heavy(0xdfe5ec, 0x8f9aa8, 0x1c6fe0, 0x9aa4b3, 0x3df2ff), s: 1.5, gap: .84, bolt: 0x23e6ff, bs: 1.35 },
+  { geo: heavy(0xffc832, 0xb3620e, 0x5a2bd0, 0x463a66, 0xff5df0), s: 1.62, gap: .9, bolt: 0xf04cff, bs: 1.6 },
+  { geo: heavy(0x38b4ff, 0xffd23a, 0x1537b8, 0xff6a2a, 0xfff06a), s: 1.74, gap: .96, bolt: 0xffe23a, bs: 1.9 },
 ];
-const troopMeshes = TIERS.map(t => instanced(t.geo, toy, MAX_TROOPS, true));
+const troopMeshes = TIERS.map(t => instanced(t.geo, toy, CROWD, true));
+// Big armies switch to simpler bodies so phones keep up
+const simple = (helm, suit, gun, heavySet) => build([
+  [box(.2, .4, .22), suit, [-.15, .24, 0], N0, S1, 1], [box(.2, .4, .22), suit, [.15, .24, 0], N0, S1, -1],
+  ...(heavySet ? [[ball(.4, 7, 5), suit, [0, .72, 0], N0, [1, .95, .85]], [box(.13, .84, .07), 0x74401f, [0, .74, .34], [0, 0, .75]], [ball(.22, 5, 4), SKIN, [-.42, .82, -.04]], [ball(.22, 5, 4), SKIN, [.42, .82, -.04]]]
+    : [[tube(.22, .22, .42, 6), SKIN, [0, .6, 0]], [box(.62, .16, .16), SKIN, [0, .7, -.06]]]),
+  [box(.13, .14, .6), gun, [.22, .62, -.5]], [ball(heavySet ? .28 : .3, 8, 5), helm, [0, heavySet ? 1.2 : 1, 0]],
+]);
+const crowdMeshes = [[0x2a8df5, 0x1b52c4, 0x2a2d35], [0xdfe5ec, 0x1c6fe0, 0x9aa4b3, 1], [0xffc832, 0x5a2bd0, 0x463a66, 1], [0x38b4ff, 0x1537b8, 0xffd23a, 1]].map(a => instanced(simple(...a), toy, MAX_TROOPS, true));
 
 /* Brutes */
 const P = 0xe9a68e, limbs = (c, boot) => [
@@ -322,12 +330,12 @@ const WAVE = 350;
 const grow = w => 1.58 ** (w - 1) * 1.012 ** ((w - 1) ** 2);
 const waveSpec = w => ({ hp: .7 * grow(w), boss: 260 * grow(w) * (w % 5 ? 1 : 2.5), bite: Math.round(1.2 ** (w - 1)), speed: Math.min(3, 1.9 + w * .06) });
 const waveOf = n => Math.floor(n / WAVE) + 1;
-const fmt = v => { if (v < 1e4) return String(Math.ceil(v)); const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc'], e = Math.min(u.length, Math.floor(Math.log10(v) / 3)), x = v / 1000 ** e; return x.toFixed(x < 100 ? 1 : 0) + u[e - 1]; };
+const fmt = v => { if (v < 1e4) return String(Math.ceil(v)); const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc']; if (v >= 1e36) return '∞'; const e = Math.min(u.length, Math.floor(Math.log10(v) / 3)), x = v / 1000 ** e; return x.toFixed(x < 100 ? 1 : 0) + u[e - 1]; };
 const newGate = i => { const hp = Math.round(400 * 2.6 ** i / (1 + .3 * save.weld)); return { i, k: i % 2 ? 3 : 2, hp, max: hp, z: PAD_Z, y: i ? -3.4 : 0, open: false, wait: i ? 3 : 0, shown: -1, kick: 0 }; };
 function reset() {
     S = { wave: 1, speed: waveSpec(1).speed, squad: 16 + save.start * 10, power: 1, tier: 0, x: 0, tx: 0, t: 0,
     cols: [], free: [], bosses: [], bolts: [], spawned: 0, killed: 0, fire: 0, grow: 0, rate: 2.6 * (1 + .25 * save.rate), dmg: 1 + .35 * save.dmg, nBoss: 0 };
-  S.gate = newGate(0);
+  S.gate = newGate(0); plusTex.repaint(plusPaint('+' + PLUS));
   for (let c = 0; c < COLS; c++) S.cols.push({ q: [], head: 0 });
   for (let z = -34; z > BACK_Z; z -= ROW) for (let c = 0; c < COLS; c++) spawn(c, z - (c & 1) * ROW / 2);
   
@@ -353,9 +361,19 @@ function floatText(text, x, y, z, huge) {
   const [sx, sy] = toScreen(x, y, z), at = (dy, s) => `translate(${sx}px,${sy + dy}px) translate(-50%,-50%) scale(${s})`;
   e.animate([{ transform: at(0, .4), opacity: 1 }, { transform: at(-30, 1.15), opacity: 1, offset: .25 }, { transform: at(-46, 1), opacity: 1, offset: .7 }, { transform: at(-80, .9), opacity: 0 }], huge ? 1200 : 650).onfinish = () => e.remove();
 }
-const shown = () => Math.min(Math.ceil(S.squad), TIERS[S.tier].n);
-const radius = () => TIERS[S.tier].gap * .82 * Math.sqrt(shown()) + .3;
-function troopPos(i) { const g = TIERS[S.tier].gap * .82, r = g * Math.sqrt(i + .3), a = i * 2.39996; return [clamp(S.x + r * Math.cos(a), -9.9, 9.9), PLAYER_Z + r * Math.sin(a) * .95]; }
+// S.squad is the army before merges and S.power multiplies it, so the head count has no ceiling
+const people = () => Math.ceil(S.squad * S.power);
+// Everyone is drawn up to 200; past that each doubling adds another block, until the crowd runs off the screen
+const shown = () => { const n = people(); return n <= 200 ? n : Math.min(MAX_TROOPS, 200 + Math.floor(150 * Math.log2(n / 200))); };
+// The army is a disc that widens, then stretches back down the deck and out of view
+function formation() {
+  const n = shown(), g = TIERS[S.tier].gap * .82, r = g * Math.sqrt(n) || g, a = Math.min(r, 5.2 + n / 550), b = Math.min(r * r / a, 4 + n / 85), k = Math.min(1, Math.sqrt(a * b) / r);
+  return S.f = { n, g, a, b, k, r, x: clamp(S.x, a - 9.9, 9.9 - a), z: PLAYER_Z - Math.min(b, 3.6) + b };
+}
+const radius = () => S.f.a + .3;
+function troopPos(i) { const F = S.f, q = Math.sqrt(i + .3) * F.g / F.r, a = i * 2.39996; return [F.x + q * F.a * Math.cos(a), F.z + q * F.b * Math.sin(a)]; }
+// How far the army's edge reaches from its centre towards a point
+const reach = (dx, dz) => { const d = Math.hypot(dx, dz) || 1; return 1 / Math.hypot(dx / d / S.f.a, dz / d / S.f.b); };
 function lose(n) { S.squad = Math.max(0, S.squad - n); if (!calm) $('hurt').animate([{ opacity: .45 }, { opacity: 0 }], 260); sfx.hurt(); burst(S.x + rnd(-1, 1), .8, PLAYER_Z - 1, 3, 0x53a8ff); }
 function kill(x, z) { S.killed++; if (Math.random() < .55) toss(x, z); if (Math.random() < .5) flash(x, .8, z, 2.2); sfx.pop(); }
 
@@ -365,13 +383,13 @@ const cellOf = (x, z) => clamp((z + 3) / CELL | 0, 0, GH - 1) * GW + clamp((x + 
 
 function update(dt) {
   S.t += dt; S.x += clamp(S.tx - S.x, -24 * dt, 24 * dt);
-  const R = radius();
+  formation(); const R = radius(), F = S.f;
 
   // +1 bridge
   for (let i = 0; i < GATES; i++) {
     const z0 = S.plusZ[i]; S.plusZ[i] += 4 * dt;
     const hit = z0 < PLAYER_Z && S.plusZ[i] >= PLAYER_Z && S.x - Math.min(R, 1.8) < L1 - .7;
-    if (hit) { S.squad += PLUS; S.grow = .25; floatText('+' + PLUS, S.x + rnd(-1.2, 1.8), 3, PLAYER_Z - 2); flash(-6.9, 1.3, PLAYER_Z, 8, 0x46b6ff, .2); flash(S.x, .3, PLAYER_Z, 6, 0xffc030, .25); sfx.plus(); }
+    if (hit) { S.squad += PLUS; S.grow = .25; floatText('+' + fmt(PLUS * S.power), S.x + rnd(-1.2, 1.8), 3, PLAYER_Z - 2); flash(-6.9, 1.3, PLAYER_Z, 8, 0x46b6ff, .2); flash(S.x, .3, PLAYER_Z, 6, 0xffc030, .25); sfx.plus(); }
     if (hit || S.plusZ[i] > PLAYER_Z + 5) S.plusZ[i] -= GATES * GATE_GAP;
   }
 
@@ -381,7 +399,7 @@ function update(dt) {
   if (G.open) {
     const z0 = G.z; G.z += 6 * dt;
     if (z0 < PLAYER_Z && G.z >= PLAYER_Z && Math.abs(S.x) < 2.6 + Math.min(R, 1.8)) {
-      S.power *= G.k; S.tier = Math.min(TIERS.length - 1, S.tier + 1); S.grow = .5; pop = 1; slow = .7; shake = .3; sfx.merge(); floatText('Merge X' + G.k, 0, 5, PLAYER_Z - 4, true);
+      S.power *= G.k; plusTex.repaint(plusPaint('+' + fmt(PLUS * S.power))); S.tier = Math.min(TIERS.length - 1, S.tier + 1); S.grow = .5; pop = 1; slow = .7; shake = .3; sfx.merge(); floatText('Merge X' + G.k, 0, 5, PLAYER_Z - 4, true);
       for (let i = 0; i < 9; i++) flash(S.x + rnd(-3.5, 3.5), rnd(.3, 2.5), PLAYER_Z + rnd(-3, 3), rnd(2, 4), i & 1 ? 0x2f9a26 : 0x1d7f94, .35); burst(S.x, 1, PLAYER_Z, 50, 0x7dff5a, 7); S.gate = newGate(G.i + 1);
     } else if (G.z > PLAYER_Z + 12) S.gate = newGate(G.i);
   }
@@ -408,14 +426,14 @@ function update(dt) {
       if (q < .34 && q > 1e-5) { const s = Math.sqrt(q), p = (.583 - s) / s * 9; vx += ox * p; vz += oz * p; }
     }
     f.x = clamp(f.x + clamp(vx, -7, 7) * dt, -9.8, 9.8); f.z += clamp(vz, -4, 7) * dt;
-    if (d < R + .3 && S.squad > 0) { f.hp = 0; S.killed++; lose(f.bite); toss(f.x, f.z); }
+    const ex = f.x - F.x, ez = f.z - F.z; if (Math.hypot(ex, ez) < reach(ex, ez) + .6 && S.squad > 0) { f.hp = 0; S.killed++; lose(f.bite); toss(f.x, f.z); }
   }
   for (const g of S.bosses) {
     const r = .8 * g.s;
     if (g.z < .5) g.z += S.speed * .95 * dt;
     else {
-      const dx = S.x - g.x, dz = PLAYER_Z - g.z, d = Math.hypot(dx, dz);
-      if (d > R + r) { g.x += dx / d * 1.5 * dt; g.z = Math.min(g.z + Math.max(dz / d, .3) * 1.5 * dt, PLAYER_Z - 1.6); }
+      const dx = F.x - g.x, dz = F.z - g.z, d = Math.hypot(dx, dz), R = reach(dx, dz) + .3;
+      if (d > R + r) { g.x += dx / d * 1.5 * dt; g.z = Math.min(g.z + Math.max(dz / d, .3) * 1.5 * dt, F.z); }
       if (d < R + r + .7 && (g.swing -= dt) <= 0) { g.swing = .7; lose(g.bite); shake = .35; }
     }
   }
@@ -424,8 +442,8 @@ function update(dt) {
   const shots = Math.min(S.squad * S.rate, 90 - S.tier * 14); S.fire += shots * dt;
   while (S.fire >= 1) {
     S.fire--; if (S.bolts.length >= MAX_BOLTS) continue;
-    const [x, z] = troopPos(Math.random() * shown() | 0);
-    flash(x + .2, 1.2, z - 1.3, 1.6 * TIERS[S.tier].bs); S.bolts.push({ x: x + .2, z: z - 1.3, p: S.squad * S.rate * S.dmg * S.power / shots }); sfx.shoot();
+    let [x, z] = troopPos(Math.random() * F.n | 0); if (z > PLAYER_Z + 5) z = Math.max(2 * F.z - z, PLAYER_Z - 3);   // the rear ranks fire over the front
+    flash(x + .2, 1.2, z - 1.3, 1.2 * TIERS[S.tier].bs); S.bolts.push({ x: x + .2, z: z - 1.3, p: S.squad * S.rate * S.dmg * S.power / shots }); sfx.shoot();
   }
   for (const b of S.bolts) {
     const z0 = b.z; b.z -= 42 * dt;
@@ -477,8 +495,8 @@ function draw(dt) {
   done(foeMesh, n); done(farMesh, far);
 
   S.grow = Math.max(0, S.grow - dt);
-  const T = TIERS[S.tier], cnt = shown(), ts = T.s * (1 + S.grow * .5);
-  troopMeshes.forEach((m, k) => { if (k === S.tier) for (let i = 0; i < cnt; i++) { const [x, z] = troopPos(i); put(m, i, x, 0, z, ts); } done(m, k === S.tier ? cnt : 0); });
+  const T = TIERS[S.tier], F = formation(), cnt = F.n, big = cnt > CROWD, ts = T.s * F.k * (1 + S.grow * (big ? .25 : .5));
+  [troopMeshes, crowdMeshes].forEach((set, lod) => set.forEach((m, k) => { const on = k === S.tier && !!lod === big; let d = 0; if (on) for (let i = 0; i < cnt; i++) { const [x, z] = troopPos(i); if (z < PLAYER_Z + 15) put(m, d++, x, 0, z, ts); } done(m, d); }));
   bossMeshes.forEach((m, k) => { let j = 0; for (const g of S.bosses) if (g.kind === k) put(m, j++, g.x, 0, g.z, g.s * (1 + g.hit * .7), g.z > .5 ? Math.atan2(S.x - g.x, PLAYER_Z - g.z) : -.12); done(m, j); });
   for (const g of S.bosses) {
     g.hit = Math.max(0, g.hit - dt);
@@ -504,8 +522,8 @@ function draw(dt) {
     const p = G.open ? 1 : clamp(1 - G.hp / G.max, 0, 1), key = G.k + '|' + Math.round(p * 60); if (key !== G.shown) { G.shown = key; mergeTex.repaint(mergePaint(G.k, p)); frameMat.color.setHex(p >= 1 ? 0x35d83f : 0xe0a40f); }
 const left = WAVE - S.killed % WAVE; $('fill').style.transform = `scaleX(${left / WAVE})`; $('left').textContent = left + ' to go'; $('lvl').textContent = 'Wave ' + S.wave;
   }
-  const sq = Math.ceil(S.squad); if (sq !== was) { if (sq > was) pop = Math.max(pop, .4); was = sq; $('count').textContent = fmt(sq); }
-  const [sx, sy] = toScreen(S.x, 0, PLAYER_Z + radius() + .9);
+  const sq = people(); if (sq !== was) { if (sq > was) pop = Math.max(pop, .4); was = sq; $('count').textContent = fmt(sq); }
+  const [sx, sy] = toScreen(F.x, 0, F.z + F.b + .9);
   $('count').style.transform = `translate(${clamp(sx, 45, W - 45)}px,${Math.min(sy, H - 40)}px) translate(-50%,0) scale(${1 + (calm ? 0 : pop * .4)})`; pop = Math.max(0, pop - dt * 3.5);
   shake = Math.max(0, shake - dt); const k = calm ? 0 : shake * .8; camera.position.x = rnd(-k, k); renderer.render(scene, camera);
 }
