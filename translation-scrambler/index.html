@@ -40,7 +40,7 @@ li { padding: 14px 0; border-top: 1px solid var(--line); }
 li p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 li .lang { font-weight: 600; font-size: .9rem; }
 li .foreign { color: var(--dim); font-size: .92rem; margin: 2px 0 6px; }
-fieldset { border: 0; margin: 0 0 16px; padding: 0; display: flex; gap: 20px; }
+fieldset { border: 0; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 0 20px; }
 fieldset label, .check { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
 input[type=radio], input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--go); }
 input[type=file] { display: block; width: 100%; margin-top: 6px; padding: 16px; border: 2px dashed var(--line); border-radius: 6px; background: var(--panel); font: inherit; }
@@ -59,6 +59,7 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; }
     <fieldset aria-label="What to scramble">
       <label><input type="radio" name="mode" value="text" checked> Text</label>
       <label><input type="radio" name="mode" value="image"> Image</label>
+      <label><input type="radio" name="mode" value="words"> Words in an image</label>
     </fieldset>
     <div id="textInput">
     <label for="text">Your text</label>
@@ -67,10 +68,10 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; }
     <div id="imageInput" hidden>
       <label for="file">Your image</label>
       <input id="file" type="file" accept="image/*">
-      <p class="hint">Choose one, drop it here, or paste it. It never leaves your device.</p>
+      <p class="hint">Choose one, drop it here, or paste it. <span id="imageHint"></span></p>
     </div>
     <div class="controls">
-      <div id="homeBox"><label for="home">Written in</label><select id="home"></select></div>
+      <div id="homeBox"><label for="home" id="homeLabel">Written in</label><select id="home"></select></div>
       <div><label for="rounds"><span id="roundsLabel">Languages to go through</span>: <output id="count">10</output></label>
         <input id="rounds" type="range" min="1" max="30" value="10">
         <label class="check"><input id="endless" type="checkbox"> Never stop</label></div>
@@ -295,13 +296,202 @@ const COPIES = {
   },
 };
 
-async function loadImage(file) {
+// ---- Words in an image: read them, wipe them out, and paint the scrambled ones back in. ----
+// The reader (Tesseract) runs on the device. It and its language files download on first use.
+const OCR = { af:'afr', sq:'sqi', am:'amh', ar:'ara', hy:'hye', az:'aze', eu:'eus', bn:'ben', bg:'bul', my:'mya',
+  ca:'cat', 'zh-CN':'chi_sim', hr:'hrv', cs:'ces', da:'dan', nl:'nld', en:'eng', et:'est', fi:'fin', fr:'fra',
+  ka:'kat', de:'deu', el:'ell', gu:'guj', hi:'hin', hu:'hun', is:'isl', id:'ind', ga:'gle', it:'ita', ja:'jpn',
+  kk:'kaz', km:'khm', ko:'kor', lo:'lao', lv:'lav', lt:'lit', ms:'msa', mt:'mlt', mi:'mri', mn:'mon', ne:'nep',
+  fa:'fas', pl:'pol', pt:'por', pa:'pan', ro:'ron', ru:'rus', sr:'srp', si:'sin', sk:'slk', es:'spa', sw:'swa',
+  sv:'swe', ta:'tam', te:'tel', th:'tha', tr:'tur', uk:'ukr', ur:'urd', uz:'uzb', vi:'vie', cy:'cym', yo:'yor',
+  as:'asm', be:'bel', bs:'bos', ceb:'ceb', co:'cos', dv:'div', eo:'epo', tl:'fil', fy:'fry', gl:'glg', ht:'hat',
+  iw:'heb', jw:'jav', kn:'kan', ku:'kmr', ky:'kir', la:'lat', lb:'ltz', mk:'mkd', ml:'mal', mr:'mar', no:'nor',
+  or:'ori', ps:'pus', qu:'que', sa:'san', gd:'gla', sd:'snd', sl:'slv', su:'sun', tg:'tgk', tt:'tat', ti:'tir',
+  ug:'uig', yi:'yid' };
+const MAX_WORDS_TEXT = 2000; // Characters taken from one image, to spare the translation services.
+let boxes = [], wiped = null; // Where each paragraph goes, and the image with its words removed.
+
+let readerScript = null;
+function loadReader() {
+  return readerScript ??= new Promise((ok, no) => {
+    const el = document.createElement('script');
+    el.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';
+    el.integrity = 'sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM';
+    el.crossOrigin = 'anonymous';
+    el.onload = ok;
+    el.onerror = () => { readerScript = null; el.remove(); no(new Error('Could not download the text reader')); };
+    document.head.append(el);
+  });
+}
+const median = list => list.sort((a, b) => a - b)[list.length >> 1];
+
+// Returns paragraphs as { text, box, size, lines: [box] }, in canvas pixels.
+async function readWords(lang) {
+  await loadReader();
+  const worker = await Tesseract.createWorker(OCR[lang]);
+  try {
+    const { width: w, height: h } = canvas, k = Math.max(1, Math.min(3, 1600 / Math.max(w, h)));
+    const plain = makeCanvas(Math.round(w * k), Math.round(h * k)), white = makeCanvas(plain.width, plain.height);
+    plain.getContext('2d').drawImage(canvas, 0, 0, plain.width, plain.height);
+    // Second look for memes: keep only near-white pixels, as black ink on paper.
+    const g = white.getContext('2d');
+    g.drawImage(plain, 0, 0);
+    const img = g.getImageData(0, 0, white.width, white.height), d = img.data;
+    for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = Math.min(d[i], d[i + 1], d[i + 2]) > 215 ? 0 : 255;
+    g.putImageData(img, 0, 0);
+
+    let best = [], bestScore = 0;
+    for (const [source, layout] of [[plain, '3'], [white, '11']]) {
+      await worker.setParameters({ tessedit_pageseg_mode: layout });
+      const { data } = await worker.recognize(source, {}, { blocks: true, text: false });
+      const found = [];
+      let score = 0;
+      for (const p of (data.blocks ?? []).flatMap(b => b.paragraphs)) {
+        let part = found.at(-1), first = true;
+        for (const line of p.lines) {
+          const good = line.words.filter(x => x.confidence > 55 && /[\p{L}\p{N}]/u.test(x.text));
+          const letters = good.reduce((n, x) => n + x.text.length, 0);
+          if (letters < 2) continue;
+          score += good.reduce((n, x) => n + x.text.length * x.confidence, 0);
+          const box = { x0: Math.min(...good.map(x => x.bbox.x0)) / k, x1: Math.max(...good.map(x => x.bbox.x1)) / k,
+            y0: Math.min(...good.map(x => x.bbox.y0)) / k, y1: Math.max(...good.map(x => x.bbox.y1)) / k };
+          const size = box.y1 - box.y0, text = good.map(x => x.text).join(' ');
+          // The reader often breaks a paragraph mid-sentence. Carry on if this line sits right under the last.
+          if (first) {
+            const last = part?.lines.at(-1), gap = last ? box.y0 - last.y1 : NaN;
+            if (!(gap > -size * .3 && gap < size * .8 && box.x0 < last.x1 && box.x1 > last.x0
+              && !/[.!?:。！？।]$/.test(part.text))) part = null;
+            first = false;
+          }
+          // A big jump in letter size means a heading and its body got lumped together.
+          if (!part || size > part.size * 1.6 || size < part.size / 1.6) found.push(part = { text, size, lines: [box] });
+          else { part.text += ' ' + text; part.lines.push(box); }
+        }
+      }
+      if (score > bestScore) { best = found; bestScore = score; }
+    }
+    let budget = MAX_WORDS_TEXT;
+    best = best.filter(p => (budget -= p.text.length) >= 0);
+    for (const p of best) {
+      p.size = median(p.lines.map(l => l.y1 - l.y0));
+      p.box = { x0: Math.min(...p.lines.map(l => l.x0)), x1: Math.max(...p.lines.map(l => l.x1)),
+        y0: Math.min(...p.lines.map(l => l.y0)), y1: Math.max(...p.lines.map(l => l.y1)) };
+    }
+    return best;
+  } finally { await worker.terminate(); }
+}
+
+// Work out a paragraph's colors, then paint over its lines using the picture around them.
+function wipe(p) {
+  const pad = Math.ceil(p.size * .22) + 1;
+  p.flat = true;
+  const inks = [];
+  for (const l of p.lines) {
+    const x0 = Math.max(0, Math.floor(l.x0 - pad)), y0 = Math.max(0, Math.floor(l.y0 - pad));
+    const w = Math.min(canvas.width, Math.ceil(l.x1 + pad)) - x0, h = Math.min(canvas.height, Math.ceil(l.y1 + pad)) - y0;
+    const img = ctx.getImageData(x0, y0, w, h), d = img.data, src = new Uint8ClampedArray(d);
+    const at = (x, y) => (y * w + x) * 4;
+    const edge = [];
+    for (let x = 0; x < w; x++) edge.push(at(x, 0), at(x, h - 1));
+    for (let y = 0; y < h; y++) edge.push(at(0, y), at(w - 1, y));
+    const back = [0, 1, 2].map(c => median(edge.map(i => src[i + c])));
+    const far = (i, to) => Math.abs(src[i] - to[0]) + Math.abs(src[i + 1] - to[1]) + Math.abs(src[i + 2] - to[2]);
+    const flat = edge.filter(i => far(i, back) < 24).length > edge.length * .85;
+    if (!flat) p.flat = false;
+    let most = 0;
+    for (let i = 0; i < src.length; i += 4) most = Math.max(most, far(i, back));
+    const ink = [];
+    for (let i = 0; i < src.length; i += 4) if (far(i, back) > most * .7) ink.push(i);
+    inks.push([0, 1, 2].map(c => median(ink.map(i => src[i + c]))));
+    const bright = i => src[i] + src[i + 1] + src[i + 2];
+    let light = 0, dark = 0;
+    for (let i = 0; i < src.length; i += 4) { if (bright(i) > 690) light++; else if (bright(i) < 90) dark++; }
+    // White and black letters-plus-outline on some other color is the classic meme style.
+    const backBright = back[0] + back[1] + back[2], area = w * h;
+    if (backBright > 90 && backBright < 690 && light > area * .05 && dark > area * .05) p.meme = true;
+    p.light = (p.light ?? 0) + light; p.dark = (p.dark ?? 0) + dark;
+    // Blend in from all four sides, averaging along each edge so stray pixels don't streak.
+    const smooth = (n, pick) => Array.from({ length: n }, (_, j) => [0, 1, 2].map(c => {
+      let sum = 0, count = 0;
+      for (let q = Math.max(0, j - pad); q <= Math.min(n - 1, j + pad); q++) { sum += src[pick(q) + c]; count++; }
+      return sum / count;
+    }));
+    const top = smooth(w, x => at(x, 0)), bottom = smooth(w, x => at(x, h - 1));
+    const left = smooth(h, y => at(0, y)), right = smooth(h, y => at(w - 1, y));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = at(x, y), a = 1 / (y + 1), b = 1 / (h - y), e = 1 / (x + 1), f = 1 / (w - x), all = a + b + e + f;
+      for (let c = 0; c < 3; c++) d[i + c] = flat ? back[c] : (top[x][c] * a + bottom[x][c] * b + left[y][c] * e + right[y][c] * f) / all;
+    }
+    ctx.putImageData(img, x0, y0);
+  }
+  const plain = p.flat && !p.meme;
+  p.color = plain ? `rgb(${[0, 1, 2].map(c => median(inks.map(k => k[c])))})` : p.light >= p.dark * .5 ? '#fff' : '#000';
+  p.outline = plain ? null : p.color === '#fff' ? '#000' : '#fff';
+  p.caps = p.text === p.text.toUpperCase() && p.text !== p.text.toLowerCase();
+  // Centered if the lines share a middle better than a left edge; a lone line counts if it sits mid-picture.
+  const spread = f => Math.max(...p.lines.map(f)) - Math.min(...p.lines.map(f));
+  p.centered = p.lines.length > 1 ? spread(l => l.x0 + l.x1) / 2 < spread(l => l.x0)
+    : Math.abs(p.box.x0 + p.box.x1 - canvas.width) < canvas.width * .08;
+}
+
+function wrap(text, width) {
+  const lines = [''];
+  const add = piece => {
+    if (!lines.at(-1) || ctx.measureText(lines.at(-1) + piece).width <= width) lines[lines.length - 1] += piece;
+    else lines.push(piece.trimStart());
+  };
+  for (const word of text.trim().split(/(?=\s)/)) {
+    // Long unbroken runs (Chinese, Thai, web addresses) may break anywhere.
+    if (ctx.measureText(word.trim()).width <= width) add(word);
+    else for (const { segment } of new Intl.Segmenter(home, { granularity: 'grapheme' }).segment(word)) add(segment);
+  }
+  return lines;
+}
+function paintWords(texts) {
+  ctx.drawImage(wiped, 0, 0);
+  boxes.forEach((p, n) => {
+    const text = p.caps ? texts[n].toLocaleUpperCase(home) : texts[n];
+    const { x0, x1, y0, y1 } = p.box, w = x1 - x0, h = Math.max(y1 - y0, p.size * 1.15);
+    const rtl = /^(ar|fa|ur|iw|ps|sd|ug|yi|dv|ckb)$/.test(home);
+    ctx.save();
+    ctx.direction = rtl ? 'rtl' : 'ltr';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = p.centered ? 'center' : 'start';
+    let size = p.size * (p.caps ? 1.3 : 1.05), lines;
+    for (;; size *= .94) {
+      ctx.font = p.outline ? `900 ${size}px Impact, "Arial Narrow", sans-serif` : `${size}px system-ui, sans-serif`;
+      lines = wrap(text, w);
+      if (size < 6 || (lines.length * size * 1.15 <= h * 1.12 && lines.every(l => ctx.measureText(l).width <= w * 1.02))) break;
+    }
+    const x = p.centered ? (x0 + x1) / 2 : rtl ? x1 : x0, step = size * 1.15;
+    const start = p.centered ? (y0 + y1 - (lines.length - 1) * step) / 2 : y0 + step / 2;
+    ctx.fillStyle = p.color;
+    lines.forEach((line, i) => {
+      if (p.outline) {
+        ctx.strokeStyle = p.outline; ctx.lineWidth = size * .14; ctx.lineJoin = 'round';
+        ctx.strokeText(line, x, start + i * step);
+      }
+      ctx.fillText(line, x, start + i * step);
+    });
+    ctx.restore();
+  });
+}
+// One paragraph per line. If a service merges or drops lines, send them separately instead.
+async function translateLines(text, from, to, signal) {
+  const count = text.split('\n').length, out = await translate(text, from, to, signal);
+  if (out.split('\n').length === count) return out;
+  const lines = [];
+  for (const line of text.split('\n')) lines.push((await translate(line, from, to, signal)).replace(/\s*\n\s*/g, ' '));
+  return lines.join('\n');
+}
+
+async function loadImage(file, max) {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const w = img.naturalWidth || 800, h = img.naturalHeight || 800, k = Math.min(1, 1000 / Math.max(w, h));
+    const w = img.naturalWidth || 800, h = img.naturalHeight || 800, k = Math.min(1, max / Math.max(w, h));
     canvas.width = Math.max(1, Math.round(w * k)); canvas.height = Math.max(1, Math.round(h * k));
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); // Transparent areas become paper.
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
@@ -338,10 +528,16 @@ function sleep(ms, signal) {
 }
 const mode = () => document.querySelector('[name=mode]:checked').value;
 function sync() {
-  const image = mode() === 'image';
-  $('textInput').hidden = $('homeBox').hidden = image;
+  const image = mode() !== 'text';
+  $('textInput').hidden = image;
+  $('homeBox').hidden = mode() === 'image';
   $('imageInput').hidden = !image;
-  $('roundsLabel').textContent = image ? 'Times to copy it' : 'Languages to go through';
+  $('homeLabel').textContent = mode() === 'words' ? 'Words are in' : 'Written in';
+  $('imageHint').textContent = mode() === 'words'
+    ? 'The picture stays on your device, but the words found in it go to the translation services.'
+    : 'It never leaves your device.';
+  for (const o of $('home').options) o.disabled = mode() === 'words' && !OCR[o.value];
+  $('roundsLabel').textContent = mode() === 'image' ? 'Times to copy it' : 'Languages to go through';
   $('count').value = $('endless').checked ? '∞' : $('rounds').value;
   $('rounds').disabled = $('endless').checked || !$('stop').hidden;
 }
@@ -366,13 +562,15 @@ function addStep(...content) {
 async function textStep(progress, signal) {
   const code = draw(Object.keys(LANGS).filter(c => c !== home));
   status(`${progress}: ${LANGS[code]}…`);
-  const foreign = await translate(current, home, code, signal);
-  const back = await translate(foreign, code, home, signal);
+  const tr = kind === 'words' ? translateLines : translate;
+  const foreign = await tr(current, home, code, signal);
+  const back = await tr(foreign, code, home, signal);
   const text = para('', '', home);
   showChanges(text, current, back);
   addStep(para('lang', `${++done}. ${LANGS[code]}`), para('foreign', foreign, code), text);
   current = back;
   $('final').textContent = current;
+  if (kind === 'words') paintWords(current.split('\n'));
   const { keep, total } = kept(original, current);
   $('score').textContent = total ? `${keep.size} of your ${total} original words survived.` : '';
 }
@@ -436,7 +634,7 @@ function pick(file) {
   if (!file || $('go').disabled) return;
   if (!file.type.startsWith('image/')) { status('That isn’t an image. Pick a picture file.', true); return; }
   picked = file;
-  document.querySelector('[value=image]').checked = true;
+  if (mode() === 'text') document.querySelector('[value=image]').checked = true;
   sync();
   status(`${file.name || 'Pasted image'} is ready to scramble.`);
 }
@@ -450,19 +648,38 @@ addEventListener('paste', e => {
 
 $('form').onsubmit = async e => {
   e.preventDefault();
-  const image = mode() === 'image', text = $('text').value.trim();
+  const words = mode() === 'words', image = mode() !== 'text', text = $('text').value.trim();
   if (image && !picked) { status('Choose an image to scramble first.', true); return; }
   if (!image && !text) { status('Type something to scramble first.', true); return; }
   setBusy(true);
   $('stop').hidden = true;
   if (image) {
-    try { await loadImage(picked); }
+    try { await loadImage(picked, words ? 1600 : 1000); }
     catch { setBusy(false); status('Your browser can’t open that image. Try a JPEG or PNG.', true); return; }
-  } else { original = current = text; home = $('home').value; }
+  }
+  if (words) {
+    let found;
+    $('result').hidden = $('history').hidden = true;
+    home = $('home').value;
+    status('Reading the words in your picture. The first time takes longer while the reader downloads…');
+    try {
+      if (!OCR[home]) { setBusy(false); status(`The text reader doesn’t know ${LANGS[home]}. Pick another language.`, true); return; }
+      found = await readWords(home);
+    } catch (err) {
+      console.error(err); setBusy(false);
+      status('The text reader didn’t load. Check your connection and try again.', true); return;
+    }
+    if (!found.length) { setBusy(false); status('Couldn’t find any readable words in that picture. Bigger, clearer text works best.', true); return; }
+    boxes = found;
+    boxes.forEach(wipe);
+    wiped = snapshot();
+    original = current = boxes.map(p => p.text).join('\n');
+  }
+  if (!image) { original = current = text; home = $('home').value; }
   kind = mode(); done = 0; bag = [];
   [...$('steps').children].forEach(dropStep);
   $('result').hidden = $('history').hidden = $('trimmed').hidden = true;
-  $('final').hidden = $('copy').hidden = image;
+  $('final').hidden = $('copy').hidden = mode() === 'image';
   $('canvas').hidden = $('save').hidden = !image;
   run();
 };
