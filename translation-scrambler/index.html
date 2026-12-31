@@ -40,21 +40,40 @@ li { padding: 14px 0; border-top: 1px solid var(--line); }
 li p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 li .lang { font-weight: 600; font-size: .9rem; }
 li .foreign { color: var(--dim); font-size: .92rem; margin: 2px 0 6px; }
+fieldset { border: 0; margin: 0 0 16px; padding: 0; display: flex; gap: 20px; }
+fieldset label, .check { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+input[type=radio], input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--go); }
+input[type=file] { display: block; width: 100%; margin-top: 6px; padding: 16px; border: 2px dashed var(--line); border-radius: 6px; background: var(--panel); font: inherit; }
+.hint { margin: 6px 0 0; color: var(--dim); font-size: .92rem; }
+#canvas { display: block; max-width: 100%; max-height: 75vh; margin: 0 0 12px; }
+li img { display: block; max-width: 100%; margin-top: 6px; }
 mark { background: var(--mark); color: inherit; border-radius: 3px; }
 </style>
 </head>
 <body>
 <main>
   <h1>Translation Scrambler</h1>
-  <p class="intro">Sends your words through language after language and back again until they stop making sense.</p>
+  <p class="intro">Sends your words through language after language and back again until they stop making sense. Pictures get the same treatment, copied and converted until they fall to pieces.</p>
 
   <form id="form">
+    <fieldset aria-label="What to scramble">
+      <label><input type="radio" name="mode" value="text" checked> Text</label>
+      <label><input type="radio" name="mode" value="image"> Image</label>
+    </fieldset>
+    <div id="textInput">
     <label for="text">Your text</label>
-    <textarea id="text" maxlength="800" required>I told my neighbor to break a leg at the school play, but it slipped her mind and she let the cat out of the bag.</textarea>
+    <textarea id="text" maxlength="800">I told my neighbor to break a leg at the school play, but it slipped her mind and she let the cat out of the bag.</textarea>
+    </div>
+    <div id="imageInput" hidden>
+      <label for="file">Your image</label>
+      <input id="file" type="file" accept="image/*">
+      <p class="hint">Choose one, drop it here, or paste it. It never leaves your device.</p>
+    </div>
     <div class="controls">
-      <div><label for="home">Written in</label><select id="home"></select></div>
-      <div><label for="rounds">Languages to go through: <output id="count">10</output></label>
-        <input id="rounds" type="range" min="1" max="30" value="10"></div>
+      <div id="homeBox"><label for="home">Written in</label><select id="home"></select></div>
+      <div><label for="rounds"><span id="roundsLabel">Languages to go through</span>: <output id="count">10</output></label>
+        <input id="rounds" type="range" min="1" max="30" value="10">
+        <label class="check"><input id="endless" type="checkbox"> Never stop</label></div>
     </div>
     <div class="row">
       <button class="go" id="go">Scramble it</button>
@@ -66,14 +85,17 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; }
   <section class="result" id="result" hidden>
     <h2>What's left of it</h2>
     <p id="final" dir="auto"></p>
+    <canvas id="canvas" role="img" aria-label="Your scrambled image" hidden></canvas>
     <p id="score"></p>
     <div class="row">
       <button type="button" id="copy">Copy</button>
+      <button type="button" id="save" hidden>Save image</button>
       <button type="button" id="more">Keep scrambling</button>
     </div>
   </section>
   <section class="history" id="history" hidden>
     <h2>How it fell apart</h2>
+    <p class="hint" id="trimmed" hidden>Showing the latest 100 steps.</p>
     <ol id="steps"></ol>
   </section>
 </main>
@@ -88,7 +110,17 @@ const LANGS = { af:'Afrikaans', sq:'Albanian', am:'Amharic', ar:'Arabic', hy:'Ar
   fa:'Persian', pl:'Polish', pt:'Portuguese', pa:'Punjabi', ro:'Romanian', ru:'Russian', sm:'Samoan',
   sr:'Serbian', si:'Sinhala', sk:'Slovak', so:'Somali', es:'Spanish', sw:'Swahili', sv:'Swedish', ta:'Tamil',
   te:'Telugu', th:'Thai', tr:'Turkish', uk:'Ukrainian', ur:'Urdu', uz:'Uzbek', vi:'Vietnamese', cy:'Welsh',
-  xh:'Xhosa', yo:'Yoruba', zu:'Zulu' };
+  xh:'Xhosa', yo:'Yoruba', zu:'Zulu',
+  ak:'Twi', as:'Assamese', ay:'Aymara', bm:'Bambara', bho:'Bhojpuri', be:'Belarusian', bs:'Bosnian',
+  ceb:'Cebuano', ny:'Chichewa', co:'Corsican', doi:'Dogri', dv:'Dhivehi', eo:'Esperanto', ee:'Ewe',
+  tl:'Filipino', fy:'Frisian', gl:'Galician', gn:'Guarani', ht:'Haitian Creole', haw:'Hawaiian',
+  iw:'Hebrew', hmn:'Hmong', ilo:'Ilocano', jw:'Javanese', kn:'Kannada', rw:'Kinyarwanda', gom:'Konkani',
+  kri:'Krio', ku:'Kurdish (Kurmanji)', ckb:'Kurdish (Sorani)', ky:'Kyrgyz', la:'Latin', ln:'Lingala',
+  lg:'Luganda', lb:'Luxembourgish', mk:'Macedonian', mai:'Maithili', mg:'Malagasy', ml:'Malayalam',
+  mr:'Marathi', lus:'Mizo', no:'Norwegian', or:'Odia', om:'Oromo', ps:'Pashto', qu:'Quechua',
+  sa:'Sanskrit', gd:'Scottish Gaelic', nso:'Northern Sotho', st:'Sesotho', sn:'Shona', sd:'Sindhi',
+  sl:'Slovenian', su:'Sundanese', tg:'Tajik', tt:'Tatar', ti:'Tigrinya', ts:'Tsonga', tk:'Turkmen',
+  ug:'Uyghur', yi:'Yiddish' };
 
 const $ = id => document.getElementById(id);
 const bytes = s => new TextEncoder().encode(s).length;
@@ -176,12 +208,115 @@ function showChanges(el, before, after) {
   }
 }
 
-// ---- The scrambling ----
-let original = '', current = '', home = 'en', done = 0, bag = [], controller = null;
+// ---- Image scrambling: each "language" is a careless copy or conversion. Runs entirely on the device. ----
+const canvas = $('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+const makeCanvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+const toBlob = (c, type, quality) => new Promise((ok, no) =>
+  c.toBlob(b => b ? ok(b) : no(new Error('Could not encode the image')), type, quality));
+function snapshot() {
+  const c = makeCanvas(canvas.width, canvas.height);
+  c.getContext('2d').drawImage(canvas, 0, 0);
+  return c;
+}
+// Rewrite every pixel. fn(src, out, i, x, y, w, h) reads src and fills out[i..i+2].
+function pixels(fn) {
+  const { width: w, height: h } = canvas;
+  const img = ctx.getImageData(0, 0, w, h), src = new Uint8ClampedArray(img.data);
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) fn(src, img.data, i, x, y, w, h);
+  ctx.putImageData(img, 0, 0);
+}
+const clamp = (n, max) => n < 0 ? 0 : n > max ? max : n;
 
-function nextLang() { // Shuffled deck: no repeats until every language has been used.
+const COPIES = {
+  'Terrible JPEG': async () => {
+    const bitmap = await createImageBitmap(await toBlob(canvas, 'image/jpeg', rand(.02, .1)));
+    ctx.drawImage(bitmap, 0, 0); bitmap.close();
+  },
+  'Shrunk to a thumbnail and blown back up': () => {
+    const k = rand(3, 6), { width: w, height: h } = canvas;
+    const small = makeCanvas(Math.max(1, Math.round(w / k)), Math.max(1, Math.round(h / k)));
+    small.getContext('2d').drawImage(canvas, 0, 0, small.width, small.height);
+    ctx.drawImage(small, 0, 0, w, h);
+  },
+  'Old GIF with hardly any colors': () => {
+    const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    pixels((s, o, i, x, y) => {
+      const d = (bayer[(y & 3) * 4 + (x & 3)] / 16 - .47) * 64;
+      for (let c = 0; c < 3; c++) o[i + c] = Math.round((s[i + c] + d) / 64) * 64;
+    });
+  },
+  'Printed and scanned': () => pixels((s, o, i) => {
+    const n = rand(-28, 28);
+    for (let c = 0; c < 3; c++) o[i + c] = (s[i + c] - 128) * 1.3 + 128 + n;
+  }),
+  'Crooked photocopy': () => {
+    const from = snapshot(), { width: w, height: h } = canvas, zoom = 1.06;
+    ctx.save();
+    ctx.translate(w / 2, h / 2); ctx.rotate(rand(.015, .05) * (Math.random() < .5 ? -1 : 1)); ctx.scale(zoom, zoom);
+    ctx.drawImage(from, -w / 2, -h / 2);
+    ctx.restore();
+  },
+  'Worn-out videotape': () => {
+    const shift = Math.ceil(canvas.width * rand(.006, .02));
+    pixels((s, o, i, x, y, w) => {
+      o[i] = s[i + (clamp(x - shift, w - 1) - x) * 4];
+      o[i + 2] = s[i + 2 + (clamp(x + shift, w - 1) - x) * 4];
+    });
+  },
+  'Sharpened way too much': () => pixels((s, o, i, x, y, w, h) => {
+    const l = x ? -4 : 0, r = x < w - 1 ? 4 : 0, u = y ? -w * 4 : 0, d = y < h - 1 ? w * 4 : 0;
+    for (let c = i; c < i + 3; c++) o[c] = s[c] * 7 - 1.5 * (s[c + l] + s[c + r] + s[c + u] + s[c + d]);
+  }),
+  'Wrong color settings': () => {
+    const mix = rand(.15, .4), boost = 1.5;
+    pixels((s, o, i) => {
+      const grey = (s[i] + s[i + 1] + s[i + 2]) / 3;
+      for (let c = 0; c < 3; c++) {
+        const v = s[i + c] * (1 - mix) + s[i + (c + 1) % 3] * mix;
+        o[i + c] = grey + (v - grey) * boost;
+      }
+    });
+  },
+  'Paper slipped in the scanner': () => {
+    const amp = canvas.width * rand(.008, .025), wave = canvas.height * rand(.1, .4), phase = rand(0, 6);
+    pixels((s, o, i, x, y, w) => {
+      const from = i + (clamp(Math.round(x + Math.sin(y / wave * 6.28 + phase) * amp), w - 1) - x) * 4;
+      o[i] = s[from]; o[i + 1] = s[from + 1]; o[i + 2] = s[from + 2];
+    });
+  },
+  'Interrupted download': () => {
+    const from = snapshot(), { width: w, height: h } = canvas;
+    for (let n = 0; n < 6; n++) {
+      const y = Math.floor(rand(0, h)), tall = Math.ceil(h * rand(.01, .06)), dx = Math.round(w * rand(-.15, .15));
+      // Draw twice so the strip wraps around instead of leaving a gap.
+      for (const x of [dx, dx - Math.sign(dx) * w]) ctx.drawImage(from, 0, y, w, tall, x, y, w, tall);
+    }
+  },
+};
+
+async function loadImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const w = img.naturalWidth || 800, h = img.naturalHeight || 800, k = Math.min(1, 1000 / Math.max(w, h));
+    canvas.width = Math.max(1, Math.round(w * k)); canvas.height = Math.max(1, Math.round(h * k));
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); // Transparent areas become paper.
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+// ---- The scrambling ----
+const MAX_STEPS = 100; // Keeps an endless run from filling up memory.
+let original = '', current = '', home = 'en', done = 0, bag = [], controller = null;
+let kind = 'text'; // What the current result is, whichever input is showing.
+let picked = null;
+
+function draw(options) { // Shuffled deck: no repeats until every option has been used.
   if (!bag.length) {
-    bag = Object.keys(LANGS).filter(c => c !== home);
+    bag = options;
     for (let i = bag.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]];
     }
@@ -194,58 +329,149 @@ function para(cls, text, lang) {
   p.className = cls; p.textContent = text; p.dir = 'auto'; if (lang) p.lang = lang;
   return p;
 }
+function sleep(ms, signal) {
+  return new Promise((ok, no) => {
+    const stop = () => { clearTimeout(timer); no(signal.reason); };
+    const timer = setTimeout(() => { signal.removeEventListener('abort', stop); ok(); }, ms);
+    if (signal.aborted) stop(); else signal.addEventListener('abort', stop, { once: true });
+  });
+}
+const mode = () => document.querySelector('[name=mode]:checked').value;
+function sync() {
+  const image = mode() === 'image';
+  $('textInput').hidden = $('homeBox').hidden = image;
+  $('imageInput').hidden = !image;
+  $('roundsLabel').textContent = image ? 'Times to copy it' : 'Languages to go through';
+  $('count').value = $('endless').checked ? '∞' : $('rounds').value;
+  $('rounds').disabled = $('endless').checked || !$('stop').hidden;
+}
 function setBusy(busy) {
   $('stop').hidden = !busy;
-  for (const id of ['go', 'more', 'text', 'home', 'rounds']) $(id).disabled = busy;
+  for (const el of document.querySelectorAll('#go, #more, #text, #home, #file, #endless, [name=mode]')) el.disabled = busy;
+  sync();
+}
+function dropStep(li) {
+  const img = li.querySelector('img');
+  if (img) URL.revokeObjectURL(img.src);
+  li.remove();
+}
+function addStep(...content) {
+  const li = document.createElement('li');
+  li.append(...content);
+  $('steps').append(li);
+  if ($('steps').children.length > MAX_STEPS) { dropStep($('steps').firstChild); $('trimmed').hidden = false; }
+  $('result').hidden = $('history').hidden = false;
+}
+
+async function textStep(progress, signal) {
+  const code = draw(Object.keys(LANGS).filter(c => c !== home));
+  status(`${progress}: ${LANGS[code]}…`);
+  const foreign = await translate(current, home, code, signal);
+  const back = await translate(foreign, code, home, signal);
+  const text = para('', '', home);
+  showChanges(text, current, back);
+  addStep(para('lang', `${++done}. ${LANGS[code]}`), para('foreign', foreign, code), text);
+  current = back;
+  $('final').textContent = current;
+  const { keep, total } = kept(original, current);
+  $('score').textContent = total ? `${keep.size} of your ${total} original words survived.` : '';
+}
+async function imageStep(progress) {
+  const name = draw(Object.keys(COPIES));
+  status(`${progress}: ${name}…`);
+  await COPIES[name]();
+  const k = Math.min(1, 280 / Math.max(canvas.width, canvas.height));
+  const thumb = makeCanvas(Math.max(1, Math.round(canvas.width * k)), Math.max(1, Math.round(canvas.height * k)));
+  thumb.getContext('2d').drawImage(canvas, 0, 0, thumb.width, thumb.height);
+  const img = new Image(thumb.width, thumb.height);
+  img.alt = `After step ${done + 1}`;
+  img.src = URL.createObjectURL(await toBlob(thumb, 'image/jpeg', .85));
+  addStep(para('lang', `${++done}. ${name}`), img);
+  $('score').textContent = `Copied ${done} ${done === 1 ? 'time' : 'times'}.`;
 }
 
 async function run() {
-  const rounds = +$('rounds').value;
+  const endless = $('endless').checked, rounds = endless ? Infinity : +$('rounds').value;
+  const image = kind === 'image';
   controller = new AbortController();
   const { signal } = controller;
-  service = 0;
   setBusy(true);
   try {
-    for (let i = 1; i <= rounds; i++) {
-      const code = nextLang();
-      status(`${i} of ${rounds}: ${LANGS[code]}…`);
-      const foreign = await translate(current, home, code, signal);
-      const back = await translate(foreign, code, home, signal);
-      const li = document.createElement('li');
-      const text = para('', '', home);
-      showChanges(text, current, back);
-      li.append(para('lang', `${++done}. ${LANGS[code]}`), para('foreign', foreign, code), text);
-      $('steps').append(li);
-      current = back;
-      $('final').textContent = current;
-      const { keep, total } = kept(original, current);
-      $('score').textContent = total ? `${keep.size} of your ${total} original words survived.` : '';
-      $('result').hidden = $('history').hidden = false;
-      await new Promise(r => setTimeout(r, 200)); // Go easy on the free services.
+    let wait = 5;
+    for (let i = 1; i <= rounds;) {
+      try {
+        service = 0;
+        await (image ? imageStep : textStep)(endless ? `Number ${done + 1}` : `${i} of ${rounds}`, signal);
+        i++; wait = 5;
+      } catch (err) {
+        // An endless run rides out rate limits and lost connections, waiting longer each time.
+        if (signal.aborted || image || !endless) throw err;
+        status(`The translation services need a breather. Trying again in ${wait} seconds…`);
+        await sleep(wait * 1000, signal);
+        wait = Math.min(wait * 2, 300);
+        continue;
+      }
+      // Go easy on the free services, and keep images from flashing quickly.
+      await sleep(image ? 500 : endless ? 1000 : 200, signal);
     }
-    status(`Done. Highlighted words are the ones that changed at each step.`);
+    status(image ? 'Done.' : 'Done. Highlighted words are the ones that changed at each step.');
   } catch (err) {
     if (signal.aborted) status('Stopped.');
     else {
       console.error(err);
-      status(navigator.onLine
+      status(image ? 'Something went wrong with that image. Try a different one.'
+        : navigator.onLine
         ? 'The free translation services aren’t responding or have hit their limit. Wait a while and try again.'
         : 'You’re offline. Reconnect and try again.', true);
     }
   } finally { setBusy(false); }
 }
 
-for (const [code, name] of Object.entries(LANGS)) $('home').add(new Option(name, code, code === 'en', code === 'en'));
-$('rounds').oninput = () => { $('count').value = $('rounds').value; };
-$('rounds').oninput();
-$('form').onsubmit = e => {
+for (const [code, name] of Object.entries(LANGS).sort((a, b) => a[1].localeCompare(b[1]))) $('home').add(new Option(name, code, code === 'en', code === 'en'));
+$('rounds').oninput = $('endless').onchange = sync;
+for (const el of document.querySelectorAll('[name=mode]')) el.onchange = sync;
+sync();
+
+function pick(file) {
+  if (!file || $('go').disabled) return;
+  if (!file.type.startsWith('image/')) { status('That isn’t an image. Pick a picture file.', true); return; }
+  picked = file;
+  document.querySelector('[value=image]').checked = true;
+  sync();
+  status(`${file.name || 'Pasted image'} is ready to scramble.`);
+}
+$('file').onchange = () => pick($('file').files[0]);
+addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+addEventListener('drop', e => { if (e.dataTransfer.files.length) { e.preventDefault(); pick(e.dataTransfer.files[0]); } });
+addEventListener('paste', e => {
+  const file = [...e.clipboardData.files].find(f => f.type.startsWith('image/'));
+  if (file) { e.preventDefault(); pick(file); }
+});
+
+$('form').onsubmit = async e => {
   e.preventDefault();
-  const text = $('text').value.trim();
-  if (!text) { status('Type something to scramble first.', true); return; }
-  original = current = text; home = $('home').value; done = 0; bag = [];
-  $('steps').replaceChildren();
-  $('result').hidden = $('history').hidden = true;
+  const image = mode() === 'image', text = $('text').value.trim();
+  if (image && !picked) { status('Choose an image to scramble first.', true); return; }
+  if (!image && !text) { status('Type something to scramble first.', true); return; }
+  setBusy(true);
+  $('stop').hidden = true;
+  if (image) {
+    try { await loadImage(picked); }
+    catch { setBusy(false); status('Your browser can’t open that image. Try a JPEG or PNG.', true); return; }
+  } else { original = current = text; home = $('home').value; }
+  kind = mode(); done = 0; bag = [];
+  [...$('steps').children].forEach(dropStep);
+  $('result').hidden = $('history').hidden = $('trimmed').hidden = true;
+  $('final').hidden = $('copy').hidden = image;
+  $('canvas').hidden = $('save').hidden = !image;
   run();
+};
+$('save').onclick = async () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(await toBlob(canvas, 'image/png'));
+  a.download = 'scrambled.png';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 };
 $('more').onclick = run;
 $('stop').onclick = () => controller.abort();
