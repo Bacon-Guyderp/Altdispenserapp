@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Translation Scrambler</title>
+<style>
+:root { color-scheme: light dark;
+  --bg: light-dark(#e9eef0, #12191c); --panel: light-dark(#fff, #1b2529);
+  --ink: light-dark(#152126, #e6eef0); --dim: light-dark(#53656c, #94a7ae);
+  --line: light-dark(#c3ced2, #35444a); --go: light-dark(#0b5f73, #6fd0e6);
+  --go-ink: light-dark(#fff, #0c1a1e); --mark: light-dark(#ffd9c7, #6b3019);
+  --bad: light-dark(#a3260f, #ff9d85); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { margin: 0; font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.1; letter-spacing: -.02em; }
+.intro { margin: 8px 0 24px; color: var(--dim); max-width: 55ch; }
+label { font-weight: 600; }
+textarea, select, button { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+textarea { display: block; width: 100%; min-height: 120px; margin-top: 6px; padding: 12px; font-size: 1.1rem; resize: vertical; }
+.controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: end; margin: 16px 0; }
+.controls > div { flex: 1 1 200px; }
+select { display: block; width: 100%; min-height: 44px; margin-top: 6px; padding: 0 10px; }
+input[type=range] { display: block; width: 100%; height: 44px; margin: 6px 0 0; accent-color: var(--go); }
+button { min-height: 44px; padding: 0 18px; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+button.go { background: var(--go); color: var(--go-ink); border-color: var(--go); }
+:focus-visible { outline: 3px solid var(--go); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+#status { min-height: 1.5em; margin: 14px 0; color: var(--dim); }
+#status.bad { color: var(--bad); }
+.result { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 20px; margin-bottom: 32px; }
+.result h2, .history h2 { font-size: 1rem; margin: 0 0 8px; }
+#final { font-size: 1.45rem; line-height: 1.35; margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#score { color: var(--dim); margin: 0 0 14px; }
+ol { list-style: none; margin: 0; padding: 0; }
+li { padding: 14px 0; border-top: 1px solid var(--line); }
+li p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+li .lang { font-weight: 600; font-size: .9rem; }
+li .foreign { color: var(--dim); font-size: .92rem; margin: 2px 0 6px; }
+mark { background: var(--mark); color: inherit; border-radius: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Translation Scrambler</h1>
+  <p class="intro">Sends your words through language after language and back again until they stop making sense.</p>
+
+  <form id="form">
+    <label for="text">Your text</label>
+    <textarea id="text" maxlength="800" required>I told my neighbor to break a leg at the school play, but it slipped her mind and she let the cat out of the bag.</textarea>
+    <div class="controls">
+      <div><label for="home">Written in</label><select id="home"></select></div>
+      <div><label for="rounds">Languages to go through: <output id="count">10</output></label>
+        <input id="rounds" type="range" min="1" max="30" value="10"></div>
+    </div>
+    <div class="row">
+      <button class="go" id="go">Scramble it</button>
+      <button type="button" id="stop" hidden>Stop</button>
+    </div>
+  </form>
+  <p id="status" role="status"></p>
+
+  <section class="result" id="result" hidden>
+    <h2>What's left of it</h2>
+    <p id="final" dir="auto"></p>
+    <p id="score"></p>
+    <div class="row">
+      <button type="button" id="copy">Copy</button>
+      <button type="button" id="more">Keep scrambling</button>
+    </div>
+  </section>
+  <section class="history" id="history" hidden>
+    <h2>How it fell apart</h2>
+    <ol id="steps"></ol>
+  </section>
+</main>
+
+<script>
+const LANGS = { af:'Afrikaans', sq:'Albanian', am:'Amharic', ar:'Arabic', hy:'Armenian', az:'Azerbaijani',
+  eu:'Basque', bn:'Bengali', bg:'Bulgarian', my:'Burmese', ca:'Catalan', 'zh-CN':'Chinese', hr:'Croatian',
+  cs:'Czech', da:'Danish', nl:'Dutch', en:'English', et:'Estonian', fi:'Finnish', fr:'French', ka:'Georgian',
+  de:'German', el:'Greek', gu:'Gujarati', ha:'Hausa', hi:'Hindi', hu:'Hungarian', is:'Icelandic', ig:'Igbo',
+  id:'Indonesian', ga:'Irish', it:'Italian', ja:'Japanese', kk:'Kazakh', km:'Khmer', ko:'Korean', lo:'Lao',
+  lv:'Latvian', lt:'Lithuanian', ms:'Malay', mt:'Maltese', mi:'Maori', mn:'Mongolian', ne:'Nepali',
+  fa:'Persian', pl:'Polish', pt:'Portuguese', pa:'Punjabi', ro:'Romanian', ru:'Russian', sm:'Samoan',
+  sr:'Serbian', si:'Sinhala', sk:'Slovak', so:'Somali', es:'Spanish', sw:'Swahili', sv:'Swedish', ta:'Tamil',
+  te:'Telugu', th:'Thai', tr:'Turkish', uk:'Ukrainian', ur:'Urdu', uz:'Uzbek', vi:'Vietnamese', cy:'Welsh',
+  xh:'Xhosa', yo:'Yoruba', zu:'Zulu' };
+
+const $ = id => document.getElementById(id);
+const bytes = s => new TextEncoder().encode(s).length;
+
+// ---- Translation services, tried in order. Both are called from the browser with no key. ----
+async function getJSON(url, signal) {
+  const res = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]) });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+const SERVICES = [
+  { maxBytes: 3000, async translate(q, from, to, signal) {
+      const data = await getJSON('https://translate.googleapis.com/translate_a/single?' +
+        new URLSearchParams({ client: 'gtx', sl: from, tl: to, dt: 't', q }), signal);
+      return data[0].map(part => part[0] ?? '').join('');
+  } },
+  { maxBytes: 480, async translate(q, from, to, signal) {
+      const data = await getJSON('https://api.mymemory.translated.net/get?' +
+        new URLSearchParams({ q, langpair: from + '|' + to }), signal);
+      if (Number(data.responseStatus) !== 200) throw new Error(data.responseDetails);
+      const text = data.responseData.translatedText;
+      // Quota errors can arrive looking like a normal translation.
+      if (/^MYMEMORY WARNING/i.test(text)) throw new Error(text);
+      return new DOMParser().parseFromString(text.replace(/</g, '&lt;'), 'text/html').documentElement.textContent;
+  } },
+];
+
+// Split into pieces a service will accept, preferring sentence ends, then words, then characters.
+function split(text, max, levels = ['sentence', 'word', 'grapheme']) {
+  if (bytes(text) <= max || !levels.length) return [text];
+  const out = [''];
+  for (const { segment } of new Intl.Segmenter(undefined, { granularity: levels[0] }).segment(text)) {
+    for (const piece of split(segment, max, levels.slice(1))) {
+      if (bytes(out.at(-1) + piece) <= max) out[out.length - 1] += piece;
+      else out.push(piece);
+    }
+  }
+  return out.filter(Boolean);
+}
+
+let service = 0;
+async function translate(text, from, to, signal) {
+  for (;;) {
+    try {
+      const s = SERVICES[service];
+      let out = '';
+      for (const piece of split(text, s.maxBytes)) {
+        const [, before, core, after] = piece.match(/^(\s*)([\s\S]*?)(\s*)$/);
+        out += before + (core && await s.translate(core, from, to, signal)) + after;
+      }
+      if (!out.trim()) throw new Error('empty translation');
+      return out;
+    } catch (err) {
+      if (signal.aborted) throw err;
+      console.warn('Translation service failed:', err);
+      if (++service >= SERVICES.length) { service = 0; throw err; }
+    }
+  }
+}
+
+// ---- Comparing versions ----
+const words = s => [...new Intl.Segmenter(undefined, { granularity: 'word' }).segment(s)];
+const norm = w => w.segment.toLowerCase();
+
+// Which words of b also appear, in order, in a (longest common subsequence).
+function kept(a, b) {
+  const A = words(a).filter(w => w.isWordLike).map(norm), B = words(b).filter(w => w.isWordLike).map(norm);
+  const L = Array.from({ length: A.length + 1 }, () => new Uint16Array(B.length + 1));
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--)
+    L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const keep = new Set();
+  for (let i = 0, j = 0; i < A.length && j < B.length;) {
+    if (A[i] === B[j]) { keep.add(j); i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  return { keep, total: A.length };
+}
+function showChanges(el, before, after) {
+  const { keep } = kept(before, after);
+  let i = 0;
+  for (const w of words(after)) {
+    if (w.isWordLike && !keep.has(i++)) {
+      const m = document.createElement('mark'); m.textContent = w.segment; el.append(m);
+    } else el.append(w.segment);
+  }
+}
+
+// ---- The scrambling ----
+let original = '', current = '', home = 'en', done = 0, bag = [], controller = null;
+
+function nextLang() { // Shuffled deck: no repeats until every language has been used.
+  if (!bag.length) {
+    bag = Object.keys(LANGS).filter(c => c !== home);
+    for (let i = bag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]];
+    }
+  }
+  return bag.pop();
+}
+function status(msg, bad = false) { $('status').textContent = msg; $('status').classList.toggle('bad', bad); }
+function para(cls, text, lang) {
+  const p = document.createElement('p');
+  p.className = cls; p.textContent = text; p.dir = 'auto'; if (lang) p.lang = lang;
+  return p;
+}
+function setBusy(busy) {
+  $('stop').hidden = !busy;
+  for (const id of ['go', 'more', 'text', 'home', 'rounds']) $(id).disabled = busy;
+}
+
+async function run() {
+  const rounds = +$('rounds').value;
+  controller = new AbortController();
+  const { signal } = controller;
+  service = 0;
+  setBusy(true);
+  try {
+    for (let i = 1; i <= rounds; i++) {
+      const code = nextLang();
+      status(`${i} of ${rounds}: ${LANGS[code]}…`);
+      const foreign = await translate(current, home, code, signal);
+      const back = await translate(foreign, code, home, signal);
+      const li = document.createElement('li');
+      const text = para('', '', home);
+      showChanges(text, current, back);
+      li.append(para('lang', `${++done}. ${LANGS[code]}`), para('foreign', foreign, code), text);
+      $('steps').append(li);
+      current = back;
+      $('final').textContent = current;
+      const { keep, total } = kept(original, current);
+      $('score').textContent = total ? `${keep.size} of your ${total} original words survived.` : '';
+      $('result').hidden = $('history').hidden = false;
+      await new Promise(r => setTimeout(r, 200)); // Go easy on the free services.
+    }
+    status(`Done. Highlighted words are the ones that changed at each step.`);
+  } catch (err) {
+    if (signal.aborted) status('Stopped.');
+    else {
+      console.error(err);
+      status(navigator.onLine
+        ? 'The free translation services aren’t responding or have hit their limit. Wait a while and try again.'
+        : 'You’re offline. Reconnect and try again.', true);
+    }
+  } finally { setBusy(false); }
+}
+
+for (const [code, name] of Object.entries(LANGS)) $('home').add(new Option(name, code, code === 'en', code === 'en'));
+$('rounds').oninput = () => { $('count').value = $('rounds').value; };
+$('rounds').oninput();
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const text = $('text').value.trim();
+  if (!text) { status('Type something to scramble first.', true); return; }
+  original = current = text; home = $('home').value; done = 0; bag = [];
+  $('steps').replaceChildren();
+  $('result').hidden = $('history').hidden = true;
+  run();
+};
+$('more').onclick = run;
+$('stop').onclick = () => controller.abort();
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(current); $('copy').textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren($('final')); $('copy').textContent = 'Selected, press copy'; }
+  setTimeout(() => { $('copy').textContent = 'Copy'; }, 1500);
+};
+</script>
+</body>
+</html>
