@@ -1,0 +1,28 @@
+name: Image Trainer
+
+on:
+  push:
+    paths: ["image-trainer/**", ".github/workflows/image-trainer.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: cmd
+        working-directory: image-trainer
+    steps:
+      - uses: actions/checkout@v4
+      - name: First start (installs everything)
+        run: start.bat --check
+      - name: Second start (already installed)
+        run: start.bat --check
+      - name: Tests (no training)
+        run: |
+          .runtime\uv.exe pip install --python .venv pytest || exit /b 1
+          .venv\Scripts\python -m pytest -q tests\test_library.py

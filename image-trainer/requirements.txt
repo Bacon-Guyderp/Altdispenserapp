@@ -1,0 +1,9 @@
+# torch and torchvision are installed by the start script, which picks the build for your graphics card.
+diffusers==0.44.0
+transformers==5.27.1
+peft==0.22.0
+accelerate==1.16.0
+safetensors==0.8.0
+gradio==6.34.0
+pillow>=11
+pillow-heif>=0.20
